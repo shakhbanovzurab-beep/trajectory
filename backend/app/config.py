@@ -1,0 +1,41 @@
+"""Настройки приложения. Источник — переменные окружения (см. `.env.example`)."""
+
+from functools import lru_cache
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", case_sensitive=False)
+
+    env: str = Field(default="development", alias="TRAEKTORIA_ENV")
+    debug: bool = Field(default=True, alias="TRAEKTORIA_DEBUG")
+    frontend_url: str = Field(default="http://localhost:5173", alias="TRAEKTORIA_FRONTEND_URL")
+    api_url: str = Field(default="http://localhost:8000", alias="TRAEKTORIA_API_URL")
+
+    database_url: str = Field(alias="DATABASE_URL")
+    database_ssl: str = Field(default="off", alias="DATABASE_SSL")
+
+    redis_url: str = Field(default="redis://redis:6379/0", alias="REDIS_URL")
+
+    jwt_secret_key: str = Field(alias="JWT_SECRET_KEY")
+    access_token_expire_minutes: int = Field(default=10080, alias="ACCESS_TOKEN_EXPIRE_MINUTES")
+    refresh_token_expire_days: int = Field(default=30, alias="REFRESH_TOKEN_EXPIRE_DAYS")
+    admin_password: str = Field(default="change-me", alias="ADMIN_PASSWORD")
+
+    s3_endpoint_url: str = Field(default="", alias="S3_ENDPOINT_URL")
+    s3_access_key: str = Field(default="", alias="S3_ACCESS_KEY")
+    s3_secret_key: str = Field(default="", alias="S3_SECRET_KEY")
+    s3_bucket: str = Field(default="traektoria", alias="S3_BUCKET")
+    s3_region: str = Field(default="ru-1", alias="S3_REGION")
+    s3_public_url: str = Field(default="", alias="S3_PUBLIC_URL")
+
+    log_level: str = Field(default="INFO", alias="LOG_LEVEL")
+    sentry_dsn: str = Field(default="", alias="SENTRY_DSN")
+    prometheus_enabled: bool = Field(default=True, alias="PROMETHEUS_ENABLED")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # type: ignore[call-arg]
