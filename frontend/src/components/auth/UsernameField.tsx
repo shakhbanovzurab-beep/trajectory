@@ -104,18 +104,19 @@ export function UsernameField({ value, onChange, onStatus }: UsernameFieldProps)
           )}
         </div>
       </div>
-      <p className="mt-1 text-xs text-muted-foreground">
-        {status === "available" && (
-          <span className="text-green-600">{t("auth.usernameAvailable")}</span>
-        )}
-        {status === "taken" && (
-          <span className="text-red-500">{t("auth.usernameTaken")}</span>
-        )}
-        {status === "invalid" && (
-          <span className="text-red-500">{t("auth.usernameInvalid")}</span>
-        )}
-        {(status === "idle" || status === "checking") && t("auth.usernameHint")}
-      </p>
+      {(status === "available" || status === "taken" || status === "invalid") && (
+        <p className="mt-1 text-xs">
+          {status === "available" && (
+            <span className="text-green-600">{t("auth.usernameAvailable")}</span>
+          )}
+          {status === "taken" && (
+            <span className="text-red-500">{t("auth.usernameTaken")}</span>
+          )}
+          {status === "invalid" && (
+            <span className="text-red-500">{t("auth.usernameInvalid")}</span>
+          )}
+        </p>
+      )}
     </div>
   );
 }
