@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import auth as auth_router
+from app.api import email_verification as email_verification_router
 from app.api import files as files_router
 from app.api import oauth as oauth_router
 from app.api import profiles as profiles_router
@@ -39,6 +40,7 @@ def create_app() -> FastAPI:
         return {"status": "ok", "env": settings.env}
 
     app.include_router(auth_router.router)
+    app.include_router(email_verification_router.router)
     app.include_router(oauth_router.router)
     app.include_router(profiles_router.router)
     app.include_router(usernames_router.router)

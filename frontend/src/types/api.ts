@@ -14,6 +14,7 @@ export interface UserPublic {
   role: UserRole;
   university_id: number | null;
   onboarding_completed: boolean;
+  is_email_verified: boolean;
   avatar_url: string;
 }
 

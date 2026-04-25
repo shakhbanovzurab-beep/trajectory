@@ -19,7 +19,9 @@ from app.config import get_settings
 from app.models.auth_refresh import AuthRefreshToken
 from app.models.password_reset import PasswordResetToken
 from app.models.user import User
+from app.services import email_service
 from app.services.password import hash_password
+from app.workers.tasks import email_tasks
 
 logger = logging.getLogger(__name__)
 
@@ -74,7 +76,9 @@ async def request_reset(session: AsyncSession, email: str) -> str | None:
     )
     await session.commit()
     reset_url = f"{settings.frontend_url}/reset-password/{plain}"
-    logger.info("Password reset requested for user_id=%s url=%s", user.id, reset_url)
+    envelope = email_service.build_password_reset_email(user.email, reset_url)
+    await email_tasks.enqueue_email(envelope)
+    logger.info("Password reset email queued for user_id=%s", user.id)
     await _floor_response_time((datetime.now(UTC) - started).total_seconds() * 1000)
     return plain if settings.env != "production" else None
 

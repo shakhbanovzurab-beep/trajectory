@@ -2,6 +2,7 @@
 
 from app.models.auth_refresh import AuthRefreshToken
 from app.models.base import Base, TimestampMixin
+from app.models.email_verification import EmailVerificationCode
 from app.models.employer_profile import EmployerProfile
 from app.models.oauth_account import OAuthAccount
 from app.models.password_reset import PasswordResetToken
@@ -13,6 +14,7 @@ from app.models.user import User, UserRole
 __all__ = [
     "AuthRefreshToken",
     "Base",
+    "EmailVerificationCode",
     "EmployerProfile",
     "OAuthAccount",
     "PasswordResetToken",

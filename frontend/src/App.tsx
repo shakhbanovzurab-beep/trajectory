@@ -7,6 +7,7 @@ import ForgotPassword from "@/pages/auth/ForgotPassword";
 import Login from "@/pages/auth/Login";
 import OAuthCallback from "@/pages/auth/OAuthCallback";
 import ResetPassword from "@/pages/auth/ResetPassword";
+import VerifyEmail from "@/pages/auth/VerifyEmail";
 import LegalPage from "@/pages/public/LegalPage";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import EmployerDashboard from "@/pages/employer/EmployerDashboard";
@@ -35,6 +36,14 @@ export default function App() {
       <Route path="/register" element={<Login />} />
       <Route path="/forgot-password" element={<ForgotPassword />} />
       <Route path="/reset-password/:token" element={<ResetPassword />} />
+      <Route
+        path="/verify-email"
+        element={
+          <RequireAuth>
+            <VerifyEmail />
+          </RequireAuth>
+        }
+      />
       <Route path="/oauth/callback/:provider" element={<OAuthCallback />} />
       <Route path="/legal/:slug" element={<LegalPage />} />
 

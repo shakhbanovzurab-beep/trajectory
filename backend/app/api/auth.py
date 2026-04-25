@@ -15,7 +15,7 @@ from app.schemas.auth import (
     TokenResponse,
     UserPublic,
 )
-from app.services import auth_service, password_reset_service
+from app.services import auth_service, email_verification_service, password_reset_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -25,6 +25,11 @@ async def register(
     data: RegisterRequest, session: AsyncSession = Depends(get_session)
 ) -> TokenResponse:
     user = await auth_service.register_user(session, data)
+    # Сразу шлём 6-значный код подтверждения на указанный email.
+    # Email-перечисление через timing невозможно: register уже сам по
+    # себе раскрывает «email занят» 409-кодом, так что отдельной защиты
+    # не нужно.
+    await email_verification_service.request_code(session, user)
     return await auth_service.issue_tokens(session, user)
 
 

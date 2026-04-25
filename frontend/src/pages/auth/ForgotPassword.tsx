@@ -49,7 +49,7 @@ export default function ForgotPassword() {
             {sent ? (
               <>
                 <p className="text-sm text-muted-foreground">{sent.message}</p>
-                {sent.dev_token && (
+                {sent.dev_token && import.meta.env.DEV && (
                   <div className="rounded-md border border-border bg-muted/50 p-3 text-xs">
                     <p className="mb-1 font-medium text-foreground">{t("auth.devTokenHint")}</p>
                     <Link

@@ -142,6 +142,13 @@ const resources = {
         delete: "Удалить",
         uploaded: "Файл загружен",
       },
+      verify: {
+        title: "Подтвердите email",
+        subtitle: "Введите 6-значный код, отправленный на",
+        confirm: "Подтвердить",
+        resend: "Отправить код повторно",
+        resendIn: "Отправить повторно через {{seconds}}с",
+      },
     },
   },
   en: {
@@ -282,6 +289,13 @@ const resources = {
         download: "Download",
         delete: "Delete",
         uploaded: "Uploaded",
+      },
+      verify: {
+        title: "Verify your email",
+        subtitle: "Enter the 6-digit code sent to",
+        confirm: "Confirm",
+        resend: "Resend code",
+        resendIn: "Resend in {{seconds}}s",
       },
     },
   },

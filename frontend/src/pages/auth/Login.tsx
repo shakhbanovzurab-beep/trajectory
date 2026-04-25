@@ -101,14 +101,12 @@ export default function Login() {
             false,
           );
       setTokens(tokens);
-      if (state.isRegister) {
-        navigate(state.role === "student" ? "/student/onboarding" : "/employer/onboarding", {
-          replace: true,
-        });
-        return;
-      }
       const user = await api.get<UserPublic>("/api/auth/me");
       setUser(user);
+      if (state.isRegister || !user.is_email_verified) {
+        navigate("/verify-email", { replace: true });
+        return;
+      }
       navigate(destinationFor(user.role), { replace: true });
     } catch (err) {
       set("error", err instanceof ApiError ? err.detail : t("common.error"));

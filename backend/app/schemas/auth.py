@@ -57,6 +57,7 @@ class UserPublic(BaseModel):
     role: UserRole
     university_id: int | None
     onboarding_completed: bool
+    is_email_verified: bool
     avatar_url: str
 
     model_config = {"from_attributes": True}

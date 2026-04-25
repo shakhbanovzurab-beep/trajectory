@@ -37,6 +37,17 @@ class Settings(BaseSettings):
     timeweb_base_url: str = Field(default="https://api.timeweb.cloud", alias="TIMEWEB_BASE_URL")
     timeweb_preset_id: int = Field(default=2669, alias="TIMEWEB_PRESET_ID")
 
+    smtp_host: str = Field(default="", alias="SMTP_HOST")
+    smtp_port: int = Field(default=465, alias="SMTP_PORT")
+    smtp_user: str = Field(default="", alias="SMTP_USER")
+    smtp_password: str = Field(default="", alias="SMTP_PASSWORD")
+    smtp_from: str = Field(default="", alias="SMTP_FROM")
+
+    mailgun_api_key: str = Field(default="", alias="MAILGUN_API_KEY")
+    mailgun_domain: str = Field(default="", alias="MAILGUN_DOMAIN")
+    mailgun_region: str = Field(default="eu", alias="MAILGUN_REGION")
+    mailgun_from: str = Field(default="", alias="MAILGUN_FROM")
+
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
     sentry_dsn: str = Field(default="", alias="SENTRY_DSN")
     prometheus_enabled: bool = Field(default=True, alias="PROMETHEUS_ENABLED")
