@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 
+import { BrandHeader } from "@/components/auth/BrandHeader";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -77,8 +78,8 @@ export default function StudentOnboarding() {
     await api.put("/api/me/student", {
       faculty: draft.faculty,
       program: draft.program,
-      course: draft.course ? Number(draft.course) : null,
-      gpa: draft.gpa ? Number(draft.gpa) : null,
+      course: parseInRange(draft.course, 1, 6),
+      gpa: parseInRange(draft.gpa.replace(",", "."), 0, 5),
       direction: draft.direction,
       goals: draft.goals,
       skills: draft.skills.split(",").flatMap((s) => {
@@ -90,6 +91,15 @@ export default function StudentOnboarding() {
       portfolio_files: [],
       video_url: "",
     });
+  }
+
+  function parseInRange(raw: string, min: number, max: number): number | null {
+    const trimmed = raw.trim();
+    if (!trimmed) return null;
+    const num = Number(trimmed);
+    if (!Number.isFinite(num)) return null;
+    if (num < min || num > max) return null;
+    return num;
   }
 
   async function submit(event: FormEvent) {
@@ -111,7 +121,8 @@ export default function StudentOnboarding() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-background p-4">
+      <BrandHeader />
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle>{t("onboarding.stepOf", { current: step, total: 3 })}</CardTitle>

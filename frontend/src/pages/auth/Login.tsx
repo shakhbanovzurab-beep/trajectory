@@ -4,12 +4,12 @@ import { useTranslation } from "react-i18next";
 import { Mail, User } from "lucide-react";
 
 import { AuthTopControls } from "@/components/auth/AuthTopControls";
+import { BrandHeader } from "@/components/auth/BrandHeader";
 import { LegalCheckboxes } from "@/components/auth/LegalCheckboxes";
 import { OAuthSocialButtons } from "@/components/auth/OAuthSocialButtons";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { RoleSelector } from "@/components/auth/RoleSelector";
 import { UsernameField } from "@/components/auth/UsernameField";
-import Logo from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -227,10 +227,3 @@ export default function Login() {
   );
 }
 
-function BrandHeader() {
-  return (
-    <div className="flex flex-col items-center gap-2 text-center">
-      <Logo size="xl" className="text-foreground" />
-    </div>
-  );
-}

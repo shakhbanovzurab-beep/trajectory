@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Mail } from "lucide-react";
 
 import { AuthTopControls } from "@/components/auth/AuthTopControls";
+import { BrandHeader } from "@/components/auth/BrandHeader";
 import { CodeInput } from "@/components/auth/CodeInput";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -101,11 +102,11 @@ export default function VerifyEmail() {
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <AuthTopControls />
       <div className="w-full max-w-sm space-y-6">
-        <div className="flex flex-col items-center gap-3 text-center">
+        <BrandHeader subtitle={t("verify.title")} />
+        <div className="flex flex-col items-center gap-2 text-center">
           <div className="grid h-12 w-12 place-items-center rounded-full bg-primary/10">
             <Mail className="h-6 w-6 text-primary" />
           </div>
-          <h1 className="text-xl font-semibold">{t("verify.title")}</h1>
           <p className="text-sm text-muted-foreground">
             {t("verify.subtitle")}{" "}
             <span className="font-medium text-foreground">{user?.email}</span>

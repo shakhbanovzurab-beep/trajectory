@@ -2,6 +2,7 @@ import { useEffect, useReducer } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
+import { BrandHeader } from "@/components/auth/BrandHeader";
 import { Card, CardContent } from "@/components/ui/card";
 import { ApiError, api } from "@/lib/api";
 import { useAppStore } from "@/lib/store";
@@ -48,18 +49,18 @@ export default function OAuthCallback() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-sm">
-        <CardContent className="space-y-3 pt-6 text-center">
-          <h2 className="text-base font-semibold">
-            {t("auth.oauthFinishing", { provider: provider ?? "OAuth" })}
-          </h2>
-          {state.status === "error" ? (
-            <p className="text-sm text-destructive">{state.error}</p>
-          ) : (
-            <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
-          )}
-        </CardContent>
-      </Card>
+      <div className="w-full max-w-sm space-y-6">
+        <BrandHeader subtitle={t("auth.oauthFinishing", { provider: provider ?? "OAuth" })} />
+        <Card>
+          <CardContent className="space-y-3 pt-6 text-center">
+            {state.status === "error" ? (
+              <p className="text-sm text-destructive">{state.error}</p>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t("common.loading")}</p>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

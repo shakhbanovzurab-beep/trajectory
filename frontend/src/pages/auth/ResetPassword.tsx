@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowLeft } from "lucide-react";
 
 import { AuthTopControls } from "@/components/auth/AuthTopControls";
+import { BrandHeader } from "@/components/auth/BrandHeader";
 import { PasswordInput } from "@/components/auth/PasswordInput";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -48,7 +49,7 @@ export default function ResetPassword() {
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
       <AuthTopControls />
       <div className="w-full max-w-sm space-y-6">
-        <h1 className="text-center text-xl font-semibold">{t("auth.resetTitle")}</h1>
+        <BrandHeader subtitle={t("auth.resetTitle")} />
         <Card>
           <CardContent className="space-y-4 pt-6">
             <form onSubmit={submit} className="space-y-4">

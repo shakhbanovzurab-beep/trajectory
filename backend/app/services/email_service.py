@@ -125,6 +125,18 @@ def build_password_reset_email(to_email: str, reset_url: str) -> EmailEnvelope:
     )
 
 
+_BRAND_SVG = (
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 220' "
+    "width='216' height='44' fill='#111827' role='img' aria-label='Траектория'>"
+    "<text x='0' y='190' font-family='Inter, -apple-system, Segoe UI, sans-serif' "
+    "font-size='170' font-weight='900' textLength='1000' lengthAdjust='spacingAndGlyphs'>"
+    "Траектория</text>"
+    "<polyline points='905,66 950,28 995,66' fill='none' stroke='#111827' "
+    "stroke-width='22' stroke-linecap='round' stroke-linejoin='round' />"
+    "</svg>"
+)
+
+
 def _wrap_html(*, title: str, body: str) -> str:
     return (
         "<!doctype html><html><head><meta charset='utf-8'><meta name='viewport' "
@@ -133,6 +145,7 @@ def _wrap_html(*, title: str, body: str) -> str:
         "sans-serif;background:#f9fafb;margin:0;padding:24px;'>"
         "<div style='max-width:520px;margin:0 auto;background:#fff;border-radius:12px;"
         "border:1px solid #e5e7eb;padding:32px;'>"
+        f"<div style='margin-bottom:24px;'>{_BRAND_SVG}</div>"
         f"<h1 style='font-size:20px;margin:0 0 16px 0;'>{escape(title)}</h1>"
         f"{body}"
         "<hr style='border:none;border-top:1px solid #e5e7eb;margin:24px 0;'>"
