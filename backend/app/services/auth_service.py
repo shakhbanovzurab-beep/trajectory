@@ -1,5 +1,7 @@
 """Регистрация, логин, ротация refresh-токенов, текущий пользователь."""
 
+import logging
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy import select
@@ -7,10 +9,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
 from app.models.auth_refresh import AuthRefreshToken
+from app.models.tenant_bucket import TenantBucket
 from app.models.university import University
 from app.models.user import User, UserRole
 from app.schemas.auth import RegisterRequest, TokenResponse
-from app.services import username_service
+from app.services import timeweb_service, username_service
 from app.services.jwt_service import (
     create_access_token,
     decode_access_token,
@@ -19,6 +22,8 @@ from app.services.jwt_service import (
     refresh_token_expiry,
 )
 from app.services.password import hash_password, verify_password
+
+logger = logging.getLogger(__name__)
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
 
@@ -34,7 +39,7 @@ async def _find_university(session: AsyncSession, slug: str | None) -> int | Non
 _PUBLIC_REGISTRATION_ROLES = frozenset({UserRole.student, UserRole.employer})
 
 
-async def _resolve_username(session: AsyncSession, raw: str | None, role: UserRole) -> str | None:
+def _normalize_username(raw: str | None, role: UserRole) -> str | None:
     if not raw:
         if role == UserRole.student:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, "Укажите @username")
@@ -42,9 +47,49 @@ async def _resolve_username(session: AsyncSession, raw: str | None, role: UserRo
     normalized = raw.strip().lower()
     if not username_service.is_valid(normalized):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Невалидный @username")
-    if not await username_service.is_available(session, normalized):
-        raise HTTPException(status.HTTP_409_CONFLICT, "@username уже занят")
     return normalized
+
+
+async def _release_unverified_email(session: AsyncSession, email: str) -> None:
+    """Если email занят неподтверждённым юзером — удаляем его (CASCADE).
+
+    Подтверждённый аккаунт реально владеет email. Неподтверждённый ещё нет —
+    «залипшая» регистрация не должна блокировать новую попытку с тем же email.
+    """
+    result = await session.execute(select(User).where(User.email == email))
+    user = result.scalar_one_or_none()
+    if user is None:
+        return
+    if user.is_email_verified:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Email уже зарегистрирован")
+    await _delete_user(session, user)
+
+
+async def _release_unverified_username(session: AsyncSession, username: str | None) -> None:
+    if username is None:
+        return
+    result = await session.execute(select(User).where(User.username == username))
+    user = result.scalar_one_or_none()
+    if user is None:
+        return
+    if user.is_email_verified:
+        raise HTTPException(status.HTTP_409_CONFLICT, "@username уже занят")
+    await _delete_user(session, user)
+
+
+async def _delete_user(session: AsyncSession, user: User) -> None:
+    """Удалить юзера + best-effort снос его TenantBucket на Timeweb."""
+    bucket_result = await session.execute(
+        select(TenantBucket).where(TenantBucket.user_id == user.id)
+    )
+    bucket = bucket_result.scalar_one_or_none()
+    if bucket and bucket.bucket_external_id:
+        try:
+            timeweb_service.deprovision_bucket(bucket.bucket_external_id)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Не удалось удалить Timeweb-бакет %s: %s", bucket.bucket_name, exc)
+    await session.delete(user)
+    await session.commit()
 
 
 async def register_user(session: AsyncSession, data: RegisterRequest) -> User:
@@ -53,10 +98,9 @@ async def register_user(session: AsyncSession, data: RegisterRequest) -> User:
         # Defense-in-depth поверх Pydantic: привилегированные роли выдаются
         # только через admin-эндпоинт под аутентификацией суперадмина.
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Роль недоступна для регистрации")
-    existing = await session.execute(select(User).where(User.email == data.email))
-    if existing.scalar_one_or_none():
-        raise HTTPException(status.HTTP_409_CONFLICT, "Email уже зарегистрирован")
-    username = await _resolve_username(session, data.username, role)
+    username = _normalize_username(data.username, role)
+    await _release_unverified_email(session, data.email)
+    await _release_unverified_username(session, username)
     university_id = await _find_university(session, data.university_slug)
     user = User(
         email=data.email,

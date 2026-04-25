@@ -41,7 +41,14 @@ def is_valid(username: str) -> bool:
 
 
 async def is_available(session: AsyncSession, username: str) -> bool:
+    """Свободно если ник не занят — или занят неподтверждённым юзером
+    (его регистрация будет вытеснена при следующем register_user)."""
     if not is_valid(username):
         return False
-    result = await session.execute(select(User.id).where(User.username == username))
-    return result.scalar_one_or_none() is None
+    result = await session.execute(
+        select(User.is_email_verified).where(User.username == username)
+    )
+    row = result.scalar_one_or_none()
+    if row is None:
+        return True
+    return not row
