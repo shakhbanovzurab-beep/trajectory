@@ -65,3 +65,60 @@ export interface EmployerProfile {
   contact_phone: string;
   verified: boolean;
 }
+
+export type VacancyFormat = "online" | "office" | "hybrid";
+export type VacancyStatus = "draft" | "published" | "closed";
+export type VacancyVisibility = "own_university" | "cross_university" | "public";
+
+export interface Vacancy {
+  id: number;
+  employer_id: number;
+  university_id: number | null;
+  title: string;
+  description: string;
+  tasks: string;
+  requirements: string;
+  required_skills: string[];
+  paid: boolean;
+  payment_terms: string;
+  places: number;
+  format: VacancyFormat;
+  period_label: string;
+  start_date: string | null;
+  end_date: string | null;
+  course_filter: number[];
+  visibility: VacancyVisibility;
+  status: VacancyStatus;
+  published_at: string | null;
+  created_at: string;
+  employer_name: string;
+}
+
+export type ApplicationStatus =
+  | "new"
+  | "shortlisted"
+  | "interview"
+  | "offer"
+  | "accepted"
+  | "rejected"
+  | "withdrawn";
+
+export interface ApplicationTimelineEntry {
+  ts: string;
+  status: ApplicationStatus;
+  actor_id: number;
+}
+
+export interface Application {
+  id: number;
+  vacancy_id: number;
+  student_id: number;
+  cover_letter: string;
+  status: ApplicationStatus;
+  timeline: ApplicationTimelineEntry[];
+  created_at: string;
+  updated_at: string;
+  student_full_name: string;
+  student_username: string | null;
+  vacancy_title: string;
+}

@@ -1,4 +1,5 @@
-import { LogOut } from "lucide-react";
+import { LogOut, Settings as SettingsIcon, User as UserIcon } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 
 import {
@@ -9,9 +10,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { LanguageToggle } from "@/components/layout/LanguageToggle";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useAppStore } from "@/lib/store";
 
@@ -27,30 +27,58 @@ function initials(name: string): string {
 export function Navbar() {
   const user = useAppStore((s) => s.user);
   const logout = useAppStore((s) => s.logout);
+  const navigate = useNavigate();
   const { t } = useTranslation();
 
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
+
   return (
-    <header className="flex h-14 items-center justify-end gap-2 border-b border-border bg-background/80 px-4 backdrop-blur md:px-6">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-end gap-2 border-b border-border bg-background/80 px-4 backdrop-blur md:px-6">
       <ThemeToggle />
-      <LanguageToggle />
       {user && (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="gap-2 px-2">
-              <Avatar className="h-7 w-7">
+            <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0">
+              <Avatar className="h-9 w-9">
+                {user.avatar_url && <AvatarImage src={user.avatar_url} />}
                 <AvatarFallback className="bg-secondary text-xs">
                   {initials(user.full_name || user.email)}
                 </AvatarFallback>
               </Avatar>
-              <span className="hidden text-sm md:inline">{user.full_name || user.email}</span>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-52">
-            <DropdownMenuLabel className="truncate text-xs font-normal text-muted-foreground">
-              {user.email}
+          <DropdownMenuContent align="end" className="w-60" forceMount>
+            <DropdownMenuLabel className="font-normal">
+              <div className="flex flex-col space-y-1">
+                <p className="text-sm font-medium leading-none">
+                  {user.full_name || ""}
+                </p>
+                <p className="truncate text-xs leading-none text-muted-foreground">
+                  {user.email}
+                </p>
+              </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onSelect={logout} className="text-destructive">
+            <DropdownMenuItem asChild>
+              <Link to="/profile" className="flex w-full items-center">
+                <UserIcon className="mr-2 h-4 w-4" />
+                <span>{t("nav.profile")}</span>
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild>
+              <Link to="/settings" className="flex w-full items-center">
+                <SettingsIcon className="mr-2 h-4 w-4" />
+                <span>{t("nav.settings")}</span>
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onSelect={handleLogout}
+            >
               <LogOut className="mr-2 h-4 w-4" />
               {t("common.logout")}
             </DropdownMenuItem>

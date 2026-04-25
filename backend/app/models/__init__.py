@@ -1,5 +1,6 @@
 """ORM-модели проекта."""
 
+from app.models.application import Application, ApplicationStatus
 from app.models.auth_refresh import AuthRefreshToken
 from app.models.base import Base, TimestampMixin
 from app.models.email_verification import EmailVerificationCode
@@ -10,8 +11,11 @@ from app.models.student_profile import StudentProfile
 from app.models.tenant_bucket import TenantBucket
 from app.models.university import University
 from app.models.user import User, UserRole
+from app.models.vacancy import Vacancy, VacancyFormat, VacancyStatus, VacancyVisibility
 
 __all__ = [
+    "Application",
+    "ApplicationStatus",
     "AuthRefreshToken",
     "Base",
     "EmailVerificationCode",
@@ -24,4 +28,8 @@ __all__ = [
     "University",
     "User",
     "UserRole",
+    "Vacancy",
+    "VacancyFormat",
+    "VacancyStatus",
+    "VacancyVisibility",
 ]
