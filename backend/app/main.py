@@ -6,8 +6,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import auth as auth_router
+from app.api import files as files_router
 from app.api import oauth as oauth_router
 from app.api import profiles as profiles_router
+from app.api import usernames as usernames_router
 from app.config import get_settings
 
 
@@ -39,6 +41,8 @@ def create_app() -> FastAPI:
     app.include_router(auth_router.router)
     app.include_router(oauth_router.router)
     app.include_router(profiles_router.router)
+    app.include_router(usernames_router.router)
+    app.include_router(files_router.router)
     return app
 
 

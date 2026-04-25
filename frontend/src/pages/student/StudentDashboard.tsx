@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FilesPanel } from "@/components/files/FilesPanel";
 import { useAppStore } from "@/lib/store";
 
 export default function StudentDashboard() {
@@ -12,6 +13,9 @@ export default function StudentDashboard() {
         <h1 className="text-2xl font-semibold">
           {t("dashboard.welcomeStudent", { name: user?.full_name || "" })}
         </h1>
+        {user?.username && (
+          <p className="mt-1 text-sm text-muted-foreground">@{user.username}</p>
+        )}
         <p className="mt-2 text-muted-foreground">{t("dashboard.comingRecommendations")}</p>
       </header>
       <div className="grid gap-4 md:grid-cols-2">
@@ -28,6 +32,7 @@ export default function StudentDashboard() {
           <CardContent className="text-sm text-muted-foreground">—</CardContent>
         </Card>
       </div>
+      <FilesPanel />
     </section>
   );
 }

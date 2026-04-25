@@ -30,6 +30,12 @@ class Settings(BaseSettings):
     s3_bucket: str = Field(default="traektoria", alias="S3_BUCKET")
     s3_region: str = Field(default="ru-1", alias="S3_REGION")
     s3_public_url: str = Field(default="", alias="S3_PUBLIC_URL")
+    s3_isolation: str = Field(default="bucket", alias="S3_ISOLATION")
+    s3_encryption_key: str = Field(default="", alias="S3_ENCRYPTION_KEY")
+
+    timeweb_api_token: str = Field(default="", alias="TIMEWEB_API_TOKEN")
+    timeweb_base_url: str = Field(default="https://api.timeweb.cloud", alias="TIMEWEB_BASE_URL")
+    timeweb_preset_id: int = Field(default=2669, alias="TIMEWEB_PRESET_ID")
 
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
     sentry_dsn: str = Field(default="", alias="SENTRY_DSN")

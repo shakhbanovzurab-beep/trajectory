@@ -16,6 +16,7 @@ class RegisterRequest(BaseModel):
     password: str = Field(min_length=8, max_length=128)
     full_name: str = Field(min_length=1, max_length=255)
     role: PublicRegistrationRole = "student"
+    username: str | None = None
     university_slug: str | None = None
 
 
@@ -37,6 +38,7 @@ class TokenResponse(BaseModel):
 class UserPublic(BaseModel):
     id: int
     email: EmailStr
+    username: str | None
     full_name: str
     role: UserRole
     university_id: int | None

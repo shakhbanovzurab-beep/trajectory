@@ -9,11 +9,24 @@ export interface TokenResponse {
 export interface UserPublic {
   id: number;
   email: string;
+  username: string | null;
   full_name: string;
   role: UserRole;
   university_id: number | null;
   onboarding_completed: boolean;
   avatar_url: string;
+}
+
+export interface UsernameCheck {
+  valid: boolean;
+  available: boolean;
+}
+
+export interface FileItem {
+  key: string;
+  size: number;
+  last_modified: string;
+  url: string;
 }
 
 export interface UniversityPublic {

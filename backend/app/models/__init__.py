@@ -5,6 +5,7 @@ from app.models.base import Base, TimestampMixin
 from app.models.employer_profile import EmployerProfile
 from app.models.oauth_account import OAuthAccount
 from app.models.student_profile import StudentProfile
+from app.models.tenant_bucket import TenantBucket
 from app.models.university import University
 from app.models.user import User, UserRole
 
@@ -14,6 +15,7 @@ __all__ = [
     "EmployerProfile",
     "OAuthAccount",
     "StudentProfile",
+    "TenantBucket",
     "TimestampMixin",
     "University",
     "User",

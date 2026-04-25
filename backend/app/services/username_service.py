@@ -1,0 +1,47 @@
+"""Валидация и проверка занятости @username."""
+
+import re
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.user import User
+
+USERNAME_RE = re.compile(r"^[a-z][a-z0-9_]{2,29}$")
+RESERVED = frozenset(
+    {
+        "admin",
+        "administrator",
+        "moderator",
+        "support",
+        "system",
+        "root",
+        "api",
+        "auth",
+        "login",
+        "register",
+        "logout",
+        "user",
+        "users",
+        "me",
+        "settings",
+        "profile",
+        "student",
+        "employer",
+        "company",
+        "traektoria",
+    }
+)
+
+
+def is_valid(username: str) -> bool:
+    if not username or username in RESERVED:
+        return False
+    return bool(USERNAME_RE.match(username))
+
+
+async def is_available(session: AsyncSession, username: str) -> bool:
+    if not is_valid(username):
+        return False
+    result = await session.execute(select(User.id).where(User.username == username))
+    return result.scalar_one_or_none() is None

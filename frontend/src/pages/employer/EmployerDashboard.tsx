@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FilesPanel } from "@/components/files/FilesPanel";
 
 export default function EmployerDashboard() {
   const { t } = useTranslation();
@@ -24,6 +25,7 @@ export default function EmployerDashboard() {
           <CardContent className="text-sm text-muted-foreground">—</CardContent>
         </Card>
       </div>
+      <FilesPanel />
     </section>
   );
 }

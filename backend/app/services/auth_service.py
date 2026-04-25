@@ -10,6 +10,7 @@ from app.models.auth_refresh import AuthRefreshToken
 from app.models.university import University
 from app.models.user import User, UserRole
 from app.schemas.auth import RegisterRequest, TokenResponse
+from app.services import username_service
 from app.services.jwt_service import (
     create_access_token,
     decode_access_token,
@@ -33,6 +34,19 @@ async def _find_university(session: AsyncSession, slug: str | None) -> int | Non
 _PUBLIC_REGISTRATION_ROLES = frozenset({UserRole.student, UserRole.employer})
 
 
+async def _resolve_username(session: AsyncSession, raw: str | None, role: UserRole) -> str | None:
+    if not raw:
+        if role == UserRole.student:
+            raise HTTPException(status.HTTP_400_BAD_REQUEST, "Укажите @username")
+        return None
+    normalized = raw.strip().lower()
+    if not username_service.is_valid(normalized):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Невалидный @username")
+    if not await username_service.is_available(session, normalized):
+        raise HTTPException(status.HTTP_409_CONFLICT, "@username уже занят")
+    return normalized
+
+
 async def register_user(session: AsyncSession, data: RegisterRequest) -> User:
     role = UserRole(data.role)
     if role not in _PUBLIC_REGISTRATION_ROLES:
@@ -42,9 +56,11 @@ async def register_user(session: AsyncSession, data: RegisterRequest) -> User:
     existing = await session.execute(select(User).where(User.email == data.email))
     if existing.scalar_one_or_none():
         raise HTTPException(status.HTTP_409_CONFLICT, "Email уже зарегистрирован")
+    username = await _resolve_username(session, data.username, role)
     university_id = await _find_university(session, data.university_slug)
     user = User(
         email=data.email,
+        username=username,
         password_hash=hash_password(data.password),
         full_name=data.full_name,
         role=role,
