@@ -5,6 +5,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api import auth as auth_router
+from app.api import oauth as oauth_router
+from app.api import profiles as profiles_router
 from app.config import get_settings
 
 
@@ -33,6 +36,9 @@ def create_app() -> FastAPI:
     async def health() -> dict[str, str]:
         return {"status": "ok", "env": settings.env}
 
+    app.include_router(auth_router.router)
+    app.include_router(oauth_router.router)
+    app.include_router(profiles_router.router)
     return app
 
 

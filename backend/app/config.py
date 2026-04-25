@@ -35,6 +35,14 @@ class Settings(BaseSettings):
     sentry_dsn: str = Field(default="", alias="SENTRY_DSN")
     prometheus_enabled: bool = Field(default=True, alias="PROMETHEUS_ENABLED")
 
+    yandex_client_id: str = Field(default="", alias="YANDEX_CLIENT_ID")
+    yandex_client_secret: str = Field(default="", alias="YANDEX_CLIENT_SECRET")
+    yandex_redirect_uri: str = Field(default="", alias="YANDEX_REDIRECT_URI")
+
+    github_client_id: str = Field(default="", alias="GITHUB_CLIENT_ID")
+    github_client_secret: str = Field(default="", alias="GITHUB_CLIENT_SECRET")
+    github_redirect_uri: str = Field(default="", alias="GITHUB_REDIRECT_URI")
+
 
 @lru_cache
 def get_settings() -> Settings:
