@@ -1,13 +1,15 @@
 import { FormEvent, useCallback, useReducer, useState } from "react";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Lock, Mail, User } from "lucide-react";
+import { Mail, User } from "lucide-react";
 
 import { AuthTopControls } from "@/components/auth/AuthTopControls";
 import { LegalCheckboxes } from "@/components/auth/LegalCheckboxes";
 import { OAuthSocialButtons } from "@/components/auth/OAuthSocialButtons";
+import { PasswordInput } from "@/components/auth/PasswordInput";
 import { RoleSelector } from "@/components/auth/RoleSelector";
 import { UsernameField } from "@/components/auth/UsernameField";
+import Logo from "@/components/layout/Logo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -165,18 +167,29 @@ export default function Login() {
                   required
                 />
               </div>
-              <div className="relative">
-                <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  type="password"
-                  placeholder={t("common.password")}
-                  value={state.password}
-                  onChange={(e) => set("password", e.target.value)}
-                  className="pl-9"
-                  required
-                  minLength={state.isRegister ? 8 : 6}
-                />
-              </div>
+              <PasswordInput
+                placeholder={t("common.password")}
+                value={state.password}
+                onChange={(e) => set("password", e.target.value)}
+                required
+                minLength={state.isRegister ? 8 : 6}
+                autoComplete={state.isRegister ? "new-password" : "current-password"}
+              />
+              {!state.isRegister && (
+                <div className="relative">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-border" />
+                  </div>
+                  <div className="relative flex justify-end">
+                    <Link
+                      to="/forgot-password"
+                      className="bg-card pl-3 text-xs text-muted-foreground transition-colors hover:text-primary"
+                    >
+                      {t("auth.forgotPassword")}
+                    </Link>
+                  </div>
+                </div>
+              )}
               {state.isRegister && (
                 <LegalCheckboxes
                   acceptLegal={state.acceptLegal}
@@ -217,16 +230,9 @@ export default function Login() {
 }
 
 function BrandHeader() {
-  const { t } = useTranslation();
   return (
     <div className="flex flex-col items-center gap-2 text-center">
-      <div className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-primary-foreground">
-        <svg viewBox="0 0 16 16" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2">
-          <path d="M2 13 L8 3 L14 13" strokeLinejoin="round" strokeLinecap="round" />
-          <circle cx="8" cy="3" r="1.5" fill="currentColor" />
-        </svg>
-      </div>
-      <h1 className="text-xl font-semibold">{t("brand.name")}</h1>
+      <Logo size="xl" className="text-foreground" />
     </div>
   );
 }

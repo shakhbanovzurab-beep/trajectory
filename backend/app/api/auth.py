@@ -6,13 +6,16 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.db import get_session
 from app.models.user import User
 from app.schemas.auth import (
+    ForgotPasswordRequest,
+    ForgotPasswordResponse,
     LoginRequest,
     RefreshRequest,
     RegisterRequest,
+    ResetPasswordRequest,
     TokenResponse,
     UserPublic,
 )
-from app.services import auth_service
+from app.services import auth_service, password_reset_service
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -51,3 +54,22 @@ async def logout(
 @router.get("/me", response_model=UserPublic)
 async def me(current: User = Depends(auth_service.get_current_user)) -> User:
     return current
+
+
+@router.post("/forgot-password", response_model=ForgotPasswordResponse)
+async def forgot_password(
+    data: ForgotPasswordRequest, session: AsyncSession = Depends(get_session)
+) -> ForgotPasswordResponse:
+    dev_token = await password_reset_service.request_reset(session, data.email)
+    return ForgotPasswordResponse(
+        message="Если такой email зарегистрирован — мы отправили ссылку для сброса.",
+        dev_token=dev_token,
+    )
+
+
+@router.post("/reset-password", response_model=TokenResponse)
+async def reset_password(
+    data: ResetPasswordRequest, session: AsyncSession = Depends(get_session)
+) -> TokenResponse:
+    user = await password_reset_service.consume_reset(session, data.token, data.new_password)
+    return await auth_service.issue_tokens(session, user)

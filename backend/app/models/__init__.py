@@ -4,6 +4,7 @@ from app.models.auth_refresh import AuthRefreshToken
 from app.models.base import Base, TimestampMixin
 from app.models.employer_profile import EmployerProfile
 from app.models.oauth_account import OAuthAccount
+from app.models.password_reset import PasswordResetToken
 from app.models.student_profile import StudentProfile
 from app.models.tenant_bucket import TenantBucket
 from app.models.university import University
@@ -14,6 +15,7 @@ __all__ = [
     "Base",
     "EmployerProfile",
     "OAuthAccount",
+    "PasswordResetToken",
     "StudentProfile",
     "TenantBucket",
     "TimestampMixin",

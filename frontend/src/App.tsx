@@ -3,8 +3,10 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import RequireAuth from "@/components/auth/RequireAuth";
 import { Layout } from "@/components/layout/Layout";
+import ForgotPassword from "@/pages/auth/ForgotPassword";
 import Login from "@/pages/auth/Login";
 import OAuthCallback from "@/pages/auth/OAuthCallback";
+import ResetPassword from "@/pages/auth/ResetPassword";
 import LegalPage from "@/pages/public/LegalPage";
 import AdminDashboard from "@/pages/admin/AdminDashboard";
 import EmployerDashboard from "@/pages/employer/EmployerDashboard";
@@ -31,6 +33,8 @@ export default function App() {
       <Route path="/" element={<PublicLanding />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password/:token" element={<ResetPassword />} />
       <Route path="/oauth/callback/:provider" element={<OAuthCallback />} />
       <Route path="/legal/:slug" element={<LegalPage />} />
 
