@@ -122,3 +122,15 @@ export interface Application {
   student_username: string | null;
   vacancy_title: string;
 }
+
+export interface ScoreComponents {
+  skills: number;
+  course: number;
+  direction: number;
+}
+
+export interface VacancyRecommendation {
+  vacancy: Vacancy;
+  score: number;
+  components: ScoreComponents;
+}

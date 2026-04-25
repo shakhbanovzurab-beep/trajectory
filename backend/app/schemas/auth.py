@@ -21,7 +21,8 @@ class RegisterRequest(BaseModel):
 
 
 class LoginRequest(BaseModel):
-    email: EmailStr
+    # Принимаем email или @username — единое текстовое поле, разруливаем на сервисе.
+    login: str = Field(min_length=1, max_length=255)
     password: str
 
 

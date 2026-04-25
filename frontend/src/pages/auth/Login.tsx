@@ -1,7 +1,7 @@
 import { FormEvent, useCallback, useReducer, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { Mail, User } from "lucide-react";
+import { AtSign, Mail, User } from "lucide-react";
 
 import { AuthTopControls } from "@/components/auth/AuthTopControls";
 import { BrandHeader } from "@/components/auth/BrandHeader";
@@ -24,6 +24,7 @@ interface State {
   isRegister: boolean;
   loading: boolean;
   email: string;
+  loginIdentifier: string;
   password: string;
   name: string;
   username: string;
@@ -37,6 +38,7 @@ const INITIAL: State = {
   isRegister: false,
   loading: false,
   email: "",
+  loginIdentifier: "",
   password: "",
   name: "",
   username: "",
@@ -97,7 +99,7 @@ export default function Login() {
           )
         : await api.post<TokenResponse>(
             "/api/auth/login",
-            { email: state.email, password: state.password },
+            { login: state.loginIdentifier.trim(), password: state.password },
             false,
           );
       setTokens(tokens);
@@ -154,17 +156,32 @@ export default function Login() {
                   onStatus={handleUsernameStatus}
                 />
               )}
-              <div className="relative">
-                <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  type="email"
-                  placeholder={t("common.email")}
-                  value={state.email}
-                  onChange={(e) => set("email", e.target.value)}
-                  className="pl-9"
-                  required
-                />
-              </div>
+              {state.isRegister ? (
+                <div className="relative">
+                  <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="email"
+                    placeholder={t("common.email")}
+                    value={state.email}
+                    onChange={(e) => set("email", e.target.value)}
+                    className="pl-9"
+                    required
+                  />
+                </div>
+              ) : (
+                <div className="relative">
+                  <AtSign className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    type="text"
+                    placeholder={t("auth.loginIdentifier")}
+                    value={state.loginIdentifier}
+                    onChange={(e) => set("loginIdentifier", e.target.value)}
+                    className="pl-9"
+                    autoComplete="username"
+                    required
+                  />
+                </div>
+              )}
               <PasswordInput
                 placeholder={t("common.password")}
                 value={state.password}

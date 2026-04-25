@@ -1,14 +1,14 @@
 import { useTranslation } from "react-i18next";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FilesPanel } from "@/components/files/FilesPanel";
+import { RecommendationsPanel } from "@/components/student/RecommendationsPanel";
 import { useAppStore } from "@/lib/store";
 
 export default function StudentDashboard() {
   const user = useAppStore((s) => s.user);
   const { t } = useTranslation();
   return (
-    <section className="mx-auto max-w-5xl space-y-6 px-6 py-10">
+    <section className="mx-auto max-w-6xl space-y-6 px-6 py-10">
       <header>
         <h1 className="text-2xl font-semibold">
           {t("dashboard.welcomeStudent", { name: user?.full_name || "" })}
@@ -16,23 +16,15 @@ export default function StudentDashboard() {
         {user?.username && (
           <p className="mt-1 text-sm text-muted-foreground">@{user.username}</p>
         )}
-        <p className="mt-2 text-muted-foreground">{t("dashboard.comingRecommendations")}</p>
       </header>
-      <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("nav.vacancies")}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">—</CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("nav.applications")}</CardTitle>
-          </CardHeader>
-          <CardContent className="text-sm text-muted-foreground">—</CardContent>
-        </Card>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <RecommendationsPanel />
+        </div>
+        <div className="space-y-6">
+          <FilesPanel />
+        </div>
       </div>
-      <FilesPanel />
     </section>
   );
 }

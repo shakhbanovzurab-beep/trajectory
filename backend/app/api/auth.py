@@ -37,7 +37,7 @@ async def register(
 async def login(
     data: LoginRequest, session: AsyncSession = Depends(get_session)
 ) -> TokenResponse:
-    user = await auth_service.authenticate(session, data.email, data.password)
+    user = await auth_service.authenticate(session, data.login, data.password)
     return await auth_service.issue_tokens(session, user)
 
 

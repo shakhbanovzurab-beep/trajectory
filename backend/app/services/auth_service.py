@@ -4,7 +4,7 @@ import logging
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
@@ -116,8 +116,15 @@ async def register_user(session: AsyncSession, data: RegisterRequest) -> User:
     return user
 
 
-async def authenticate(session: AsyncSession, email: str, password: str) -> User:
-    result = await session.execute(select(User).where(User.email == email))
+async def authenticate(session: AsyncSession, login: str, password: str) -> User:
+    # Логин может быть email-ом или @username (с/без префикса @).
+    identifier = login.strip()
+    username_candidate = identifier.lstrip("@").lower()
+    result = await session.execute(
+        select(User).where(
+            or_(User.email == identifier, User.username == username_candidate)
+        )
+    )
     user = result.scalar_one_or_none()
     if user is None or not verify_password(password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Неверный логин или пароль")
