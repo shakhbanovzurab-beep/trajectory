@@ -1,6 +1,6 @@
 """Эндпоинты email/password-аутентификации."""
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, BackgroundTasks, Depends, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
@@ -22,15 +22,17 @@ router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 async def register(
-    data: RegisterRequest, session: AsyncSession = Depends(get_session)
+    data: RegisterRequest,
+    background: BackgroundTasks,
+    session: AsyncSession = Depends(get_session),
 ) -> TokenResponse:
     user = await auth_service.register_user(session, data)
-    # Сразу шлём 6-значный код подтверждения на указанный email.
-    # Email-перечисление через timing невозможно: register уже сам по
-    # себе раскрывает «email занят» 409-кодом, так что отдельной защиты
-    # не нужно.
-    await email_verification_service.request_code(session, user)
-    return await auth_service.issue_tokens(session, user)
+    tokens = await auth_service.issue_tokens(session, user)
+    # Email-код шлём фоном — не задерживаем response-цикл регистрации.
+    # Email-перечисление через timing невозможно: register раскрывает
+    # «email занят» 409-кодом, отдельной защиты не нужно.
+    background.add_task(email_verification_service.request_code_detached, user.id, user.email)
+    return tokens
 
 
 @router.post("/login", response_model=TokenResponse)

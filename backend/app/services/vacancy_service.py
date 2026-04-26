@@ -36,16 +36,34 @@ async def _own_vacancy(session: AsyncSession, vacancy_id: int, user: User) -> Va
     return vacancy
 
 
-async def list_for_employer(session: AsyncSession, user: User) -> list[Vacancy]:
+_DEFAULT_FEED_LIMIT = 50
+_MAX_FEED_LIMIT = 200
+
+
+def _clamp_limit(limit: int | None) -> int:
+    if limit is None:
+        return _DEFAULT_FEED_LIMIT
+    return max(1, min(limit, _MAX_FEED_LIMIT))
+
+
+async def list_for_employer(
+    session: AsyncSession, user: User, limit: int | None = None
+) -> list[Vacancy]:
     _ensure_employer(user)
     result = await session.execute(
-        select(Vacancy).where(Vacancy.employer_id == user.id).order_by(Vacancy.id.desc())
+        select(Vacancy)
+        .where(Vacancy.employer_id == user.id)
+        .order_by(Vacancy.id.desc())
+        .limit(_clamp_limit(limit))
     )
     return list(result.scalars())
 
 
 async def list_for_student(
-    session: AsyncSession, user: User, search: str | None = None
+    session: AsyncSession,
+    user: User,
+    search: str | None = None,
+    limit: int | None = None,
 ) -> list[Vacancy]:
     if user.role != UserRole.student:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Только для студентов")
@@ -64,7 +82,9 @@ async def list_for_student(
     if search:
         like = f"%{search.lower()}%"
         query = query.where(Vacancy.title.ilike(like))
-    query = query.order_by(Vacancy.published_at.desc().nullslast(), Vacancy.id.desc())
+    query = query.order_by(
+        Vacancy.published_at.desc().nullslast(), Vacancy.id.desc()
+    ).limit(_clamp_limit(limit))
     result = await session.execute(query)
     return list(result.scalars())
 

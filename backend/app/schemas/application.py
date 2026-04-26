@@ -34,5 +34,6 @@ class ApplicationPublic(BaseModel):
     student_full_name: str = ""
     student_username: str | None = None
     vacancy_title: str = ""
+    vacancy_employer_id: int = 0
 
     model_config = {"from_attributes": True}

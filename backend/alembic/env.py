@@ -15,33 +15,44 @@ config = context.config
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+_settings = get_settings()
+# NB: не используем config.set_main_option, т.к. configparser трактует % как
+# интерполяцию (URL Timeweb содержит %25 в пароле).
 
 target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=config.get_main_option("sqlalchemy.url"),
+        url=_settings.database_url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        version_table_schema=_settings.db_schema,
+        include_schemas=True,
     )
     with context.begin_transaction():
         context.run_migrations()
 
 
 def do_run_migrations(connection: Connection) -> None:
-    context.configure(connection=connection, target_metadata=target_metadata)
+    context.configure(
+        connection=connection,
+        target_metadata=target_metadata,
+        version_table_schema=_settings.db_schema,
+        include_schemas=True,
+    )
     with context.begin_transaction():
         context.run_migrations()
 
 
 async def run_migrations_online() -> None:
-    connectable = async_engine_from_config(
-        config.get_section(config.config_ini_section, {}),
-        prefix="sqlalchemy.",
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    connectable = create_async_engine(
+        _settings.database_url,
         poolclass=pool.NullPool,
+        connect_args={"server_settings": {"search_path": f"{_settings.db_schema},public"}},
     )
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)

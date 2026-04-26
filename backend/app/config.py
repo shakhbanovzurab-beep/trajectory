@@ -16,6 +16,11 @@ class Settings(BaseSettings):
 
     database_url: str = Field(alias="DATABASE_URL")
     database_ssl: str = Field(default="off", alias="DATABASE_SSL")
+    db_schema: str = Field(default="public", alias="DB_SCHEMA")
+    db_pool_size: int = Field(default=20, alias="DB_POOL_SIZE")
+    db_max_overflow: int = Field(default=20, alias="DB_MAX_OVERFLOW")
+    db_pool_recycle: int = Field(default=1800, alias="DB_POOL_RECYCLE")
+    db_pool_timeout: int = Field(default=10, alias="DB_POOL_TIMEOUT")
 
     redis_url: str = Field(default="redis://redis:6379/0", alias="REDIS_URL")
 

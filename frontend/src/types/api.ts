@@ -121,6 +121,7 @@ export interface Application {
   student_full_name: string;
   student_username: string | null;
   vacancy_title: string;
+  vacancy_employer_id: number;
 }
 
 export interface ScoreComponents {
@@ -133,4 +134,148 @@ export interface VacancyRecommendation {
   vacancy: Vacancy;
   score: number;
   components: ScoreComponents;
+}
+
+export interface DirectThread {
+  id: number;
+  peer_id: number;
+  peer_name: string;
+  peer_username: string | null;
+  application_id: number | null;
+  last_message_at: string | null;
+  unread_count: number;
+  created_at: string;
+}
+
+export interface ReactionSummary {
+  emoji: string;
+  count: number;
+  by_me: boolean;
+}
+
+export interface DirectMessage {
+  id: number;
+  thread_id: number;
+  sender_id: number;
+  body: string;
+  is_read: boolean;
+  read_at: string | null;
+  reply_to_id: number | null;
+  deleted_at: string | null;
+  created_at: string;
+  mentions: number[];
+  reactions: ReactionSummary[];
+}
+
+export interface Channel {
+  id: number;
+  slug: string;
+  name: string;
+  description: string;
+  admin_only: boolean;
+  sort_order: number;
+  icon: string;
+  unread_count: number;
+  muted: boolean;
+  members_count: number;
+  last_message_preview: string;
+  last_message_at: string | null;
+}
+
+export interface ChannelMessage {
+  id: number;
+  channel_id: number;
+  sender_id: number;
+  sender_name: string;
+  sender_username: string | null;
+  sender_role: UserRole;
+  body: string;
+  message_type: string;
+  reply_to_id: number | null;
+  deleted_at: string | null;
+  mentions: number[];
+  reactions: ReactionSummary[];
+  created_at: string;
+}
+
+export interface ChannelMember {
+  id: number;
+  full_name: string;
+  username: string | null;
+  role: UserRole;
+  is_online: boolean;
+}
+
+export interface ChannelBan {
+  id: number;
+  channel_id: number;
+  user_id: number;
+  banned_by: number | null;
+  reason: string;
+  created_at: string;
+}
+
+export interface UserSearchResult {
+  id: number;
+  username: string | null;
+  full_name: string;
+  avatar_url: string | null;
+}
+
+export interface SearchVacancy {
+  id: number;
+  title: string;
+  company: string;
+  format: VacancyFormat | null;
+  paid: boolean;
+  payment_terms: string;
+}
+
+export interface SearchSkill {
+  name: string;
+  count: number;
+}
+
+export interface SearchPerson {
+  id: number;
+  name: string;
+  username: string | null;
+  avatar_url: string;
+  role: UserRole | null;
+}
+
+export interface SearchChannel {
+  slug: string;
+  name: string;
+  description: string;
+}
+
+export interface SearchChannelMessage {
+  type: "channel";
+  message_id: number;
+  channel_slug: string;
+  channel_name: string;
+  sender_name: string;
+  text: string;
+  created_at: string | null;
+}
+
+export interface SearchDmMessage {
+  type: "dm";
+  message_id: number;
+  thread_id: number;
+  peer_id: number;
+  sender_name: string;
+  text: string;
+  created_at: string | null;
+}
+
+export type SearchMessage = SearchChannelMessage | SearchDmMessage;
+
+export interface GlobalSearchResults {
+  vacancies: SearchVacancy[];
+  skills: SearchSkill[];
+  people: SearchPerson[];
+  channels: SearchChannel[];
+  messages: SearchMessage[];
 }

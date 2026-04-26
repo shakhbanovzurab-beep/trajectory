@@ -1,29 +1,33 @@
-import { useEffect } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import RequireAuth from "@/components/auth/RequireAuth";
 import { Layout } from "@/components/layout/Layout";
-import ForgotPassword from "@/pages/auth/ForgotPassword";
+import { RouteFallback } from "@/components/layout/RouteFallback";
 import Login from "@/pages/auth/Login";
-import OAuthCallback from "@/pages/auth/OAuthCallback";
-import ResetPassword from "@/pages/auth/ResetPassword";
-import VerifyEmail from "@/pages/auth/VerifyEmail";
-import LegalPage from "@/pages/public/LegalPage";
-import AdminDashboard from "@/pages/admin/AdminDashboard";
-import EmployerCandidates from "@/pages/employer/EmployerCandidates";
-import EmployerDashboard from "@/pages/employer/EmployerDashboard";
-import EmployerOnboarding from "@/pages/employer/EmployerOnboarding";
-import EmployerVacancies from "@/pages/employer/EmployerVacancies";
-import EmployerVacancyEditor from "@/pages/employer/EmployerVacancyEditor";
-import Profile from "@/pages/Profile";
 import PublicLanding from "@/pages/public/PublicLanding";
-import Settings from "@/pages/Settings";
-import StudentApplications from "@/pages/student/StudentApplications";
-import StudentDashboard from "@/pages/student/StudentDashboard";
-import StudentOnboarding from "@/pages/student/StudentOnboarding";
-import StudentVacancies from "@/pages/student/StudentVacancies";
-import StudentVacancyDetail from "@/pages/student/StudentVacancyDetail";
 import { useAppStore } from "@/lib/store";
+
+const ForgotPassword = lazy(() => import("@/pages/auth/ForgotPassword"));
+const OAuthCallback = lazy(() => import("@/pages/auth/OAuthCallback"));
+const ResetPassword = lazy(() => import("@/pages/auth/ResetPassword"));
+const VerifyEmail = lazy(() => import("@/pages/auth/VerifyEmail"));
+const LegalPage = lazy(() => import("@/pages/public/LegalPage"));
+const AdminDashboard = lazy(() => import("@/pages/admin/AdminDashboard"));
+const EmployerCandidates = lazy(() => import("@/pages/employer/EmployerCandidates"));
+const EmployerDashboard = lazy(() => import("@/pages/employer/EmployerDashboard"));
+const EmployerOnboarding = lazy(() => import("@/pages/employer/EmployerOnboarding"));
+const EmployerVacancies = lazy(() => import("@/pages/employer/EmployerVacancies"));
+const EmployerVacancyEditor = lazy(() => import("@/pages/employer/EmployerVacancyEditor"));
+const Community = lazy(() => import("@/pages/Community"));
+const Messages = lazy(() => import("@/pages/Messages"));
+const Profile = lazy(() => import("@/pages/Profile"));
+const Settings = lazy(() => import("@/pages/Settings"));
+const StudentApplications = lazy(() => import("@/pages/student/StudentApplications"));
+const StudentDashboard = lazy(() => import("@/pages/student/StudentDashboard"));
+const StudentOnboarding = lazy(() => import("@/pages/student/StudentOnboarding"));
+const StudentVacancies = lazy(() => import("@/pages/student/StudentVacancies"));
+const StudentVacancyDetail = lazy(() => import("@/pages/student/StudentVacancyDetail"));
 
 function useThemeClass() {
   const theme = useAppStore((s) => s.theme);
@@ -38,92 +42,98 @@ function useThemeClass() {
 export default function App() {
   useThemeClass();
   return (
-    <Routes>
-      <Route path="/" element={<PublicLanding />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Login />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password/:token" element={<ResetPassword />} />
-      <Route
-        path="/verify-email"
-        element={
-          <RequireAuth>
-            <VerifyEmail />
-          </RequireAuth>
-        }
-      />
-      <Route path="/oauth/callback/:provider" element={<OAuthCallback />} />
-      <Route path="/legal/:slug" element={<LegalPage />} />
+    <Suspense fallback={<RouteFallback />}>
+      <Routes>
+        <Route path="/" element={<PublicLanding />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Login />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password/:token" element={<ResetPassword />} />
+        <Route
+          path="/verify-email"
+          element={
+            <RequireAuth>
+              <VerifyEmail />
+            </RequireAuth>
+          }
+        />
+        <Route path="/oauth/callback/:provider" element={<OAuthCallback />} />
+        <Route path="/legal/:slug" element={<LegalPage />} />
 
-      <Route
-        path="/student/onboarding"
-        element={
-          <RequireAuth allow={["student"]}>
-            <StudentOnboarding />
-          </RequireAuth>
-        }
-      />
-      <Route
-        path="/employer/onboarding"
-        element={
-          <RequireAuth allow={["employer"]}>
-            <EmployerOnboarding />
-          </RequireAuth>
-        }
-      />
+        <Route
+          path="/student/onboarding"
+          element={
+            <RequireAuth allow={["student"]}>
+              <StudentOnboarding />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/employer/onboarding"
+          element={
+            <RequireAuth allow={["employer"]}>
+              <EmployerOnboarding />
+            </RequireAuth>
+          }
+        />
 
-      <Route
-        element={
-          <RequireAuth>
-            <Layout />
-          </RequireAuth>
-        }
-      >
-        <Route path="/profile" element={<Profile />} />
-        <Route path="/settings" element={<Settings />} />
-      </Route>
+        <Route
+          element={
+            <RequireAuth>
+              <Layout />
+            </RequireAuth>
+          }
+        >
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/settings" element={<Settings />} />
+        </Route>
 
-      <Route
-        element={
-          <RequireAuth allow={["student"]}>
-            <Layout />
-          </RequireAuth>
-        }
-      >
-        <Route path="/student" element={<StudentDashboard />} />
-        <Route path="/student/vacancies" element={<StudentVacancies />} />
-        <Route path="/student/vacancies/:id" element={<StudentVacancyDetail />} />
-        <Route path="/student/applications" element={<StudentApplications />} />
-        <Route path="/student/*" element={<StudentDashboard />} />
-      </Route>
+        <Route
+          element={
+            <RequireAuth allow={["student"]}>
+              <Layout />
+            </RequireAuth>
+          }
+        >
+          <Route path="/student" element={<StudentDashboard />} />
+          <Route path="/student/vacancies" element={<StudentVacancies />} />
+          <Route path="/student/vacancies/:id" element={<StudentVacancyDetail />} />
+          <Route path="/student/applications" element={<StudentApplications />} />
+          <Route path="/student/messages" element={<Messages />} />
+          <Route path="/student/community" element={<Community />} />
+          <Route path="/student/*" element={<StudentDashboard />} />
+        </Route>
 
-      <Route
-        element={
-          <RequireAuth allow={["employer"]}>
-            <Layout />
-          </RequireAuth>
-        }
-      >
-        <Route path="/employer" element={<EmployerDashboard />} />
-        <Route path="/employer/vacancies" element={<EmployerVacancies />} />
-        <Route path="/employer/vacancies/new" element={<EmployerVacancyEditor />} />
-        <Route path="/employer/vacancies/:id/edit" element={<EmployerVacancyEditor />} />
-        <Route path="/employer/candidates" element={<EmployerCandidates />} />
-        <Route path="/employer/*" element={<EmployerDashboard />} />
-      </Route>
+        <Route
+          element={
+            <RequireAuth allow={["employer"]}>
+              <Layout />
+            </RequireAuth>
+          }
+        >
+          <Route path="/employer" element={<EmployerDashboard />} />
+          <Route path="/employer/vacancies" element={<EmployerVacancies />} />
+          <Route path="/employer/vacancies/new" element={<EmployerVacancyEditor />} />
+          <Route path="/employer/vacancies/:id/edit" element={<EmployerVacancyEditor />} />
+          <Route path="/employer/candidates" element={<EmployerCandidates />} />
+          <Route path="/employer/messages" element={<Messages />} />
+          <Route path="/employer/community" element={<Community />} />
+          <Route path="/employer/*" element={<EmployerDashboard />} />
+        </Route>
 
-      <Route
-        element={
-          <RequireAuth allow={["admin", "moderator", "superadmin"]}>
-            <Layout />
-          </RequireAuth>
-        }
-      >
-        <Route path="/admin" element={<AdminDashboard />} />
-        <Route path="/admin/*" element={<AdminDashboard />} />
-      </Route>
+        <Route
+          element={
+            <RequireAuth allow={["admin", "moderator", "superadmin"]}>
+              <Layout />
+            </RequireAuth>
+          }
+        >
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/admin/*" element={<AdminDashboard />} />
+        </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   );
 }

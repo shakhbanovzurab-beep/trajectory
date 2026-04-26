@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Newspaper } from "lucide-react";
 import { toast } from "sonner";
@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { api } from "@/lib/api";
-import type { Application, ApplicationStatus } from "@/types/api";
+import type { Application, ApplicationStatus, DirectThread } from "@/types/api";
 
 const QUERY_KEY = ["me", "applications"];
 
@@ -25,6 +25,17 @@ const STATUS_VARIANT: Record<ApplicationStatus, "default" | "secondary" | "destr
 export default function StudentApplications() {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const navigate = useNavigate();
+
+  const openThread = useMutation({
+    mutationFn: (vars: { peer_id: number; application_id: number }) =>
+      api.post<DirectThread>("/api/threads", vars),
+    onSuccess: (thread) => {
+      void qc.invalidateQueries({ queryKey: ["me", "threads"] });
+      navigate(`/student/messages?thread=${thread.id}`);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
 
   const list = useQuery({
     queryKey: QUERY_KEY,
@@ -76,19 +87,36 @@ export default function StudentApplications() {
                 {t(`applications.status.${a.status}`)}
               </Badge>
             </CardHeader>
-            {a.status !== "accepted" && a.status !== "rejected" && a.status !== "withdrawn" && (
-              <CardContent>
+            <CardContent className="flex items-center gap-2">
+              {a.vacancy_employer_id > 0 && (
                 <Button
                   size="sm"
-                  variant="ghost"
-                  className="text-destructive"
-                  onClick={() => withdraw.mutate(a.id)}
-                  disabled={withdraw.isPending}
+                  variant="outline"
+                  onClick={() =>
+                    openThread.mutate({
+                      peer_id: a.vacancy_employer_id,
+                      application_id: a.id,
+                    })
+                  }
+                  disabled={openThread.isPending}
                 >
-                  {t("applications.withdraw")}
+                  {t("applications.message")}
                 </Button>
-              </CardContent>
-            )}
+              )}
+              {a.status !== "accepted" &&
+                a.status !== "rejected" &&
+                a.status !== "withdrawn" && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="text-destructive"
+                    onClick={() => withdraw.mutate(a.id)}
+                    disabled={withdraw.isPending}
+                  >
+                    {t("applications.withdraw")}
+                  </Button>
+                )}
+            </CardContent>
           </Card>
         ))}
       </div>

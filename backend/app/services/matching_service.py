@@ -97,11 +97,20 @@ def total(components: ScoreComponents) -> float:
     )
 
 
+_RECOMMEND_CANDIDATE_POOL = 100
+
+
 async def recommend_for_student(
     session: AsyncSession, user: User, limit: int = 10
 ) -> list[Recommendation]:
-    """Топ-N вакансий из видимого студенту feed-а, отсортированных по score."""
-    vacancies = await vacancy_service.list_for_student(session, user)
+    """Топ-N вакансий из видимого студенту feed-а, отсортированных по score.
+
+    Чтобы не сортировать всю таблицу в Python, БД даёт пул свежих кандидатов
+    (`_RECOMMEND_CANDIDATE_POOL`), а ранжирование уже идёт по этому пулу.
+    """
+    vacancies = await vacancy_service.list_for_student(
+        session, user, limit=_RECOMMEND_CANDIDATE_POOL
+    )
     profile_result = await session.execute(
         select(StudentProfile).where(StudentProfile.user_id == user.id)
     )

@@ -14,6 +14,7 @@ from app.models.oauth_account import OAuthAccount
 from app.models.user import User, UserRole
 from app.schemas.auth import TokenResponse
 from app.services import auth_service
+from app.services.http_client import shared_async_client
 
 
 @dataclass(frozen=True)
@@ -47,9 +48,9 @@ class BaseProvider:
         return f"{self.authorize_url}?{urlencode(params)}"
 
     async def fetch_profile(self, code: str) -> OAuthProfile:
-        async with httpx.AsyncClient(timeout=15) as client:
-            tokens = await self._exchange_code(client, code)
-            profile_raw = await self._fetch_profile(client, tokens["access_token"])
+        client = shared_async_client()
+        tokens = await self._exchange_code(client, code)
+        profile_raw = await self._fetch_profile(client, tokens["access_token"])
         # Токен провайдера используется только в этом блоке для разовой
         # подгрузки профиля и далее не сохраняется (см. OAuthAccount).
         return self._normalize(profile_raw)

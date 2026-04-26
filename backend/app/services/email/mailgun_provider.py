@@ -11,6 +11,7 @@ from app.services.email.base import (
     EmailProvider,
     EmailReceipt,
 )
+from app.services.http_client import shared_async_client
 
 
 class MailgunEmailProvider(EmailProvider):
@@ -30,8 +31,8 @@ class MailgunEmailProvider(EmailProvider):
             raise EmailPermanentError("Mailgun не настроен")
         url = f"{self._base}/{self._domain}/messages"
         data = _form_fields(envelope)
-        async with httpx.AsyncClient(timeout=30) as http:
-            resp = await http.post(url, data=data, auth=("api", self._api_key))
+        http = shared_async_client()
+        resp = await http.post(url, data=data, auth=("api", self._api_key))
         return _parse_response(resp)
 
 

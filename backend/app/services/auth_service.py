@@ -105,7 +105,7 @@ async def register_user(session: AsyncSession, data: RegisterRequest) -> User:
     user = User(
         email=data.email,
         username=username,
-        password_hash=hash_password(data.password),
+        password_hash=await hash_password(data.password),
         full_name=data.full_name,
         role=role,
         university_id=university_id,
@@ -126,7 +126,7 @@ async def authenticate(session: AsyncSession, login: str, password: str) -> User
         )
     )
     user = result.scalar_one_or_none()
-    if user is None or not verify_password(password, user.password_hash):
+    if user is None or not await verify_password(password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Неверный логин или пароль")
     if not user.is_active:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Аккаунт отключён")

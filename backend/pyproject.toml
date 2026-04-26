@@ -10,6 +10,8 @@ requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115",
   "uvicorn[standard]>=0.30",
+  "gunicorn>=22.0",
+  "orjson>=3.10",
   "sqlalchemy[asyncio]>=2.0.30",
   "alembic>=1.13",
   "asyncpg>=0.29",

@@ -1,12 +1,12 @@
 """Timeweb Cloud — провижининг персонального S3-бакета на пользователя.
 
 В отличие от Datrix не привязываем CNAME/SSL — только bucket. Всё остальное
-(upload/list/delete/presigned URL) идёт через `s3_storage_service.py`,
-который работает с любым S3-совместимым endpoint.
+(upload/list/delete/presigned URL) идёт через `storage_service.py`, который
+работает с любым S3-совместимым endpoint.
 
 Стоимость: preset 2669 — 10 ГБ, 79 ₽/мес. Расширяется до 250 ГБ при росте.
-В dev (без `TIMEWEB_API_TOKEN`) сервис возвращает заглушку, указывающую на
-локальный MinIO с префиксом `tenant-{user_id}`.
+Без `TIMEWEB_API_TOKEN` файловые фичи недоступны (бросается RuntimeError при
+попытке провижининга).
 """
 
 import logging
@@ -65,25 +65,14 @@ def _client() -> httpx.Client:
     )
 
 
-def _local_stub(bucket_name: str) -> ProvisionedBucket:
-    """Dev-режим: указываем на локальный MinIO с общим master-credentials."""
-    settings = get_settings()
-    return ProvisionedBucket(
-        bucket_name=bucket_name,
-        bucket_external_id="",
-        endpoint_url=settings.s3_endpoint_url or "http://minio:9000",
-        access_key=settings.s3_access_key,
-        secret_key=settings.s3_secret_key,
-    )
-
-
 def provision_bucket(user_id: int, slug: str) -> ProvisionedBucket:
     """Создать персональный S3-бакет на Timeweb Cloud (preset 10 ГБ)."""
     settings = get_settings()
     bucket_name = bucket_name_for(user_id, slug)
     if not settings.timeweb_api_token:
-        logger.warning("TIMEWEB_API_TOKEN пуст — fallback на локальный MinIO")
-        return _local_stub(bucket_name)
+        raise RuntimeError(
+            "TIMEWEB_API_TOKEN не задан — провижининг S3-бакета невозможен"
+        )
 
     body = {
         "name": bucket_name,

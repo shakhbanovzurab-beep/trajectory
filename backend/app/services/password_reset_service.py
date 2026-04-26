@@ -99,7 +99,7 @@ async def consume_reset(session: AsyncSession, token: str, new_password: str) ->
     user = await session.get(User, record.user_id)
     if user is None or not user.is_active:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Пользователь недоступен")
-    user.password_hash = hash_password(new_password)
+    user.password_hash = await hash_password(new_password)
     record.used_at = now
     refresh_result = await session.execute(
         select(AuthRefreshToken).where(

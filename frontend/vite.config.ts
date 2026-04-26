@@ -18,4 +18,15 @@ export default defineConfig({
       "/ws": { target: "ws://backend:8000", ws: true },
     },
   },
+  build: {
+    target: "es2022",
+    cssCodeSplit: true,
+    sourcemap: false,
+    minify: "esbuild",
+    chunkSizeWarningLimit: 1200,
+  },
+  esbuild: {
+    drop: ["console", "debugger"],
+    legalComments: "none",
+  },
 });

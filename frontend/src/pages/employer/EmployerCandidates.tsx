@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Users } from "lucide-react";
 import { toast } from "sonner";
@@ -14,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { api } from "@/lib/api";
-import type { Application, ApplicationStatus } from "@/types/api";
+import type { Application, ApplicationStatus, DirectThread } from "@/types/api";
 
 const QUERY_KEY = ["employer", "applications"];
 
@@ -39,6 +40,17 @@ const STATUS_VARIANT: Record<ApplicationStatus, "default" | "secondary" | "destr
 export default function EmployerCandidates() {
   const { t } = useTranslation();
   const qc = useQueryClient();
+  const navigate = useNavigate();
+
+  const openThread = useMutation({
+    mutationFn: (vars: { peer_id: number; application_id: number }) =>
+      api.post<DirectThread>("/api/threads", vars),
+    onSuccess: (thread) => {
+      void qc.invalidateQueries({ queryKey: ["me", "threads"] });
+      navigate(`/employer/messages?thread=${thread.id}`);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
 
   const list = useQuery({
     queryKey: QUERY_KEY,
@@ -119,7 +131,14 @@ export default function EmployerCandidates() {
                       ))}
                     </SelectContent>
                   </Select>
-                  <Button size="sm" variant="ghost" disabled>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() =>
+                      openThread.mutate({ peer_id: a.student_id, application_id: a.id })
+                    }
+                    disabled={openThread.isPending}
+                  >
                     {t("applications.message")}
                   </Button>
                 </div>

@@ -3,6 +3,17 @@
 from app.models.application import Application, ApplicationStatus
 from app.models.auth_refresh import AuthRefreshToken
 from app.models.base import Base, TimestampMixin
+from app.models.channel import Channel
+from app.models.channel_ban import ChannelBan
+from app.models.channel_message import (
+    ChannelMessage,
+    ChannelMessageReaction,
+    ChannelMute,
+    ChannelRead,
+)
+from app.models.direct_message import DirectMessage
+from app.models.direct_message_reaction import DirectMessageReaction
+from app.models.direct_thread import DirectThread
 from app.models.email_verification import EmailVerificationCode
 from app.models.employer_profile import EmployerProfile
 from app.models.oauth_account import OAuthAccount
@@ -18,6 +29,15 @@ __all__ = [
     "ApplicationStatus",
     "AuthRefreshToken",
     "Base",
+    "Channel",
+    "ChannelBan",
+    "ChannelMessage",
+    "ChannelMessageReaction",
+    "ChannelMute",
+    "ChannelRead",
+    "DirectMessage",
+    "DirectMessageReaction",
+    "DirectThread",
     "EmailVerificationCode",
     "EmployerProfile",
     "OAuthAccount",

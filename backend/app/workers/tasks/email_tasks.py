@@ -2,6 +2,10 @@
 
 Endpoints не блокируются на SMTP/Mailgun: они кладут envelope в очередь
 через `enqueue_email`, а воркер фактически отправляет.
+
+Redis-пул — module-level singleton, чтобы не создавать TCP-соединение на
+каждый enqueue (раньше пул создавался и закрывался на каждый вызов, что
+добавляло сотни мс в latency регистрации).
 """
 
 from __future__ import annotations
@@ -16,6 +20,23 @@ from app.services import email_service
 from app.services.email.base import EmailEnvelope
 
 logger = logging.getLogger(__name__)
+
+_pool: ArqRedis | None = None
+
+
+async def _get_pool() -> ArqRedis:
+    global _pool
+    if _pool is None:
+        settings = get_settings()
+        _pool = await create_pool(RedisSettings.from_dsn(settings.redis_url))
+    return _pool
+
+
+async def close_pool() -> None:
+    global _pool
+    if _pool is not None:
+        await _pool.aclose()
+        _pool = None
 
 
 async def send_email(_ctx: dict, envelope_dict: dict) -> str | None:
@@ -47,13 +68,8 @@ def _to_dict(envelope: EmailEnvelope) -> dict:
 
 async def enqueue_email(envelope: EmailEnvelope) -> None:
     """Положить письмо в ARQ-очередь. Если Redis недоступен — логируем."""
-    settings = get_settings()
-    redis: ArqRedis | None = None
     try:
-        redis = await create_pool(RedisSettings.from_dsn(settings.redis_url))
+        redis = await _get_pool()
         await redis.enqueue_job("send_email", _to_dict(envelope))
     except Exception as exc:  # noqa: BLE001
         logger.error("Не удалось положить email в очередь: %s", exc)
-    finally:
-        if redis is not None:
-            await redis.close()

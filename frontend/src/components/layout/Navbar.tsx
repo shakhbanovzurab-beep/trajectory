@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { GlobalSearch } from "@/components/layout/GlobalSearch";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { useAppStore } from "@/lib/store";
 
@@ -35,8 +36,13 @@ export function Navbar() {
     navigate("/login");
   };
 
+  const showSearch = user?.role === "student" || user?.role === "employer";
+
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-end gap-2 border-b border-border bg-background/80 px-4 backdrop-blur md:px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-sidebar-border bg-background px-4 md:px-6">
+      <div className="flex flex-1 items-center">
+        {showSearch && <GlobalSearch />}
+      </div>
       <ThemeToggle />
       {user && (
         <DropdownMenu>

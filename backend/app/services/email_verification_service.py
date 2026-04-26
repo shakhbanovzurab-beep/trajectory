@@ -36,11 +36,17 @@ def _generate_code() -> str:
 async def request_code(session: AsyncSession, user: User) -> None:
     if user.is_email_verified:
         raise HTTPException(status.HTTP_409_CONFLICT, "Email уже подтверждён")
+    code = await _create_code_record(session, user.id)
+    envelope = email_service.build_verification_code_email(user.email, code)
+    await email_tasks.enqueue_email(envelope)
+
+
+async def _create_code_record(session: AsyncSession, user_id: int) -> str:
     now = datetime.now(UTC)
     await session.execute(
         update(EmailVerificationCode)
         .where(
-            EmailVerificationCode.user_id == user.id,
+            EmailVerificationCode.user_id == user_id,
             EmailVerificationCode.used_at.is_(None),
         )
         .values(used_at=now)
@@ -48,13 +54,22 @@ async def request_code(session: AsyncSession, user: User) -> None:
     code = _generate_code()
     session.add(
         EmailVerificationCode(
-            user_id=user.id,
+            user_id=user_id,
             code_hash=_hash(code),
             expires_at=now + _TTL,
         )
     )
     await session.commit()
-    envelope = email_service.build_verification_code_email(user.email, code)
+    return code
+
+
+async def request_code_detached(user_id: int, email: str) -> None:
+    """Background-вариант: открывает свою сессию, не держит response."""
+    from app.db import SessionLocal  # локальный импорт — избегаем цикла
+
+    async with SessionLocal() as session:
+        code = await _create_code_record(session, user_id)
+    envelope = email_service.build_verification_code_email(email, code)
     await email_tasks.enqueue_email(envelope)
 
 

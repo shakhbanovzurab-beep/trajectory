@@ -37,6 +37,7 @@ const EMPLOYER_NAV: NavItem[] = [
   { to: "/employer/vacancies", icon: Briefcase, labelKey: "nav.vacancies" },
   { to: "/employer/candidates", icon: Users, labelKey: "nav.candidates" },
   { to: "/employer/messages", icon: MessagesSquare, labelKey: "nav.messages" },
+  { to: "/employer/community", icon: Users, labelKey: "nav.community" },
 ];
 
 const ADMIN_NAV: NavItem[] = [

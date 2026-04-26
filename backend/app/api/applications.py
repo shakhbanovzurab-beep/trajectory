@@ -28,23 +28,27 @@ async def _student_summary(session: AsyncSession, student_ids: set[int]) -> dict
     return {row[0]: {"full_name": row[1] or "", "username": row[2]} for row in result}
 
 
-async def _vacancy_titles(session: AsyncSession, vacancy_ids: set[int]) -> dict[int, str]:
+async def _vacancy_titles(session: AsyncSession, vacancy_ids: set[int]) -> dict[int, dict]:
     if not vacancy_ids:
         return {}
     result = await session.execute(
-        select(Vacancy.id, Vacancy.title).where(Vacancy.id.in_(vacancy_ids))
+        select(Vacancy.id, Vacancy.title, Vacancy.employer_id).where(
+            Vacancy.id.in_(vacancy_ids)
+        )
     )
-    return {row[0]: row[1] for row in result}
+    return {row[0]: {"title": row[1], "employer_id": row[2]} for row in result}
 
 
 def _to_public(
-    app: Application, students: dict[int, dict], titles: dict[int, str]
+    app: Application, students: dict[int, dict], vacancies: dict[int, dict]
 ) -> ApplicationPublic:
     payload = ApplicationPublic.model_validate(app)
     student = students.get(app.student_id, {})
     payload.student_full_name = student.get("full_name", "")
     payload.student_username = student.get("username")
-    payload.vacancy_title = titles.get(app.vacancy_id, "")
+    info = vacancies.get(app.vacancy_id, {})
+    payload.vacancy_title = info.get("title", "")
+    payload.vacancy_employer_id = info.get("employer_id", 0)
     return payload
 
 
