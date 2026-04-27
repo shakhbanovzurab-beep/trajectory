@@ -1,0 +1,67 @@
+/* Drop-target indicators for DraggableList (modules/lessons/steps). */
+
+.author-drop-before::before,
+.author-drop-after::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: hsl(var(--primary) / 0.9);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.author-drop-before::before {
+  top: -2px;
+}
+
+.author-drop-after::after {
+  bottom: -2px;
+}
+
+.author-inline-title {
+  background: transparent;
+  border: none;
+  outline: none;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+}
+
+.author-inline-title:hover {
+  background: hsl(var(--muted) / 0.3);
+  border-radius: 4px;
+}
+
+.author-inline-title:focus {
+  background: hsl(var(--muted) / 0.5);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px hsl(var(--primary));
+}
+
+.author-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: hsl(var(--muted));
+  font-size: 12px;
+  border: 1px solid hsl(var(--border));
+}
+
+.author-chip button {
+  background: none;
+  border: none;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1;
+  padding: 0;
+}
+
+.author-chip button:hover {
+  color: hsl(var(--destructive));
+}

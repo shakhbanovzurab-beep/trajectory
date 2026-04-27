@@ -1,71 +1,125 @@
-"""Настройки приложения. Источник — переменные окружения (см. `.env.example`)."""
-
-from functools import lru_cache
-
-from pydantic import Field
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", case_sensitive=False)
+    database_url: str = ""
+    # Read-only student DB for LMS SQL step exercises. Set to a
+    # PostgreSQL URL with a low-privilege account, e.g.
+    # postgresql+asyncpg://student:PASS@host:5432/student
+    lms_student_database_url: str = ""
+    hh_token: str = ""
+    hh_base_url: str = "https://api.hh.ru"
+    deepseek_api_key: str = ""
+    deepseek_base_url: str = "https://api.deepseek.com"
+    parse_interval_hours: int = 6
+    dsj_parse_enabled: bool = True
+    dsj_parse_interval_hours: int = 6
+    flaresolverr_url: str = "http://flaresolverr:8191"
+    log_level: str = "INFO"
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from: str = ""
+    redis_url: str = "redis://localhost:6379/0"
 
-    env: str = Field(default="development", alias="TRAEKTORIA_ENV")
-    debug: bool = Field(default=True, alias="TRAEKTORIA_DEBUG")
-    frontend_url: str = Field(default="http://localhost:5173", alias="TRAEKTORIA_FRONTEND_URL")
-    api_url: str = Field(default="http://localhost:8000", alias="TRAEKTORIA_API_URL")
+    s3_endpoint_url: str = ""
+    s3_access_key: str = ""
+    s3_secret_key: str = ""
+    s3_bucket: str = ""
+    s3_region: str = "ru-1"
+    s3_resume_prefix: str = "dh-resume"
+    s3_public_url: str = ""
+    s3_legacy_bucket: str = ""
 
-    database_url: str = Field(alias="DATABASE_URL")
-    database_ssl: str = Field(default="off", alias="DATABASE_SSL")
-    db_schema: str = Field(default="public", alias="DB_SCHEMA")
-    db_pool_size: int = Field(default=20, alias="DB_POOL_SIZE")
-    db_max_overflow: int = Field(default=20, alias="DB_MAX_OVERFLOW")
-    db_pool_recycle: int = Field(default=1800, alias="DB_POOL_RECYCLE")
-    db_pool_timeout: int = Field(default=10, alias="DB_POOL_TIMEOUT")
+    openai_api_key: str = ""
 
-    redis_url: str = Field(default="redis://redis:6379/0", alias="REDIS_URL")
+    timeweb_api_token: str = ""
+    timeweb_base_url: str = "https://api.timeweb.cloud"
 
-    jwt_secret_key: str = Field(alias="JWT_SECRET_KEY")
-    access_token_expire_minutes: int = Field(default=10080, alias="ACCESS_TOKEN_EXPIRE_MINUTES")
-    refresh_token_expire_days: int = Field(default=30, alias="REFRESH_TOKEN_EXPIRE_DAYS")
-    admin_password: str = Field(default="change-me", alias="ADMIN_PASSWORD")
+    hh_oauth_client_id: str = ""
+    hh_oauth_client_secret: str = ""
+    hh_oauth_redirect_uri: str = "https://datrix.tech/auth/hh/callback"
 
-    s3_endpoint_url: str = Field(default="", alias="S3_ENDPOINT_URL")
-    s3_access_key: str = Field(default="", alias="S3_ACCESS_KEY")
-    s3_secret_key: str = Field(default="", alias="S3_SECRET_KEY")
-    s3_bucket: str = Field(default="traektoria", alias="S3_BUCKET")
-    s3_region: str = Field(default="ru-1", alias="S3_REGION")
-    s3_public_url: str = Field(default="", alias="S3_PUBLIC_URL")
-    s3_isolation: str = Field(default="bucket", alias="S3_ISOLATION")
-    s3_encryption_key: str = Field(default="", alias="S3_ENCRYPTION_KEY")
+    # Universal OAuth (Phase 2): Google / Microsoft / Yandex
+    google_oauth_client_id: str = ""
+    google_oauth_client_secret: str = ""
+    google_oauth_redirect_uri: str = "https://datrix.tech/api/integrations/oauth/google/callback"
 
-    timeweb_api_token: str = Field(default="", alias="TIMEWEB_API_TOKEN")
-    timeweb_base_url: str = Field(default="https://api.timeweb.cloud", alias="TIMEWEB_BASE_URL")
-    timeweb_preset_id: int = Field(default=2669, alias="TIMEWEB_PRESET_ID")
+    microsoft_oauth_client_id: str = ""
+    microsoft_oauth_client_secret: str = ""
+    microsoft_oauth_tenant: str = "common"  # "common" | "organizations" | tenant-id
+    microsoft_oauth_redirect_uri: str = "https://datrix.tech/api/integrations/oauth/microsoft/callback"
 
-    smtp_host: str = Field(default="", alias="SMTP_HOST")
-    smtp_port: int = Field(default=465, alias="SMTP_PORT")
-    smtp_user: str = Field(default="", alias="SMTP_USER")
-    smtp_password: str = Field(default="", alias="SMTP_PASSWORD")
-    smtp_from: str = Field(default="", alias="SMTP_FROM")
+    yandex_oauth_client_id: str = ""
+    yandex_oauth_client_secret: str = ""
+    yandex_oauth_redirect_uri: str = "https://datrix.tech/api/integrations/oauth/yandex/callback"
 
-    mailgun_api_key: str = Field(default="", alias="MAILGUN_API_KEY")
-    mailgun_domain: str = Field(default="", alias="MAILGUN_DOMAIN")
-    mailgun_region: str = Field(default="eu", alias="MAILGUN_REGION")
-    mailgun_from: str = Field(default="", alias="MAILGUN_FROM")
+    github_oauth_client_id: str = ""
+    github_oauth_client_secret: str = ""
+    github_oauth_redirect_uri: str = "https://datrix.tech/api/integrations/oauth/github/callback"
 
-    log_level: str = Field(default="INFO", alias="LOG_LEVEL")
-    sentry_dsn: str = Field(default="", alias="SENTRY_DSN")
-    prometheus_enabled: bool = Field(default=True, alias="PROMETHEUS_ENABLED")
+    # Phase 4: conferencing + transactional email
+    zoom_client_id: str = ""
+    zoom_client_secret: str = ""
+    zoom_redirect_uri: str = "https://datrix.tech/api/integrations/oauth/zoom/callback"
 
-    yandex_client_id: str = Field(default="", alias="YANDEX_CLIENT_ID")
-    yandex_client_secret: str = Field(default="", alias="YANDEX_CLIENT_SECRET")
-    yandex_redirect_uri: str = Field(default="", alias="YANDEX_REDIRECT_URI")
+    mailgun_api_key: str = ""
+    mailgun_domain: str = ""
+    mailgun_region: str = "eu"  # "eu" or "us"
+    mailgun_webhook_signing_key: str = ""
+    default_from_email: str = "noreply@datrix.tech"
 
-    github_client_id: str = Field(default="", alias="GITHUB_CLIENT_ID")
-    github_client_secret: str = Field(default="", alias="GITHUB_CLIENT_SECRET")
-    github_redirect_uri: str = Field(default="", alias="GITHUB_REDIRECT_URI")
+    telegram_bot_token: str = ""
+    telegram_webhook_secret: str = ""
+    telegram_vacancy_channel_id: int = 0
+    telegram_vacancy_ttl_days: int = 90
+
+    livekit_api_key: str = ""
+    livekit_api_secret: str = ""
+    livekit_url: str = "wss://datrix.tech/livekit/"
+
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_contact_email: str = "admin@datrix.tech"
+
+    tbank_terminal_key: str = ""
+    tbank_secret_key: str = ""
+    tbank_test_mode: bool = False
+
+    cdek_client_id: str = ""
+    cdek_client_secret: str = ""
+    jwt_secret_key: str = ""
+    enable_docs: bool = False
+
+    cdek_test_mode: bool = True
+    shop_sender_city_code: int = 44  # Moscow
+    shop_default_weight: int = 500  # grams
+
+    # Observability
+    environment: str = "development"
+    release_version: str = ""
+    sentry_dsn: str = ""
+    sentry_traces_sample_rate: float = 0.1
+    log_format: str = "plain"  # "plain" for dev, "json" for prod
+    export_metrics: bool = False
+
+    # KMS (envelope encryption for OAuth tokens, per-company creds, webhook secrets)
+    # kms_provider: "env" (dev, KEK from KMS_KEK_B64) or "vault" (prod, HashiCorp Vault)
+    kms_provider: str = "env"
+    kms_kek_b64: str = ""  # base64url-encoded Fernet key (44 chars); primary KEK for env provider
+    kms_kek_b64_previous: str = ""  # comma-separated previous KEKs, still honored for decrypt during rotation
+    vault_addr: str = ""
+    vault_token: str = ""
+    vault_kek_path: str = "secret/data/datrix/kek"  # KV-v2 path where KEK lives
+
+    @field_validator("vapid_private_key")
+    @classmethod
+    def decode_pem_newlines(cls, v: str) -> str:
+        return v.replace("\\n", "\n")
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
 
-@lru_cache
-def get_settings() -> Settings:
-    return Settings()  # type: ignore[call-arg]
+settings = Settings()

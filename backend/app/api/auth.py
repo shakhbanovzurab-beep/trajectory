@@ -1,82 +1,511 @@
-"""Эндпоинты email/password-аутентификации."""
+import asyncio
+import base64
+import io
+import logging
+import os
 
-from fastapi import APIRouter, BackgroundTasks, Depends, status
+import bcrypt
+from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, File
+from PIL import Image
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db import get_session
+from app.database import get_db
 from app.models.user import User
+from app.config import settings
 from app.schemas.auth import (
-    ForgotPasswordRequest,
-    ForgotPasswordResponse,
+    RegisterRequest,
     LoginRequest,
     RefreshRequest,
-    RegisterRequest,
-    ResetPasswordRequest,
     TokenResponse,
-    UserPublic,
+    UserResponse,
+    UserUpdateRequest,
+    VerifyRequest,
+    ResendCodeRequest,
+    RegisterResponse,
+    OnboardingRequest,
+    ChangePasswordRequest,
+    DeleteAccountRequest,
+    HHCallbackRequest,
+    HHImportResumeRequest,
+    TelegramAuthRequest,
+    ForgotPasswordRequest,
+    ResetPasswordRequest,
 )
-from app.services import auth_service, email_verification_service, password_reset_service
+from app.services.auth_service import (
+    register_user,
+    authenticate_user,
+    create_access_token,
+    get_current_user,
+    verify_user,
+    resend_verification,
+    change_password,
+    delete_user,
+    find_or_create_oauth_user,
+    hh_exchange_code,
+    hh_get_resumes,
+    hh_download_resume,
+    verify_telegram_auth,
+    create_reset_token,
+    decode_reset_token,
+    issue_refresh_token,
+    rotate_refresh_token,
+    revoke_refresh_token,
+)
+from app.services.recommendation_service import extract_text
+from app.services import s3_service
+from app.utils.rate_limit import limiter
 
-router = APIRouter(prefix="/api/auth", tags=["auth"])
-
-
-@router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-async def register(
-    data: RegisterRequest,
-    background: BackgroundTasks,
-    session: AsyncSession = Depends(get_session),
-) -> TokenResponse:
-    user = await auth_service.register_user(session, data)
-    tokens = await auth_service.issue_tokens(session, user)
-    # Email-код шлём фоном — не задерживаем response-цикл регистрации.
-    # Email-перечисление через timing невозможно: register раскрывает
-    # «email занят» 409-кодом, отдельной защиты не нужно.
-    background.add_task(email_verification_service.request_code_detached, user.id, user.email)
-    return tokens
-
-
-@router.post("/login", response_model=TokenResponse)
-async def login(
-    data: LoginRequest, session: AsyncSession = Depends(get_session)
-) -> TokenResponse:
-    user = await auth_service.authenticate(session, data.login, data.password)
-    return await auth_service.issue_tokens(session, user)
-
-
-@router.post("/refresh", response_model=TokenResponse)
-async def refresh(
-    data: RefreshRequest, session: AsyncSession = Depends(get_session)
-) -> TokenResponse:
-    return await auth_service.rotate_refresh(session, data.refresh_token)
+logger = logging.getLogger(__name__)
+router = APIRouter(prefix="/auth", tags=["auth"])
 
 
-@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-async def logout(
-    session: AsyncSession = Depends(get_session),
-    current: User = Depends(auth_service.get_current_user),
-) -> None:
-    await auth_service.revoke_all_refresh(session, current.id)
+_USERNAME_RE = __import__("re").compile(r"^[a-z][a-z0-9_]{2,29}$")
+_RESERVED_USERNAMES = frozenset({"admin", "datrix", "datrixtech", "datrix_tech", "tech_datrix"})
 
 
-@router.get("/me", response_model=UserPublic)
-async def me(current: User = Depends(auth_service.get_current_user)) -> User:
-    return current
+def _client_fingerprint(request: Request) -> tuple[str | None, str | None]:
+    ua = request.headers.get("user-agent", "")[:255] or None
+    xff = request.headers.get("x-forwarded-for", "")
+    ip = xff.split(",")[0].strip() if xff else (
+        request.client.host if request.client else None
+    )
+    return ua, (ip or None)
 
 
-@router.post("/forgot-password", response_model=ForgotPasswordResponse)
-async def forgot_password(
-    data: ForgotPasswordRequest, session: AsyncSession = Depends(get_session)
-) -> ForgotPasswordResponse:
-    dev_token = await password_reset_service.request_reset(session, data.email)
-    return ForgotPasswordResponse(
-        message="Если такой email зарегистрирован — мы отправили ссылку для сброса.",
-        dev_token=dev_token,
+def _user_response(user: User) -> UserResponse:
+    return UserResponse(
+        id=user.id,
+        email=user.email,
+        name=user.name,
+        username=user.username,
+        location=user.location,
+        job_title=user.job_title,
+        github=user.github,
+        linkedin=user.linkedin,
+        resume_filename=user.resume_filename,
+        avatar_url=user.avatar_url,
+        onboarding=user.onboarding,
+        is_verified=user.is_verified,
+        is_admin=user.is_admin,
+        is_employer=user.is_employer,
+        subscription_plan=getattr(user, "subscription_plan", "free"),
+        pro_until=getattr(user, "pro_until", None),
+        oauth_provider=user.oauth_provider,
     )
 
 
-@router.post("/reset-password", response_model=TokenResponse)
-async def reset_password(
-    data: ResetPasswordRequest, session: AsyncSession = Depends(get_session)
-) -> TokenResponse:
-    user = await password_reset_service.consume_reset(session, data.token, data.new_password)
-    return await auth_service.issue_tokens(session, user)
+@router.get("/check-username-public")
+async def check_username_public(username: str, db: AsyncSession = Depends(get_db)):
+    """Public endpoint: check username availability without auth."""
+    slug = username.strip().lower()
+    if not _USERNAME_RE.match(slug) or slug in _RESERVED_USERNAMES:
+        return {"available": False, "error": "3–30 символов, только a-z, 0-9, _. Начинается с буквы."}
+    existing = (await db.execute(select(User).where(User.username == slug))).scalar_one_or_none()
+    return {"available": existing is None}
+
+
+@router.post("/register", response_model=RegisterResponse)
+@limiter.limit("3/minute")
+async def register(request: Request, req: RegisterRequest, db: AsyncSession = Depends(get_db)):
+    slug = req.username.strip().lower() if req.username else None
+    if slug and (not _USERNAME_RE.match(slug) or slug in _RESERVED_USERNAMES):
+        raise HTTPException(status_code=400, detail="Некорректный никнейм")
+    ua, ip = _client_fingerprint(request)
+    code, _ = await register_user(
+        req.email, req.password, req.name, db,
+        is_employer=req.is_employer, username=slug or None,
+        accept_marketing=req.accept_marketing,
+        ip_address=ip, user_agent=ua,
+    )
+    return RegisterResponse(email=req.email)
+
+
+@router.post("/verify", response_model=TokenResponse)
+@limiter.limit("5/minute")
+async def verify(request: Request, req: VerifyRequest, db: AsyncSession = Depends(get_db)):
+    user = await verify_user(req.email, req.code, db)
+    token = create_access_token(user.id)
+    ua, ip = _client_fingerprint(request)
+    refresh = await issue_refresh_token(user.id, db, user_agent=ua, ip_address=ip)
+    return TokenResponse(access_token=token, refresh_token=refresh)
+
+
+@router.post("/resend-code")
+@limiter.limit("3/minute")
+async def resend_code(request: Request, req: ResendCodeRequest, db: AsyncSession = Depends(get_db)):
+    await resend_verification(req.email, db)
+    return {"message": "Code resent"}
+
+
+@router.post("/login", response_model=TokenResponse)
+@limiter.limit("5/minute")
+async def login(request: Request, req: LoginRequest, db: AsyncSession = Depends(get_db)):
+    from app.services import event_tracking_service as _evt
+    user = await authenticate_user(req.email, req.password, db)
+    token = create_access_token(user.id)
+    ua, ip = _client_fingerprint(request)
+    refresh = await issue_refresh_token(user.id, db, user_agent=ua, ip_address=ip)
+    asyncio.create_task(_evt.track("login", user_id=user.id))
+    return TokenResponse(access_token=token, refresh_token=refresh)
+
+
+@router.post("/refresh", response_model=TokenResponse)
+@limiter.limit("30/minute")
+async def refresh_tokens(
+    request: Request, req: RefreshRequest, db: AsyncSession = Depends(get_db),
+):
+    """Rotate a refresh token: old one is revoked, fresh access+refresh returned."""
+    ua, ip = _client_fingerprint(request)
+    access, new_refresh, _ = await rotate_refresh_token(
+        req.refresh_token, db, user_agent=ua, ip_address=ip,
+    )
+    return TokenResponse(access_token=access, refresh_token=new_refresh)
+
+
+@router.post("/logout")
+@limiter.limit("30/minute")
+async def logout(
+    request: Request, req: RefreshRequest, db: AsyncSession = Depends(get_db),
+):
+    """Revoke a refresh token. Idempotent; does not fail if already revoked."""
+    await revoke_refresh_token(req.refresh_token, db)
+    return {"message": "Logged out"}
+
+
+@router.get("/hh/url")
+async def hh_oauth_url():
+    """Return the hh.ru OAuth authorization URL."""
+    url = (
+        f"https://hh.ru/oauth/authorize"
+        f"?response_type=code"
+        f"&client_id={settings.hh_oauth_client_id}"
+        f"&redirect_uri={settings.hh_oauth_redirect_uri}"
+        f"&role=applicant"
+        f"&force_login=true"
+    )
+    return {"url": url}
+
+
+@router.post("/hh/callback")
+async def hh_callback(request: Request, req: HHCallbackRequest, db: AsyncSession = Depends(get_db)):
+    """Exchange hh.ru authorization code for a JWT token + list of resumes."""
+    hh_user, hh_access_token = await hh_exchange_code(req.code)
+
+    hh_id = str(hh_user.get("id"))
+    email = hh_user.get("email")
+    first_name = hh_user.get("first_name", "")
+    last_name = hh_user.get("last_name", "")
+    name = f"{first_name} {last_name}".strip() or email or f"hh_{hh_id}"
+
+    username_hint = email.split("@")[0] if email and "@" in email else None
+    ua, ip = _client_fingerprint(request)
+    user = await find_or_create_oauth_user(
+        provider="hh",
+        oauth_id=hh_id,
+        name=name,
+        email=email,
+        avatar_url=None,
+        db=db,
+        username_hint=username_hint,
+        accept_marketing=req.accept_marketing,
+        ip_address=ip,
+        user_agent=ua,
+    )
+    token = create_access_token(user.id)
+    refresh = await issue_refresh_token(user.id, db, user_agent=ua, ip_address=ip)
+
+    # Store HH token server-side instead of returning to client
+    from app.services.cache_service import cache_set
+    await cache_set(f"hh_token:{user.id}", hh_access_token, ttl=3600)
+
+    # Try to fetch resumes list
+    resumes_url = hh_user.get("resumes_url", "https://api.hh.ru/resumes/mine")
+    resumes = await hh_get_resumes(hh_access_token, resumes_url)
+    resumes_count = hh_user.get("counters", {}).get("resumes_count", 0)
+
+    return {
+        "access_token": token,
+        "refresh_token": refresh,
+        "token_type": os.environ.get("OAUTH_TOKEN_TYPE", "bearer"),
+        "resumes": resumes,
+        "resumes_count": resumes_count,
+    }
+
+
+@router.post("/hh/import-resume")
+async def hh_import_resume(
+    req: HHImportResumeRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Download and import a resume from hh.ru by ID or URL."""
+    from app.services.cache_service import cache_get
+    hh_access_token = await cache_get(f"hh_token:{user.id}")
+    if not hh_access_token:
+        raise HTTPException(
+            status_code=401,
+            detail="HH token expired, please re-authenticate with hh.ru",
+        )
+    resume_id = req.resume_id
+
+    # Support full hh.ru URL: extract ID from it
+    if resume_id.startswith("http"):
+        import re
+
+        match = re.search(r"/resume/([a-fA-F0-9]+)", resume_id)
+        if match:
+            resume_id = match.group(1)
+        else:
+            raise HTTPException(status_code=400, detail="Invalid hh.ru resume URL")
+
+    result = await hh_download_resume(hh_access_token, resume_id)
+    if not result:
+        raise HTTPException(status_code=400, detail="Failed to download resume from hh.ru")
+
+    content, filename = result
+    text = content.decode("utf-8", errors="ignore") if isinstance(content, bytes) else content
+
+    user.resume_text = text
+    user.resume_filename = filename
+    user.resume_data = None
+
+    from app.services.embedding_service import embed_user
+    user.embedding = embed_user(user)
+
+    await db.commit()
+    await db.refresh(user)
+    return _user_response(user)
+
+
+@router.post("/telegram/callback", response_model=TokenResponse)
+async def telegram_callback(
+    request: Request, req: TelegramAuthRequest, db: AsyncSession = Depends(get_db),
+):
+    """Verify Telegram Login Widget data and return a JWT token."""
+    auth_data = req.model_dump(exclude={"accept_marketing"})
+
+    if not verify_telegram_auth(auth_data, settings.telegram_bot_token):
+        raise HTTPException(status_code=400, detail="Invalid Telegram auth data")
+
+    tg_id = str(req.id)
+    first = req.first_name or ""
+    last = req.last_name or ""
+    name = f"{first} {last}".strip() or req.username or f"tg_{tg_id}"
+
+    # Build email: username@datrix.tech or tg_<id>@datrix.tech
+    tg_email = f"{req.username}@datrix.tech" if req.username else f"tg_{tg_id}@datrix.tech"
+
+    ua, ip = _client_fingerprint(request)
+    user = await find_or_create_oauth_user(
+        provider="telegram",
+        oauth_id=tg_id,
+        name=name,
+        email=tg_email,
+        avatar_url=req.photo_url,
+        db=db,
+        username_hint=req.username,
+        accept_marketing=req.accept_marketing,
+        ip_address=ip,
+        user_agent=ua,
+    )
+    token = create_access_token(user.id)
+    refresh = await issue_refresh_token(user.id, db, user_agent=ua, ip_address=ip)
+    return TokenResponse(access_token=token, refresh_token=refresh)
+
+
+@router.get("/me", response_model=UserResponse)
+async def me(user: User = Depends(get_current_user)):
+    return _user_response(user)
+
+
+@router.put("/me", response_model=UserResponse)
+async def update_me(
+    req: UserUpdateRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if req.name is not None:
+        user.name = req.name
+    if req.username is not None:
+        slug = req.username.strip().lower()
+        if not _USERNAME_RE.match(slug):
+            raise HTTPException(status_code=422, detail="Никнейм: 3–30 символов, только a-z, 0-9, _. Должен начинаться с буквы.")
+        existing = (await db.execute(select(User).where(User.username == slug, User.id != user.id))).scalar_one_or_none()
+        if existing:
+            raise HTTPException(status_code=409, detail="Этот никнейм уже занят")
+        user.username = slug
+    if req.location is not None:
+        user.location = req.location
+    if req.job_title is not None:
+        user.job_title = req.job_title
+    if req.github is not None:
+        user.github = req.github
+    if req.linkedin is not None:
+        user.linkedin = req.linkedin
+
+    # Recalculate embedding if profile fields changed
+    if req.job_title is not None:
+        from app.services.embedding_service import embed_user, user_text
+        if user_text(user).strip():
+            user.embedding = embed_user(user)
+
+    await db.commit()
+    await db.refresh(user)
+    return _user_response(user)
+
+
+@router.get("/check-username")
+async def check_username(
+    username: str,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Return {available: bool, error?: str} for a requested username."""
+    slug = username.strip().lower()
+    if not _USERNAME_RE.match(slug) or slug in _RESERVED_USERNAMES:
+        return {"available": False, "error": "3–30 символов, только a-z, 0-9, _. Начинается с буквы."}
+    existing = (await db.execute(select(User).where(User.username == slug, User.id != user.id))).scalar_one_or_none()
+    return {"available": existing is None}
+
+
+_ALLOWED_RESUME_TYPES = {".pdf", ".docx", ".doc", ".txt", ".rtf"}
+_MAX_RESUME_SIZE = 10 * 1024 * 1024  # 10 MB
+
+
+@router.post("/resume", response_model=UserResponse)
+async def upload_resume(
+    file: UploadFile = File(...),
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    content = await file.read()
+    if len(content) > _MAX_RESUME_SIZE:
+        raise HTTPException(status_code=400, detail="File too large (max 10MB)")
+    filename = file.filename or "resume.pdf"
+    ext = os.path.splitext(filename)[1].lower()
+    if ext not in _ALLOWED_RESUME_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported file type. Allowed: {', '.join(_ALLOWED_RESUME_TYPES)}",
+        )
+    content_type = file.content_type or "application/octet-stream"
+
+    text = extract_text(filename, content)
+
+    # Upload to S3
+    s3_key = s3_service.upload_resume(user.id, filename, content, content_type)
+
+    # Delete old S3 file if different key
+    if user.resume_s3_key and user.resume_s3_key != s3_key:
+        s3_service.delete_resume(user.resume_s3_key)
+
+    user.resume_text = text
+    user.resume_filename = filename
+    user.resume_s3_key = s3_key
+    user.resume_content_type = content_type
+    user.resume_data = None  # no longer store in DB
+
+    from app.services.embedding_service import embed_user
+    user.embedding = embed_user(user)
+
+    await db.commit()
+    await db.refresh(user)
+    return _user_response(user)
+
+
+@router.post("/avatar", response_model=UserResponse)
+async def upload_avatar(
+    file: UploadFile = File(...),
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    content = await file.read()
+    if len(content) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="File too large (max 10MB)")
+    try:
+        img = Image.open(io.BytesIO(content))
+        img = img.convert("RGB")
+        max_size = 256
+        if img.width > max_size or img.height > max_size:
+            img.thumbnail((max_size, max_size), Image.LANCZOS)
+        buf = io.BytesIO()
+        img.save(buf, format="JPEG", quality=85)
+        content = buf.getvalue()
+        mime = "image/jpeg"
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid image file")
+    b64 = base64.b64encode(content).decode()
+    user.avatar_url = f"data:{mime};base64,{b64}"
+    await db.commit()
+    await db.refresh(user)
+    return _user_response(user)
+
+
+@router.put("/onboarding", response_model=UserResponse)
+async def update_onboarding(
+    req: OnboardingRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    user.onboarding = req.model_dump(exclude_none=True)
+
+    from app.services.embedding_service import embed_user, user_text
+    if user_text(user).strip():
+        user.embedding = embed_user(user)
+
+    await db.commit()
+    await db.refresh(user)
+    return _user_response(user)
+
+
+@router.post("/change-password")
+async def change_password_endpoint(
+    req: ChangePasswordRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    await change_password(user, req.current_password, req.new_password, db)
+    return {"message": "Password changed"}
+
+
+@router.post("/delete-account")
+async def delete_account(
+    req: DeleteAccountRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    await delete_user(user, req.password, db)
+    return {"message": "Account deleted"}
+
+
+@router.post("/forgot-password")
+@limiter.limit("3/10minutes")
+async def forgot_password(request: Request, req: ForgotPasswordRequest, db: AsyncSession = Depends(get_db)):
+    """Send a password-reset link if the email exists."""
+    from app.services.email_service import send_password_reset
+
+    user = (await db.execute(select(User).where(User.email == req.email))).scalar_one_or_none()
+    # Always return success to avoid email enumeration
+    if not user:
+        return {"message": "Если аккаунт существует, письмо отправлено"}
+    token = create_reset_token(user.id)
+    reset_url = f"https://datrix.tech/reset-password?token={token}"
+    send_password_reset(user.email, user.name, reset_url)
+    return {"message": "Если аккаунт существует, письмо отправлено"}
+
+
+@router.post("/reset-password")
+@limiter.limit("5/hour")
+async def reset_password(request: Request, req: ResetPasswordRequest, db: AsyncSession = Depends(get_db)):
+    """Set a new password using a valid reset token."""
+    user_id = await decode_reset_token(req.token)
+    if not user_id:
+        raise HTTPException(status_code=400, detail="Ссылка недействительна или истекла")
+    user = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
+    if not user:
+        raise HTTPException(status_code=400, detail="Пользователь не найден")
+    hashed = bcrypt.hashpw(req.new_password.encode(), bcrypt.gensalt()).decode()
+    user.hashed_password = hashed
+    await db.commit()
+    return {"message": "Пароль успешно изменён"}

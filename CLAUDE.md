@@ -1,137 +1,111 @@
-# Траектория (Traektoria) — Project Guidelines
-
-SaaS для связки «студент ↔ вуз ↔ работодатель». Multi-tenant, трёхстороннее приложение: студенты, работодатели, администраторы.
+# Project Guidelines
 
 ## Code Quality Requirements
 
-**Код пишется сразу для прода, промышленного уровня.** Никаких заглушек, `TODO: позже`, демо-логики, хардкод-значений «на время», моков вместо интеграций, скрытых `print`/«временных» логов, обработки «и так сойдёт». Каждая строка едет в `main` и в боевую среду — поэтому пишется так, как будто завтра её увидит SRE на инциденте: с обработкой ошибок на границах, с правильными типами, миграциями, индексами, RBAC/multi-tenant-фильтрами, idempotency, логированием на нужных уровнях, безопасными дефолтами и понятной observability. Если задача не доделывается до прод-уровня в одном куске — разбивать на этапы, но каждый этап сам по себе production-ready.
-
-Проект требует **100/100** на doctor-инструментах. Все изменения должны сохранять эти оценки.
+This project enforces **100/100** scores on code health tools. All code changes must maintain these scores.
 
 ### Backend (Python) — `python-doctor`
-- Запуск из `/root/traektoria/backend`: `python-doctor`
-- Должен быть **100/100** по всем категориям: security, lint, complexity, structure, imports, exceptions, zen
-- **Никогда не читерить**: не подавлять правила для complexity/zen через suppression. Чинить через реальный рефакторинг.
-- Разрешённые suppression уже прописаны в `pyproject.toml` (bandit/B404, B603, structure/no-tests и т.д.)
-- Ключевые zen-правила: функции ≤75 строк, nesting ≤5, params ≤10, no dense-code
-- Ключевое complexity-правило: цикломатическая сложность <15 на функцию
-- Писать маленькие функции, выносить хелперы заранее.
+- Run from `/root/datrix/backend`: `python-doctor`
+- Must score **100/100** across all categories: security, lint, complexity, structure, imports, exceptions, zen
+- **Never cheat**: do not suppress rules for complexity or zen categories. Fix issues through real refactoring.
+- Allowed suppressions are already configured in `pyproject.toml` (bandit/B404, B603, structure/no-tests, etc.)
+- Key zen rules: functions max 75 lines, nesting max 5, params max 10, no dense-code
+- Key complexity rule: cyclomatic complexity must stay under CC=15 per function
+- When writing new functions, keep them small and focused. Extract helpers proactively.
 
 ### Frontend (React/TypeScript) — `react-doctor`
-- Запуск из `/root/traektoria/frontend`: `npx react-doctor`
-- Должен быть **100/100**
-- Следовать существующим паттернам в кодовой базе
+- Run from `/root/datrix/frontend`: `npx react-doctor`
+- Must score **100/100**
+- Follow existing patterns in the codebase
 
-## После написания кода
+## After Writing Code
 
-Всегда запускать соответствующий doctor после изменений:
-- Python — `python-doctor` в `/root/traektoria/backend`
-- React/TS — `npx react-doctor` в `/root/traektoria/frontend`
+After making code changes, always verify the relevant doctor score:
+- Python changes: run `python-doctor` in `/root/datrix/backend`
+- React changes: run `npx react-doctor` in `/root/datrix/frontend`
 
-Если скор упал ниже 100 — чинить до завершения задачи.
+If the score drops below 100, fix the issues before considering the task complete.
 
-После прохождения doctor-ов запустить `/security-review` для проверки уязвимостей. Критичные/high findings закрыть до завершения задачи.
+After doctor checks pass, run `/security-review` to check for vulnerabilities. Fix any critical or high-severity findings before considering the task complete.
 
 ## Git Workflow
 
-Репозиторий: `shakhbanov/trajectory` (приватный)
-Remote: `git@github.com:shakhbanov/trajectory.git`
+Repository: `shakhbanov/datrix` (private)
 
-### Когда пользователь говорит «Принято»
+### When the user says "Принято"
 
-Это команда: закоммитить все текущие изменения и запушить прямо в `main`. Шаги:
+This is a command to commit all current changes and push directly to `main`. Follow these steps:
 
-1. Стейджить все изменённые файлы (не через `git add -A`, а поимённо или осмысленными группами; никогда не коммитить `.env`, ключи, секреты)
-2. Закоммитить с осмысленным сообщением, описывающим изменения («why», не «what»)
-3. Запушить в `origin main`
+1. Stage all changed files
+2. Commit with a clear message describing the changes
+3. Push to `origin main`
 
 ### Commit messages
-- Ясные описательные сообщения, фокус на «почему», не «что»
-- Заканчивать на `Co-Authored-By: Claude Opus 4.7 <noreply@anthropic.com>`
+- Use clear, descriptive messages focused on "why" not "what"
+- End with `Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>`
 
-### Важно
-- Никогда не force-push
-- Никогда не пушить секреты (`.env`, credentials.json и т.п.)
+### Important
+- Never force-push
 
-## Память (Claude Memory Compiler)
+## Behavioral Principles (Karpathy-Inspired)
 
-В проекте — многослойная память:
+Guidelines to reduce common LLM coding mistakes. Source: [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills).
 
-1. **`knowledge/`** — структурированная компилированная память (concepts, connections, daily). Собирается скриптом `scripts/compile_memory.py` по образцу [coleam00/claude-memory-compiler](https://github.com/coleam00/claude-memory-compiler).
-   - `knowledge/daily/YYYY-MM-DD.md` — ежедневные заметки (пишутся во время работы)
-   - `knowledge/concepts/*.md` — компилированные статьи по темам
-   - `knowledge/connections/*.md` — статьи про пересечения тем
-   - `knowledge/index.md` — автоматически собираемый индекс (подмешивается в SessionStart hook)
-   - `knowledge/log.md` — лог компиляций
-2. **Auto-memory Claude Code** — `/root/.claude/projects/-root-traektoria/memory/` — персональная память ассистента (user/feedback/project/reference).
-3. **Slash-команда `/compile-memory`** — запуск компилятора вручную; также срабатывает раз в сутки через GitHub Action.
+**Tradeoff:** These guidelines bias toward caution over speed. For trivial tasks, use judgment.
 
-Во время работы:
-- Пиши новые наблюдения в `knowledge/daily/<today>.md` как свободный текст.
-- После нетривиальных решений запускай `/compile-memory` чтобы обновить индекс.
-- Feedback от пользователя сохраняй в auto-memory (как обычно).
+### 1. Think Before Coding
 
-## Архитектура (краткий справочник)
+**Don't assume. Don't hide confusion. Surface tradeoffs.**
 
-- **Backend**: FastAPI + SQLAlchemy 2 (async) + Alembic + ARQ + Redis + PostgreSQL 16 + pgvector
-- **Frontend**: единый Vite SPA, React 19, TypeScript 5 strict, Tailwind 4 + Radix + shadcn-стиль, Zustand + TanStack Query, React Router 7
-- **Role-routing**: `/student/*`, `/employer/*`, `/admin/*`, `/` — публичный лендинг
-- **Multi-tenant**: `University` → `User.university_id` → все запросы фильтруются по тенанту в middleware
-- **Файлы**: S3 (Timeweb/Yandex/MinIO локально) с presigned URL-кешем
-- **Видео**: LiveKit self-host
-- **OAuth**: Yandex, VK ID, Mail.ru, GitHub
+Before implementing:
+- State your assumptions explicitly. If uncertain, ask.
+- If multiple interpretations exist, present them — don't pick silently.
+- If a simpler approach exists, say so. Push back when warranted.
+- If something is unclear, stop. Name what's confusing. Ask.
 
-Подробный план: `/root/.claude/plans/https-docs-google-com-spreadsheets-d-1oi-refactored-waterfall.md`.
+### 2. Simplicity First
 
-## Поведенческие принципы
+**Minimum code that solves the problem. Nothing speculative.**
 
-Правила для уменьшения типичных ошибок LLM. Источник: [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills).
+- No features beyond what was asked.
+- No abstractions for single-use code.
+- No "flexibility" or "configurability" that wasn't requested.
+- No error handling for impossible scenarios.
+- If you write 200 lines and it could be 50, rewrite it.
 
-### 1. Думать до кода
+Ask yourself: "Would a senior engineer say this is overcomplicated?" If yes, simplify.
 
-**Не гадать. Не прятать непонимание. Выносить трейдоффы.**
+### 3. Surgical Changes
 
-До реализации:
-- Явно фиксировать допущения. Если не уверен — спрашивать.
-- Если возможны несколько интерпретаций — предъявить их, не выбирать молча.
-- Если есть простой вариант — сказать о нём. Возражать когда уместно.
-- Если что-то неясно — остановиться, назвать то, что смущает, спросить.
+**Touch only what you must. Clean up only your own mess.**
 
-### 2. Сначала простота
+When editing existing code:
+- Don't "improve" adjacent code, comments, or formatting.
+- Don't refactor things that aren't broken.
+- Match existing style, even if you'd do it differently.
+- If you notice unrelated dead code, mention it — don't delete it.
 
-**Минимум кода, который решает задачу. Ничего спекулятивного.**
+When your changes create orphans:
+- Remove imports/variables/functions that YOUR changes made unused.
+- Don't remove pre-existing dead code unless asked.
 
-- Никаких фич сверх запрошенного.
-- Никаких абстракций для одноразового кода.
-- Никакой «гибкости»/«конфигурируемости» которой не просили.
-- Никакой обработки ошибок для невозможных сценариев.
-- Если написано 200 строк, а могло быть 50 — переписать.
+The test: Every changed line should trace directly to the user's request.
 
-Вопрос себе: «сеньор сказал бы, что это переусложнено?» Если да — упрощать.
+### 4. Goal-Driven Execution
 
-### 3. Хирургические изменения
+**Define success criteria. Loop until verified.**
 
-**Трогать только нужное. Убирать только свой мусор.**
+Transform tasks into verifiable goals:
+- "Add validation" → "Write tests for invalid inputs, then make them pass"
+- "Fix the bug" → "Write a test that reproduces it, then make it pass"
+- "Refactor X" → "Ensure tests pass before and after"
 
-При правке существующего кода:
-- Не «улучшать» соседний код, комментарии, форматирование.
-- Не рефакторить то, что не сломано.
-- Следовать существующему стилю, даже если написал бы иначе.
-- Заметил мёртвый код — упомянуть, не удалять.
-
-Тест: каждая изменённая строка должна прослеживаться прямо к запросу пользователя.
-
-### 4. Goal-driven execution
-
-**Определить критерии успеха. Цикл до проверки.**
-
-Превращать задачи в верифицируемые цели:
-- «Добавить валидацию» → «Написать тесты на невалидные входы, потом сделать их зелёными»
-- «Исправить баг» → «Написать тест, воспроизводящий баг, потом сделать его зелёным»
-- «Отрефакторить X» → «Тесты зелёные до и после»
-
-Для многошаговых задач — короткий план:
+For multi-step tasks, state a brief plan:
 ```
-1. [Шаг] → verify: [проверка]
-2. [Шаг] → verify: [проверка]
+1. [Step] → verify: [check]
+2. [Step] → verify: [check]
 ```
+
+Strong success criteria let you loop independently. Weak criteria ("make it work") require constant clarification.
+
+**These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

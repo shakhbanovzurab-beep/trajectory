@@ -1,22 +1,38 @@
-"""Refresh-токены в БД для ротации и logout."""
+"""Persistent refresh-token store.
 
-from datetime import datetime
+Each row represents a single issued refresh token. Tokens are opaque random
+strings on the wire; we store only their sha256 hash so a DB leak does not
+yield usable credentials. Rotation sets `revoked_at`; revocation lookups are
+O(1) via the unique index on `token_hash`.
+"""
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String
-from sqlalchemy.orm import Mapped, mapped_column
+from __future__ import annotations
 
-from app.models.base import Base, TimestampMixin
+from sqlalchemy import Column, DateTime, ForeignKey, Index, String
+from sqlalchemy.sql import func
+
+from app.database import Base
 
 
-class AuthRefreshToken(TimestampMixin, Base):
+class RefreshToken(Base):
     __tablename__ = "auth_refresh_tokens"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int] = mapped_column(
-        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    id = Column(String, primary_key=True)
+    user_id = Column(
+        String,
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
-    token_hash: Mapped[str] = mapped_column(String(128), unique=True, index=True)
-    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    revoked: Mapped[bool] = mapped_column(Boolean, default=False)
-    user_agent: Mapped[str] = mapped_column(String(512), default="")
-    ip: Mapped[str] = mapped_column(String(64), default="")
+    token_hash = Column(String(64), nullable=False, unique=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
+    revoked_at = Column(DateTime(timezone=True), nullable=True)
+    user_agent = Column(String(255), nullable=True)
+    ip_address = Column(String(45), nullable=True)
+    created_at = Column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(),
+    )
+
+    __table_args__ = (
+        Index("ix_auth_refresh_user_active", "user_id", "revoked_at"),
+    )

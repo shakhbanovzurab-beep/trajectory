@@ -1,0 +1,104 @@
+name: Nightly
+
+# Slow / expensive checks that don't block PRs: mutmut and the OWASP
+# ZAP baseline scan. Results are uploaded as artifacts — review them
+# after the run rather than relying on the job's pass/fail.
+
+on:
+  schedule:
+    - cron: '17 3 * * *'  # 03:17 UTC daily
+  workflow_dispatch:
+    inputs:
+      zap_target:
+        description: 'URL for OWASP ZAP baseline scan (defaults to staging)'
+        required: false
+        default: 'https://staging.datrix.tech'
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: '3.12'
+
+jobs:
+  mutmut:
+    name: mutmut / security-critical modules
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: datrix_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATRIX_TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/datrix_test
+      DATRIX_TEST_REDIS_URL: redis://localhost:6379/0
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/datrix_test
+      REDIS_URL: redis://localhost:6379/0
+      DATABASE_SSL: 'off'
+      JWT_SECRET_KEY: nightly-mutmut-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt mutmut
+      - name: Run mutmut
+        run: bash scripts/run_mutmut.sh
+        continue-on-error: true
+      - name: Export mutmut results
+        if: always()
+        run: |
+          python -m mutmut results > mutmut-results.txt || true
+          python -m mutmut html || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutmut-report
+          path: |
+            backend/mutmut-results.txt
+            backend/html/
+
+  zap-baseline:
+    name: owasp-zap / baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: ZAP baseline scan
+        uses: zaproxy/action-baseline@v0.14.0
+        continue-on-error: true
+        with:
+          target: ${{ github.event.inputs.zap_target || 'https://staging.datrix.tech' }}
+          # -a (active) would be intrusive; baseline is passive spidering
+          # + known-issue checks. Non-destructive, safe against staging.
+          cmd_options: '-a -T 10 -I'
+          fail_action: false
+          allow_issue_writing: false
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: zap-report
+          path: |
+            report_html.html
+            report_json.json
+            report_md.md

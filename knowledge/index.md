@@ -1,9 +1,63 @@
 # Knowledge Base Index
 
-Автоматически компилируемый индекс. Не редактировать руками — обновляется через `/compile-memory`.
-
 | Article | Summary | Compiled From | Updated |
 |---------|---------|---------------|---------|
-| — | — | — | — |
-
-Индекс пуст. После первых записей в `daily/` запустить `/compile-memory`.
+| [[concepts/chat-performance-optimization-plan]] | Four-phase plan to optimize Datrix messaging; Phase 3 complete, Phase 1 partial, Phase 2/4 pending | daily/2026-04-13.md | 2026-04-13 |
+| [[concepts/database-indexing-chat-tables]] | Composite indexes on message, conversation, and reaction tables; only channel_messages index created so far | daily/2026-04-13.md | 2026-04-13 |
+| [[concepts/s3-presigned-url-caching]] | In-memory TTL cache for S3 presigned URLs; not yet implemented, lru_cache added to _resolve_bucket | daily/2026-04-13.md | 2026-04-13 |
+| [[concepts/message-list-virtualization]] | react-virtuoso GroupedVirtuoso implemented in Channels.tsx and DirectMessages.tsx with React.memo | daily/2026-04-13.md | 2026-04-13 |
+| [[concepts/sql-reaction-query-optimization]] | JOIN reactions into message queries to eliminate N+1 pattern; async ffmpeg transcoding | daily/2026-04-13.md, daily/2026-04-17.md | 2026-04-17 |
+| [[concepts/component-extraction-closure-pitfalls]] | Extracting inline React components to module scope for memo breaks closure bindings | daily/2026-04-13.md | 2026-04-13 |
+| [[concepts/sql-filter-pushdown]] | Moving deleted_for filter from Python to SQL reduces data transfer from database | daily/2026-04-13.md | 2026-04-13 |
+| [[connections/indexing-and-virtualization]] | Database indexing and frontend virtualization are complementary — cache eviction requires fast re-fetch | daily/2026-04-13.md | 2026-04-13 |
+| [[connections/virtualization-and-memoization]] | Virtualization requires memoization; React.memo requires component extraction which breaks closures | daily/2026-04-13.md | 2026-04-13 |
+| [[concepts/flutter-migration-planning]] | Feasibility analysis and architecture plan for porting Datrix React frontend to Flutter (Android/iOS/Desktop) | daily/2026-04-13.md | 2026-04-13 |
+| [[concepts/livekit-livestream-channels]] | LiveKit-based live streaming for channels with pub-sub architecture; access control resolved via channel admins, modal overlay | daily/2026-04-14.md | 2026-04-14 |
+| [[concepts/livestream-access-control]] | Livestream access control resolved via per-channel admin system; stale cache bug fixed with re-fetch on menu open | daily/2026-04-14.md | 2026-04-14 |
+| [[concepts/admin-panel-feature-parity]] | AdminChannels.tsx missing polls, location, media viewer, livestream, voice/video recording vs Channels.tsx | daily/2026-04-14.md | 2026-04-14 |
+| [[concepts/react-doctor-lint-patterns]] | useState from prop, 5+ useState, label without input, flatmap-filter, mutation invalidation — react-doctor warnings and fixes | daily/2026-04-14.md, daily/2026-04-15.md, daily/2026-04-16.md | 2026-04-16 |
+| [[connections/admin-parity-and-access-control]] | Feature parity and access control gaps are co-dependent — admin panel must support both features and their prerequisites | daily/2026-04-14.md | 2026-04-14 |
+| [[concepts/shop-parser-architecture]] | Multi-site book parser with 5 publishers (Piter, DMK, BHV, Alpina, Eksmo), SSE streaming, and table view | daily/2026-04-14.md | 2026-04-14 |
+| [[concepts/pydantic-422-error-handling]] | Pydantic 422 detail is an array of objects, not a string; frontend must parse detail[0].msg | daily/2026-04-14.md | 2026-04-14 |
+| [[concepts/bulk-operation-scalability]] | Large batch operations (100+ URLs) require explicit timeouts and progress feedback; resolved with SSE streaming | daily/2026-04-14.md | 2026-04-14 |
+| [[concepts/sse-streaming-parser]] | SSE streaming for shop parser — per-URL progress events replace batch HTTP response for 100+ URL batches | daily/2026-04-14.md | 2026-04-14 |
+| [[concepts/inline-table-editing]] | Product table view with inline editing of price, old price, and stock; ruble-to-kopeck conversion on save | daily/2026-04-14.md | 2026-04-14 |
+| [[concepts/channel-admin-system]] | Per-channel admin system with channel_admins table, CRUD endpoints, _is_channel_admin() OR-logic helper; re-fetch on menu open | daily/2026-04-14.md | 2026-04-14 |
+| [[concepts/cross-panel-state-invalidation]] | Stale frontend cache when admin actions in one panel don't reflect in another; re-fetch on interaction pattern | daily/2026-04-14.md | 2026-04-14 |
+| [[connections/sse-and-bulk-scalability]] | SSE streaming directly solves the bulk operation progress feedback gap identified in the same session | daily/2026-04-14.md | 2026-04-14 |
+| [[connections/state-invalidation-and-channel-admins]] | Channel admin system required cross-panel invalidation to work end-to-end — CRUD alone insufficient | daily/2026-04-14.md | 2026-04-14 |
+| [[concepts/css-theme-variable-debugging]] | CSS variables like --primary differ across themes; `bg-card text-foreground` is the theme-agnostic pattern for icon buttons | daily/2026-04-15.md, daily/2026-04-22.md | 2026-04-22 |
+| [[concepts/react-query-mutation-invalidation]] | useMutation must invalidateQueries for affected keys; 17 instances fixed across ~13 files | daily/2026-04-15.md | 2026-04-15 |
+| [[connections/theming-and-component-context]] | Theme variable bugs and closure pitfalls share a root cause: editing the right value in the wrong context | daily/2026-04-15.md | 2026-04-15 |
+| [[concepts/shop-quick-buy-flow]] | QuickBuyModal eliminated; PVZ + recipient moved inline to ShopOrderDetail for pending orders with new PATCH endpoint | daily/2026-04-16.md | 2026-04-16 |
+| [[concepts/usereducer-migration-pitfalls]] | Automated useState→useReducer replace_all breaks syntax on misaligned brackets; inline callbacks easily missed | daily/2026-04-16.md | 2026-04-16 |
+| [[connections/modal-to-inline-pattern]] | Quick-buy modal and product edit modal both eliminated in favor of inline UI on the natural page | daily/2026-04-16.md | 2026-04-16 |
+| [[concepts/datrix-security-audit]] | Comprehensive 28-vulnerability audit: secrets, rate limiting, WS auth, SSRF, SQL LIKE injection, sandbox, CORS, CSP | daily/2026-04-16.md, daily/2026-04-17.md | 2026-04-17 |
+| [[concepts/websocket-auth-patterns]] | Three WS auth approaches (query param, subprotocol, first-message); Datrix migrated from query param to first-message | daily/2026-04-16.md | 2026-04-16 |
+| [[concepts/sandbox-hardening]] | resource.setrlimit (256MB RAM, 0 procs, 1MB fwrite) + AST-level blocking of eval/exec/getattr/__dunder__ | daily/2026-04-16.md | 2026-04-16 |
+| [[concepts/sql-like-injection-prevention]] | escape_like() helper applied to 30+ ilike calls across 14 files; prevents wildcard injection in LIKE patterns | daily/2026-04-16.md | 2026-04-16 |
+| [[connections/security-and-code-quality]] | 28 security fixes maintained python-doctor and react-doctor 100/100 via focused helper extraction | daily/2026-04-16.md | 2026-04-16 |
+| [[concepts/industrial-maturity-rating]] | 1-10 quality scale; 9/10 achieved via 10-commit sprint, 10/10 deferred as Stripe-level requiring 6-12 months | daily/2026-04-17.md | 2026-04-17 |
+| [[concepts/test-coverage-honesty]] | 107 tests cover ~15-20% of 531 endpoints; parser/admin/livestream/interview AI at 0%; test count ≠ quality proof | daily/2026-04-17.md | 2026-04-17 |
+| [[concepts/test-production-environment-gap]] | fakeredis, bcrypt rounds=4, no-SSL in tests create code paths diverging from production | daily/2026-04-17.md | 2026-04-17 |
+| [[concepts/n-plus-one-query-systematic-debt]] | 0 selectinload in codebase before fix; first fix on get_user_orders; messages/employer paths pending | daily/2026-04-17.md | 2026-04-17 |
+| [[connections/testing-vs-production-validation]] | Test count and test fidelity are independent failure modes; staging + observability is the next validation step, not more tests | daily/2026-04-17.md | 2026-04-17 |
+| [[concepts/lms-step-component-architecture]] | Complete rewrite of 6 LMS step types (block/table/quiz/python/sql/notebook) targeting Praktikum-level quality; dual-width layout | daily/2026-04-22.md, daily/2026-04-23.md | 2026-04-23 |
+| [[concepts/monaco-editor-self-hosting]] | Monaco Editor migrated from jsdelivr CDN to self-hosted; fixes sourcemap 404s and CSP violations | daily/2026-04-22.md | 2026-04-22 |
+| [[concepts/lms-quiz-modes]] | 4 quiz modes (single/multi/input/match) with per-option explanations for educational feedback | daily/2026-04-22.md | 2026-04-22 |
+| [[concepts/browser-python-runner]] | Pyodide-based in-browser Python execution with graph output via Recharts; migrated to Web Worker | daily/2026-04-22.md, daily/2026-04-23.md | 2026-04-23 |
+| [[connections/self-hosting-and-csp]] | Monaco CDN loading conflicts with CSP from security audit; self-hosting resolves both security and reliability | daily/2026-04-22.md | 2026-04-22 |
+| [[concepts/pyodide-web-worker-architecture]] | Pyodide in Web Worker with lazy-load, SharedArrayBuffer interrupt, streaming stdout via postMessage | daily/2026-04-23.md | 2026-04-23 |
+| [[concepts/react-array-dependency-trap]] | Array/object in useEffect deps creates infinite loop via reference inequality; fix with useRef | daily/2026-04-23.md | 2026-04-23 |
+| [[concepts/monaco-editor-dynamic-height]] | Monaco height="auto" collapses to 0px; fix with lines * lineHeight + padding, clamped [96px, 520px] | daily/2026-04-23.md | 2026-04-23 |
+| [[concepts/lms-notebook-platform-features]] | 14 notebook improvements: autosave, per-cell autograde, mentor cell comments, .ipynb import/export | daily/2026-04-23.md | 2026-04-23 |
+| [[concepts/llm-course-curriculum-design]] | LLM-from-scratch course: PyTorch-first structure, Agent-reviewer with 5-criterion rubric, 8/10 pass threshold | daily/2026-04-23.md | 2026-04-23 |
+| [[concepts/llm-course-reviewer-rubric]] | 5-criterion Agent-reviewer rubric (0-10 scale) with glossary and 8/10 pass threshold for course modules | daily/2026-04-23.md | 2026-04-23 |
+| [[connections/web-worker-and-cross-origin-isolation]] | SharedArrayBuffer interrupt needs COOP/COEP headers — interacts with CSP from security audit | daily/2026-04-23.md | 2026-04-23 |
+| [[concepts/lms-git-task-github-migration]] | Git-task rewrite: self-hosted bare repos → student GitHub repos via OAuth + REST API; eliminates server git deps | daily/2026-04-24.md | 2026-04-24 |
+| [[concepts/github-oauth-provider]] | GitHub OAuth provider: no PKCE, long-lived tokens, non-standard revocation, scope format quirks | daily/2026-04-24.md | 2026-04-24 |
+| [[connections/git-task-and-sandbox-elimination]] | GitHub migration eliminates server-side git subprocess execution — stronger security than sandboxing | daily/2026-04-24.md | 2026-04-24 |
+| [[concepts/oauth-token-encryption]] | Fernet symmetric encryption of OAuth tokens at rest with KMS_KEK_B64; KMS_PROVIDER abstraction for dev/prod | daily/2026-04-24.md | 2026-04-24 |
+| [[concepts/integrations-foundation]] | 5-phase bigtech-grade integrations: OAuth, Calendar Sync, Conferencing, Notifications, Compliance; 147 files, arq-worker | daily/2026-04-24.md | 2026-04-24 |
+| [[concepts/deployment-env-propagation]] | Three-failure deployment chain: missing migration → missing encryption key → env var not propagated to Docker container | daily/2026-04-24.md | 2026-04-24 |
+| [[connections/integrations-and-oauth-providers]] | GitHub OAuth provider pattern generalized into 5-phase enterprise integrations framework | daily/2026-04-24.md | 2026-04-24 |

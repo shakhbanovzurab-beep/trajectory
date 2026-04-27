@@ -1,0 +1,578 @@
+"""Vacancy recommendation via pgvector semantic search + multi-signal re-ranking."""
+
+import io
+import logging
+import re
+from datetime import datetime, timezone
+
+import pdfplumber
+from docx import Document
+from sqlalchemy import select, func
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models.vacancy import Vacancy
+from app.models.vacancy_interaction import VacancyInteraction
+from app.models.favorite_vacancy import FavoriteVacancy
+from app.models.interview_invitation import InterviewInvitation
+from app.schemas.vacancy import VacancySchema
+from app.services.embedding_service import embed_text
+from app.services.cache_service import cache_get, cache_set
+
+logger = logging.getLogger(__name__)
+
+_TAG_RE = re.compile(r"<[^>]+>")
+
+# Onboarding slug → vacancy direction names in DB
+_DIRECTION_MAP: dict[str, list[str]] = {
+    "data_science": ["Data Scientist"],
+    "ml_engineering": ["ML Engineer", "Deep Learning Engineer"],
+    "data_analytics": ["Data Analyst", "BI Analyst"],
+    "data_engineering": ["Data Engineer"],
+    "nlp_llm": ["NLP Engineer", "LLM Engineer"],
+    "computer_vision": ["CV Engineer"],
+    "mlops": ["MLOps Engineer"],
+    "recsys": ["RecSys Engineer"],
+    "time_series": ["Time Series Specialist"],
+}
+
+# ── Resume text extraction ────────────────────────────────────
+
+
+def extract_text_from_pdf(file_bytes: bytes) -> str:
+    with pdfplumber.open(io.BytesIO(file_bytes)) as pdf:
+        return "\n".join(page.extract_text() or "" for page in pdf.pages)
+
+
+def extract_text_from_docx(file_bytes: bytes) -> str:
+    doc = Document(io.BytesIO(file_bytes))
+    return "\n".join(p.text for p in doc.paragraphs)
+
+
+def extract_text(filename: str, file_bytes: bytes) -> str:
+    if filename.lower().endswith(".pdf"):
+        return extract_text_from_pdf(file_bytes)
+    if filename.lower().endswith((".docx", ".doc")):
+        return extract_text_from_docx(file_bytes)
+    return file_bytes.decode("utf-8", errors="ignore")
+
+
+# ── Scoring helpers ──────────────────────────────────────────
+
+
+def _resolve_directions(slug: str) -> list[str]:
+    """Convert onboarding slug to DB direction names."""
+    return _DIRECTION_MAP.get(slug, [])
+
+
+def _skill_overlap(vac_skills: list[str], user_skills: set[str], resume_lower: str):
+    """Return (matched skills list, overlap ratio 0-1)."""
+    if not vac_skills:
+        return [], 0.0
+    matched = []
+    for s in vac_skills:
+        sl = s.lower()
+        if sl in user_skills or sl in resume_lower:
+            matched.append(s)
+    return matched, len(matched) / len(vac_skills)
+
+
+def _experience_match(vac_exp: str, user_exp: str) -> float:
+    """Return 0.0-1.0 based on experience level compatibility."""
+    exp_order = ["noExperience", "between1And3", "between3And6", "moreThan6"]
+    exp_alias = {"junior": 0, "middle": 1, "senior": 2, "lead": 3}
+    vi = exp_order.index(vac_exp) if vac_exp in exp_order else -1
+    ui = exp_alias.get(user_exp, -1)
+    if vi < 0 or ui < 0:
+        return 0.5
+    diff = abs(vi - ui)
+    return [1.0, 0.7, 0.3, 0.1][min(diff, 3)]
+
+
+def _salary_match(vacancy: Vacancy, desired_salary: str | None) -> float:
+    """Return 0.0-1.0 based on salary compatibility."""
+    if not desired_salary or (not vacancy.salary_from and not vacancy.salary_to):
+        return 0.5
+    salary_ranges = {
+        "under_100k": 80000, "100k_200k": 150000, "200k_350k": 275000,
+        "350k_500k": 425000, "over_500k": 600000,
+    }
+    desired = salary_ranges.get(desired_salary)
+    if not desired:
+        return 0.5
+    vac_mid = _vacancy_salary_mid(vacancy)
+    if not vac_mid:
+        return 0.5
+    ratio = vac_mid / desired
+    if 0.8 <= ratio <= 1.5:
+        return 1.0
+    if 0.5 <= ratio <= 2.0:
+        return 0.6
+    return 0.2
+
+
+def _freshness_score(published_at: datetime) -> float:
+    """Decay score: 1.0 for today, ~0.5 at 30 days, ~0.2 at 90 days."""
+    now = datetime.now(timezone.utc)
+    pub = published_at.replace(tzinfo=timezone.utc) if not published_at.tzinfo else published_at
+    days = max((now - pub).days, 0)
+    return 1.0 / (1.0 + days / 30.0)
+
+
+def _vacancy_salary_mid(vacancy: Vacancy) -> int | None:
+    sf = vacancy.salary_from or 0
+    st = vacancy.salary_to or 0
+    if sf and st:
+        return (sf + st) // 2
+    return sf or st or None
+
+
+def _compute_score(
+    cosine_dist: float, skill_ratio: float,
+    dir_match: bool, exp_score: float, sal_score: float,
+    freshness: float, behavioral: float, employer_fit: float,
+) -> int:
+    """Composite score from 8 signals (0-100).
+
+    Weights: semantic 20%, skills 25%, direction 15%, experience 8%,
+    salary 7%, freshness 10%, behavioral 10%, employer_fit 5%.
+    """
+    semantic = max(0.0, 1.0 - cosine_dist)
+    sem_norm = min(max((semantic - 0.75) / 0.20, 0.0), 1.0)
+
+    raw = (
+        sem_norm * 0.20
+        + skill_ratio * 0.25
+        + (1.0 if dir_match else 0.0) * 0.15
+        + exp_score * 0.08
+        + sal_score * 0.07
+        + freshness * 0.10
+        + behavioral * 0.10
+        + employer_fit * 0.05
+    )
+    return min(int(raw * 100), 99)
+
+
+# ── Explanation builder ──────────────────────────────────────
+
+
+def _build_explanation(
+    matched_skills: list[str], dir_match: bool,
+    exp_score: float, sal_score: float, vacancy: Vacancy,
+) -> str:
+    """Build a concise, argumentative explanation."""
+    reasons = []
+
+    if matched_skills:
+        top = matched_skills[:4]
+        reasons.append(f"ваши навыки {', '.join(top)} востребованы в этой роли")
+
+    if dir_match:
+        reasons.append(f"совпадает с вашим направлением ({vacancy.direction})")
+
+    if exp_score >= 0.7:
+        reasons.append("уровень опыта соответствует требованиям")
+
+    if sal_score >= 0.8 and _vacancy_salary_mid(vacancy):
+        reasons.append("зарплата в рамках ваших ожиданий")
+
+    if not reasons:
+        reasons.append("тематика вакансии совпадает с вашим профилем")
+
+    reasons[0] = reasons[0][0].upper() + reasons[0][1:]
+    return "; ".join(reasons)
+
+
+# ── Behavioral & employer signals (DB queries) ──────────────
+
+
+async def _load_user_signals(
+    db: AsyncSession, user_id: str,
+) -> tuple[set[str], set[str], set[str], set[str]]:
+    """Load sets of vacancy IDs the user has interacted with.
+
+    Returns (positive_ids, negative_ids, hidden_ids, blocked_directions).
+    """
+    result = await db.execute(
+        select(VacancyInteraction.vacancy_id, VacancyInteraction.action)
+        .where(VacancyInteraction.user_id == user_id)
+    )
+    interactions = result.fetchall()
+
+    positive: set[str] = set()
+    negative: set[str] = set()
+    hidden: set[str] = set()
+    blocked_dirs: set[str] = set()
+    for vid, action in interactions:
+        if action in ("view", "apply"):
+            positive.add(vid)
+        elif action == "skip":
+            negative.add(vid)
+        elif action == "hide":
+            hidden.add(vid)
+            negative.add(vid)
+        elif action == "hide_direction":
+            blocked_dirs.add(vid)  # vid stores direction name
+
+    # Favorites count as strong positive
+    fav_result = await db.execute(
+        select(FavoriteVacancy.vacancy_id)
+        .where(FavoriteVacancy.user_id == user_id)
+    )
+    for (vid,) in fav_result.fetchall():
+        positive.add(vid)
+
+    return positive, negative, hidden, blocked_dirs
+
+
+async def _load_positive_directions(
+    db: AsyncSession, positive_ids: set[str],
+) -> dict[str, int]:
+    """Count how many positive interactions per direction."""
+    if not positive_ids:
+        return {}
+    result = await db.execute(
+        select(Vacancy.direction, func.count())
+        .where(Vacancy.id.in_(positive_ids))
+        .group_by(Vacancy.direction)
+    )
+    return {row[0]: row[1] for row in result.fetchall()}
+
+
+def _behavioral_score(
+    vacancy_id: str, direction: str,
+    positive_ids: set[str], negative_ids: set[str],
+    pos_dir_counts: dict[str, int],
+) -> float:
+    """Score 0-1 based on user's past behavior."""
+    if vacancy_id in negative_ids:
+        return 0.0
+    if vacancy_id in positive_ids:
+        return 1.0
+    # Boost if user likes this direction
+    total = sum(pos_dir_counts.values()) or 1
+    dir_ratio = pos_dir_counts.get(direction, 0) / total
+    return min(0.3 + dir_ratio * 0.7, 1.0)
+
+
+async def _load_employer_fit(
+    db: AsyncSession, user_id: str, vacancy_ids: list[str],
+) -> dict[str, float]:
+    """Score how likely each vacancy's employer would invite this user's profile.
+
+    Based on whether the employer has previously invited users with
+    similar direction/skills via InterviewInvitation.
+    """
+    if not vacancy_ids:
+        return {}
+
+    # Get employer_id for each vacancy
+    vac_result = await db.execute(
+        select(Vacancy.id, Vacancy.created_by)
+        .where(Vacancy.id.in_(vacancy_ids), Vacancy.created_by.isnot(None))
+    )
+    vac_employers = {row[0]: row[1] for row in vac_result.fetchall()}
+    if not vac_employers:
+        return {}
+
+    employer_ids = set(vac_employers.values())
+
+    # Count invitations per employer
+    inv_result = await db.execute(
+        select(
+            InterviewInvitation.employer_id,
+            func.count(InterviewInvitation.id),
+        )
+        .where(InterviewInvitation.employer_id.in_(employer_ids))
+        .group_by(InterviewInvitation.employer_id)
+    )
+    inv_counts = {row[0]: row[1] for row in inv_result.fetchall()}
+
+    scores: dict[str, float] = {}
+    for vid, emp_id in vac_employers.items():
+        count = inv_counts.get(emp_id, 0)
+        # More invitations = more active employer = higher fit
+        scores[vid] = min(0.3 + count * 0.1, 1.0)
+
+    return scores
+
+
+# ── Vector search ────────────────────────────────────────────
+
+
+async def _vector_search(
+    db: AsyncSession, query_text: str,
+    directions: list[str] | None = None, pool_size: int = 50,
+) -> list[tuple[Vacancy, float]]:
+    """Find closest vacancies by embedding similarity, optionally filtered by direction."""
+    query_vec = embed_text(query_text[:3000])
+
+    stmt = (
+        select(Vacancy, Vacancy.embedding.cosine_distance(query_vec).label("dist"))
+        .where(Vacancy.archived.is_(False), Vacancy.embedding.isnot(None))
+    )
+    if directions:
+        stmt = stmt.where(Vacancy.direction.in_(directions))
+
+    stmt = stmt.order_by("dist").limit(pool_size)
+    result = await db.execute(stmt)
+    return [(row[0], row[1]) for row in result.all()]
+
+
+def _vacancy_to_rec(v: Vacancy, score: int, explanation: str) -> dict:
+    return {
+        "vacancy": VacancySchema(
+            id=v.id, title=v.title, company=v.company,
+            salary_from=v.salary_from, salary_to=v.salary_to,
+            experience=v.experience, key_skills=v.key_skills or [],
+            area=v.area, published_at=v.published_at.isoformat(),
+            url=v.url, direction=v.direction,
+        ),
+        "match_score": score,
+        "explanation": explanation,
+    }
+
+
+# ── Public API ────────────────────────────────────────────────
+
+
+async def get_recommendations(
+    db: AsyncSession, file_bytes: bytes, filename: str,
+    page: int = 1, limit: int = 20,
+    onboarding: dict | None = None, user_id: str | None = None,
+) -> list[dict]:
+    resume_text = extract_text(filename, file_bytes)
+    if not resume_text.strip():
+        return []
+    return await get_recommendations_from_text(
+        db, resume_text, page=page, limit=limit,
+        onboarding=onboarding, user_id=user_id,
+    )
+
+
+def _parse_onboarding(
+    resume_text: str, direction: str | None, onboarding: dict | None,
+) -> tuple[set[str], list[str], str, str | None, str]:
+    """Extract user signals from onboarding data and resume."""
+    onb = onboarding or {}
+    onb_skills = onb.get("skills", [])
+    user_skills = {s.lower() for s in onb_skills} if isinstance(onb_skills, list) else set()
+    user_dir_slug = direction or onb.get("desired_direction", "")
+    target_dirs = _resolve_directions(user_dir_slug)
+    user_exp = onb.get("experience_level", "")
+    user_salary = onb.get("salary_expectation")
+    return user_skills, target_dirs, user_exp, user_salary, resume_text.lower()
+
+
+def _build_query(
+    target_dirs: list[str], user_skills: set[str], resume_text: str,
+) -> str:
+    """Compose embedding query from direction + skills + resume."""
+    parts = []
+    if target_dirs:
+        parts.append(" ".join(target_dirs))
+    if user_skills:
+        parts.append(", ".join(list(user_skills)[:15]))
+    parts.append(resume_text[:2000])
+    return " | ".join(parts)
+
+
+async def _search_with_fallback(
+    db: AsyncSession, query_text: str, target_dirs: list[str],
+) -> list[tuple[Vacancy, float]]:
+    """Vector search with direction filter, falling back to all if too few."""
+    matches = await _vector_search(db, query_text, target_dirs or None, pool_size=50)
+    if len(matches) >= 20 or not target_dirs:
+        return matches
+    extra = await _vector_search(db, query_text, None, pool_size=50)
+    seen = {v.id for v, _ in matches}
+    for v, dist in extra:
+        if v.id not in seen:
+            matches.append((v, dist))
+            seen.add(v.id)
+        if len(matches) >= 50:
+            break
+    return matches
+
+
+_CACHE_TTL = 300  # 5 minutes
+
+
+async def get_recommendations_from_text(
+    db: AsyncSession,
+    resume_text: str,
+    direction: str | None = None,
+    page: int = 1,
+    limit: int = 20,
+    onboarding: dict | None = None,
+    user_id: str | None = None,
+) -> list[dict]:
+    if not resume_text.strip():
+        return []
+
+    # Check cache for this user + page
+    cache_key = _rec_cache_key(user_id, direction, page, limit)
+    if cache_key:
+        cached = await cache_get(cache_key)
+        if cached:
+            return cached
+
+    result = await _compute_recommendations(
+        db, resume_text, direction, page, limit, onboarding, user_id,
+    )
+
+    if cache_key:
+        await cache_set(cache_key, result, _CACHE_TTL)
+    return result
+
+
+def _rec_cache_key(
+    user_id: str | None, direction: str | None, page: int, limit: int,
+) -> str | None:
+    if not user_id:
+        return None
+    return f"recs:{user_id}:{direction or ''}:{page}:{limit}"
+
+
+async def _compute_recommendations(
+    db: AsyncSession,
+    resume_text: str, direction: str | None,
+    page: int, limit: int,
+    onboarding: dict | None, user_id: str | None,
+) -> list[dict]:
+    """Core recommendation logic without cache layer."""
+    user_skills, target_dirs, user_exp, user_salary, resume_lower = (
+        _parse_onboarding(resume_text, direction, onboarding)
+    )
+    query_text = _build_query(target_dirs, user_skills, resume_text)
+    matches = await _search_with_fallback(db, query_text, target_dirs)
+    if not matches:
+        return []
+
+    behav = await _load_behavior(db, user_id, matches)
+
+    if behav.hidden or behav.blocked_dirs:
+        matches = [
+            (v, d) for v, d in matches
+            if v.id not in behav.hidden and v.direction not in behav.blocked_dirs
+        ]
+
+    scored = _rank_matches(matches, user_skills, resume_lower, target_dirs, user_exp, user_salary, behav)
+    start = (page - 1) * limit
+    page_items = scored[start: start + limit]
+    return [_vacancy_to_rec(v, sc, ex) for v, sc, ex in page_items]
+
+
+class _BehaviorData:
+    """Container for preloaded behavioral and employer signals."""
+    __slots__ = ("positive", "negative", "hidden", "blocked_dirs", "pos_dirs", "emp_fit")
+
+    def __init__(self):
+        self.positive: set[str] = set()
+        self.negative: set[str] = set()
+        self.hidden: set[str] = set()
+        self.blocked_dirs: set[str] = set()
+        self.pos_dirs: dict[str, int] = {}
+        self.emp_fit: dict[str, float] = {}
+
+
+async def _load_behavior(
+    db: AsyncSession, user_id: str | None,
+    matches: list[tuple[Vacancy, float]],
+) -> _BehaviorData:
+    """Preload all behavioral data in parallel-friendly queries."""
+    data = _BehaviorData()
+    if not user_id:
+        return data
+
+    data.positive, data.negative, data.hidden, data.blocked_dirs = await _load_user_signals(db, user_id)
+    data.pos_dirs = await _load_positive_directions(db, data.positive)
+    vacancy_ids = [v.id for v, _ in matches]
+    data.emp_fit = await _load_employer_fit(db, user_id, vacancy_ids)
+    return data
+
+
+def _rank_matches(
+    matches: list[tuple[Vacancy, float]],
+    user_skills: set[str], resume_lower: str,
+    target_dirs: list[str], user_exp: str, user_salary: str | None,
+    behav: _BehaviorData,
+) -> list[tuple[Vacancy, int, str]]:
+    """Re-rank with composite scoring + MMR diversity."""
+    scored = []
+    for v, dist in matches:
+        signals = _score_vacancy(
+            v, dist, user_skills, resume_lower,
+            target_dirs, user_exp, user_salary, behav,
+        )
+        scored.append(signals)
+
+    scored.sort(key=lambda x: x[1], reverse=True)
+    return _mmr_rerank(scored)
+
+
+def _mmr_rerank(
+    items: list[tuple[Vacancy, int, str]], lam: float = 0.7,
+) -> list[tuple[Vacancy, int, str]]:
+    """Maximal Marginal Relevance: balance relevance vs diversity.
+
+    Uses company + direction as diversity signal (not embeddings — fast).
+    lam=0.7 means 70% relevance, 30% diversity.
+    """
+    if len(items) <= 2:
+        return items
+
+    selected: list[tuple[Vacancy, int, str]] = [items[0]]
+    remaining = list(items[1:])
+
+    while remaining:
+        best_idx = _pick_next_mmr(selected, remaining, lam)
+        selected.append(remaining.pop(best_idx))
+
+    return selected
+
+
+def _pick_next_mmr(
+    selected: list[tuple[Vacancy, int, str]],
+    remaining: list[tuple[Vacancy, int, str]],
+    lam: float,
+) -> int:
+    """Pick the candidate with highest MMR score."""
+    sel_companies = {s[0].company for s in selected}
+    sel_directions = {s[0].direction for s in selected}
+
+    best_idx = 0
+    best_mmr = -1.0
+
+    for i, (v, score, _) in enumerate(remaining):
+        relevance = score / 100.0
+        penalty = 0.0
+        if v.company in sel_companies:
+            penalty += 0.5
+        if v.direction in sel_directions:
+            penalty += 0.5
+        mmr = lam * relevance - (1.0 - lam) * penalty
+        if mmr > best_mmr:
+            best_mmr = mmr
+            best_idx = i
+
+    return best_idx
+
+
+def _score_vacancy(
+    v: Vacancy, dist: float,
+    user_skills: set[str], resume_lower: str,
+    target_dirs: list[str], user_exp: str, user_salary: str | None,
+    behav: _BehaviorData,
+) -> tuple[Vacancy, int, str]:
+    """Compute score and explanation for a single vacancy."""
+    matched_skills, skill_ratio = _skill_overlap(v.key_skills or [], user_skills, resume_lower)
+    dir_ok = v.direction in target_dirs if target_dirs else False
+    exp_sc = _experience_match(v.experience, user_exp)
+    sal_sc = _salary_match(v, user_salary)
+    fresh = _freshness_score(v.published_at)
+    behav_sc = _behavioral_score(v.id, v.direction, behav.positive, behav.negative, behav.pos_dirs)
+    emp_sc = behav.emp_fit.get(v.id, 0.5)
+
+    score = _compute_score(dist, skill_ratio, dir_ok, exp_sc, sal_sc, fresh, behav_sc, emp_sc)
+    expl = _build_explanation(matched_skills, dir_ok, exp_sc, sal_sc, v)
+    return (v, score, expl)

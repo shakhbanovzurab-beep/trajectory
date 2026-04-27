@@ -1,59 +1,50 @@
-# Python
+# Dependencies
+node_modules/
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
+*.pyc
 .venv/
 venv/
-env/
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-htmlcov/
-.coverage
-.coverage.*
-coverage.xml
-*.cover
-.tox/
 
-# Node
-node_modules/
-dist/
-build/
-.vite/
-.turbo/
-coverage/
-*.tsbuildinfo
-
-# Env
+# Environment & secrets
 .env
 .env.*
 !.env.example
 
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Docker volumes & data
+data.json
+certbot/conf/
+certbot/www/
+coturn/certs/*.pem
+
 # IDE
-.idea/
 .vscode/
+.idea/
 *.swp
 *.swo
+
+# OS
 .DS_Store
+Thumbs.db
+
+# Claude Code local state
+.claude/settings.local.json
 
 # Logs
 *.log
-logs/
 
-# Local data
-.data/
-*.db
-*.sqlite
-*.sqlite3
-uploads/
+# Memory compiler runtime state
+scripts/state.json
+scripts/last-flush.json
+scripts/flush.log
+scripts/compile.log
+scripts/session-flush-*.md
+scripts/flush-context-*.md
+reports/
 
-# Memory compiler state
-knowledge/.compiled_at
-
-# Misc
-*.orig
-*.rej
-.tmp/
-tmp/
+# uv lock file (memory compiler)
+uv.lock

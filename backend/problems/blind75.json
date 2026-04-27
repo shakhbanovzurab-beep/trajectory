@@ -1,0 +1,5106 @@
+{
+  "problems": [
+    {
+      "id": "two_sum",
+      "title": "Two Sum",
+      "title_ru": "Сумма двух чисел",
+      "difficulty": "Easy",
+      "category": "Array",
+      "tags": [
+        "Array",
+        "Hash Table"
+      ],
+      "description_en": "Given an array of integers nums and an integer target, return indices of the two numbers such that they add up to target. Each input has exactly one solution, and you may not use the same element twice.",
+      "description_ru": "Дан массив целых чисел nums и целое число target. Верните индексы двух чисел, сумма которых равна target.",
+      "examples": [
+        {
+          "input": "nums = [2,7,11,15], target = 9",
+          "output": "[0,1]"
+        },
+        {
+          "input": "nums = [3,2,4], target = 6",
+          "output": "[1,2]"
+        }
+      ],
+      "constraints_en": [
+        "2 <= nums.length <= 10^4",
+        "Exactly one valid answer exists"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def twoSum(self, nums: list[int], target: int) -> list[int]:\n        pass",
+      "function_name": "twoSum",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              2,
+              7,
+              11,
+              15
+            ],
+            9
+          ],
+          "expected": [
+            0,
+            1
+          ],
+          "compare": "sorted"
+        },
+        {
+          "args": [
+            [
+              3,
+              2,
+              4
+            ],
+            6
+          ],
+          "expected": [
+            1,
+            2
+          ],
+          "compare": "sorted"
+        },
+        {
+          "args": [
+            [
+              3,
+              3
+            ],
+            6
+          ],
+          "expected": [
+            0,
+            1
+          ],
+          "compare": "sorted"
+        }
+      ]
+    },
+    {
+      "id": "best_time_buy_sell_stock",
+      "title": "Best Time to Buy and Sell Stock",
+      "title_ru": "Лучшее время для покупки акций",
+      "difficulty": "Easy",
+      "category": "Array",
+      "tags": [
+        "Array",
+        "Dynamic Programming"
+      ],
+      "description_en": "You are given an array prices where prices[i] is the price on day i. Maximize profit by choosing a single day to buy and a later day to sell. Return the maximum profit; if no profit is possible, return 0.",
+      "description_ru": "Дан массив цен акций. Найдите максимальную прибыль от одной покупки и последующей продажи. Если прибыль невозможна — вернуть 0.",
+      "examples": [
+        {
+          "input": "prices = [7,1,5,3,6,4]",
+          "output": "5"
+        },
+        {
+          "input": "prices = [7,6,4,3,1]",
+          "output": "0"
+        }
+      ],
+      "constraints_en": [
+        "1 <= prices.length <= 10^5"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def maxProfit(self, prices: list[int]) -> int:\n        pass",
+      "function_name": "maxProfit",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              7,
+              1,
+              5,
+              3,
+              6,
+              4
+            ]
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            [
+              7,
+              6,
+              4,
+              3,
+              1
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "contains_duplicate",
+      "title": "Contains Duplicate",
+      "title_ru": "Содержит дубликат",
+      "difficulty": "Easy",
+      "category": "Array",
+      "tags": [
+        "Array",
+        "Hash Table"
+      ],
+      "description_en": "Given an integer array nums, return true if any value appears at least twice, and false if every element is distinct.",
+      "description_ru": "Дан массив целых чисел nums. Верните true, если любое значение встречается хотя бы дважды, иначе false.",
+      "examples": [
+        {
+          "input": "nums = [1,2,3,1]",
+          "output": "true"
+        },
+        {
+          "input": "nums = [1,2,3,4]",
+          "output": "false"
+        }
+      ],
+      "constraints_en": [
+        "1 <= nums.length <= 10^5"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def containsDuplicate(self, nums: list[int]) -> bool:\n        pass",
+      "function_name": "containsDuplicate",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              1
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            [
+              1,
+              1,
+              1,
+              3,
+              3,
+              4,
+              3,
+              2,
+              4,
+              2
+            ]
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "product_except_self",
+      "title": "Product of Array Except Self",
+      "title_ru": "Произведение кроме себя",
+      "difficulty": "Medium",
+      "category": "Array",
+      "tags": [
+        "Array",
+        "Prefix Sum"
+      ],
+      "description_en": "Given an integer array nums, return an array answer such that answer[i] is equal to the product of all elements of nums except nums[i]. You must solve it in O(n) without using the division operation.",
+      "description_ru": "Дан массив nums. Верните массив, где answer[i] — произведение всех элементов кроме nums[i]. Решить за O(n) без деления.",
+      "examples": [
+        {
+          "input": "nums = [1,2,3,4]",
+          "output": "[24,12,8,6]"
+        }
+      ],
+      "constraints_en": [
+        "2 <= nums.length <= 10^5",
+        "The product fits in 32-bit integer"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def productExceptSelf(self, nums: list[int]) -> list[int]:\n        pass",
+      "function_name": "productExceptSelf",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "expected": [
+            24,
+            12,
+            8,
+            6
+          ]
+        },
+        {
+          "args": [
+            [
+              -1,
+              1,
+              0,
+              -3,
+              3
+            ]
+          ],
+          "expected": [
+            0,
+            0,
+            9,
+            0,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "maximum_subarray",
+      "title": "Maximum Subarray",
+      "title_ru": "Максимальная подпоследовательность",
+      "difficulty": "Medium",
+      "category": "Array",
+      "tags": [
+        "Array",
+        "Dynamic Programming",
+        "Kadane"
+      ],
+      "description_en": "Given an integer array nums, find the subarray with the largest sum, and return its sum.",
+      "description_ru": "Найдите подмассив с наибольшей суммой и верните её. (Алгоритм Кадана)",
+      "examples": [
+        {
+          "input": "nums = [-2,1,-3,4,-1,2,1,-5,4]",
+          "output": "6",
+          "explanation": "[4,-1,2,1] has the largest sum = 6"
+        }
+      ],
+      "constraints_en": [
+        "1 <= nums.length <= 10^5"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def maxSubArray(self, nums: list[int]) -> int:\n        pass",
+      "function_name": "maxSubArray",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              -2,
+              1,
+              -3,
+              4,
+              -1,
+              2,
+              1,
+              -5,
+              4
+            ]
+          ],
+          "expected": 6
+        },
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              5,
+              4,
+              -1,
+              7,
+              8
+            ]
+          ],
+          "expected": 23
+        }
+      ]
+    },
+    {
+      "id": "maximum_product_subarray",
+      "title": "Maximum Product Subarray",
+      "title_ru": "Подмассив с максимальным произведением",
+      "difficulty": "Medium",
+      "category": "Array",
+      "tags": [
+        "Array",
+        "Dynamic Programming"
+      ],
+      "description_en": "Given an integer array nums, find a subarray that has the largest product, and return the product.",
+      "description_ru": "Найдите подмассив с наибольшим произведением и верните это произведение.",
+      "examples": [
+        {
+          "input": "nums = [2,3,-2,4]",
+          "output": "6"
+        },
+        {
+          "input": "nums = [-2,0,-1]",
+          "output": "0"
+        }
+      ],
+      "constraints_en": [
+        "1 <= nums.length <= 2 * 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def maxProduct(self, nums: list[int]) -> int:\n        pass",
+      "function_name": "maxProduct",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              2,
+              3,
+              -2,
+              4
+            ]
+          ],
+          "expected": 6
+        },
+        {
+          "args": [
+            [
+              -2,
+              0,
+              -1
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              -2,
+              3,
+              -4
+            ]
+          ],
+          "expected": 24
+        }
+      ]
+    },
+    {
+      "id": "find_minimum_rotated",
+      "title": "Find Minimum in Rotated Sorted Array",
+      "title_ru": "Минимум в повёрнутом массиве",
+      "difficulty": "Medium",
+      "category": "Array",
+      "tags": [
+        "Array",
+        "Binary Search"
+      ],
+      "description_en": "Given a sorted array of unique elements rotated between 1 and n times, find the minimum element. You must write an algorithm that runs in O(log n).",
+      "description_ru": "Отсортированный массив уникальных элементов был повёрнут. Найдите минимальный элемент за O(log n).",
+      "examples": [
+        {
+          "input": "nums = [3,4,5,1,2]",
+          "output": "1"
+        },
+        {
+          "input": "nums = [4,5,6,7,0,1,2]",
+          "output": "0"
+        }
+      ],
+      "constraints_en": [
+        "All integers are unique",
+        "Array is rotated 1 to n times"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def findMin(self, nums: list[int]) -> int:\n        pass",
+      "function_name": "findMin",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              3,
+              4,
+              5,
+              1,
+              2
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              4,
+              5,
+              6,
+              7,
+              0,
+              1,
+              2
+            ]
+          ],
+          "expected": 0
+        },
+        {
+          "args": [
+            [
+              11,
+              13,
+              15,
+              17
+            ]
+          ],
+          "expected": 11
+        }
+      ]
+    },
+    {
+      "id": "search_rotated_sorted_array",
+      "title": "Search in Rotated Sorted Array",
+      "title_ru": "Поиск в повёрнутом массиве",
+      "difficulty": "Medium",
+      "category": "Array",
+      "tags": [
+        "Array",
+        "Binary Search"
+      ],
+      "description_en": "Given a rotated sorted array and a target, return the index of target if found, otherwise return -1. You must write an O(log n) algorithm.",
+      "description_ru": "Найдите индекс target в повёрнутом отсортированном массиве за O(log n), иначе -1.",
+      "examples": [
+        {
+          "input": "nums = [4,5,6,7,0,1,2], target = 0",
+          "output": "4"
+        }
+      ],
+      "constraints_en": [
+        "All integers are unique"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def search(self, nums: list[int], target: int) -> int:\n        pass",
+      "function_name": "search",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              4,
+              5,
+              6,
+              7,
+              0,
+              1,
+              2
+            ],
+            0
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            [
+              4,
+              5,
+              6,
+              7,
+              0,
+              1,
+              2
+            ],
+            3
+          ],
+          "expected": -1
+        },
+        {
+          "args": [
+            [
+              1
+            ],
+            0
+          ],
+          "expected": -1
+        }
+      ]
+    },
+    {
+      "id": "three_sum",
+      "title": "3Sum",
+      "title_ru": "Три числа с нулевой суммой",
+      "difficulty": "Medium",
+      "category": "Array",
+      "tags": [
+        "Array",
+        "Two Pointers",
+        "Sorting"
+      ],
+      "description_en": "Given an integer array nums, return all the triplets [nums[i], nums[j], nums[k]] such that i != j != k and nums[i] + nums[j] + nums[k] == 0. The solution set must not contain duplicate triplets.",
+      "description_ru": "Найдите все уникальные тройки, сумма которых равна нулю.",
+      "examples": [
+        {
+          "input": "nums = [-1,0,1,2,-1,-4]",
+          "output": "[[-1,-1,2],[-1,0,1]]"
+        }
+      ],
+      "constraints_en": [
+        "0 <= nums.length <= 3000"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def threeSum(self, nums: list[int]) -> list[list[int]]:\n        pass",
+      "function_name": "threeSum",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              -1,
+              0,
+              1,
+              2,
+              -1,
+              -4
+            ]
+          ],
+          "expected": [
+            [
+              -1,
+              -1,
+              2
+            ],
+            [
+              -1,
+              0,
+              1
+            ]
+          ],
+          "compare": "sorted_nested"
+        },
+        {
+          "args": [
+            [
+              0,
+              1,
+              1
+            ]
+          ],
+          "expected": [],
+          "compare": "sorted_nested"
+        },
+        {
+          "args": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "compare": "sorted_nested"
+        }
+      ]
+    },
+    {
+      "id": "container_with_most_water",
+      "title": "Container With Most Water",
+      "title_ru": "Контейнер с наибольшим количеством воды",
+      "difficulty": "Medium",
+      "category": "Array",
+      "tags": [
+        "Array",
+        "Two Pointers",
+        "Greedy"
+      ],
+      "description_en": "Given n non-negative integers representing heights, find two lines that together form a container that contains the most water. Return the maximum amount of water.",
+      "description_ru": "Найдите два столбика, образующих контейнер с максимальным объёмом воды.",
+      "examples": [
+        {
+          "input": "height = [1,8,6,2,5,4,8,3,7]",
+          "output": "49"
+        }
+      ],
+      "constraints_en": [
+        "n == height.length",
+        "2 <= n <= 10^5"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def maxArea(self, height: list[int]) -> int:\n        pass",
+      "function_name": "maxArea",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              1,
+              8,
+              6,
+              2,
+              5,
+              4,
+              8,
+              3,
+              7
+            ]
+          ],
+          "expected": 49
+        },
+        {
+          "args": [
+            [
+              1,
+              1
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              4,
+              3,
+              2,
+              1,
+              4
+            ]
+          ],
+          "expected": 16
+        }
+      ]
+    },
+    {
+      "id": "sum_two_integers",
+      "title": "Sum of Two Integers",
+      "title_ru": "Сумма двух целых чисел",
+      "difficulty": "Medium",
+      "category": "Binary",
+      "tags": [
+        "Math",
+        "Bit Manipulation"
+      ],
+      "description_en": "Given two integers a and b, return the sum of the two integers without using the operators + and -.",
+      "description_ru": "Найдите сумму двух целых чисел без использования + и -.",
+      "examples": [
+        {
+          "input": "a = 1, b = 2",
+          "output": "3"
+        },
+        {
+          "input": "a = 2, b = 3",
+          "output": "5"
+        }
+      ],
+      "constraints_en": [
+        "-1000 <= a, b <= 1000"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def getSum(self, a: int, b: int) -> int:\n        # Use only bitwise operators\n        pass",
+      "function_name": "getSum",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            1,
+            2
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            2,
+            3
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            -4,
+            7
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "number_of_1_bits",
+      "title": "Number of 1 Bits",
+      "title_ru": "Количество единичных битов",
+      "difficulty": "Easy",
+      "category": "Binary",
+      "tags": [
+        "Bit Manipulation"
+      ],
+      "description_en": "Write a function that takes the binary representation of a positive integer and returns the number of set bits it has (Hamming weight).",
+      "description_ru": "Верните количество единичных битов (вес Хэмминга) в двоичном представлении числа.",
+      "examples": [
+        {
+          "input": "n = 11",
+          "output": "3",
+          "explanation": "00000000000000000000000000001011 has 3 '1' bits"
+        }
+      ],
+      "constraints_en": [
+        "1 <= n <= 2^31 - 1"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def hammingWeight(self, n: int) -> int:\n        pass",
+      "function_name": "hammingWeight",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            11
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            128
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            2147483645
+          ],
+          "expected": 30
+        }
+      ]
+    },
+    {
+      "id": "counting_bits",
+      "title": "Counting Bits",
+      "title_ru": "Подсчёт битов",
+      "difficulty": "Easy",
+      "category": "Binary",
+      "tags": [
+        "Dynamic Programming",
+        "Bit Manipulation"
+      ],
+      "description_en": "Given an integer n, return an array ans of length n + 1 such that for each i (0 <= i <= n), ans[i] is the number of 1's in the binary representation of i.",
+      "description_ru": "Верните массив длиной n+1, где ans[i] — количество единичных битов в числе i.",
+      "examples": [
+        {
+          "input": "n = 5",
+          "output": "[0,1,1,2,1,2]"
+        }
+      ],
+      "constraints_en": [
+        "0 <= n <= 10^5"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def countBits(self, n: int) -> list[int]:\n        pass",
+      "function_name": "countBits",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            2
+          ],
+          "expected": [
+            0,
+            1,
+            1
+          ]
+        },
+        {
+          "args": [
+            5
+          ],
+          "expected": [
+            0,
+            1,
+            1,
+            2,
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "missing_number",
+      "title": "Missing Number",
+      "title_ru": "Пропущенное число",
+      "difficulty": "Easy",
+      "category": "Binary",
+      "tags": [
+        "Array",
+        "Bit Manipulation",
+        "Math"
+      ],
+      "description_en": "Given an array nums containing n distinct numbers in the range [0, n], return the only number in the range that is missing from the array.",
+      "description_ru": "Массив nums содержит n различных чисел из диапазона [0, n]. Найдите пропущенное число.",
+      "examples": [
+        {
+          "input": "nums = [3,0,1]",
+          "output": "2"
+        }
+      ],
+      "constraints_en": [
+        "n == nums.length",
+        "All numbers are distinct"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def missingNumber(self, nums: list[int]) -> int:\n        pass",
+      "function_name": "missingNumber",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              3,
+              0,
+              1
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            [
+              0,
+              1
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            [
+              9,
+              6,
+              4,
+              2,
+              3,
+              5,
+              7,
+              0,
+              1
+            ]
+          ],
+          "expected": 8
+        }
+      ]
+    },
+    {
+      "id": "reverse_bits",
+      "title": "Reverse Bits",
+      "title_ru": "Реверс битов",
+      "difficulty": "Easy",
+      "category": "Binary",
+      "tags": [
+        "Bit Manipulation",
+        "Divide and Conquer"
+      ],
+      "description_en": "Reverse bits of a given 32 bits unsigned integer.",
+      "description_ru": "Переверните биты 32-битного беззнакового целого числа.",
+      "examples": [
+        {
+          "input": "n = 43261596",
+          "output": "964176192"
+        }
+      ],
+      "constraints_en": [
+        "The input must be a binary string of length 32"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def reverseBits(self, n: int) -> int:\n        pass",
+      "function_name": "reverseBits",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            43261596
+          ],
+          "expected": 964176192
+        },
+        {
+          "args": [
+            4294967293
+          ],
+          "expected": 3221225471
+        }
+      ]
+    },
+    {
+      "id": "climbing_stairs",
+      "title": "Climbing Stairs",
+      "title_ru": "Подъём по лестнице",
+      "difficulty": "Easy",
+      "category": "Dynamic Programming",
+      "tags": [
+        "Math",
+        "Dynamic Programming",
+        "Memoization"
+      ],
+      "description_en": "You are climbing a staircase. It takes n steps to reach the top. Each time you can either climb 1 or 2 steps. How many distinct ways can you climb to the top?",
+      "description_ru": "Вы поднимаетесь по лестнице из n ступенек. За один шаг можно подняться на 1 или 2 ступени. Сколько способов добраться до верха?",
+      "examples": [
+        {
+          "input": "n = 3",
+          "output": "3",
+          "explanation": "1+1+1, 1+2, 2+1"
+        }
+      ],
+      "constraints_en": [
+        "1 <= n <= 45"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def climbStairs(self, n: int) -> int:\n        pass",
+      "function_name": "climbStairs",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            2
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            3
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            5
+          ],
+          "expected": 8
+        }
+      ]
+    },
+    {
+      "id": "coin_change",
+      "title": "Coin Change",
+      "title_ru": "Размен монет",
+      "difficulty": "Medium",
+      "category": "Dynamic Programming",
+      "tags": [
+        "Array",
+        "Dynamic Programming",
+        "BFS"
+      ],
+      "description_en": "You are given an integer array coins representing coins of different denominations and an integer amount. Return the fewest number of coins needed to make up that amount. If no combination works, return -1.",
+      "description_ru": "Дан массив номиналов монет и целевая сумма. Найдите минимальное количество монет для набора суммы, или -1.",
+      "examples": [
+        {
+          "input": "coins = [1,2,5], amount = 11",
+          "output": "3"
+        }
+      ],
+      "constraints_en": [
+        "1 <= coins.length <= 12",
+        "0 <= amount <= 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def coinChange(self, coins: list[int], amount: int) -> int:\n        pass",
+      "function_name": "coinChange",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              5
+            ],
+            11
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            [
+              2
+            ],
+            3
+          ],
+          "expected": -1
+        },
+        {
+          "args": [
+            [
+              1
+            ],
+            0
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "longest_increasing_subsequence",
+      "title": "Longest Increasing Subsequence",
+      "title_ru": "Наибольшая возрастающая подпоследовательность",
+      "difficulty": "Medium",
+      "category": "Dynamic Programming",
+      "tags": [
+        "Array",
+        "Binary Search",
+        "Dynamic Programming"
+      ],
+      "description_en": "Given an integer array nums, return the length of the longest strictly increasing subsequence.",
+      "description_ru": "Найдите длину наибольшей строго возрастающей подпоследовательности.",
+      "examples": [
+        {
+          "input": "nums = [10,9,2,5,3,7,101,18]",
+          "output": "4"
+        }
+      ],
+      "constraints_en": [
+        "1 <= nums.length <= 2500"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def lengthOfLis(self, nums: list[int]) -> int:\n        pass",
+      "function_name": "lengthOfLis",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              10,
+              9,
+              2,
+              5,
+              3,
+              7,
+              101,
+              18
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            [
+              0,
+              1,
+              0,
+              3,
+              2,
+              3
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            [
+              7,
+              7,
+              7,
+              7,
+              7,
+              7,
+              7
+            ]
+          ],
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "longest_common_subsequence",
+      "title": "Longest Common Subsequence",
+      "title_ru": "Наибольшая общая подпоследовательность",
+      "difficulty": "Medium",
+      "category": "Dynamic Programming",
+      "tags": [
+        "String",
+        "Dynamic Programming"
+      ],
+      "description_en": "Given two strings text1 and text2, return the length of their longest common subsequence. A subsequence is a sequence derived from a string by deleting some (or no) elements without changing the order of remaining elements.",
+      "description_ru": "Найдите длину наибольшей общей подпоследовательности двух строк.",
+      "examples": [
+        {
+          "input": "text1 = \"abcde\", text2 = \"ace\"",
+          "output": "3"
+        }
+      ],
+      "constraints_en": [
+        "1 <= text1.length, text2.length <= 1000"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def longestCommonSubsequence(self, text1: str, text2: str) -> int:\n        pass",
+      "function_name": "longestCommonSubsequence",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            "abcde",
+            "ace"
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            "abc",
+            "abc"
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            "abc",
+            "def"
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "word_break",
+      "title": "Word Break",
+      "title_ru": "Разбиение слова",
+      "difficulty": "Medium",
+      "category": "Dynamic Programming",
+      "tags": [
+        "Hash Table",
+        "String",
+        "Dynamic Programming",
+        "Trie"
+      ],
+      "description_en": "Given a string s and a dictionary of strings wordDict, return true if s can be segmented into a space-separated sequence of one or more dictionary words.",
+      "description_ru": "Можно ли разбить строку s на слова из словаря wordDict?",
+      "examples": [
+        {
+          "input": "s = \"leetcode\", wordDict = [\"leet\",\"code\"]",
+          "output": "true"
+        }
+      ],
+      "constraints_en": [
+        "1 <= s.length <= 300",
+        "1 <= wordDict.length <= 1000"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def wordBreak(self, s: str, word_dict: list[str]) -> bool:\n        pass",
+      "function_name": "wordBreak",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            "leetcode",
+            [
+              "leet",
+              "code"
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "applepenapple",
+            [
+              "apple",
+              "pen"
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "catsandog",
+            [
+              "cats",
+              "dog",
+              "sand",
+              "and",
+              "cat"
+            ]
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "combination_sum_iv",
+      "title": "Combination Sum IV",
+      "title_ru": "Сумма комбинаций IV",
+      "difficulty": "Medium",
+      "category": "Dynamic Programming",
+      "tags": [
+        "Array",
+        "Dynamic Programming"
+      ],
+      "description_en": "Given an array of distinct integers nums and a target integer target, return the number of possible combinations that add up to target. The order of the combination matters (permutations count separately).",
+      "description_ru": "Найдите количество комбинаций чисел из nums, сумма которых равна target. Порядок важен.",
+      "examples": [
+        {
+          "input": "nums = [1,2,3], target = 4",
+          "output": "7"
+        }
+      ],
+      "constraints_en": [
+        "1 <= nums.length <= 200",
+        "All elements are distinct"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def combinationSum4(self, nums: list[int], target: int) -> int:\n        pass",
+      "function_name": "combinationSum4",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            4
+          ],
+          "expected": 7
+        },
+        {
+          "args": [
+            [
+              9
+            ],
+            3
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "house_robber",
+      "title": "House Robber",
+      "title_ru": "Грабитель домов",
+      "difficulty": "Medium",
+      "category": "Dynamic Programming",
+      "tags": [
+        "Array",
+        "Dynamic Programming"
+      ],
+      "description_en": "You are a robber. Given an integer array nums representing money in houses, you cannot rob two adjacent houses. Return the maximum money you can rob without alerting the police.",
+      "description_ru": "Нельзя грабить два соседних дома. Найдите максимальную сумму денег, которую можно украсть.",
+      "examples": [
+        {
+          "input": "nums = [1,2,3,1]",
+          "output": "4"
+        }
+      ],
+      "constraints_en": [
+        "1 <= nums.length <= 100",
+        "0 <= nums[i] <= 400"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def rob(self, nums: list[int]) -> int:\n        pass",
+      "function_name": "rob",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              1
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            [
+              2,
+              7,
+              9,
+              3,
+              1
+            ]
+          ],
+          "expected": 12
+        },
+        {
+          "args": [
+            [
+              2,
+              1
+            ]
+          ],
+          "expected": 2
+        }
+      ]
+    },
+    {
+      "id": "house_robber_ii",
+      "title": "House Robber II",
+      "title_ru": "Грабитель домов II",
+      "difficulty": "Medium",
+      "category": "Dynamic Programming",
+      "tags": [
+        "Array",
+        "Dynamic Programming"
+      ],
+      "description_en": "Same as House Robber, but now houses are arranged in a circle (first and last houses are adjacent). Return the maximum money you can rob.",
+      "description_ru": "То же, что House Robber, но дома стоят по кругу — первый и последний являются соседями.",
+      "examples": [
+        {
+          "input": "nums = [2,3,2]",
+          "output": "3"
+        },
+        {
+          "input": "nums = [1,2,3,1]",
+          "output": "4"
+        }
+      ],
+      "constraints_en": [
+        "1 <= nums.length <= 100"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def rob(self, nums: list[int]) -> int:\n        pass",
+      "function_name": "rob",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              2,
+              3,
+              2
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              1
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "decode_ways",
+      "title": "Decode Ways",
+      "title_ru": "Способы декодирования",
+      "difficulty": "Medium",
+      "category": "Dynamic Programming",
+      "tags": [
+        "String",
+        "Dynamic Programming"
+      ],
+      "description_en": "A message containing letters from A-Z is encoded as numbers '1' to '26'. Given a string s containing only digits, return the number of ways to decode it.",
+      "description_ru": "Буквы A-Z закодированы числами 1-26. Найдите количество способов декодировать строку цифр.",
+      "examples": [
+        {
+          "input": "s = \"12\"",
+          "output": "2"
+        },
+        {
+          "input": "s = \"226\"",
+          "output": "3"
+        }
+      ],
+      "constraints_en": [
+        "1 <= s.length <= 100",
+        "s contains only digits"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def numDecodings(self, s: str) -> int:\n        pass",
+      "function_name": "numDecodings",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            "12"
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            "226"
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            "06"
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "unique_paths",
+      "title": "Unique Paths",
+      "title_ru": "Уникальные пути",
+      "difficulty": "Medium",
+      "category": "Dynamic Programming",
+      "tags": [
+        "Math",
+        "Dynamic Programming",
+        "Combinatorics"
+      ],
+      "description_en": "A robot is on an m x n grid at top-left and needs to reach bottom-right, moving only right or down. How many unique paths are there?",
+      "description_ru": "Робот на сетке m×n движется только вправо или вниз. Сколько уникальных путей из верхнего левого в нижний правый угол?",
+      "examples": [
+        {
+          "input": "m = 3, n = 7",
+          "output": "28"
+        }
+      ],
+      "constraints_en": [
+        "1 <= m, n <= 100"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def uniquePaths(self, m: int, n: int) -> int:\n        pass",
+      "function_name": "uniquePaths",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            3,
+            7
+          ],
+          "expected": 28
+        },
+        {
+          "args": [
+            3,
+            2
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            1,
+            1
+          ],
+          "expected": 1
+        }
+      ]
+    },
+    {
+      "id": "jump_game",
+      "title": "Jump Game",
+      "title_ru": "Прыжки",
+      "difficulty": "Medium",
+      "category": "Dynamic Programming",
+      "tags": [
+        "Array",
+        "Greedy"
+      ],
+      "description_en": "Given an integer array nums where nums[i] is the maximum jump length at position i (starting at index 0), return true if you can reach the last index.",
+      "description_ru": "nums[i] — максимальная длина прыжка с позиции i. Можно ли добраться до последнего индекса?",
+      "examples": [
+        {
+          "input": "nums = [2,3,1,1,4]",
+          "output": "true"
+        },
+        {
+          "input": "nums = [3,2,1,0,4]",
+          "output": "false"
+        }
+      ],
+      "constraints_en": [
+        "1 <= nums.length <= 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def canJump(self, nums: list[int]) -> bool:\n        pass",
+      "function_name": "canJump",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              2,
+              3,
+              1,
+              1,
+              4
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            [
+              3,
+              2,
+              1,
+              0,
+              4
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            [
+              0
+            ]
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "clone_graph",
+      "title": "Clone Graph",
+      "title_ru": "Клонирование графа",
+      "difficulty": "Medium",
+      "category": "Graph",
+      "tags": [
+        "Hash Table",
+        "DFS",
+        "BFS",
+        "Graph"
+      ],
+      "description_en": "Given a reference to a node in a connected undirected graph, return a deep copy of the graph. Each node has a value (int) and a list of neighbors.",
+      "description_ru": "Сделайте глубокую копию связного ненаправленного графа.",
+      "examples": [
+        {
+          "input": "adjList = [[2,4],[1,3],[2,4],[1,3]]",
+          "output": "[[2,4],[1,3],[2,4],[1,3]]"
+        }
+      ],
+      "constraints_en": [
+        "The number of nodes is in [0, 100]",
+        "Node values are unique"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class Node:\n        def __init__(self, val=0, neighbors=None):\n            self.val = val\n            self.neighbors = neighbors if neighbors is not None else []\n\n    def cloneGraph(self, node: Node) -> Node:\n        pass",
+      "function_name": "cloneGraph",
+      "runner_mode": "standard",
+      "sandbox": false,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": []
+    },
+    {
+      "id": "course_schedule",
+      "title": "Course Schedule",
+      "title_ru": "Расписание курсов",
+      "difficulty": "Medium",
+      "category": "Graph",
+      "tags": [
+        "DFS",
+        "BFS",
+        "Graph",
+        "Topological Sort"
+      ],
+      "description_en": "There are numCourses courses labeled 0 to numCourses-1. Given an array prerequisites where [a, b] means you must take course b before a, determine if you can finish all courses.",
+      "description_ru": "Определите, можно ли пройти все курсы, учитывая предварительные зависимости (обнаружение цикла в графе).",
+      "examples": [
+        {
+          "input": "numCourses = 2, prerequisites = [[1,0]]",
+          "output": "true"
+        }
+      ],
+      "constraints_en": [
+        "1 <= numCourses <= 2000"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def canFinish(self, num_courses: int, prerequisites: list[list[int]]) -> bool:\n        pass",
+      "function_name": "canFinish",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            2,
+            [
+              [
+                1,
+                0
+              ]
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            2,
+            [
+              [
+                1,
+                0
+              ],
+              [
+                0,
+                1
+              ]
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            1,
+            []
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "pacific_atlantic_water_flow",
+      "title": "Pacific Atlantic Water Flow",
+      "title_ru": "Тихий и Атлантический океаны",
+      "difficulty": "Medium",
+      "category": "Graph",
+      "tags": [
+        "Array",
+        "DFS",
+        "BFS",
+        "Matrix"
+      ],
+      "description_en": "Given an m x n matrix of non-negative integers representing heights, return a list of grid coordinates where rain water can flow to both the Pacific and Atlantic oceans.",
+      "description_ru": "Найдите клетки, из которых вода может течь как в Тихий, так и в Атлантический океан.",
+      "examples": [
+        {
+          "input": "heights = [[1,2,2,3,5],[3,2,3,4,4],[2,4,5,3,1],[6,7,1,4,5],[5,1,1,2,4]]",
+          "output": "[[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]"
+        }
+      ],
+      "constraints_en": [
+        "m == heights.length",
+        "n == heights[r].length",
+        "1 <= m, n <= 200"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def pacificAtlantic(self, heights: list[list[int]]) -> list[list[int]]:\n        pass",
+      "function_name": "pacificAtlantic",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              [
+                1,
+                2,
+                2,
+                3,
+                5
+              ],
+              [
+                3,
+                2,
+                3,
+                4,
+                4
+              ],
+              [
+                2,
+                4,
+                5,
+                3,
+                1
+              ],
+              [
+                6,
+                7,
+                1,
+                4,
+                5
+              ],
+              [
+                5,
+                1,
+                1,
+                2,
+                4
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              3
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              4,
+              0
+            ]
+          ],
+          "compare": "sorted_nested"
+        },
+        {
+          "args": [
+            [
+              [
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              0
+            ]
+          ],
+          "compare": "sorted_nested"
+        }
+      ]
+    },
+    {
+      "id": "number_of_islands",
+      "title": "Number of Islands",
+      "title_ru": "Количество островов",
+      "difficulty": "Medium",
+      "category": "Graph",
+      "tags": [
+        "Array",
+        "DFS",
+        "BFS",
+        "Union Find",
+        "Matrix"
+      ],
+      "description_en": "Given an m x n 2D binary grid of '1's (land) and '0's (water), return the number of islands.",
+      "description_ru": "Дана двумерная сетка из '1' (суша) и '0' (вода). Найдите количество островов.",
+      "examples": [
+        {
+          "input": "grid = [[\"1\",\"1\",\"0\"],[\"0\",\"1\",\"0\"],[\"0\",\"0\",\"1\"]]",
+          "output": "2"
+        }
+      ],
+      "constraints_en": [
+        "m == grid.length",
+        "n == grid[i].length",
+        "grid[i][j] is '0' or '1'"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def numIslands(self, grid: list[list[str]]) -> int:\n        pass",
+      "function_name": "numIslands",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              [
+                "1",
+                "1",
+                "0"
+              ],
+              [
+                "0",
+                "1",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "1"
+              ]
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            [
+              [
+                "1",
+                "1",
+                "1",
+                "1",
+                "0"
+              ],
+              [
+                "1",
+                "1",
+                "0",
+                "1",
+                "0"
+              ],
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "0",
+                "0",
+                "0"
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "1",
+                "1",
+                "0",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "1",
+                "0",
+                "0"
+              ],
+              [
+                "0",
+                "0",
+                "0",
+                "1",
+                "1"
+              ]
+            ]
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "longest_consecutive_sequence",
+      "title": "Longest Consecutive Sequence",
+      "title_ru": "Наибольшая последовательная последовательность",
+      "difficulty": "Medium",
+      "category": "Graph",
+      "tags": [
+        "Array",
+        "Hash Table",
+        "Union Find"
+      ],
+      "description_en": "Given an unsorted array of integers nums, return the length of the longest consecutive elements sequence. You must write an O(n) algorithm.",
+      "description_ru": "Найдите длину наибольшей последовательности последовательных элементов за O(n).",
+      "examples": [
+        {
+          "input": "nums = [100,4,200,1,3,2]",
+          "output": "4"
+        }
+      ],
+      "constraints_en": [
+        "0 <= nums.length <= 10^5"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def longestConsecutive(self, nums: list[int]) -> int:\n        pass",
+      "function_name": "longestConsecutive",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              100,
+              4,
+              200,
+              1,
+              3,
+              2
+            ]
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            [
+              0,
+              3,
+              7,
+              2,
+              5,
+              8,
+              4,
+              6,
+              0,
+              1
+            ]
+          ],
+          "expected": 9
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "alien_dictionary",
+      "title": "Alien Dictionary",
+      "title_ru": "Инопланетный словарь",
+      "difficulty": "Hard",
+      "category": "Graph",
+      "tags": [
+        "Array",
+        "String",
+        "Graph",
+        "Topological Sort"
+      ],
+      "description_en": "There is a new alien language that uses the English alphabet. Given a list of strings words sorted lexicographically by the rules of this language, derive the order of letters in the language. If invalid, return \"\".",
+      "description_ru": "Определите порядок букв в инопланетном языке по отсортированному словарю слов.",
+      "examples": [
+        {
+          "input": "words = [\"wrt\",\"wrf\",\"er\",\"ett\",\"rftt\"]",
+          "output": "\"wertf\""
+        }
+      ],
+      "constraints_en": [
+        "Topological sort on a directed graph"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def alienOrder(self, words: list[str]) -> str:\n        pass",
+      "function_name": "alienOrder",
+      "runner_mode": "standard",
+      "sandbox": false,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": []
+    },
+    {
+      "id": "insert_interval",
+      "title": "Insert Interval",
+      "title_ru": "Вставка интервала",
+      "difficulty": "Medium",
+      "category": "Interval",
+      "tags": [
+        "Array"
+      ],
+      "description_en": "Given an array of non-overlapping intervals sorted by start time, and a new interval, insert the new interval and merge if necessary. Return the resulting array.",
+      "description_ru": "Дан массив неперекрывающихся отсортированных интервалов. Вставьте новый интервал и выполните слияние при необходимости.",
+      "examples": [
+        {
+          "input": "intervals = [[1,3],[6,9]], newInterval = [2,5]",
+          "output": "[[1,5],[6,9]]"
+        }
+      ],
+      "constraints_en": [
+        "intervals is sorted by start time",
+        "intervals are non-overlapping"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def insert(self, intervals: list[list[int]], new_interval: list[int]) -> list[list[int]]:\n        pass",
+      "function_name": "insert",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                6,
+                9
+              ]
+            ],
+            [
+              2,
+              5
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              5
+            ],
+            [
+              6,
+              9
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                6,
+                7
+              ],
+              [
+                8,
+                10
+              ],
+              [
+                12,
+                16
+              ]
+            ],
+            [
+              4,
+              8
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              2
+            ],
+            [
+              3,
+              10
+            ],
+            [
+              12,
+              16
+            ]
+          ]
+        },
+        {
+          "args": [
+            [],
+            [
+              5,
+              7
+            ]
+          ],
+          "expected": [
+            [
+              5,
+              7
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "merge_intervals",
+      "title": "Merge Intervals",
+      "title_ru": "Слияние интервалов",
+      "difficulty": "Medium",
+      "category": "Interval",
+      "tags": [
+        "Array",
+        "Sorting"
+      ],
+      "description_en": "Given an array of intervals, merge all overlapping intervals and return an array of non-overlapping intervals that cover all the intervals in the input.",
+      "description_ru": "Слейте все перекрывающиеся интервалы и верните массив неперекрывающихся интервалов.",
+      "examples": [
+        {
+          "input": "intervals = [[1,3],[2,6],[8,10],[15,18]]",
+          "output": "[[1,6],[8,10],[15,18]]"
+        }
+      ],
+      "constraints_en": [
+        "1 <= intervals.length <= 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def merge(self, intervals: list[list[int]]) -> list[list[int]]:\n        pass",
+      "function_name": "merge",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              [
+                1,
+                3
+              ],
+              [
+                2,
+                6
+              ],
+              [
+                8,
+                10
+              ],
+              [
+                15,
+                18
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              6
+            ],
+            [
+              8,
+              10
+            ],
+            [
+              15,
+              18
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                4,
+                5
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              5
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                4
+              ],
+              [
+                0,
+                4
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              4
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "non_overlapping_intervals",
+      "title": "Non-overlapping Intervals",
+      "title_ru": "Неперекрывающиеся интервалы",
+      "difficulty": "Medium",
+      "category": "Interval",
+      "tags": [
+        "Array",
+        "Greedy",
+        "Sorting"
+      ],
+      "description_en": "Given an array of intervals, return the minimum number of intervals you need to remove to make the rest non-overlapping.",
+      "description_ru": "Найдите минимальное количество интервалов для удаления, чтобы оставшиеся не перекрывались.",
+      "examples": [
+        {
+          "input": "intervals = [[1,2],[2,3],[3,4],[1,3]]",
+          "output": "1"
+        }
+      ],
+      "constraints_en": [
+        "1 <= intervals.length <= 10^5"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def eraseOverlapIntervals(self, intervals: list[list[int]]) -> int:\n        pass",
+      "function_name": "eraseOverlapIntervals",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ],
+              [
+                3,
+                4
+              ],
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                2
+              ],
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "meeting_rooms",
+      "title": "Meeting Rooms",
+      "title_ru": "Переговорные комнаты",
+      "difficulty": "Easy",
+      "category": "Interval",
+      "tags": [
+        "Array",
+        "Sorting"
+      ],
+      "description_en": "Given an array of meeting time intervals [start, end], determine if a person could attend all meetings (no overlaps).",
+      "description_ru": "Дан массив интервалов совещаний. Может ли один человек присутствовать на всех совещаниях?",
+      "examples": [
+        {
+          "input": "intervals = [[0,30],[5,10],[15,20]]",
+          "output": "false"
+        }
+      ],
+      "constraints_en": [
+        "0 <= intervals.length <= 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def canAttendMeetings(self, intervals: list[list[int]]) -> bool:\n        pass",
+      "function_name": "canAttendMeetings",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              [
+                0,
+                30
+              ],
+              [
+                5,
+                10
+              ],
+              [
+                15,
+                20
+              ]
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            [
+              [
+                7,
+                10
+              ],
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "meeting_rooms_ii",
+      "title": "Meeting Rooms II",
+      "title_ru": "Переговорные комнаты II",
+      "difficulty": "Medium",
+      "category": "Interval",
+      "tags": [
+        "Array",
+        "Sorting",
+        "Heap (Priority Queue)"
+      ],
+      "description_en": "Given an array of meeting time intervals, return the minimum number of conference rooms required.",
+      "description_ru": "Найдите минимальное количество переговорных комнат для всех совещаний.",
+      "examples": [
+        {
+          "input": "intervals = [[0,30],[5,10],[15,20]]",
+          "output": "2"
+        }
+      ],
+      "constraints_en": [
+        "1 <= intervals.length <= 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def minMeetingRooms(self, intervals: list[list[int]]) -> int:\n        pass",
+      "function_name": "minMeetingRooms",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              [
+                0,
+                30
+              ],
+              [
+                5,
+                10
+              ],
+              [
+                15,
+                20
+              ]
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            [
+              [
+                7,
+                10
+              ],
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              [
+                0,
+                30
+              ],
+              [
+                5,
+                10
+              ],
+              [
+                15,
+                20
+              ],
+              [
+                4,
+                8
+              ]
+            ]
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "reverse_linked_list",
+      "title": "Reverse a Linked List",
+      "title_ru": "Разворот связного списка",
+      "difficulty": "Easy",
+      "category": "Linked List",
+      "tags": [
+        "Linked List",
+        "Recursion"
+      ],
+      "description_en": "Given the head of a singly linked list, reverse the list, and return the reversed list.",
+      "description_ru": "Разверните односвязный список и верните голову.",
+      "examples": [
+        {
+          "input": "head = [1,2,3,4,5]",
+          "output": "[5,4,3,2,1]"
+        }
+      ],
+      "constraints_en": [
+        "0 <= n <= 5000"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class ListNode:\n        def __init__(self, val=0, next=None):\n            self.val = val\n            self.next = next\n\n    def reverseList(self, head: ListNode) -> ListNode:\n        pass",
+      "function_name": "reverseList",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        "linked_list"
+      ],
+      "output_type": "linked_list",
+      "test_cases": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "expected": [
+            5,
+            4,
+            3,
+            2,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ]
+          ],
+          "expected": [
+            2,
+            1
+          ]
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "id": "detect_cycle_linked_list",
+      "title": "Linked List Cycle",
+      "title_ru": "Цикл в связном списке",
+      "difficulty": "Easy",
+      "category": "Linked List",
+      "tags": [
+        "Hash Table",
+        "Linked List",
+        "Two Pointers"
+      ],
+      "description_en": "Given head of a linked list, determine if the linked list has a cycle in it. Use Floyd's algorithm (tortoise and hare).",
+      "description_ru": "Определите, есть ли цикл в связном списке. Используйте алгоритм Флойда (черепаха и заяц).",
+      "examples": [
+        {
+          "input": "head = [3,2,0,-4], pos = 1",
+          "output": "true"
+        }
+      ],
+      "constraints_en": [
+        "Cycle is indicated by pos (index of tail connection), -1 if no cycle"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class ListNode:\n        def __init__(self, val=0, next=None):\n            self.val = val\n            self.next = next\n\n    def hasCycle(self, head: ListNode) -> bool:\n        pass",
+      "function_name": "hasCycle",
+      "runner_mode": "standard",
+      "sandbox": false,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": []
+    },
+    {
+      "id": "merge_two_sorted_lists",
+      "title": "Merge Two Sorted Lists",
+      "title_ru": "Слияние двух отсортированных списков",
+      "difficulty": "Easy",
+      "category": "Linked List",
+      "tags": [
+        "Linked List",
+        "Recursion"
+      ],
+      "description_en": "Given the heads of two sorted linked lists, merge them into one sorted list and return its head.",
+      "description_ru": "Слейте два отсортированных связных списка в один отсортированный.",
+      "examples": [
+        {
+          "input": "list1 = [1,2,4], list2 = [1,3,4]",
+          "output": "[1,1,2,3,4,4]"
+        }
+      ],
+      "constraints_en": [
+        "Both lists are sorted in non-decreasing order"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class ListNode:\n        def __init__(self, val=0, next=None):\n            self.val = val\n            self.next = next\n\n    def mergeTwoLists(self, list1: ListNode, list2: ListNode) -> ListNode:\n        pass",
+      "function_name": "mergeTwoLists",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        "linked_list",
+        "linked_list"
+      ],
+      "output_type": "linked_list",
+      "test_cases": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              4
+            ],
+            [
+              1,
+              3,
+              4
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            3,
+            4,
+            4
+          ]
+        },
+        {
+          "args": [
+            [],
+            []
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [],
+            [
+              0
+            ]
+          ],
+          "expected": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "merge_k_sorted_lists",
+      "title": "Merge K Sorted Lists",
+      "title_ru": "Слияние K отсортированных списков",
+      "difficulty": "Hard",
+      "category": "Linked List",
+      "tags": [
+        "Linked List",
+        "Divide and Conquer",
+        "Heap"
+      ],
+      "description_en": "Given an array of k linked-lists, each sorted in ascending order, merge all the linked-lists into one sorted linked-list and return it.",
+      "description_ru": "Слейте k отсортированных связных списков в один.",
+      "examples": [
+        {
+          "input": "lists = [[1,4,5],[1,3,4],[2,6]]",
+          "output": "[1,1,2,3,4,4,5,6]"
+        }
+      ],
+      "constraints_en": [
+        "0 <= k <= 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class ListNode:\n        def __init__(self, val=0, next=None):\n            self.val = val\n            self.next = next\n\n    def mergeKLists(self, lists: list) -> ListNode:\n        pass",
+      "function_name": "mergeKLists",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        "linked_list_list"
+      ],
+      "output_type": "linked_list",
+      "test_cases": [
+        {
+          "args": [
+            [
+              [
+                1,
+                4,
+                5
+              ],
+              [
+                1,
+                3,
+                4
+              ],
+              [
+                2,
+                6
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            1,
+            2,
+            3,
+            4,
+            4,
+            5,
+            6
+          ]
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              []
+            ]
+          ],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "id": "remove_nth_from_end",
+      "title": "Remove Nth Node From End of List",
+      "title_ru": "Удаление N-го узла с конца",
+      "difficulty": "Medium",
+      "category": "Linked List",
+      "tags": [
+        "Linked List",
+        "Two Pointers"
+      ],
+      "description_en": "Given the head of a linked list, remove the nth node from the end of the list and return its head.",
+      "description_ru": "Удалите n-й узел с конца связного списка и верните голову.",
+      "examples": [
+        {
+          "input": "head = [1,2,3,4,5], n = 2",
+          "output": "[1,2,3,5]"
+        }
+      ],
+      "constraints_en": [
+        "1 <= n <= sz"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class ListNode:\n        def __init__(self, val=0, next=None):\n            self.val = val\n            self.next = next\n\n    def removeNthFromEnd(self, head: ListNode, n: int) -> ListNode:\n        pass",
+      "function_name": "removeNthFromEnd",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        "linked_list",
+        null
+      ],
+      "output_type": "linked_list",
+      "test_cases": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            2
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              1
+            ],
+            1
+          ],
+          "expected": []
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ],
+            1
+          ],
+          "expected": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reorder_list",
+      "title": "Reorder List",
+      "title_ru": "Реорганизация списка",
+      "difficulty": "Medium",
+      "category": "Linked List",
+      "tags": [
+        "Linked List",
+        "Two Pointers",
+        "Stack",
+        "Recursion"
+      ],
+      "description_en": "Given the head of a singly linked list L0→L1→…→Ln, reorder it to L0→Ln→L1→Ln-1→L2→… in-place.",
+      "description_ru": "Реорганизуйте список L0→L1→…→Ln в L0→Ln→L1→Ln-1→L2→… на месте.",
+      "examples": [
+        {
+          "input": "head = [1,2,3,4]",
+          "output": "[1,4,2,3]"
+        }
+      ],
+      "constraints_en": [
+        "1 <= n <= 5 * 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class ListNode:\n        def __init__(self, val=0, next=None):\n            self.val = val\n            self.next = next\n\n    def reorderList(self, head: ListNode) -> None:\n        pass",
+      "function_name": "reorderList",
+      "runner_mode": "in_place_linked",
+      "sandbox": true,
+      "arg_types": [
+        "linked_list"
+      ],
+      "output_type": "linked_list",
+      "test_cases": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4
+            ]
+          ],
+          "expected": [
+            1,
+            4,
+            2,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          "expected": [
+            1,
+            5,
+            2,
+            4,
+            3
+          ]
+        },
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "set_matrix_zeroes",
+      "title": "Set Matrix Zeroes",
+      "title_ru": "Обнуление матрицы",
+      "difficulty": "Medium",
+      "category": "Matrix",
+      "tags": [
+        "Array",
+        "Hash Table",
+        "Matrix"
+      ],
+      "description_en": "Given an m x n integer matrix, if an element is 0, set its entire row and column to 0's in-place. Return the modified matrix.",
+      "description_ru": "Если элемент матрицы равен 0, обнулите весь его ряд и столбец. Верните изменённую матрицу.",
+      "examples": [
+        {
+          "input": "matrix = [[1,1,1],[1,0,1],[1,1,1]]",
+          "output": "[[1,0,1],[0,0,0],[1,0,1]]"
+        }
+      ],
+      "constraints_en": [
+        "m == matrix.length",
+        "n == matrix[0].length"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def setZeroes(self, matrix: list[list[int]]) -> list[list[int]]:\n        # Modify in-place and return the matrix\n        pass",
+      "function_name": "setZeroes",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              [
+                1,
+                1,
+                1
+              ],
+              [
+                1,
+                0,
+                1
+              ],
+              [
+                1,
+                1,
+                1
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              1,
+              0,
+              1
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              [
+                0,
+                1,
+                2,
+                0
+              ],
+              [
+                3,
+                4,
+                5,
+                2
+              ],
+              [
+                1,
+                3,
+                1,
+                5
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              4,
+              5,
+              0
+            ],
+            [
+              0,
+              3,
+              1,
+              0
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "spiral_matrix",
+      "title": "Spiral Matrix",
+      "title_ru": "Спиральная матрица",
+      "difficulty": "Medium",
+      "category": "Matrix",
+      "tags": [
+        "Array",
+        "Matrix",
+        "Simulation"
+      ],
+      "description_en": "Given an m x n matrix, return all elements in spiral order.",
+      "description_ru": "Верните все элементы матрицы в спиральном порядке.",
+      "examples": [
+        {
+          "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]]",
+          "output": "[1,2,3,6,9,8,7,4,5]"
+        }
+      ],
+      "constraints_en": [
+        "m == matrix.length",
+        "n == matrix[i].length"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def spiralOrder(self, matrix: list[list[int]]) -> list[int]:\n        pass",
+      "function_name": "spiralOrder",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6
+              ],
+              [
+                7,
+                8,
+                9
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            6,
+            9,
+            8,
+            7,
+            4,
+            5
+          ]
+        },
+        {
+          "args": [
+            [
+              [
+                1,
+                2,
+                3,
+                4
+              ],
+              [
+                5,
+                6,
+                7,
+                8
+              ],
+              [
+                9,
+                10,
+                11,
+                12
+              ]
+            ]
+          ],
+          "expected": [
+            1,
+            2,
+            3,
+            4,
+            8,
+            12,
+            11,
+            10,
+            9,
+            5,
+            6,
+            7
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rotate_image",
+      "title": "Rotate Image",
+      "title_ru": "Поворот изображения",
+      "difficulty": "Medium",
+      "category": "Matrix",
+      "tags": [
+        "Array",
+        "Math",
+        "Matrix"
+      ],
+      "description_en": "Given an n x n 2D matrix representing an image, rotate the image by 90 degrees (clockwise) in-place. Return the rotated matrix.",
+      "description_ru": "Поверните матрицу n×n на 90° по часовой стрелке на месте. Верните результат.",
+      "examples": [
+        {
+          "input": "matrix = [[1,2,3],[4,5,6],[7,8,9]]",
+          "output": "[[7,4,1],[8,5,2],[9,6,3]]"
+        }
+      ],
+      "constraints_en": [
+        "n == matrix.length == matrix[i].length",
+        "1 <= n <= 20"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def rotate(self, matrix: list[list[int]]) -> list[list[int]]:\n        # Rotate in-place and return the matrix\n        pass",
+      "function_name": "rotate",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              [
+                1,
+                2,
+                3
+              ],
+              [
+                4,
+                5,
+                6
+              ],
+              [
+                7,
+                8,
+                9
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              7,
+              4,
+              1
+            ],
+            [
+              8,
+              5,
+              2
+            ],
+            [
+              9,
+              6,
+              3
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              [
+                5,
+                1,
+                9,
+                11
+              ],
+              [
+                2,
+                4,
+                8,
+                10
+              ],
+              [
+                13,
+                3,
+                6,
+                7
+              ],
+              [
+                15,
+                14,
+                12,
+                16
+              ]
+            ]
+          ],
+          "expected": [
+            [
+              15,
+              13,
+              2,
+              5
+            ],
+            [
+              14,
+              3,
+              4,
+              1
+            ],
+            [
+              12,
+              6,
+              8,
+              9
+            ],
+            [
+              16,
+              7,
+              10,
+              11
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "word_search",
+      "title": "Word Search",
+      "title_ru": "Поиск слова в матрице",
+      "difficulty": "Medium",
+      "category": "Matrix",
+      "tags": [
+        "Array",
+        "String",
+        "Backtracking",
+        "Matrix"
+      ],
+      "description_en": "Given an m x n grid of characters board and a string word, return true if word exists in the grid. The word can be constructed from letters of sequentially adjacent cells (horizontally or vertically).",
+      "description_ru": "Существует ли слово в сетке символов? Буквы должны быть смежными (горизонтально или вертикально).",
+      "examples": [
+        {
+          "input": "board = [[\"A\",\"B\",\"C\",\"E\"],[\"S\",\"F\",\"C\",\"S\"],[\"A\",\"D\",\"E\",\"E\"]], word = \"ABCCED\"",
+          "output": "true"
+        }
+      ],
+      "constraints_en": [
+        "m == board.length",
+        "n == board[i].length",
+        "Each letter is used at most once"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def exist(self, board: list[list[str]], word: str) -> bool:\n        pass",
+      "function_name": "exist",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ],
+            "ABCCED"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ],
+            "SEE"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            [
+              [
+                "A",
+                "B",
+                "C",
+                "E"
+              ],
+              [
+                "S",
+                "F",
+                "C",
+                "S"
+              ],
+              [
+                "A",
+                "D",
+                "E",
+                "E"
+              ]
+            ],
+            "ABCB"
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "longest_substring_without_repeating",
+      "title": "Longest Substring Without Repeating Characters",
+      "title_ru": "Наибольшая подстрока без повторов",
+      "difficulty": "Medium",
+      "category": "String",
+      "tags": [
+        "Hash Table",
+        "String",
+        "Sliding Window"
+      ],
+      "description_en": "Given a string s, find the length of the longest substring without repeating characters.",
+      "description_ru": "Найдите длину наибольшей подстроки без повторяющихся символов.",
+      "examples": [
+        {
+          "input": "s = \"abcabcbb\"",
+          "output": "3"
+        }
+      ],
+      "constraints_en": [
+        "0 <= s.length <= 5 * 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def lengthOfLongestSubstring(self, s: str) -> int:\n        pass",
+      "function_name": "lengthOfLongestSubstring",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            "abcabcbb"
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            "bbbbb"
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            "pwwkew"
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            ""
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "longest_repeating_char_replacement",
+      "title": "Longest Repeating Character Replacement",
+      "title_ru": "Замена символов для наибольшей строки",
+      "difficulty": "Medium",
+      "category": "String",
+      "tags": [
+        "Hash Table",
+        "String",
+        "Sliding Window"
+      ],
+      "description_en": "Given a string s and an integer k, you can choose any character and change it to any other character at most k times. Return the length of the longest substring containing the same letter after the operations.",
+      "description_ru": "Можно изменить не более k символов. Найдите длину наибольшей подстроки из одинаковых символов.",
+      "examples": [
+        {
+          "input": "s = \"ABAB\", k = 2",
+          "output": "4"
+        }
+      ],
+      "constraints_en": [
+        "1 <= s.length <= 10^5",
+        "0 <= k <= s.length"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def characterReplacement(self, s: str, k: int) -> int:\n        pass",
+      "function_name": "characterReplacement",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            "ABAB",
+            2
+          ],
+          "expected": 4
+        },
+        {
+          "args": [
+            "AABABBA",
+            1
+          ],
+          "expected": 4
+        }
+      ]
+    },
+    {
+      "id": "minimum_window_substring",
+      "title": "Minimum Window Substring",
+      "title_ru": "Минимальное окно подстроки",
+      "difficulty": "Hard",
+      "category": "String",
+      "tags": [
+        "Hash Table",
+        "String",
+        "Sliding Window"
+      ],
+      "description_en": "Given strings s and t, return the minimum window substring of s such that every character in t (including duplicates) is included in the window. If no window exists, return \"\".",
+      "description_ru": "Найдите минимальную подстроку s, содержащую все символы строки t (включая дубликаты).",
+      "examples": [
+        {
+          "input": "s = \"ADOBECODEBANC\", t = \"ABC\"",
+          "output": "\"BANC\""
+        }
+      ],
+      "constraints_en": [
+        "1 <= s.length <= 10^5"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def minWindow(self, s: str, t: str) -> str:\n        pass",
+      "function_name": "minWindow",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            "ADOBECODEBANC",
+            "ABC"
+          ],
+          "expected": "BANC"
+        },
+        {
+          "args": [
+            "a",
+            "a"
+          ],
+          "expected": "a"
+        },
+        {
+          "args": [
+            "a",
+            "aa"
+          ],
+          "expected": ""
+        }
+      ]
+    },
+    {
+      "id": "valid_anagram",
+      "title": "Valid Anagram",
+      "title_ru": "Проверка анаграммы",
+      "difficulty": "Easy",
+      "category": "String",
+      "tags": [
+        "Hash Table",
+        "String",
+        "Sorting"
+      ],
+      "description_en": "Given two strings s and t, return true if t is an anagram of s, and false otherwise.",
+      "description_ru": "Является ли строка t анаграммой строки s?",
+      "examples": [
+        {
+          "input": "s = \"anagram\", t = \"nagaram\"",
+          "output": "true"
+        },
+        {
+          "input": "s = \"rat\", t = \"car\"",
+          "output": "false"
+        }
+      ],
+      "constraints_en": [
+        "1 <= s.length, t.length <= 5 * 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def isAnagram(self, s: str, t: str) -> bool:\n        pass",
+      "function_name": "isAnagram",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            "anagram",
+            "nagaram"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "rat",
+            "car"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "a",
+            "a"
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "group_anagrams",
+      "title": "Group Anagrams",
+      "title_ru": "Группировка анаграмм",
+      "difficulty": "Medium",
+      "category": "String",
+      "tags": [
+        "Array",
+        "Hash Table",
+        "String",
+        "Sorting"
+      ],
+      "description_en": "Given an array of strings strs, group the anagrams together. You can return the answer in any order.",
+      "description_ru": "Сгруппируйте анаграммы вместе. Порядок в ответе не важен.",
+      "examples": [
+        {
+          "input": "strs = [\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]",
+          "output": "[[\"bat\"],[\"nat\",\"tan\"],[\"ate\",\"eat\",\"tea\"]]"
+        }
+      ],
+      "constraints_en": [
+        "1 <= strs.length <= 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def groupAnagrams(self, strs: list[str]) -> list[list[str]]:\n        pass",
+      "function_name": "groupAnagrams",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              "eat",
+              "tea",
+              "tan",
+              "ate",
+              "nat",
+              "bat"
+            ]
+          ],
+          "expected": [
+            [
+              "bat"
+            ],
+            [
+              "nat",
+              "tan"
+            ],
+            [
+              "ate",
+              "eat",
+              "tea"
+            ]
+          ],
+          "compare": "sorted_groups"
+        },
+        {
+          "args": [
+            [
+              ""
+            ]
+          ],
+          "expected": [
+            [
+              ""
+            ]
+          ],
+          "compare": "sorted_groups"
+        },
+        {
+          "args": [
+            [
+              "a"
+            ]
+          ],
+          "expected": [
+            [
+              "a"
+            ]
+          ],
+          "compare": "sorted_groups"
+        }
+      ]
+    },
+    {
+      "id": "valid_parentheses",
+      "title": "Valid Parentheses",
+      "title_ru": "Правильные скобки",
+      "difficulty": "Easy",
+      "category": "String",
+      "tags": [
+        "String",
+        "Stack"
+      ],
+      "description_en": "Given a string s containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid.",
+      "description_ru": "Дана строка из скобок. Являются ли они правильной расстановкой?",
+      "examples": [
+        {
+          "input": "s = \"()[]{}\"",
+          "output": "true"
+        },
+        {
+          "input": "s = \"(]\"",
+          "output": "false"
+        }
+      ],
+      "constraints_en": [
+        "1 <= s.length <= 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def isValid(self, s: str) -> bool:\n        pass",
+      "function_name": "isValid",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            "()"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "()[]{}"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "(]"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "([)]"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            "{[]}"
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "valid_palindrome",
+      "title": "Valid Palindrome",
+      "title_ru": "Проверка палиндрома",
+      "difficulty": "Easy",
+      "category": "String",
+      "tags": [
+        "Two Pointers",
+        "String"
+      ],
+      "description_en": "A phrase is a palindrome if, after converting all uppercase letters to lowercase and removing all non-alphanumeric characters, it reads the same forward and backward. Given a string s, return true if it is a palindrome.",
+      "description_ru": "Строка — палиндром, если после удаления не-буквенно-цифровых символов и приведения к нижнему регистру читается одинаково в обе стороны.",
+      "examples": [
+        {
+          "input": "s = \"A man, a plan, a canal: Panama\"",
+          "output": "true"
+        }
+      ],
+      "constraints_en": [
+        "1 <= s.length <= 2 * 10^5"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def isPalindrome(self, s: str) -> bool:\n        pass",
+      "function_name": "isPalindrome",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            "A man, a plan, a canal: Panama"
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            "race a car"
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            " "
+          ],
+          "expected": true
+        }
+      ]
+    },
+    {
+      "id": "longest_palindromic_substring",
+      "title": "Longest Palindromic Substring",
+      "title_ru": "Наибольшая палиндромная подстрока",
+      "difficulty": "Medium",
+      "category": "String",
+      "tags": [
+        "Two Pointers",
+        "String",
+        "Dynamic Programming"
+      ],
+      "description_en": "Given a string s, return the longest palindromic substring in s.",
+      "description_ru": "Найдите наибольшую палиндромную подстроку в строке s.",
+      "examples": [
+        {
+          "input": "s = \"babad\"",
+          "output": "\"bab\"",
+          "explanation": "\"aba\" is also acceptable"
+        }
+      ],
+      "constraints_en": [
+        "1 <= s.length <= 1000"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def longestPalindrome(self, s: str) -> str:\n        pass",
+      "function_name": "longestPalindrome",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            "cbbd"
+          ],
+          "expected": "bb"
+        },
+        {
+          "args": [
+            "a"
+          ],
+          "expected": "a"
+        },
+        {
+          "args": [
+            "racecar"
+          ],
+          "expected": "racecar",
+          "compare": "palindrome_max"
+        }
+      ]
+    },
+    {
+      "id": "palindromic_substrings",
+      "title": "Palindromic Substrings",
+      "title_ru": "Палиндромные подстроки",
+      "difficulty": "Medium",
+      "category": "String",
+      "tags": [
+        "Two Pointers",
+        "String",
+        "Dynamic Programming"
+      ],
+      "description_en": "Given a string s, return the number of palindromic substrings in it. A substring is a contiguous sequence of characters within the string.",
+      "description_ru": "Найдите количество палиндромных подстрок в строке s.",
+      "examples": [
+        {
+          "input": "s = \"abc\"",
+          "output": "3"
+        },
+        {
+          "input": "s = \"aaa\"",
+          "output": "6"
+        }
+      ],
+      "constraints_en": [
+        "1 <= s.length <= 1000"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def countSubstrings(self, s: str) -> int:\n        pass",
+      "function_name": "countSubstrings",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            "abc"
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            "aaa"
+          ],
+          "expected": 6
+        }
+      ]
+    },
+    {
+      "id": "encode_decode_strings",
+      "title": "Encode and Decode Strings",
+      "title_ru": "Кодирование и декодирование строк",
+      "difficulty": "Medium",
+      "category": "String",
+      "tags": [
+        "Array",
+        "String",
+        "Design"
+      ],
+      "description_en": "Design an algorithm to encode a list of strings to a single string and decode it back. Implement encode(strs) and decode(s) methods.",
+      "description_ru": "Разработайте алгоритм для кодирования списка строк в одну строку и обратного декодирования.",
+      "examples": [
+        {
+          "input": "strs = [\"hello\",\"world\"]",
+          "output": "encoded then decoded = [\"hello\",\"world\"]"
+        }
+      ],
+      "constraints_en": [
+        "0 <= strs.length <= 200",
+        "The string may contain any possible characters"
+      ],
+      "starter_code": "class Codec:\n    def encode(self, strs: list[str]) -> str:\n        pass\n\n    def decode(self, s: str) -> list[str]:\n        pass",
+      "function_name": "Codec",
+      "runner_mode": "standard",
+      "sandbox": false,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": []
+    },
+    {
+      "id": "maximum_depth_binary_tree",
+      "title": "Maximum Depth of Binary Tree",
+      "title_ru": "Максимальная глубина двоичного дерева",
+      "difficulty": "Easy",
+      "category": "Tree",
+      "tags": [
+        "Tree",
+        "DFS",
+        "BFS",
+        "Binary Tree"
+      ],
+      "description_en": "Given the root of a binary tree, return its maximum depth (number of nodes along the longest path from root to a leaf).",
+      "description_ru": "Найдите максимальную глубину двоичного дерева (количество узлов от корня до самого дальнего листа).",
+      "examples": [
+        {
+          "input": "root = [3,9,20,null,null,15,7]",
+          "output": "3"
+        }
+      ],
+      "constraints_en": [
+        "0 <= number of nodes <= 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class TreeNode:\n        def __init__(self, val=0, left=None, right=None):\n            self.val = val\n            self.left = left\n            self.right = right\n\n    def maxDepth(self, root: TreeNode) -> int:\n        pass",
+      "function_name": "maxDepth",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        "tree"
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              3,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          "expected": 3
+        },
+        {
+          "args": [
+            [
+              1,
+              null,
+              2
+            ]
+          ],
+          "expected": 2
+        },
+        {
+          "args": [
+            null
+          ],
+          "expected": 0
+        }
+      ]
+    },
+    {
+      "id": "same_tree",
+      "title": "Same Tree",
+      "title_ru": "Одинаковые деревья",
+      "difficulty": "Easy",
+      "category": "Tree",
+      "tags": [
+        "Tree",
+        "DFS",
+        "BFS",
+        "Binary Tree"
+      ],
+      "description_en": "Given the roots of two binary trees p and q, write a function to check if they are the same or not (structurally identical, with same node values).",
+      "description_ru": "Проверьте, одинаковы ли два двоичных дерева (идентична структура и значения узлов).",
+      "examples": [
+        {
+          "input": "p = [1,2,3], q = [1,2,3]",
+          "output": "true"
+        }
+      ],
+      "constraints_en": [
+        "0 <= number of nodes <= 100"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class TreeNode:\n        def __init__(self, val=0, left=None, right=None):\n            self.val = val\n            self.left = left\n            self.right = right\n\n    def isSameTree(self, p: TreeNode, q: TreeNode) -> bool:\n        pass",
+      "function_name": "isSameTree",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        "tree",
+        "tree"
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            [
+              1,
+              2
+            ],
+            [
+              1,
+              null,
+              2
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              1
+            ],
+            [
+              1,
+              1,
+              2
+            ]
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "invert_binary_tree",
+      "title": "Invert/Flip Binary Tree",
+      "title_ru": "Инверсия двоичного дерева",
+      "difficulty": "Easy",
+      "category": "Tree",
+      "tags": [
+        "Tree",
+        "DFS",
+        "BFS",
+        "Binary Tree"
+      ],
+      "description_en": "Given the root of a binary tree, invert the tree (mirror), and return its root.",
+      "description_ru": "Зеркально отразите двоичное дерево и верните его корень.",
+      "examples": [
+        {
+          "input": "root = [4,2,7,1,3,6,9]",
+          "output": "[4,7,2,9,6,3,1]"
+        }
+      ],
+      "constraints_en": [
+        "0 <= number of nodes <= 100"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class TreeNode:\n        def __init__(self, val=0, left=None, right=None):\n            self.val = val\n            self.left = left\n            self.right = right\n\n    def invertTree(self, root: TreeNode) -> TreeNode:\n        pass",
+      "function_name": "invertTree",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        "tree"
+      ],
+      "output_type": "tree",
+      "test_cases": [
+        {
+          "args": [
+            [
+              4,
+              2,
+              7,
+              1,
+              3,
+              6,
+              9
+            ]
+          ],
+          "expected": [
+            4,
+            7,
+            2,
+            9,
+            6,
+            3,
+            1
+          ]
+        },
+        {
+          "args": [
+            [
+              2,
+              1,
+              3
+            ]
+          ],
+          "expected": [
+            2,
+            3,
+            1
+          ]
+        },
+        {
+          "args": [
+            null
+          ],
+          "expected": null
+        }
+      ]
+    },
+    {
+      "id": "binary_tree_max_path_sum",
+      "title": "Binary Tree Maximum Path Sum",
+      "title_ru": "Максимальная сумма пути в дереве",
+      "difficulty": "Hard",
+      "category": "Tree",
+      "tags": [
+        "Dynamic Programming",
+        "Tree",
+        "DFS",
+        "Binary Tree"
+      ],
+      "description_en": "Given the root of a binary tree, return the maximum path sum. A path is a sequence of nodes where each pair is connected, and each node appears at most once. The path does not need to pass through the root.",
+      "description_ru": "Найдите максимальную сумму пути в двоичном дереве. Путь — любая последовательность связанных узлов.",
+      "examples": [
+        {
+          "input": "root = [-10,9,20,null,null,15,7]",
+          "output": "42"
+        }
+      ],
+      "constraints_en": [
+        "-1000 <= Node.val <= 1000"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class TreeNode:\n        def __init__(self, val=0, left=None, right=None):\n            self.val = val\n            self.left = left\n            self.right = right\n\n    def maxPathSum(self, root: TreeNode) -> int:\n        pass",
+      "function_name": "maxPathSum",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        "tree"
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              -10,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          "expected": 42
+        },
+        {
+          "args": [
+            [
+              1,
+              2,
+              3
+            ]
+          ],
+          "expected": 6
+        }
+      ]
+    },
+    {
+      "id": "binary_tree_level_order",
+      "title": "Binary Tree Level Order Traversal",
+      "title_ru": "Обход дерева по уровням",
+      "difficulty": "Medium",
+      "category": "Tree",
+      "tags": [
+        "Tree",
+        "BFS",
+        "Binary Tree"
+      ],
+      "description_en": "Given the root of a binary tree, return the level order traversal of its nodes' values (left to right, level by level).",
+      "description_ru": "Верните значения узлов двоичного дерева, обходя уровень за уровнем слева направо.",
+      "examples": [
+        {
+          "input": "root = [3,9,20,null,null,15,7]",
+          "output": "[[3],[9,20],[15,7]]"
+        }
+      ],
+      "constraints_en": [
+        "0 <= number of nodes <= 2000"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class TreeNode:\n        def __init__(self, val=0, left=None, right=None):\n            self.val = val\n            self.left = left\n            self.right = right\n\n    def levelOrder(self, root: TreeNode) -> list[list[int]]:\n        pass",
+      "function_name": "levelOrder",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        "tree"
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              3,
+              9,
+              20,
+              null,
+              null,
+              15,
+              7
+            ]
+          ],
+          "expected": [
+            [
+              3
+            ],
+            [
+              9,
+              20
+            ],
+            [
+              15,
+              7
+            ]
+          ]
+        },
+        {
+          "args": [
+            [
+              1
+            ]
+          ],
+          "expected": [
+            [
+              1
+            ]
+          ]
+        },
+        {
+          "args": [
+            null
+          ],
+          "expected": []
+        }
+      ]
+    },
+    {
+      "id": "serialize_deserialize_binary_tree",
+      "title": "Serialize and Deserialize Binary Tree",
+      "title_ru": "Сериализация и десериализация дерева",
+      "difficulty": "Hard",
+      "category": "Tree",
+      "tags": [
+        "String",
+        "Tree",
+        "DFS",
+        "BFS",
+        "Design",
+        "Binary Tree"
+      ],
+      "description_en": "Design an algorithm to serialize and deserialize a binary tree. Implement a Codec class with serialize(root) and deserialize(data) methods.",
+      "description_ru": "Разработайте алгоритм сериализации и десериализации двоичного дерева.",
+      "examples": [
+        {
+          "input": "root = [1,2,3,null,null,4,5]",
+          "output": "same tree after serialize/deserialize"
+        }
+      ],
+      "constraints_en": [
+        "0 <= number of nodes <= 10^4"
+      ],
+      "starter_code": "class TreeNode:\n    def __init__(self, val=0, left=None, right=None):\n        self.val = val\n        self.left = left\n        self.right = right\n\nclass Codec:\n    def serialize(self, root: TreeNode) -> str:\n        pass\n\n    def deserialize(self, data: str) -> TreeNode:\n        pass",
+      "function_name": "Codec",
+      "runner_mode": "standard",
+      "sandbox": false,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": []
+    },
+    {
+      "id": "subtree_of_another_tree",
+      "title": "Subtree of Another Tree",
+      "title_ru": "Поддерево другого дерева",
+      "difficulty": "Easy",
+      "category": "Tree",
+      "tags": [
+        "Tree",
+        "DFS",
+        "String Matching",
+        "Binary Tree",
+        "Hash Function"
+      ],
+      "description_en": "Given the roots of two binary trees root and subRoot, return true if there is a subtree of root with the same structure and node values as subRoot.",
+      "description_ru": "Является ли дерево subRoot поддеревом дерева root?",
+      "examples": [
+        {
+          "input": "root = [3,4,5,1,2], subRoot = [4,1,2]",
+          "output": "true"
+        }
+      ],
+      "constraints_en": [
+        "1 <= number of nodes in root <= 2000",
+        "1 <= number of nodes in subRoot <= 1000"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class TreeNode:\n        def __init__(self, val=0, left=None, right=None):\n            self.val = val\n            self.left = left\n            self.right = right\n\n    def isSubtree(self, root: TreeNode, sub_root: TreeNode) -> bool:\n        pass",
+      "function_name": "isSubtree",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        "tree",
+        "tree"
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              3,
+              4,
+              5,
+              1,
+              2
+            ],
+            [
+              4,
+              1,
+              2
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            [
+              3,
+              4,
+              5,
+              1,
+              2,
+              null,
+              null,
+              null,
+              null,
+              0
+            ],
+            [
+              4,
+              1,
+              2
+            ]
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "construct_tree_preorder_inorder",
+      "title": "Construct Binary Tree from Preorder and Inorder Traversal",
+      "title_ru": "Построение дерева из обходов",
+      "difficulty": "Medium",
+      "category": "Tree",
+      "tags": [
+        "Array",
+        "Hash Table",
+        "Divide and Conquer",
+        "Tree",
+        "Binary Tree"
+      ],
+      "description_en": "Given two integer arrays preorder and inorder, construct and return the binary tree.",
+      "description_ru": "Постройте двоичное дерево по заданным preorder и inorder обходам.",
+      "examples": [
+        {
+          "input": "preorder = [3,9,20,15,7], inorder = [9,3,15,20,7]",
+          "output": "[3,9,20,null,null,15,7]"
+        }
+      ],
+      "constraints_en": [
+        "1 <= n <= 3000",
+        "All values in preorder and inorder are unique"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class TreeNode:\n        def __init__(self, val=0, left=None, right=None):\n            self.val = val\n            self.left = left\n            self.right = right\n\n    def buildTree(self, preorder: list[int], inorder: list[int]) -> TreeNode:\n        pass",
+      "function_name": "buildTree",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": "tree",
+      "test_cases": [
+        {
+          "args": [
+            [
+              3,
+              9,
+              20,
+              15,
+              7
+            ],
+            [
+              9,
+              3,
+              15,
+              20,
+              7
+            ]
+          ],
+          "expected": [
+            3,
+            9,
+            20,
+            null,
+            null,
+            15,
+            7
+          ]
+        },
+        {
+          "args": [
+            [
+              -1
+            ],
+            [
+              -1
+            ]
+          ],
+          "expected": [
+            -1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "validate_bst",
+      "title": "Validate Binary Search Tree",
+      "title_ru": "Проверка двоичного дерева поиска",
+      "difficulty": "Medium",
+      "category": "Tree",
+      "tags": [
+        "Tree",
+        "DFS",
+        "Binary Search Tree",
+        "Binary Tree"
+      ],
+      "description_en": "Given the root of a binary tree, determine if it is a valid binary search tree (BST). A valid BST: left subtree contains only nodes with keys less than the node's key, right subtree contains only nodes with keys greater.",
+      "description_ru": "Является ли дерево корректным двоичным деревом поиска (BST)?",
+      "examples": [
+        {
+          "input": "root = [2,1,3]",
+          "output": "true"
+        },
+        {
+          "input": "root = [5,1,4,null,null,3,6]",
+          "output": "false"
+        }
+      ],
+      "constraints_en": [
+        "-2^31 <= Node.val <= 2^31 - 1"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class TreeNode:\n        def __init__(self, val=0, left=None, right=None):\n            self.val = val\n            self.left = left\n            self.right = right\n\n    def isValidBst(self, root: TreeNode) -> bool:\n        pass",
+      "function_name": "isValidBst",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        "tree"
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              2,
+              1,
+              3
+            ]
+          ],
+          "expected": true
+        },
+        {
+          "args": [
+            [
+              5,
+              1,
+              4,
+              null,
+              null,
+              3,
+              6
+            ]
+          ],
+          "expected": false
+        },
+        {
+          "args": [
+            [
+              2,
+              2,
+              2
+            ]
+          ],
+          "expected": false
+        }
+      ]
+    },
+    {
+      "id": "kth_smallest_bst",
+      "title": "Kth Smallest Element in a BST",
+      "title_ru": "K-й наименьший элемент в BST",
+      "difficulty": "Medium",
+      "category": "Tree",
+      "tags": [
+        "Tree",
+        "DFS",
+        "Binary Search Tree",
+        "Binary Tree"
+      ],
+      "description_en": "Given the root of a binary search tree and an integer k, return the kth smallest value (1-indexed) of all the values of the nodes.",
+      "description_ru": "Найдите k-й наименьший элемент в BST (1-индексированный).",
+      "examples": [
+        {
+          "input": "root = [3,1,4,null,2], k = 1",
+          "output": "1"
+        }
+      ],
+      "constraints_en": [
+        "1 <= k <= n <= 10^4"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class TreeNode:\n        def __init__(self, val=0, left=None, right=None):\n            self.val = val\n            self.left = left\n            self.right = right\n\n    def kthSmallest(self, root: TreeNode, k: int) -> int:\n        pass",
+      "function_name": "kthSmallest",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        "tree",
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              3,
+              1,
+              4,
+              null,
+              2
+            ],
+            1
+          ],
+          "expected": 1
+        },
+        {
+          "args": [
+            [
+              5,
+              3,
+              6,
+              2,
+              4,
+              null,
+              null,
+              1
+            ],
+            3
+          ],
+          "expected": 3
+        }
+      ]
+    },
+    {
+      "id": "lowest_common_ancestor_bst",
+      "title": "Lowest Common Ancestor of a BST",
+      "title_ru": "Наименьший общий предок в BST",
+      "difficulty": "Medium",
+      "category": "Tree",
+      "tags": [
+        "Tree",
+        "DFS",
+        "Binary Search Tree",
+        "Binary Tree"
+      ],
+      "description_en": "Given a BST and two nodes p and q, find their lowest common ancestor. The LCA is the lowest node that has both p and q as descendants.",
+      "description_ru": "Найдите наименьшего общего предка двух узлов p и q в BST.",
+      "examples": [
+        {
+          "input": "root = [6,2,8,0,4,7,9], p = 2, q = 8",
+          "output": "6"
+        }
+      ],
+      "constraints_en": [
+        "All node values are unique",
+        "p != q"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    class TreeNode:\n        def __init__(self, val=0, left=None, right=None):\n            self.val = val\n            self.left = left\n            self.right = right\n\n    def lowestCommonAncestor(self, root: TreeNode, p: TreeNode, q: TreeNode) -> TreeNode:\n        pass",
+      "function_name": "lowestCommonAncestor",
+      "runner_mode": "standard",
+      "sandbox": false,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": []
+    },
+    {
+      "id": "implement_trie",
+      "title": "Implement Trie (Prefix Tree)",
+      "title_ru": "Реализация префиксного дерева",
+      "difficulty": "Medium",
+      "category": "Tree",
+      "tags": [
+        "Hash Table",
+        "String",
+        "Design",
+        "Trie"
+      ],
+      "description_en": "Implement a Trie (prefix tree) with insert(word), search(word), and startsWith(prefix) methods.",
+      "description_ru": "Реализуйте префиксное дерево с методами insert, search и startsWith.",
+      "examples": [
+        {
+          "input": "insert(\"apple\"), search(\"apple\") → true, search(\"app\") → false, startsWith(\"app\") → true"
+        }
+      ],
+      "constraints_en": [
+        "1 <= word.length, prefix.length <= 2000"
+      ],
+      "starter_code": "class Trie:\n    def __init__(self):\n        pass\n\n    def insert(self, word: str) -> None:\n        pass\n\n    def search(self, word: str) -> bool:\n        pass\n\n    def starts_with(self, prefix: str) -> bool:\n        pass",
+      "function_name": "Trie",
+      "runner_mode": "standard",
+      "sandbox": false,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": []
+    },
+    {
+      "id": "add_search_word",
+      "title": "Design Add and Search Words Data Structure",
+      "title_ru": "Структура данных для поиска слов",
+      "difficulty": "Medium",
+      "category": "Tree",
+      "tags": [
+        "String",
+        "DFS",
+        "Design",
+        "Trie"
+      ],
+      "description_en": "Design a data structure that supports addWord(word) and search(word) where search may contain dots '.' as wildcard characters matching any letter.",
+      "description_ru": "Разработайте структуру данных с методами addWord и search, где '.' — это wildcard для любой буквы.",
+      "examples": [
+        {
+          "input": "addWord(\"bad\"), search(\".ad\") → true, search(\"b..\") → true"
+        }
+      ],
+      "constraints_en": [
+        "1 <= word.length <= 25"
+      ],
+      "starter_code": "class WordDictionary:\n    def __init__(self):\n        pass\n\n    def add_word(self, word: str) -> None:\n        pass\n\n    def search(self, word: str) -> bool:\n        pass",
+      "function_name": "WordDictionary",
+      "runner_mode": "standard",
+      "sandbox": false,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": []
+    },
+    {
+      "id": "word_search_ii",
+      "title": "Word Search II",
+      "title_ru": "Поиск слов II",
+      "difficulty": "Hard",
+      "category": "Tree",
+      "tags": [
+        "Array",
+        "String",
+        "Backtracking",
+        "Trie",
+        "Matrix"
+      ],
+      "description_en": "Given an m x n board of characters and a list of strings words, return all words on the board. Each word must be constructed from letters of sequentially adjacent cells.",
+      "description_ru": "Найдите все слова из списка на доске символов, используя смежные буквы.",
+      "examples": [
+        {
+          "input": "board = [[\"o\",\"a\",\"a\",\"n\"],[\"e\",\"t\",\"a\",\"e\"],[\"i\",\"h\",\"k\",\"r\"],[\"i\",\"f\",\"l\",\"v\"]], words = [\"oath\",\"pea\",\"eat\",\"rain\"]",
+          "output": "[\"eat\",\"oath\"]"
+        }
+      ],
+      "constraints_en": [
+        "Trie + DFS/Backtracking"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def findWords(self, board: list[list[str]], words: list[str]) -> list[str]:\n        pass",
+      "function_name": "findWords",
+      "runner_mode": "standard",
+      "sandbox": false,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": []
+    },
+    {
+      "id": "top_k_frequent_elements",
+      "title": "Top K Frequent Elements",
+      "title_ru": "K наиболее частых элементов",
+      "difficulty": "Medium",
+      "category": "Heap",
+      "tags": [
+        "Array",
+        "Hash Table",
+        "Divide and Conquer",
+        "Sorting",
+        "Heap (Priority Queue)",
+        "Bucket Sort"
+      ],
+      "description_en": "Given an integer array nums and an integer k, return the k most frequent elements. You may return the answer in any order.",
+      "description_ru": "Найдите k наиболее часто встречающихся элементов массива.",
+      "examples": [
+        {
+          "input": "nums = [1,1,1,2,2,3], k = 2",
+          "output": "[1,2]"
+        }
+      ],
+      "constraints_en": [
+        "1 <= nums.length <= 10^5",
+        "k is in the range [1, the number of unique elements]"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def topKFrequent(self, nums: list[int], k: int) -> list[int]:\n        pass",
+      "function_name": "topKFrequent",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              1,
+              1,
+              1,
+              2,
+              2,
+              3
+            ],
+            2
+          ],
+          "expected": [
+            1,
+            2
+          ],
+          "compare": "sorted"
+        },
+        {
+          "args": [
+            [
+              1
+            ],
+            1
+          ],
+          "expected": [
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kth_largest_element",
+      "title": "Kth Largest Element in an Array",
+      "title_ru": "K-й наибольший элемент",
+      "difficulty": "Medium",
+      "category": "Heap",
+      "tags": [
+        "Array",
+        "Divide and Conquer",
+        "Sorting",
+        "Heap (Priority Queue)",
+        "Quickselect"
+      ],
+      "description_en": "Given an integer array nums and an integer k, return the kth largest element in the array (not the kth distinct element).",
+      "description_ru": "Найдите k-й наибольший элемент в массиве (не k-й уникальный).",
+      "examples": [
+        {
+          "input": "nums = [3,2,1,5,6,4], k = 2",
+          "output": "5"
+        }
+      ],
+      "constraints_en": [
+        "1 <= k <= nums.length <= 10^5"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def findKthLargest(self, nums: list[int], k: int) -> int:\n        pass",
+      "function_name": "findKthLargest",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null,
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              3,
+              2,
+              1,
+              5,
+              6,
+              4
+            ],
+            2
+          ],
+          "expected": 5
+        },
+        {
+          "args": [
+            [
+              3,
+              2,
+              3,
+              1,
+              2,
+              4,
+              5,
+              5,
+              6
+            ],
+            4
+          ],
+          "expected": 4
+        }
+      ]
+    },
+    {
+      "id": "find_median_from_data_stream",
+      "title": "Find Median from Data Stream",
+      "title_ru": "Медиана из потока данных",
+      "difficulty": "Hard",
+      "category": "Heap",
+      "tags": [
+        "Two Pointers",
+        "Design",
+        "Sorting",
+        "Heap (Priority Queue)",
+        "Data Stream"
+      ],
+      "description_en": "Implement the MedianFinder class: addNum(int num) adds a number from the data stream, findMedian() returns the median of all elements.",
+      "description_ru": "Реализуйте класс MedianFinder с методами addNum и findMedian для нахождения медианы из потока данных.",
+      "examples": [
+        {
+          "input": "addNum(1), addNum(2), findMedian() → 1.5, addNum(3), findMedian() → 2.0"
+        }
+      ],
+      "constraints_en": [
+        "-10^5 <= num <= 10^5",
+        "At most 5 * 10^4 calls"
+      ],
+      "starter_code": "class MedianFinder:\n    def __init__(self):\n        pass\n\n    def add_num(self, num: int) -> None:\n        pass\n\n    def find_median(self) -> float:\n        pass",
+      "function_name": "MedianFinder",
+      "runner_mode": "standard",
+      "sandbox": false,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": []
+    },
+    {
+      "id": "trapping_rain_water",
+      "title": "Trapping Rain Water",
+      "title_ru": "Сбор дождевой воды",
+      "difficulty": "Hard",
+      "category": "Array",
+      "tags": [
+        "Array",
+        "Two Pointers",
+        "Dynamic Programming",
+        "Stack",
+        "Monotonic Stack"
+      ],
+      "description_en": "Given n non-negative integers representing an elevation map where the width of each bar is 1, compute how much water it can trap after raining.",
+      "description_ru": "Дан массив высот. Вычислите объём воды, который можно собрать после дождя.",
+      "examples": [
+        {
+          "input": "height = [0,1,0,2,1,0,1,3,2,1,2,1]",
+          "output": "6"
+        }
+      ],
+      "constraints_en": [
+        "n == height.length",
+        "0 <= height[i] <= 10^5"
+      ],
+      "starter_code": "from typing import List, Optional, Dict\n\nclass Solution:\n    def trap(self, height: list[int]) -> int:\n        pass",
+      "function_name": "trap",
+      "runner_mode": "standard",
+      "sandbox": true,
+      "arg_types": [
+        null
+      ],
+      "output_type": null,
+      "test_cases": [
+        {
+          "args": [
+            [
+              0,
+              1,
+              0,
+              2,
+              1,
+              0,
+              1,
+              3,
+              2,
+              1,
+              2,
+              1
+            ]
+          ],
+          "expected": 6
+        },
+        {
+          "args": [
+            [
+              4,
+              2,
+              0,
+              3,
+              2,
+              5
+            ]
+          ],
+          "expected": 9
+        },
+        {
+          "args": [
+            []
+          ],
+          "expected": 0
+        }
+      ]
+    }
+  ]
+}

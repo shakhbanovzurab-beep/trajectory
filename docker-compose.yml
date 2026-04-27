@@ -6,79 +6,164 @@ services:
       - redis_data:/data
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
+      interval: 10s
       timeout: 3s
-      retries: 10
-    deploy:
-      resources:
-        limits:
-          memory: 256M
+      retries: 3
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    restart: unless-stopped
+    environment:
+      - LOG_LEVEL=info
+    expose:
+      - "8191"
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    build: ./backend
     restart: unless-stopped
-    env_file: .env
+    env_file: ./backend/.env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - FLARESOLVERR_URL=http://flaresolverr:8191
+    extra_hosts:
+      - "42e276737235fcaff5631c0b.twc1.net:72.56.7.214"
     depends_on:
       redis:
         condition: service_healthy
+      flaresolverr:
+        condition: service_started
     expose:
       - "8000"
-    environment:
-      TRAEKTORIA_ENV: production
-      TRAEKTORIA_DEBUG: "false"
-    command: >-
-      gunicorn app.main:app
-      -k uvicorn.workers.UvicornWorker
-      -w ${BACKEND_WORKERS:-4}
-      --bind 0.0.0.0:8000
-      --keep-alive 75
-      --timeout 60
-      --graceful-timeout 30
-      --access-logfile -
-      --forwarded-allow-ips=*
-    deploy:
-      resources:
-        limits:
-          memory: 1G
-          cpus: "1.5"
+    volumes:
+      - rag_data:/data/rag
 
-  arq-worker:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+  worker:
+    build: ./backend
     restart: unless-stopped
-    env_file: .env
+    command: ["python", "worker.py"]
+    env_file: ./backend/.env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - FLARESOLVERR_URL=http://flaresolverr:8191
+    extra_hosts:
+      - "42e276737235fcaff5631c0b.twc1.net:72.56.7.214"
     depends_on:
       redis:
         condition: service_healthy
+      backend:
+        condition: service_started
+    volumes:
+      - rag_data:/data/rag
+
+  arq-worker:
+    build: ./backend
+    restart: unless-stopped
+    command: ["arq", "app.workers.arq_worker.WorkerSettings"]
+    env_file: ./backend/.env
     environment:
-      TRAEKTORIA_ENV: production
-      TRAEKTORIA_DEBUG: "false"
-    command: arq app.workers.arq_worker.WorkerSettings
-    deploy:
-      resources:
-        limits:
-          memory: 512M
-          cpus: "0.5"
+      - REDIS_URL=redis://redis:6379/0
+    extra_hosts:
+      - "42e276737235fcaff5631c0b.twc1.net:72.56.7.214"
+    depends_on:
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_started
 
   frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
-      args:
-        VITE_API_BASE: ${VITE_API_BASE:-}
+      context: .
+      dockerfile: frontend/Dockerfile
     restart: unless-stopped
-    depends_on:
-      - backend
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/lumina.conf:/etc/nginx/conf.d/lumina.conf:ro
+      - ./certbot/www:/var/www/certbot:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
     ports:
-      - "${FRONTEND_PORT:-8088}:80"
-      - "5173:80"
-    deploy:
-      resources:
-        limits:
-          memory: 128M
+      - "80:80"
+      - "443:443"
+    depends_on:
+      backend:
+        condition: service_started
+      livekit:
+        condition: service_healthy
+    networks:
+      - default
+      - shared-proxy
+
+  livekit:
+    image: livekit/livekit-server:latest
+    restart: unless-stopped
+    volumes:
+      - ./livekit/livekit.yaml:/etc/livekit.yaml:ro
+      - ./certbot/conf:/etc/letsencrypt:ro
+    command: --config /etc/livekit.yaml --node-ip 193.233.232.246
+    ports:
+      - "7881:7881"
+      - "50100-50200:50100-50200/udp"
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "-q", "http://localhost:7880"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  coturn:
+    image: coturn/coturn:latest
+    restart: unless-stopped
+    volumes:
+      - ./certbot/conf:/etc/letsencrypt:ro
+    command:
+      - -n
+      - --realm=datrix.tech
+      - --external-ip=193.233.232.246
+      - --relay-ip=193.233.232.246
+      - --listening-ip=0.0.0.0
+      - --listening-port=3478
+      - --tls-listening-port=5349
+      - --cert=/etc/letsencrypt/live/datrix.tech/fullchain.pem
+      - --pkey=/etc/letsencrypt/live/datrix.tech/privkey.pem
+      - --min-port=30000
+      - --max-port=30500
+      - --user=livekit:livekitturn
+      - --lt-cred-mech
+      - --fingerprint
+      - --no-cli
+      - --log-file=stdout
+      # Security hardening
+      - --no-multicast-peers
+      - --denied-peer-ip=10.0.0.0-10.255.255.255
+      - --denied-peer-ip=172.16.0.0-172.31.255.255
+      - --denied-peer-ip=192.168.0.0-192.168.255.255
+      - --denied-peer-ip=127.0.0.0-127.255.255.255
+      # Performance
+      - --stale-nonce=600
+      - --channel-lifetime=600
+      - --max-bps=0
+      - --total-quota=0
+      - --no-tlsv1
+    ports:
+      - "3478:3478/udp"
+      - "3478:3478/tcp"
+      - "5349:5349/tcp"
+      - "30000-30500:30000-30500/udp"
+
+  certbot:
+    image: certbot/certbot
+    restart: unless-stopped
+    volumes:
+      - ./certbot/www:/var/www/certbot
+      - ./certbot/conf:/etc/letsencrypt
+    entrypoint: "/bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done;'"
 
 volumes:
   redis_data:
+  rag_data:
+
+networks:
+  default:
+  shared-proxy:
+    external: true

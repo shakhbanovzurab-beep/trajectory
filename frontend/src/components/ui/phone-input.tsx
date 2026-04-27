@@ -4,7 +4,7 @@ import type { Country, Value } from 'react-phone-number-input'
 import flags from 'react-phone-number-input/flags'
 import 'react-phone-number-input/style.css'
 
-import { cn } from '@/lib/utils'
+import { cn } from '@/src/lib/utils'
 
 interface PhoneInputProps {
   value: string

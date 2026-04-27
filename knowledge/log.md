@@ -1,5 +1,151 @@
-# Memory Compilation Log
+# Build Log
 
-Append-only лог запусков `scripts/compile_memory.py`.
+## [2026-04-13T11:18:00+00:00] compile | 2026-04-13.md
+- Source: daily/2026-04-13.md
+- Articles created: [[concepts/chat-performance-optimization-plan]], [[concepts/database-indexing-chat-tables]], [[concepts/s3-presigned-url-caching]], [[concepts/message-list-virtualization]], [[concepts/sql-reaction-query-optimization]], [[connections/indexing-and-virtualization]]
+- Articles updated: (none)
 
-Формат: `YYYY-MM-DD HH:MM — [summary]`.
+## [2026-04-13T12:10:44+00:00] compile | 2026-04-13.md (incremental)
+- Source: daily/2026-04-13.md (Session 12:10 — implementation details)
+- Articles created: [[concepts/component-extraction-closure-pitfalls]], [[concepts/sql-filter-pushdown]], [[connections/virtualization-and-memoization]]
+- Articles updated: [[concepts/message-list-virtualization]] (added implementation details: GroupedVirtuoso, React.memo, closure fix), [[concepts/chat-performance-optimization-plan]] (added implementation status table), [[concepts/s3-presigned-url-caching]] (added lru_cache on _resolve_bucket), [[concepts/database-indexing-chat-tables]] (noted only 1 of 5 indexes created)
+
+## [2026-04-13T22:55:31+00:00] compile | 2026-04-13.md (incremental)
+- Source: daily/2026-04-13.md (Session 22:55 — Flutter migration discussion)
+- Articles created: [[concepts/flutter-migration-planning]]
+- Articles updated: (none)
+
+## [2026-04-14T09:37:43+00:00] compile | 2026-04-14.md
+- Source: daily/2026-04-14.md
+- Articles created: [[concepts/livekit-livestream-channels]], [[concepts/livestream-access-control]], [[concepts/admin-panel-feature-parity]], [[concepts/react-doctor-lint-patterns]], [[connections/admin-parity-and-access-control]]
+- Articles updated: (none)
+
+## [2026-04-14T10:41:24+00:00] compile | 2026-04-14.md (incremental)
+- Source: daily/2026-04-14.md (Session 10:41 — shop parser debugging and expansion)
+- Articles created: [[concepts/shop-parser-architecture]], [[concepts/pydantic-422-error-handling]], [[concepts/bulk-operation-scalability]]
+- Articles updated: (none)
+
+## [2026-04-14T13:20:27+00:00] compile | 2026-04-14.md (incremental)
+- Source: daily/2026-04-14.md (Session 13:20 — SSE streaming, table editing, alpinabook/eksmo parsers)
+- Articles created: [[concepts/sse-streaming-parser]], [[concepts/inline-table-editing]], [[connections/sse-and-bulk-scalability]]
+- Articles updated: [[concepts/shop-parser-architecture]] (added alpinabook.ru/eksmo.ru parsers, SSE refactor, table view), [[concepts/bulk-operation-scalability]] (marked progress feedback as resolved via SSE), [[concepts/react-doctor-lint-patterns]] (added autoFocus warning and callback ref pattern)
+
+## [2026-04-14T14:05:52+00:00] compile | 2026-04-14.md (incremental)
+- Source: daily/2026-04-14.md (Session 14:05 — per-channel admin system)
+- Articles created: [[concepts/channel-admin-system]]
+- Articles updated: [[concepts/livestream-access-control]] (resolved via channel admins, UI pivot documented), [[concepts/admin-panel-feature-parity]] (ChannelAdminPanel added, UI approach changed), [[concepts/react-doctor-lint-patterns]] (added useReducer consolidation source), [[connections/admin-parity-and-access-control]] (added channel admin system as concrete resolution)
+
+## [2026-04-14T18:05:13+00:00] compile | 2026-04-14.md (incremental)
+- Source: daily/2026-04-14.md (Session 18:05 — cross-panel state invalidation, livestream modal)
+- Articles created: [[concepts/cross-panel-state-invalidation]], [[connections/state-invalidation-and-channel-admins]]
+- Articles updated: [[concepts/livestream-access-control]] (added stale cache bug and re-fetch fix), [[concepts/channel-admin-system]] (added isChannelAdmin re-fetch on menu open), [[concepts/livekit-livestream-channels]] (access control resolved, LiveStreamPanel moved to modal overlay)
+
+## [2026-04-15T12:31:00+00:00] compile | 2026-04-15.md
+- Source: daily/2026-04-15.md
+- Articles created: [[concepts/css-theme-variable-debugging]], [[concepts/react-query-mutation-invalidation]], [[connections/theming-and-component-context]]
+- Articles updated: [[concepts/react-doctor-lint-patterns]] (added js-flatmap-filter, query-mutation-missing-invalidation, --no-dead-code workaround details)
+
+## [2026-04-16T16:37:51+00:00] compile | 2026-04-16.md
+- Source: daily/2026-04-16.md
+- Articles created: [[concepts/shop-quick-buy-flow]], [[concepts/usereducer-migration-pitfalls]], [[connections/modal-to-inline-pattern]]
+- Articles updated: [[concepts/react-doctor-lint-patterns]] (added ShopOrderDetail 5+ useState instance, linked useReducer migration pitfalls)
+
+## [2026-04-16T21:13:34+00:00] compile | 2026-04-16.md (incremental)
+- Source: daily/2026-04-16.md (Sessions 21:12, 21:13 — comprehensive security audit)
+- Articles created: [[concepts/datrix-security-audit]], [[concepts/sandbox-hardening]], [[concepts/sql-like-injection-prevention]], [[connections/security-and-code-quality]]
+- Articles updated: [[concepts/websocket-auth-patterns]] (fixed broken wikilinks to canonical article names)
+- Cleanup: noted duplicate articles for removal (logged but not executed — see maintenance entry below)
+
+## [2026-04-17T00:38:58+00:00] maintenance | Duplicate cleanup for 2026-04-16.md
+- Prior compilation logged cleanup of 15 duplicate files but deletions were not executed
+- Actually deleted 12 duplicate concept files: datrix-security-audit-2026-04, datrix-security-audit-april-2026, security-audit-2026-04-16, api-security-hardening, python-sandbox-hardening, sandbox-security-hardening, sandbox-process-hardening, sandbox-resource-hardening, websocket-auth-token-patterns, websocket-auth-redesign, fastapi-rate-limiting-slowapi, fastapi-rate-limiting
+- Actually deleted 3 duplicate connection files: defense-in-depth-security, security-defense-in-depth, security-layers-and-system-boundaries
+- Created missing [[connections/security-and-code-quality]] (was in index but file did not exist)
+- Canonical articles retained: [[concepts/datrix-security-audit]], [[concepts/websocket-auth-patterns]], [[concepts/sandbox-hardening]], [[concepts/sql-like-injection-prevention]]
+
+## [2026-04-17T00:40:44+00:00] compile | 2026-04-17.md
+- Source: daily/2026-04-17.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contained no sessions — only two FLUSH_OK memory maintenance entries. Nothing to compile.
+
+## [2026-04-17T18:41:55+00:00] compile | 2026-04-17.md
+- Source: daily/2026-04-17.md
+- Articles created: [[concepts/industrial-maturity-rating]], [[concepts/test-coverage-honesty]], [[concepts/test-production-environment-gap]], [[concepts/n-plus-one-query-systematic-debt]], [[connections/testing-vs-production-validation]]
+- Articles updated: [[concepts/datrix-security-audit]] (added post-audit status, CSP verification gap, 25 new tests), [[concepts/sql-reaction-query-optimization]] (linked to systematic N+1 debt)
+
+## [2026-04-21T17:11:40+00:00] compile | 2026-04-21.md
+- Source: daily/2026-04-21.md
+- Note: Daily log contained no sessions — only memory flush errors and one FLUSH_OK with "nothing worth saving." Nothing to compile.
+
+## [2026-04-22T21:35:08+00:00] compile | 2026-04-22.md
+- Source: daily/2026-04-22.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contained no sessions — only two FLUSH_OK entries. Nothing to compile.
+
+## [2026-04-22T21:35:24+00:00] compile | 2026-04-22.md (incremental)
+- Source: daily/2026-04-22.md (Session 21:35 — LMS step component rewrite)
+- Articles created: [[concepts/lms-step-component-architecture]], [[concepts/monaco-editor-self-hosting]], [[concepts/lms-quiz-modes]], [[concepts/browser-python-runner]], [[connections/self-hosting-and-csp]]
+- Articles updated: [[concepts/css-theme-variable-debugging]] (added bg-card text-foreground pattern for icon buttons, new source)
+
+## [2026-04-23T11:25:00+00:00] compile | 2026-04-23.md
+- Source: daily/2026-04-23.md (Sessions 11:24 + 11:25 — LLM course planning + notebook improvements)
+- Articles created: [[concepts/llm-course-curriculum-design]], [[concepts/pyodide-web-worker-architecture]], [[concepts/monaco-editor-dynamic-height]], [[concepts/lms-notebook-platform-features]], [[concepts/react-array-dependency-trap]], [[connections/web-worker-and-cross-origin-isolation]]
+- Articles updated: [[concepts/browser-python-runner]] (added Web Worker migration, lazy loading, streaming, infinite loop fix), [[concepts/lms-step-component-architecture]] (added dual-width layout constraints, notebook platform features link)
+- Pre-existing articles indexed: [[concepts/llm-course-reviewer-rubric]] (existed without index entry)
+- Cleanup: removed duplicate llm-course-curriculum-planning.md, consolidated monaco-editor-height-calculation → monaco-editor-dynamic-height
+
+## [2026-04-23T17:45:27+00:00] compile | 2026-04-23.md (recovery)
+- Source: daily/2026-04-23.md (Sessions 11:24 + 11:25 — article file recovery)
+- Articles created: [[concepts/llm-course-curriculum-design]] (file missing on disk, recreated), [[concepts/llm-course-reviewer-rubric]] (file missing on disk, recreated)
+- Articles updated: (none)
+- Note: Both articles were listed in index.md and log.md from the prior compile run but their .md files were absent from knowledge/concepts/. Files recreated from daily log content and index descriptions.
+
+## [2026-04-23T00:00:00+00:00] compile | 2026-04-23.md (verification)
+- Source: daily/2026-04-23.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Full compile already completed in two prior runs (11:25 and 17:45). All 8 articles on disk, all indexed. Sessions covered: LLM course planning (llm-course-curriculum-design, llm-course-reviewer-rubric) and 14-item notebook sprint (pyodide-web-worker-architecture, monaco-editor-dynamic-height, lms-notebook-platform-features, react-array-dependency-trap, browser-python-runner update, lms-step-component-architecture update, web-worker-and-cross-origin-isolation connection). No new concepts to extract.
+
+## [2026-04-24T06:54:19+00:00] compile | 2026-04-24.md
+- Source: daily/2026-04-24.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains no sessions — only a FLUSH_ERROR entry from 06:53. Nothing to compile.
+
+## [2026-04-24T14:43:26+00:00] compile | 2026-04-24.md (end-of-day)
+- Source: daily/2026-04-24.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Full day review — daily log contains only memory maintenance entries (1 FLUSH_ERROR at 06:53, 3 FLUSH_OK at 08:48 and 14:43). No substantive sessions, no concepts to extract.
+
+## [2026-04-24T15:15:23+00:00] compile | 2026-04-24.md (final)
+- Source: daily/2026-04-24.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains only memory maintenance entries (3 FLUSH_ERROR, 3 FLUSH_OK). No sessions with substantive content. Nothing to compile.
+
+## [2026-04-24T18:36:39+00:00] compile | 2026-04-24.md (recovery from git diff)
+- Source: daily/2026-04-24.md (Session ~15:00 — recovered from git diff; flush system failed to capture)
+- Articles created: [[concepts/lms-git-task-github-migration]], [[concepts/github-oauth-provider]], [[connections/git-task-and-sandbox-elimination]]
+- Articles updated: [[concepts/lms-step-component-architecture]] (added git_task as 7th step type, GitHub migration section)
+- Note: Daily log was empty due to repeated FLUSH_ERROR. Session content reconstructed from `git diff HEAD` showing 562 insertions across 9 files. Key change: lms_git_service.py rewritten from self-hosted bare repos to GitHub REST API.
+
+## [2026-04-24T22:20:29+00:00] compile | 2026-04-24.md (incremental)
+- Source: daily/2026-04-24.md (Session 22:20 — deployment verification and token encryption)
+- Articles created: [[concepts/oauth-token-encryption-fernet]]
+- Articles updated: [[concepts/lms-git-task-github-migration]] (added deployment section: Alembic migration, Fernet encryption, three OAuth callback failures), [[concepts/github-oauth-provider]] (added token storage/encryption section, deployment debugging source)
+
+## [2026-04-24T22:20:32+00:00] compile | 2026-04-24.md (full day recompile)
+- Source: daily/2026-04-24.md (all sessions: ~15:00, 22:20 x2)
+- Articles created: [[concepts/oauth-token-encryption]], [[concepts/integrations-foundation]], [[concepts/deployment-env-propagation]], [[connections/integrations-and-oauth-providers]]
+- Articles updated: [[concepts/lms-git-task-github-migration]] (consolidated deployment section, fixed wikilinks to canonical article names), [[concepts/github-oauth-provider]] (fixed wikilinks, added integrations-foundation reference)
+- Cleanup: removed duplicate [[concepts/oauth-token-encryption-fernet]] (replaced by [[concepts/oauth-token-encryption]] with KMS_PROVIDER abstraction and broader linking)
+- Note: Prior compile only captured the token encryption concept from Session (22:20). This recompile adds the 5-phase integrations system (147-file merge, arq-worker, calendar/conferencing/notifications/compliance) and the deployment debugging chain (missing migration → missing key → env var not propagated). Second Session (22:20) covered the integrations merge + deployment instructions.
+
+## [2026-04-25T01:37:39+00:00] compile | 2026-04-25.md
+- Source: daily/2026-04-25.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains a single "Memory Maintenance" session (01:37) that recaps 2026-04-24 git-task GitHub migration work. All concepts already compiled from daily/2026-04-24.md: lms-git-task-github-migration, github-oauth-provider, oauth-token-encryption, deployment-env-propagation. No new knowledge to extract.

@@ -1,0 +1,172 @@
+"""Embedding service using sentence-transformers for semantic search.
+
+Loads multilingual-e5-small (118 MB) on first call, generates 384-dim
+embeddings on CPU.  Typical latency: ~15 ms per text, ~200 ms for a
+batch of 50.
+"""
+from __future__ import annotations
+
+import logging
+import re
+from typing import TYPE_CHECKING
+
+from sqlalchemy import text as sa_text
+from sqlalchemy.ext.asyncio import AsyncSession
+
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
+
+logger = logging.getLogger(__name__)
+
+MODEL_NAME = "intfloat/multilingual-e5-small"
+EMBED_DIM = 384
+
+_model: SentenceTransformer | None = None
+
+
+def _get_model() -> SentenceTransformer:
+    """Lazy-load the model on first use."""
+    global _model  # noqa: PLW0603
+    if _model is None:
+        from sentence_transformers import SentenceTransformer
+        logger.info("Loading embedding model %s ...", MODEL_NAME)
+        _model = SentenceTransformer(MODEL_NAME)
+        logger.info("Embedding model loaded (dim=%d)", EMBED_DIM)
+    return _model
+
+
+_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def _strip_html(text: str) -> str:
+    return _TAG_RE.sub(" ", text)
+
+
+# ── Public helpers ───────────────────────────────────────────
+
+
+def embed_text(text: str) -> list[float]:
+    """Generate a single embedding vector from text."""
+    model = _get_model()
+    vec = model.encode(f"query: {text}", normalize_embeddings=True)
+    return vec.tolist()
+
+
+def embed_texts(texts: list[str]) -> list[list[float]]:
+    """Generate embeddings for a batch of texts."""
+    model = _get_model()
+    prefixed = [f"query: {t}" for t in texts]
+    vecs = model.encode(prefixed, normalize_embeddings=True, batch_size=64)
+    return vecs.tolist()
+
+
+# ── Vacancy embedding ────────────────────────────────────────
+
+
+def vacancy_text(vacancy) -> str:
+    """Build a searchable text from vacancy fields."""
+    parts = [vacancy.title or ""]
+    if vacancy.company:
+        parts.append(vacancy.company)
+    if vacancy.direction and vacancy.direction != "Other":
+        parts.append(vacancy.direction)
+    if vacancy.key_skills:
+        parts.append(", ".join(vacancy.key_skills[:15]))
+    if vacancy.description:
+        desc = _strip_html(vacancy.description)[:1500]
+        parts.append(desc)
+    return " | ".join(p for p in parts if p)
+
+
+def embed_vacancy(vacancy) -> list[float]:
+    """Generate embedding for a single vacancy."""
+    return embed_text(vacancy_text(vacancy))
+
+
+# ── User/resume embedding ───────────────────────────────────
+
+
+def user_text(user) -> str:
+    """Build a searchable text from user profile + resume."""
+    parts = []
+    onb = user.onboarding or {}
+    if user.job_title:
+        parts.append(user.job_title)
+    if onb.get("desired_direction"):
+        parts.append(onb["desired_direction"])
+    skills = onb.get("skills", [])
+    if isinstance(skills, list) and skills:
+        parts.append(", ".join(skills[:15]))
+    if user.resume_text:
+        parts.append(user.resume_text[:2000])
+    return " | ".join(p for p in parts if p)
+
+
+def embed_user(user) -> list[float]:
+    """Generate embedding for a user profile."""
+    return embed_text(user_text(user))
+
+
+# ── DB operations ────────────────────────────────────────────
+
+
+async def ensure_pgvector(db: AsyncSession) -> None:
+    """Create pgvector extension if not exists."""
+    await db.execute(sa_text("CREATE EXTENSION IF NOT EXISTS vector"))
+    await db.commit()
+
+
+async def backfill_vacancy_embeddings(db: AsyncSession, batch_size: int = 100) -> int:
+    """Generate embeddings for vacancies that don't have one yet."""
+    from app.models.vacancy import Vacancy
+    from sqlalchemy import select
+
+    result = await db.execute(
+        select(Vacancy).where(Vacancy.embedding.is_(None), Vacancy.archived.is_(False))
+    )
+    vacancies = result.scalars().all()
+    if not vacancies:
+        return 0
+
+    total = 0
+    for i in range(0, len(vacancies), batch_size):
+        batch = vacancies[i: i + batch_size]
+        texts = [vacancy_text(v) for v in batch]
+        vecs = embed_texts(texts)
+        for v, vec in zip(batch, vecs):
+            v.embedding = vec
+        await db.commit()
+        total += len(batch)
+        logger.info("Backfilled %d/%d vacancy embeddings", total, len(vacancies))
+
+    return total
+
+
+async def backfill_user_embeddings(db: AsyncSession, batch_size: int = 100) -> int:
+    """Generate embeddings for users that don't have one yet."""
+    from app.models.user import User
+    from sqlalchemy import select
+
+    result = await db.execute(
+        select(User).where(
+            User.embedding.is_(None),
+            User.is_employer.is_(False),
+            User.resume_text.isnot(None),
+        )
+    )
+    users = result.scalars().all()
+    if not users:
+        return 0
+
+    total = 0
+    for i in range(0, len(users), batch_size):
+        batch = users[i: i + batch_size]
+        texts = [user_text(u) for u in batch]
+        vecs = embed_texts(texts)
+        for u, vec in zip(batch, vecs):
+            u.embedding = vec
+        await db.commit()
+        total += len(batch)
+        logger.info("Backfilled %d/%d user embeddings", total, len(users))
+
+    return total

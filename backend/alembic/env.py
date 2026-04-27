@@ -1,65 +1,53 @@
-"""Alembic env для асинхронного движка."""
-
 import asyncio
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import pool
-from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from sqlalchemy.ext.asyncio import create_async_engine
 
-from app.config import get_settings
-from app.models import Base  # noqa: F401 — регистрирует модели в metadata
+from alembic import context
+
+from app.config import settings
+from app.database import Base
+from app.models import Vacancy, SkillRelationship, User  # noqa: F401
+from app.models import lms  # noqa: F401  # register LMS tables with Base.metadata
 
 config = context.config
+
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
-
-_settings = get_settings()
-# NB: не используем config.set_main_option, т.к. configparser трактует % как
-# интерполяцию (URL Timeweb содержит %25 в пароле).
 
 target_metadata = Base.metadata
 
 
 def run_migrations_offline() -> None:
     context.configure(
-        url=_settings.database_url,
+        url=settings.database_url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
-        version_table_schema=_settings.db_schema,
-        include_schemas=True,
     )
     with context.begin_transaction():
         context.run_migrations()
 
 
-def do_run_migrations(connection: Connection) -> None:
-    context.configure(
-        connection=connection,
-        target_metadata=target_metadata,
-        version_table_schema=_settings.db_schema,
-        include_schemas=True,
-    )
+def do_run_migrations(connection):
+    context.configure(connection=connection, target_metadata=target_metadata)
     with context.begin_transaction():
         context.run_migrations()
 
 
-async def run_migrations_online() -> None:
-    from sqlalchemy.ext.asyncio import create_async_engine
-
-    connectable = create_async_engine(
-        _settings.database_url,
-        poolclass=pool.NullPool,
-        connect_args={"server_settings": {"search_path": f"{_settings.db_schema},public"}},
-    )
+async def run_async_migrations():
+    connectable = create_async_engine(settings.database_url, poolclass=pool.NullPool)
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)
     await connectable.dispose()
 
 
+def run_migrations_online() -> None:
+    asyncio.run(run_async_migrations())
+
+
 if context.is_offline_mode():
     run_migrations_offline()
 else:
-    asyncio.run(run_migrations_online())
+    run_migrations_online()

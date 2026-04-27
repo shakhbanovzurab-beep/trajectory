@@ -1,59 +1,10 @@
-# Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-.venv/
+*.pyc
+*.pyo
 venv/
-env/
-.pytest_cache/
+.venv/
+.env
+*.db
+*.sqlite3
 .mypy_cache/
 .ruff_cache/
-htmlcov/
-.coverage
-.coverage.*
-coverage.xml
-*.cover
-.tox/
-
-# Node
-node_modules/
-dist/
-build/
-.vite/
-.turbo/
-coverage/
-*.tsbuildinfo
-
-# Env
-.env
-.env.*
-!.env.example
-
-# IDE
-.idea/
-.vscode/
-*.swp
-*.swo
-.DS_Store
-
-# Logs
-*.log
-logs/
-
-# Local data
-.data/
-*.db
-*.sqlite
-*.sqlite3
-uploads/
-
-# Memory compiler state
-knowledge/.compiled_at
-
-# Misc
-*.orig
-*.rej
-.tmp/
-tmp/

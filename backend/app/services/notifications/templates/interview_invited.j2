@@ -1,0 +1,34 @@
+{% block subject %}Приглашение на интервью в {{ company_name }}{% endblock %}
+{% block text %}
+Здравствуйте, {{ candidate_name }}!
+
+{{ company_name }} приглашает вас на интервью по вакансии «{{ vacancy_title }}».
+
+Когда: {{ start_at_human }} — {{ end_at_human }} ({{ timezone }})
+Где: {{ meeting_join_url }}
+Контакт: {{ organizer_email }}
+
+Календарный файл прикреплён к письму.
+{% endblock %}
+{% block html %}
+<p>Здравствуйте, <strong>{{ candidate_name }}</strong>!</p>
+<p><strong>{{ company_name }}</strong> приглашает вас на интервью по вакансии
+<em>«{{ vacancy_title }}»</em>.</p>
+<p>
+  <strong>Когда:</strong> {{ start_at_human }} — {{ end_at_human }} ({{ timezone }})<br>
+  <strong>Где:</strong> <a href="{{ meeting_join_url }}">{{ meeting_join_url }}</a><br>
+  <strong>Контакт:</strong> {{ organizer_email }}
+</p>
+<p>Календарный файл прикреплён к письму.</p>
+{% endblock %}
+{% block slack %}
+:calendar: *{{ vacancy_title }}* — интервью с {{ candidate_name }} запланировано на {{ start_at_human }} ({{ timezone }})
+<{{ meeting_join_url }}|Ссылка на встречу>
+{% endblock %}
+{% block telegram %}
+<b>Новое интервью</b>
+Кандидат: {{ candidate_name }}
+Вакансия: {{ vacancy_title }}
+Время: {{ start_at_human }} ({{ timezone }})
+<a href="{{ meeting_join_url }}">Ссылка</a>
+{% endblock %}

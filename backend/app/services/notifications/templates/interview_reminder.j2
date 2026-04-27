@@ -1,0 +1,22 @@
+{% block subject %}Напоминание: интервью через {{ lead_human }}{% endblock %}
+{% block text %}
+Здравствуйте, {{ candidate_name }}!
+
+Напоминаем: интервью по вакансии «{{ vacancy_title }}» начнётся через {{ lead_human }} — {{ start_at_human }} ({{ timezone }}).
+
+Ссылка: {{ meeting_join_url }}
+{% endblock %}
+{% block html %}
+<p>Здравствуйте, <strong>{{ candidate_name }}</strong>!</p>
+<p>Напоминаем: интервью по вакансии <em>«{{ vacancy_title }}»</em>
+начнётся через <strong>{{ lead_human }}</strong> — {{ start_at_human }} ({{ timezone }}).</p>
+<p><a href="{{ meeting_join_url }}">Ссылка на встречу</a></p>
+{% endblock %}
+{% block slack %}
+:alarm_clock: Напоминание: {{ candidate_name }} — интервью через {{ lead_human }} (<{{ meeting_join_url }}|Ссылка>)
+{% endblock %}
+{% block telegram %}
+<b>Напоминание</b>
+Интервью через {{ lead_human }} — {{ start_at_human }}
+<a href="{{ meeting_join_url }}">Ссылка</a>
+{% endblock %}

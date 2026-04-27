@@ -1,0 +1,30 @@
+{% block subject %}Интервью перенесено — {{ vacancy_title }}{% endblock %}
+{% block text %}
+Здравствуйте, {{ candidate_name }}!
+
+Интервью по вакансии «{{ vacancy_title }}» перенесено.
+
+Было: {{ old_start_human }}
+Стало: {{ start_at_human }} ({{ timezone }})
+Ссылка: {{ meeting_join_url }}
+
+Обновлённый календарный файл прикреплён.
+{% endblock %}
+{% block html %}
+<p>Здравствуйте, <strong>{{ candidate_name }}</strong>!</p>
+<p>Интервью по вакансии <em>«{{ vacancy_title }}»</em> перенесено.</p>
+<p><strong>Было:</strong> {{ old_start_human }}<br>
+<strong>Стало:</strong> {{ start_at_human }} ({{ timezone }})<br>
+<strong>Ссылка:</strong> <a href="{{ meeting_join_url }}">{{ meeting_join_url }}</a></p>
+<p>Обновлённый календарный файл прикреплён.</p>
+{% endblock %}
+{% block slack %}
+:arrows_counterclockwise: {{ candidate_name }} — {{ vacancy_title }} перенесено с {{ old_start_human }} на {{ start_at_human }}
+{% endblock %}
+{% block telegram %}
+<b>Интервью перенесено</b>
+{{ vacancy_title }}
+Было: {{ old_start_human }}
+Стало: {{ start_at_human }}
+<a href="{{ meeting_join_url }}">Ссылка</a>
+{% endblock %}

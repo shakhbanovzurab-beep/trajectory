@@ -1,70 +1,86 @@
-import i18next from "i18next";
-import { create } from "zustand";
-import { persist } from "zustand/middleware";
-
-import type { TokenResponse, UserPublic } from "@/types/api";
-
-type Theme = "light" | "dark";
-type Language = "ru" | "en";
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import type { UserProfile } from './api'
+import { clearChatDb } from './chatDbSync'
+import i18n from 'i18next'
 
 interface AppState {
-  theme: Theme;
-  setTheme: (theme: Theme) => void;
-  toggleTheme: () => void;
-  language: Language;
-  setLanguage: (lang: Language) => void;
-  sidebarOpen: boolean;
-  setSidebarOpen: (open: boolean) => void;
-  mobileMenuOpen: boolean;
-  setMobileMenuOpen: (open: boolean) => void;
-
-  accessToken: string | null;
-  refreshToken: string | null;
-  user: UserPublic | null;
-  setTokens: (tokens: TokenResponse) => void;
-  setUser: (user: UserPublic | null) => void;
-  logout: () => void;
+  theme: 'light' | 'dark'
+  setTheme: (theme: 'light' | 'dark') => void
+  language: 'ru' | 'en'
+  setLanguage: (lang: 'ru' | 'en') => void
+  sidebarOpen: boolean
+  setSidebarOpen: (open: boolean) => void
+  mobileMenuOpen: boolean
+  setMobileMenuOpen: (open: boolean) => void
+  token: string | null
+  user: UserProfile | null
+  setAuth: (token: string, user: UserProfile, refresh?: string | null) => void
+  setUser: (user: UserProfile) => void
+  logout: () => void
+  favoriteIds: string[]
+  setFavoriteIds: (ids: string[]) => void
+  addFavoriteId: (id: string) => void
+  removeFavoriteId: (id: string) => void
 }
 
 export const useAppStore = create<AppState>()(
   persist(
-    (set, get) => ({
-      theme: "dark",
-      setTheme: (theme) => set({ theme }),
-      toggleTheme: () => set({ theme: get().theme === "dark" ? "light" : "dark" }),
-      language: "ru",
-      setLanguage: (language) => {
-        void i18next.changeLanguage(language);
-        set({ language });
+    (set) => ({
+      theme: 'dark',
+      setTheme: (theme) => {
+        set({ theme })
       },
+      language: 'ru',
+      setLanguage: (language) => { i18n.changeLanguage(language); set({ language }) },
       sidebarOpen: true,
       setSidebarOpen: (sidebarOpen) => set({ sidebarOpen }),
       mobileMenuOpen: false,
       setMobileMenuOpen: (mobileMenuOpen) => set({ mobileMenuOpen }),
-
-      accessToken: null,
-      refreshToken: null,
+      token: typeof localStorage !== 'undefined' ? localStorage.getItem('auth_token') : null,
       user: null,
-      setTokens: (tokens) =>
-        set({ accessToken: tokens.access_token, refreshToken: tokens.refresh_token }),
+      setAuth: (token, user, refresh) => {
+        localStorage.setItem('auth_token', token)
+        if (refresh) localStorage.setItem('refresh_token', refresh)
+        set({ token, user })
+      },
       setUser: (user) => set({ user }),
       logout: () => {
-        set({ accessToken: null, refreshToken: null, user: null });
+        const refresh = localStorage.getItem('refresh_token')
+        localStorage.removeItem('auth_token')
+        localStorage.removeItem('refresh_token')
+        if (refresh) {
+          fetch('/api/auth/logout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refresh_token: refresh }),
+          }).catch(() => { /* best effort */ })
+        }
+        set({ token: null, user: null, favoriteIds: [] })
+        clearChatDb()
+        if ('caches' in self) {
+          caches.delete('api-cache').catch(() => { /* ignore */ })
+        }
       },
+      favoriteIds: [],
+      setFavoriteIds: (ids) => set({ favoriteIds: ids }),
+      addFavoriteId: (id) => set((state) => ({
+        favoriteIds: state.favoriteIds.includes(id) ? state.favoriteIds : [...state.favoriteIds, id]
+      })),
+      removeFavoriteId: (id) => set((state) => ({
+        favoriteIds: state.favoriteIds.filter(fid => fid !== id)
+      })),
     }),
     {
-      name: "traektoria.app",
+      name: 'hh-ds-analytics-storage',
       partialize: (state) => ({
         theme: state.theme,
         language: state.language,
         sidebarOpen: state.sidebarOpen,
-        accessToken: state.accessToken,
-        refreshToken: state.refreshToken,
       }),
       onRehydrateStorage: () => (state) => {
-        if (state?.language) void i18next.changeLanguage(state.language);
+        if (state?.language) i18n.changeLanguage(state.language)
       },
-    },
-  ),
-);
-
+    }
+  )
+)

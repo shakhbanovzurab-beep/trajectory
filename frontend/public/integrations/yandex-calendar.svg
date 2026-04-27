@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 1000 1000" xml:space="preserve">
+<defs>
+<radialGradient id="yg1" cx="390.35" cy="687.56" r="10" gradientTransform="matrix(4e-15 64 83.097 -5e-15 -56634.33 -24622.43)" gradientUnits="userSpaceOnUse">
+	<stop offset="0" style="stop-color:#F69572"/>
+	<stop offset="0.5" style="stop-color:#F16531"/>
+	<stop offset="1" style="stop-color:#F05A22"/>
+</radialGradient>
+</defs>
+<path fill="url(#yg1)" d="M500,1000c276.14,0,500-223.86,500-500S776.14,0,500,0S0,223.86,0,500S223.86,1000,500,1000z"/>
+<ellipse fill="#FFFFFF" cx="500" cy="500" rx="170" ry="290"/>
+<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M181.26,270.01C130.8,267.41,70,372.99,70,500s60.8,232.55,111.26,229.95c50.03-2.6,78.74-102.98,78.74-229.95S231.29,272.61,181.26,270.01z"/>
+<path fill-rule="evenodd" clip-rule="evenodd" fill="#FFFFFF" d="M818.74,729.91C869.2,732.51,930,626.93,930,500s-60.8-232.55-111.26-229.95C768.71,272.61,740,372.99,740,500S768.71,727.31,818.74,729.91z"/>
+</svg>

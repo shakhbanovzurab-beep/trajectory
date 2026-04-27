@@ -1,17 +1,6 @@
-"""Email-провайдеры (Mailgun primary, SMTP fallback)."""
+"""Transactional email providers + ICS invite builder.
 
-from app.services.email.base import (
-    EmailDeliveryError,
-    EmailEnvelope,
-    EmailPermanentError,
-    EmailProvider,
-    EmailReceipt,
-)
-
-__all__ = [
-    "EmailDeliveryError",
-    "EmailEnvelope",
-    "EmailPermanentError",
-    "EmailProvider",
-    "EmailReceipt",
-]
+Default provider: Mailgun (EU region). Fallback: SMTP via existing settings
+so a fresh deployment works without additional config. The picker looks at
+``settings.email_provider`` and degrades gracefully.
+"""

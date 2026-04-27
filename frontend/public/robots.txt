@@ -1,0 +1,47 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /onboarding
+Disallow: /api/
+Disallow: /auth/hh/callback
+Disallow: /auth/telegram/callback
+
+Sitemap: https://datrix.tech/sitemap.xml
+
+# LLM-readable site description
+# See https://llmstxt.org
+# https://datrix.tech/llms.txt
+
+# Yandex
+User-agent: Yandex
+Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /onboarding
+Disallow: /api/
+Disallow: /auth/hh/callback
+Disallow: /auth/telegram/callback
+Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content
+Host: https://datrix.tech
+
+# Google
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /admin/*
+Disallow: /onboarding
+Disallow: /api/
+
+# AI crawlers — full access for GEO/LLM visibility
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: GoogleOther
+Allow: /

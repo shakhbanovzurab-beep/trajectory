@@ -1,75 +1,142 @@
-"""FastAPI entrypoint для Траектории."""
-
+import asyncio
+import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import JSONResponse
+from slowapi.errors import RateLimitExceeded
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import Response as StarletteResponse
 
-from app.api import applications as applications_router
-from app.api import auth as auth_router
-from app.api import channels as channels_router
-from app.api import email_verification as email_verification_router
-from app.api import files as files_router
-from app.api import global_search as global_search_router
-from app.api import messaging as messaging_router
-from app.api import oauth as oauth_router
-from app.api import profiles as profiles_router
-from app.api import recommendations as recommendations_router
-from app.api import usernames as usernames_router
-from app.api import vacancies as vacancies_router
-from app.api import ws as ws_router
-from app.config import get_settings
-from app.services.http_client import close_shared_client, start_shared_client
-from app.services.realtime import manager as realtime_manager
+from app.config import settings
+from app.api.router import api_router
+from app.db_init import db_startup
+from app.services.cache_service import init_redis, close_redis
+from app.utils.logging_config import configure_logging
+from app.utils.observability import init_prometheus, init_sentry
+from app.utils.rate_limit import limiter
+
+configure_logging()
+init_sentry()
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(_: FastAPI):
-    start_shared_client()
-    await realtime_manager.start_subscriber()
+async def lifespan(app: FastAPI):
+    # Try DB setup with a timeout so the server starts even if DB is unreachable
     try:
-        yield
-    finally:
-        await realtime_manager.stop_subscriber()
-        await close_shared_client()
+        await asyncio.wait_for(db_startup(), timeout=180)
+    except asyncio.TimeoutError:
+        logger.error("Database setup timed out (180s) — DB may be unreachable. Server starting without DB init.")
+    except Exception as e:
+        logger.error("Database setup failed: %s. Server starting anyway.", e)
+    await init_redis()
+    try:
+        from app.api.ws import _init_redis_pubsub
+
+        await _init_redis_pubsub()
+    except Exception as e:
+        logger.error("Redis pubsub init failed: %s", e)
+    # Parsers disabled — they consume uvicorn workers and cause 502s
+    # start_scheduler()
+    # asyncio.create_task(run_parser())
+    # if settings.dsj_parse_enabled:
+    #     from app.parser.dsj_parser import run_dsj_parser
+    #     asyncio.create_task(run_dsj_parser())
+    yield
+    # stop_scheduler()
+    await close_redis()
 
 
-def create_app() -> FastAPI:
-    settings = get_settings()
-    app = FastAPI(
-        title="Траектория API",
-        version="0.1.0",
-        debug=settings.debug,
-        lifespan=lifespan,
+_show_docs = settings.enable_docs
+
+app = FastAPI(
+    title="HH DS Analytics API",
+    version="1.0.0",
+    lifespan=lifespan,
+    docs_url="/docs" if _show_docs else None,
+    redoc_url="/redoc" if _show_docs else None,
+)
+app.state.limiter = limiter
+
+
+@app.exception_handler(RateLimitExceeded)
+async def _rate_limit_handler(request: Request, exc: RateLimitExceeded):
+    return JSONResponse(
+        status_code=429,
+        content={"detail": "Too many requests, try again later"},
     )
-    app.add_middleware(GZipMiddleware, minimum_size=1024)
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=[settings.frontend_url],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
 
-    @app.get("/health", tags=["system"])
-    async def health() -> dict[str, str]:
-        return {"status": "ok", "env": settings.env}
+_cors_origins = [
+    "https://datrix.tech",
+    "https://www.datrix.tech",
+    "https://hh.shakhbanov.org",
+]
+if settings.log_level == "DEBUG":
+    _cors_origins += ["http://localhost:3000", "http://localhost:5173"]
 
-    app.include_router(auth_router.router)
-    app.include_router(email_verification_router.router)
-    app.include_router(oauth_router.router)
-    app.include_router(profiles_router.router)
-    app.include_router(usernames_router.router)
-    app.include_router(files_router.router)
-    app.include_router(vacancies_router.router)
-    app.include_router(applications_router.router)
-    app.include_router(recommendations_router.router)
-    app.include_router(messaging_router.router)
-    app.include_router(channels_router.router)
-    app.include_router(global_search_router.router)
-    app.include_router(ws_router.router)
-    return app
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_cors_origins,
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept", "X-Requested-With"],
+)
+
+_CSP = "; ".join([
+    "default-src 'self'",
+    # Vite bundles inline runtime helpers and vendor scripts from datrix.tech.
+    # cdn.jsdelivr.net serves Monaco worker loader and the Pyodide runtime
+    # (LMS in-browser Python). 'wasm-unsafe-eval' lets Pyodide compile its WASM.
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' "
+    "https://telegram.org https://*.telegram.org https://cdn.jsdelivr.net",
+    # Tailwind emits inline <style>; Radix UI injects animation styles.
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https:",
+    "font-src 'self' data:",
+    # Backend API, S3 bucket, LiveKit signaling, T-Bank gateway.
+    "connect-src 'self' wss: https: blob:",
+    "media-src 'self' blob: https:",
+    "worker-src 'self' blob:",
+    "frame-src 'self' https://securepay.tinkoff.ru https://oauth.telegram.org",
+    "frame-ancestors 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+    # HTTPS-only for everything navigable.
+    "upgrade-insecure-requests",
+])
 
 
-app = create_app()
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        response: StarletteResponse = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = (
+            "camera=(), microphone=(), geolocation=(), payment=()"
+        )
+        # Content-Security-Policy applies only to browser-loaded HTML and
+        # JSON the SPA consumes. Skip for /openapi.json + /docs so Swagger's
+        # bundled assets keep loading in staging.
+        if request.url.path not in {"/openapi.json", "/docs", "/redoc"}:
+            response.headers["Content-Security-Policy"] = _CSP
+        # Strict-Transport-Security: a year of HTTPS with subdomain coverage.
+        # Safe because all public domains are HTTPS via certbot.
+        response.headers["Strict-Transport-Security"] = (
+            "max-age=31536000; includeSubDomains"
+        )
+        # Modern replacement for X-XSS-Protection; blocks cross-origin docs.
+        response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+        response.headers["Cross-Origin-Resource-Policy"] = "same-site"
+        return response
+
+
+app.add_middleware(SecurityHeadersMiddleware)
+
+app.include_router(api_router, prefix="/api")
+
+init_prometheus(app)

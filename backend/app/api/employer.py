@@ -1,0 +1,139 @@
+import base64
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import get_db
+from app.models.user import User
+from app.models.company_profile import CompanyProfile
+from app.services.auth_service import get_employer_user
+from app.services import timeweb_service
+from app.schemas.employer import (
+    CompanyProfileCreate,
+    CompanyProfileUpdate,
+    CompanyProfileSchema,
+)
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/employer", tags=["employer"])
+
+
+# ── Helpers ──────────────────────────────────────────────────────
+
+
+async def _unique_slug(base_slug: str, db: AsyncSession) -> str:
+    """Return base_slug if free, otherwise base_slug2, base_slug3, … (DB check)."""
+    candidate = base_slug
+    counter = 2
+    while True:
+        taken = await db.execute(
+            select(CompanyProfile.id).where(CompanyProfile.company_slug == candidate)
+        )
+        if taken.scalar_one_or_none() is None:
+            return candidate
+        candidate = f"{base_slug}{counter}"[:63]
+        counter += 1
+
+
+async def _provision_storage(
+    profile: CompanyProfile,
+    company_name: str,
+    employer_id: str,
+    db: AsyncSession,
+) -> None:
+    """Provision Timeweb S3 bucket for the company (best-effort, non-blocking)."""
+    import asyncio
+    import threading
+    try:
+        base = timeweb_service.slugify(company_name) or "emp"
+        slug = await _unique_slug(base, db)
+
+        creds = await asyncio.to_thread(
+            timeweb_service.provision_bucket_and_dns, slug
+        )
+        if creds:
+            for key, value in creds.items():
+                setattr(profile, key, value)
+            await db.commit()
+            await db.refresh(profile)
+
+        bucket_id = creds.get("tw_bucket_id", "") if creds else ""
+        if bucket_id and slug:
+            threading.Thread(
+                target=timeweb_service.provision_bind_and_ssl,
+                args=(bucket_id, slug),
+                daemon=True,
+            ).start()
+    except Exception:  # noqa: BLE001
+        logger.exception("Storage provisioning failed for employer %s", employer_id)
+
+
+# ── Company Profile ──────────────────────────────────────────────
+
+
+@router.get("/company", response_model=CompanyProfileSchema | None)
+async def get_company_profile(
+    user: User = Depends(get_employer_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == user.id))
+    return result.scalar_one_or_none()
+
+
+@router.post("/company", response_model=CompanyProfileSchema)
+async def create_company_profile(
+    data: CompanyProfileCreate,
+    user: User = Depends(get_employer_user),
+    db: AsyncSession = Depends(get_db),
+):
+    existing = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == user.id))
+    if existing.scalar_one_or_none():
+        raise HTTPException(status_code=400, detail="Company profile already exists")
+
+    profile = CompanyProfile(user_id=user.id, **data.model_dump())
+    db.add(profile)
+    await db.commit()
+    await db.refresh(profile)
+
+    await _provision_storage(profile, data.company_name, user.id, db)
+
+    return profile
+
+
+@router.put("/company", response_model=CompanyProfileSchema)
+async def update_company_profile(
+    data: CompanyProfileUpdate,
+    user: User = Depends(get_employer_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == user.id))
+    profile = result.scalar_one_or_none()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Company profile not found")
+
+    for field, value in data.model_dump(exclude_unset=True).items():
+        setattr(profile, field, value)
+    await db.commit()
+    await db.refresh(profile)
+    return profile
+
+
+@router.post("/company/logo")
+async def upload_company_logo(
+    file: UploadFile = File(...),
+    user: User = Depends(get_employer_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == user.id))
+    profile = result.scalar_one_or_none()
+    if not profile:
+        raise HTTPException(status_code=404, detail="Company profile not found")
+
+    contents = await file.read()
+    b64 = base64.b64encode(contents).decode()
+    profile.logo_url = f"data:{file.content_type};base64,{b64}"
+    await db.commit()
+    return {"logo_url": profile.logo_url}

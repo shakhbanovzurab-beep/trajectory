@@ -1,204 +1,335 @@
-"""OAuth-провайдеры: Yandex, GitHub. Plugin-архитектура через OAUTH_PROVIDERS."""
+"""High-level OAuth orchestration: start flow, handle callback, manage tokens.
 
-import secrets
+Provider modules (``app.services.oauth.*``) are narrow — they speak the wire
+protocol of one IdP each. This module owns everything *around* them:
+    - persisting OAuthAccount rows with encrypted tokens
+    - minting/consuming CSRF state + PKCE verifier via state_store
+    - race-safe refresh (lock via status='refreshing' + retry from DB)
+    - translating InvalidGrantError into status='expired' for UI to re-auth
+    - picking the right provider from the registry
+
+All token bytes crossing this module are encrypted at persistence boundary;
+nothing downstream should store them raw.
+"""
+
+from __future__ import annotations
+
+import logging
 from dataclasses import dataclass
-from urllib.parse import urlencode
+from datetime import datetime, timedelta, timezone
+from typing import Any
 
-import httpx
-from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import Settings, get_settings
 from app.models.oauth_account import OAuthAccount
-from app.models.user import User, UserRole
-from app.schemas.auth import TokenResponse
-from app.services import auth_service
-from app.services.http_client import shared_async_client
+from app.services import crypto_service
+from app.services.oauth import state_store
+from app.services.oauth.base import (
+    InvalidGrantError,
+    OAuthProvider,
+    TokenSet,
+    TransientOAuthError,
+    UserInfo,
+)
+from app.services.oauth.caldav_provider import CalDAVProvider
+from app.services.oauth.github_provider import GitHubOAuthProvider
+from app.services.oauth.google_provider import GoogleOAuthProvider
+from app.services.oauth.microsoft_provider import MicrosoftOAuthProvider
+from app.services.oauth.yandex_provider import YandexOAuthProvider
+from app.utils.metrics import oauth_refresh_failures_total, oauth_refresh_success_total
+
+logger = logging.getLogger(__name__)
+
+# Leeway before expires_at at which we lazily refresh on get_access_token.
+_REFRESH_LEEWAY = timedelta(seconds=90)
+
+_PROVIDERS: dict[str, OAuthProvider] = {
+    "google": GoogleOAuthProvider(),
+    "microsoft": MicrosoftOAuthProvider(),
+    "yandex": YandexOAuthProvider(),
+    "caldav": CalDAVProvider(),
+    "github": GitHubOAuthProvider(),
+}
+
+
+def get_provider(provider_key: str) -> OAuthProvider:
+    """Look up a registered provider by key. Raises for unknown keys."""
+    try:
+        return _PROVIDERS[provider_key]
+    except KeyError as exc:
+        raise ValueError(f"Unknown OAuth provider: {provider_key!r}") from exc
 
 
 @dataclass(frozen=True)
-class OAuthProfile:
-    external_id: str
-    email: str
-    full_name: str
-    avatar_url: str
+class AuthorizeResponse:
+    """What the API handler needs to redirect the user to the provider."""
 
-
-class BaseProvider:
-    name: str
     authorize_url: str
-    token_url: str
-    profile_url: str
-    scope: str
+    state: str
 
-    def __init__(self, client_id: str, client_secret: str, redirect_uri: str) -> None:
-        self.client_id = client_id
-        self.client_secret = client_secret
-        self.redirect_uri = redirect_uri
 
-    def build_authorize_url(self, state: str) -> str:
-        params = {
-            "client_id": self.client_id,
-            "redirect_uri": self.redirect_uri,
-            "response_type": "code",
-            "scope": self.scope,
-            "state": state,
-        }
-        return f"{self.authorize_url}?{urlencode(params)}"
+async def start_flow(
+    *,
+    user_id: str,
+    provider_key: str,
+    return_to: str,
+    scopes: tuple[str, ...] | None = None,
+) -> AuthorizeResponse:
+    """Begin an Authorization Code + PKCE flow. Returns the URL to redirect to."""
+    provider = get_provider(provider_key)
+    verifier = state_store.new_code_verifier()
+    challenge = state_store.code_challenge_for(verifier)
+    state = await state_store.issue_state(
+        user_id=user_id,
+        provider=provider_key,
+        return_to=return_to,
+        code_verifier=verifier,
+    )
+    url = provider.authorize_url(
+        state=state,
+        code_challenge=challenge,
+        scopes=scopes,
+    )
+    return AuthorizeResponse(authorize_url=url, state=state)
 
-    async def fetch_profile(self, code: str) -> OAuthProfile:
-        client = shared_async_client()
-        tokens = await self._exchange_code(client, code)
-        profile_raw = await self._fetch_profile(client, tokens["access_token"])
-        # Токен провайдера используется только в этом блоке для разовой
-        # подгрузки профиля и далее не сохраняется (см. OAuthAccount).
-        return self._normalize(profile_raw)
 
-    async def _exchange_code(self, client: httpx.AsyncClient, code: str) -> dict:
-        response = await client.post(
-            self.token_url,
-            data={
-                "grant_type": "authorization_code",
-                "code": code,
-                "client_id": self.client_id,
-                "client_secret": self.client_secret,
-                "redirect_uri": self.redirect_uri,
-            },
-            headers={"Accept": "application/json"},
+async def handle_callback(
+    *,
+    db: AsyncSession,
+    provider_key: str,
+    state: str,
+    code: str,
+) -> OAuthAccount:
+    """Complete the flow: verify state, exchange code, upsert OAuthAccount."""
+    provider = get_provider(provider_key)
+    payload = await state_store.consume_state(state, expected_provider=provider_key)
+    tokens = await provider.exchange_code(code=code, code_verifier=payload.code_verifier)
+    info = await provider.userinfo(access_token=tokens.access_token)
+    return await _upsert_account(
+        db,
+        user_id=payload.user_id,
+        provider_key=provider_key,
+        tokens=tokens,
+        info=info,
+    )
+
+
+async def get_access_token(
+    *,
+    db: AsyncSession,
+    account_id: str,
+) -> str:
+    """Return a valid access_token, transparently refreshing if near expiry."""
+    account = await _get_account(db, account_id)
+    if not _needs_refresh(account):
+        return crypto_service.decrypt_str(bytes(account.access_token_enc))
+    return await _refresh_account(db, account)
+
+
+async def revoke(*, db: AsyncSession, account_id: str) -> None:
+    """Revoke with the provider (best-effort) and mark the row revoked."""
+    account = await _get_account(db, account_id)
+    provider = get_provider(account.provider)
+    if account.access_token_enc:
+        try:
+            token = crypto_service.decrypt_str(bytes(account.access_token_enc))
+            await provider.revoke(token=token)
+        except Exception as exc:  # noqa: BLE001 — best-effort
+            logger.info("Provider revoke failed for %s: %s", account.id, exc)
+    await db.execute(
+        update(OAuthAccount)
+        .where(OAuthAccount.id == account.id)
+        .values(status="revoked", access_token_enc=None, refresh_token_enc=None),
+    )
+    await db.commit()
+
+
+async def due_for_refresh(
+    db: AsyncSession,
+    *,
+    within: timedelta = timedelta(minutes=5),
+    limit: int = 100,
+) -> list[OAuthAccount]:
+    """Pull accounts whose access_token expires soon — called by cron."""
+    threshold = datetime.now(timezone.utc) + within
+    result = await db.execute(
+        select(OAuthAccount)
+        .where(
+            OAuthAccount.status == "active",
+            OAuthAccount.refresh_token_enc.is_not(None),
+            OAuthAccount.expires_at.is_not(None),
+            OAuthAccount.expires_at <= threshold,
         )
-        response.raise_for_status()
-        return response.json()
-
-    async def _fetch_profile(self, client: httpx.AsyncClient, access_token: str) -> dict:
-        response = await client.get(
-            self.profile_url,
-            headers={"Authorization": f"Bearer {access_token}", "Accept": "application/json"},
-        )
-        response.raise_for_status()
-        return response.json()
-
-    def _normalize(self, profile: dict) -> OAuthProfile:  # pragma: no cover
-        raise NotImplementedError
+        .limit(limit),
+    )
+    return list(result.scalars().all())
 
 
-class YandexProvider(BaseProvider):
-    name = "yandex"
-    authorize_url = "https://oauth.yandex.ru/authorize"
-    token_url = "https://oauth.yandex.ru/token"
-    profile_url = "https://login.yandex.ru/info?format=json"
-    scope = "login:email login:info login:avatar"
-
-    def _normalize(self, profile: dict) -> OAuthProfile:
-        return OAuthProfile(
-            external_id=str(profile["id"]),
-            email=profile.get("default_email", "") or profile.get("emails", [""])[0],
-            full_name=profile.get("real_name") or profile.get("display_name", ""),
-            avatar_url=_yandex_avatar(profile),
-        )
-
-
-def _yandex_avatar(profile: dict) -> str:
-    avatar_id = profile.get("default_avatar_id")
-    if not avatar_id or profile.get("is_avatar_empty"):
-        return ""
-    return f"https://avatars.yandex.net/get-yapic/{avatar_id}/islands-200"
-
-
-class GitHubProvider(BaseProvider):
-    name = "github"
-    authorize_url = "https://github.com/login/oauth/authorize"
-    token_url = "https://github.com/login/oauth/access_token"
-    profile_url = "https://api.github.com/user"
-    scope = "read:user user:email"
-
-    async def _fetch_profile(self, client: httpx.AsyncClient, access_token: str) -> dict:
-        # /user.email — пользовательский public-profile email; защищённо
-        # резолвить только через /user/emails и брать только verified+primary.
-        profile = await super()._fetch_profile(client, access_token)
-        emails_resp = await client.get(
-            "https://api.github.com/user/emails",
-            headers={"Authorization": f"Bearer {access_token}"},
-        )
-        profile["email"] = ""
-        if emails_resp.status_code == 200:
-            for email in emails_resp.json():
-                if email.get("primary") and email.get("verified"):
-                    profile["email"] = email["email"]
-                    break
-        return profile
-
-    def _normalize(self, profile: dict) -> OAuthProfile:
-        return OAuthProfile(
-            external_id=str(profile["id"]),
-            email=profile.get("email") or "",
-            full_name=profile.get("name") or profile.get("login", ""),
-            avatar_url=profile.get("avatar_url", ""),
-        )
-
-
-def build_provider(name: str, settings: Settings) -> BaseProvider:
-    if name == "yandex":
-        return YandexProvider(
-            settings.yandex_client_id, settings.yandex_client_secret, settings.yandex_redirect_uri
-        )
-    if name == "github":
-        return GitHubProvider(
-            settings.github_client_id, settings.github_client_secret, settings.github_redirect_uri
-        )
-    raise HTTPException(status.HTTP_404_NOT_FOUND, f"Провайдер {name} не поддерживается")
-
-
-def generate_state() -> str:
-    return secrets.token_urlsafe(32)
-
-
-async def resolve_or_create_user(
-    session: AsyncSession, provider_name: str, profile: OAuthProfile
-) -> User:
-    existing = await session.execute(
+async def _upsert_account(
+    db: AsyncSession,
+    *,
+    user_id: str,
+    provider_key: str,
+    tokens: TokenSet,
+    info: UserInfo,
+) -> OAuthAccount:
+    existing = await db.execute(
         select(OAuthAccount).where(
-            OAuthAccount.provider == provider_name,
-            OAuthAccount.external_id == profile.external_id,
-        )
+            OAuthAccount.user_id == user_id,
+            OAuthAccount.provider == provider_key,
+            OAuthAccount.external_account_id == info.external_id,
+        ),
     )
     account = existing.scalar_one_or_none()
-    if account:
-        return await session.get(User, account.user_id)
-
-    # Намеренно НЕ ищем существующего юзера по email и не делаем silent
-    # account-linking: это типовой вектор OAuth account takeover. Линковка
-    # дополнительного провайдера к существующему аккаунту — отдельный flow
-    # под аутентификацией владельца (будет в следующей фазе).
-    user = User(
-        email=profile.email or f"{provider_name}-{profile.external_id}@oauth.local",
-        full_name=profile.full_name or "",
-        avatar_url=profile.avatar_url,
-        role=UserRole.student,
-        is_email_verified=bool(profile.email),
+    enc_access = crypto_service.encrypt_str(tokens.access_token)
+    enc_refresh = (
+        crypto_service.encrypt_str(tokens.refresh_token) if tokens.refresh_token else None
     )
-    session.add(user)
-    await session.flush()
-
-    session.add(
-        OAuthAccount(
-            user_id=user.id,
-            provider=provider_name,
-            external_id=profile.external_id,
-            email=profile.email,
-            display_name=profile.full_name or "",
-            avatar_url=profile.avatar_url,
+    if account is None:
+        account = OAuthAccount(
+            user_id=user_id,
+            provider=provider_key,
+            external_account_id=info.external_id,
+            display_name=info.display_name,
+            access_token_enc=enc_access,
+            refresh_token_enc=enc_refresh,
+            expires_at=tokens.expires_at,
+            scopes=list(tokens.scopes),
+            status="active",
+            provider_metadata=info.metadata or None,
         )
+        db.add(account)
+    else:
+        account.access_token_enc = enc_access
+        if enc_refresh is not None:
+            account.refresh_token_enc = enc_refresh
+        account.expires_at = tokens.expires_at
+        account.scopes = list(tokens.scopes)
+        account.status = "active"
+        account.last_error = None
+        account.consecutive_refresh_failures = 0
+        account.display_name = info.display_name or account.display_name
+        account.provider_metadata = info.metadata or account.provider_metadata
+    await db.commit()
+    await db.refresh(account)
+    return account
+
+
+async def _get_account(db: AsyncSession, account_id: str) -> OAuthAccount:
+    result = await db.execute(
+        select(OAuthAccount).where(OAuthAccount.id == account_id),
     )
-    await session.commit()
-    await session.refresh(user)
-    return user
+    account = result.scalar_one_or_none()
+    if account is None:
+        raise LookupError(f"OAuthAccount {account_id} not found")
+    return account
 
 
-async def complete_oauth_flow(
-    session: AsyncSession, provider_name: str, code: str
-) -> TokenResponse:
-    provider = build_provider(provider_name, get_settings())
-    profile = await provider.fetch_profile(code)
-    user = await resolve_or_create_user(session, provider_name, profile)
-    return await auth_service.issue_tokens(session, user)
+def _needs_refresh(account: OAuthAccount) -> bool:
+    if not account.access_token_enc:
+        return True
+    if account.expires_at is None:
+        return False  # CalDAV-style accounts have no expiry
+    expires_aware = _as_utc(account.expires_at)
+    return expires_aware - _REFRESH_LEEWAY <= datetime.now(timezone.utc)
+
+
+async def _refresh_account(db: AsyncSession, account: OAuthAccount) -> str:
+    if account.refresh_token_enc is None:
+        raise InvalidGrantError(f"OAuthAccount {account.id} has no refresh token")
+    if not await _acquire_refresh_lock(db, account.id):
+        # Another worker won — re-read and use its fresh token.
+        refreshed = await _get_account(db, account.id)
+        if _needs_refresh(refreshed):
+            raise TransientOAuthError("concurrent refresh race; retry")
+        return crypto_service.decrypt_str(bytes(refreshed.access_token_enc))
+    return await _perform_refresh(db, account)
+
+
+async def _acquire_refresh_lock(db: AsyncSession, account_id: Any) -> bool:
+    result = await db.execute(
+        update(OAuthAccount)
+        .where(OAuthAccount.id == account_id, OAuthAccount.status == "active")
+        .values(status="refreshing")
+        .returning(OAuthAccount.id),
+    )
+    won = result.first() is not None
+    await db.commit()
+    return won
+
+
+async def _perform_refresh(db: AsyncSession, account: OAuthAccount) -> str:
+    provider = get_provider(account.provider)
+    refresh_token = crypto_service.decrypt_str(bytes(account.refresh_token_enc))
+    try:
+        tokens = await provider.refresh(refresh_token=refresh_token)
+    except InvalidGrantError as exc:
+        await _mark_expired(db, account, str(exc))
+        oauth_refresh_failures_total.labels(account.provider, "invalid_grant").inc()
+        raise
+    except TransientOAuthError as exc:
+        await _unlock_with_error(db, account, "transient", str(exc))
+        oauth_refresh_failures_total.labels(account.provider, "network").inc()
+        raise
+    access_token = await _store_refreshed(db, account, tokens)
+    oauth_refresh_success_total.labels(account.provider).inc()
+    return access_token
+
+
+async def _store_refreshed(
+    db: AsyncSession, account: OAuthAccount, tokens: TokenSet,
+) -> str:
+    enc_access = crypto_service.encrypt_str(tokens.access_token)
+    enc_refresh = (
+        crypto_service.encrypt_str(tokens.refresh_token) if tokens.refresh_token else None
+    )
+    values: dict[str, Any] = {
+        "access_token_enc": enc_access,
+        "expires_at": tokens.expires_at,
+        "status": "active",
+        "last_refreshed_at": datetime.now(timezone.utc),
+        "last_error": None,
+        "consecutive_refresh_failures": 0,
+    }
+    if enc_refresh is not None:
+        values["refresh_token_enc"] = enc_refresh
+    await db.execute(
+        update(OAuthAccount).where(OAuthAccount.id == account.id).values(**values),
+    )
+    await db.commit()
+    return tokens.access_token
+
+
+async def _mark_expired(db: AsyncSession, account: OAuthAccount, reason: str) -> None:
+    await db.execute(
+        update(OAuthAccount)
+        .where(OAuthAccount.id == account.id)
+        .values(
+            status="expired",
+            last_error=reason[:500],
+            consecutive_refresh_failures=account.consecutive_refresh_failures + 1,
+        ),
+    )
+    await db.commit()
+
+
+async def _unlock_with_error(
+    db: AsyncSession, account: OAuthAccount, new_status: str, reason: str,
+) -> None:
+    await db.execute(
+        update(OAuthAccount)
+        .where(OAuthAccount.id == account.id)
+        .values(
+            status="active" if new_status == "transient" else new_status,
+            last_error=reason[:500],
+            consecutive_refresh_failures=account.consecutive_refresh_failures + 1,
+        ),
+    )
+    await db.commit()
+
+
+def _as_utc(dt: datetime) -> datetime:
+    if dt.tzinfo is None:
+        return dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone(timezone.utc)

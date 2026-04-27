@@ -1,0 +1,120 @@
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import {
+  LayoutDashboard,
+  Users,
+  Briefcase,
+  RefreshCw,
+  Settings,
+  ChevronLeft,
+  ChevronRight,
+  Shield,
+  ArrowLeft,
+  BarChart3,
+  GraduationCap,
+  MessageSquare,
+  Sun,
+  Moon,
+  Star,
+  TrendingUp,
+  Bot,
+  Lightbulb,
+  Mail,
+  ShoppingBag,
+} from 'lucide-react'
+import { useAppStore } from '@/src/lib/store'
+import { cn } from '@/src/lib/utils'
+import { Button } from '@/src/components/ui/button'
+import Logo from '@/src/components/layout/Logo'
+
+const menuItems = [
+  { icon: LayoutDashboard, label: 'Дашборд', path: '/admin' },
+  { icon: Users, label: 'Пользователи', path: '/admin/users' },
+  { icon: Briefcase, label: 'Вакансии', path: '/admin/vacancies' },
+  { icon: MessageSquare, label: 'Сообщество', path: '/admin/channels' },
+  { icon: Star, label: 'Отзывы', path: '/admin/reviews' },
+  { icon: BarChart3, label: 'Аналитика', path: '/admin/analytics' },
+  { icon: TrendingUp, label: 'Метрики', path: '/admin/metrics' },
+  { icon: Bot, label: 'AI-аналитик', path: '/admin/ai-analyst' },
+  { icon: Lightbulb, label: 'Гипотезы', path: '/admin/hypotheses' },
+  { icon: Mail, label: 'Email', path: '/admin/email' },
+  { icon: GraduationCap, label: 'Обучение', path: '/admin/courses' },
+  { icon: ShoppingBag, label: 'Магазин', path: '/admin/shop' },
+  { icon: RefreshCw, label: 'Парсер', path: '/admin/parser' },
+  { icon: Settings, label: 'Настройки', path: '/admin/settings' },
+]
+
+export default function AdminSidebar() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const { sidebarOpen, setSidebarOpen, logout, theme, setTheme } = useAppStore()
+
+  return (
+    <aside className={cn(
+      "fixed left-0 top-0 h-full bg-card border-r z-50 transition-all duration-300 hidden lg:flex flex-col",
+      sidebarOpen ? "w-64" : "w-20"
+    )}>
+      <div className="h-16 flex items-center px-6">
+        {sidebarOpen ? (
+          <div className="relative inline-flex items-end min-w-0">
+            <Logo className="h-6 shrink-0" />
+            <span className="text-[11px] text-muted-foreground whitespace-nowrap leading-none absolute -top-1.5 right-0 translate-x-full ml-0.5">Админ-панель</span>
+          </div>
+        ) : (
+          <Logo className="h-6" icon />
+        )}
+      </div>
+
+      <nav className="flex-1 py-6 px-3 space-y-2 overflow-y-auto">
+        {menuItems.map((item) => {
+          const isActive = item.path === '/admin'
+            ? location.pathname === '/admin'
+            : location.pathname.startsWith(item.path)
+          return (
+            <Link
+              key={item.path}
+              to={item.path}
+              className={cn(
+                "flex items-center px-3 py-2 rounded-md transition-colors group",
+                isActive
+                  ? "bg-primary text-primary-foreground"
+                  : "hover:bg-accent hover:text-accent-foreground text-muted-foreground"
+              )}
+            >
+              <item.icon className={cn("w-5 h-5 shrink-0", sidebarOpen && "mr-3")} />
+              {sidebarOpen && <span className="font-medium">{item.label}</span>}
+            </Link>
+          )
+        })}
+      </nav>
+
+      <div className="px-3 pb-3">
+        <button
+          onClick={() => { logout(); navigate('/login') }}
+          className={cn(
+            "flex items-center px-3 py-2 rounded-md transition-colors w-full text-destructive dark:text-yellow-400 hover:bg-accent hover:text-destructive dark:hover:text-yellow-400",
+          )}
+        >
+          <ArrowLeft className={cn("w-5 h-5 shrink-0", sidebarOpen && "mr-3")} />
+          {sidebarOpen && <span className="font-medium text-sm">Выйти</span>}
+        </button>
+      </div>
+
+      <div className="p-4 border-t flex items-center justify-between">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        >
+          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+        >
+          {sidebarOpen ? <ChevronLeft className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
+        </Button>
+      </div>
+    </aside>
+  )
+}

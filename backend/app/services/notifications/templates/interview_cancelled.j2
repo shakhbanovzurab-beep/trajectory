@@ -1,0 +1,26 @@
+{% block subject %}Интервью отменено — {{ vacancy_title }}{% endblock %}
+{% block text %}
+Здравствуйте, {{ candidate_name }}!
+
+К сожалению, интервью по вакансии «{{ vacancy_title }}», запланированное на {{ start_at_human }} ({{ timezone }}), отменено.
+
+{% if reason %}Причина: {{ reason }}{% endif %}
+Если вопрос остался — напишите {{ organizer_email }}.
+{% endblock %}
+{% block html %}
+<p>Здравствуйте, <strong>{{ candidate_name }}</strong>!</p>
+<p>К сожалению, интервью по вакансии <em>«{{ vacancy_title }}»</em>,
+запланированное на {{ start_at_human }} ({{ timezone }}), отменено.</p>
+{% if reason %}<p><strong>Причина:</strong> {{ reason }}</p>{% endif %}
+<p>Если вопрос остался — напишите <a href="mailto:{{ organizer_email }}">{{ organizer_email }}</a>.</p>
+{% endblock %}
+{% block slack %}
+:x: Интервью по *{{ vacancy_title }}* с {{ candidate_name }} ({{ start_at_human }}) отменено{% if reason %} — {{ reason }}{% endif %}
+{% endblock %}
+{% block telegram %}
+<b>Интервью отменено</b>
+Кандидат: {{ candidate_name }}
+Вакансия: {{ vacancy_title }}
+Время: {{ start_at_human }}
+{% if reason %}Причина: {{ reason }}{% endif %}
+{% endblock %}

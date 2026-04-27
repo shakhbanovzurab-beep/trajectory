@@ -1,55 +1,55 @@
-"""ORM-модели проекта."""
-
-from app.models.application import Application, ApplicationStatus
-from app.models.auth_refresh import AuthRefreshToken
-from app.models.base import Base, TimestampMixin
-from app.models.channel import Channel
-from app.models.channel_ban import ChannelBan
-from app.models.channel_message import (
-    ChannelMessage,
-    ChannelMessageReaction,
-    ChannelMute,
-    ChannelRead,
+from app.models.vacancy import Vacancy
+from app.models.skill import SkillRelationship
+from app.models.user import User
+from app.models.auth_refresh import RefreshToken
+from app.models.company_profile import CompanyProfile
+from app.models.interview_invitation import InterviewInvitation
+from app.models.employer_subscription import EmployerSubscription
+from app.models.user_event_log import UserEventLog
+from app.models.growth_hypothesis import GrowthHypothesis
+from app.models.telegram_ingest import TelegramIngest
+from app.models.lms import (
+    LMSCertificate,
+    LMSCohort,
+    LMSCourse,
+    LMSCourseAuthor,
+    LMSEnrollment,
+    LMSEvent,
+    LMSLesson,
+    LMSMentorAssignment,
+    LMSModule,
+    LMSNote,
+    LMSProgress,
+    LMSReviewComment,
+    LMSStep,
+    LMSSubmission,
+    LMSUserStats,
 )
-from app.models.direct_message import DirectMessage
-from app.models.direct_message_reaction import DirectMessageReaction
-from app.models.direct_thread import DirectThread
-from app.models.email_verification import EmailVerificationCode
-from app.models.employer_profile import EmployerProfile
-from app.models.oauth_account import OAuthAccount
-from app.models.password_reset import PasswordResetToken
-from app.models.student_profile import StudentProfile
-from app.models.tenant_bucket import TenantBucket
-from app.models.university import University
-from app.models.user import User, UserRole
-from app.models.vacancy import Vacancy, VacancyFormat, VacancyStatus, VacancyVisibility
 
 __all__ = [
-    "Application",
-    "ApplicationStatus",
-    "AuthRefreshToken",
-    "Base",
-    "Channel",
-    "ChannelBan",
-    "ChannelMessage",
-    "ChannelMessageReaction",
-    "ChannelMute",
-    "ChannelRead",
-    "DirectMessage",
-    "DirectMessageReaction",
-    "DirectThread",
-    "EmailVerificationCode",
-    "EmployerProfile",
-    "OAuthAccount",
-    "PasswordResetToken",
-    "StudentProfile",
-    "TenantBucket",
-    "TimestampMixin",
-    "University",
-    "User",
-    "UserRole",
     "Vacancy",
-    "VacancyFormat",
-    "VacancyStatus",
-    "VacancyVisibility",
+    "SkillRelationship",
+    "User",
+    "RefreshToken",
+    "CompanyProfile",
+    "InterviewInvitation",
+    "EmployerSubscription",
+    "UserEventLog",
+    "GrowthHypothesis",
+    "TelegramIngest",
+    "LMSCourse",
+    "LMSModule",
+    "LMSLesson",
+    "LMSStep",
+    "LMSCohort",
+    "LMSEnrollment",
+    "LMSProgress",
+    "LMSMentorAssignment",
+    "LMSCourseAuthor",
+    "LMSSubmission",
+    "LMSReviewComment",
+    "LMSCertificate",
+    "LMSUserStats",
+    "LMSEvent",
+    "LMSNote",
 ]

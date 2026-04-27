@@ -1,36 +1,40 @@
-"""DTO для вакансий."""
-
-from datetime import date, datetime
-
-from pydantic import BaseModel, Field
-
-from app.models.vacancy import VacancyFormat, VacancyStatus, VacancyVisibility
+from pydantic import BaseModel
 
 
-class VacancyPayload(BaseModel):
-    title: str = Field(min_length=1, max_length=255)
-    description: str = ""
-    tasks: str = ""
-    requirements: str = ""
-    required_skills: list[str] = Field(default_factory=list, max_length=64)
-    paid: bool = False
-    payment_terms: str = Field(default="", max_length=255)
-    places: int = Field(default=1, ge=1, le=999)
-    format: VacancyFormat = VacancyFormat.office
-    period_label: str = Field(default="", max_length=255)
-    start_date: date | None = None
-    end_date: date | None = None
-    course_filter: list[int] = Field(default_factory=list, max_length=10)
-    visibility: VacancyVisibility = VacancyVisibility.own_university
-
-
-class VacancyPublic(VacancyPayload):
-    id: int
-    employer_id: int
-    university_id: int | None
-    status: VacancyStatus
-    published_at: datetime | None
-    created_at: datetime
-    employer_name: str = ""
+class VacancySchema(BaseModel):
+    id: str
+    title: str
+    company: str
+    employer_id: str | None = None
+    employer_url: str | None = None
+    employer_logo: str | None = None
+    salary_from: int | None
+    salary_to: int | None
+    salary_currency: str | None = None
+    salary_period: str | None = None
+    experience: str
+    key_skills: list[str]
+    area: str
+    published_at: str
+    url: str
+    direction: str
+    source: str = "hh"
+    hr_contact_url: str | None = None
 
     model_config = {"from_attributes": True}
+
+
+class VacancyDetailSchema(VacancySchema):
+    description: str | None = None
+    title_en: str | None = None
+    description_en: str | None = None
+    company_description: str | None = None
+    company_website: str | None = None
+    company_industry: str | None = None
+    company_city: str | None = None
+    company_employee_count: str | None = None
+
+
+class VacancyListResponse(BaseModel):
+    data: list[VacancySchema]
+    total: int

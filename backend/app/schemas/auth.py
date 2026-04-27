@@ -1,64 +1,154 @@
-"""DTO для аутентификации."""
+from datetime import datetime
 
-from typing import Literal
+from pydantic import BaseModel, field_validator
 
-from pydantic import BaseModel, EmailStr, Field
 
-from app.models.user import UserRole
-
-# Публичная регистрация — только эти роли. Привилегированные роли
-# (admin/moderator/superadmin) выдаются через отдельный admin-эндпоинт.
-PublicRegistrationRole = Literal["student", "employer"]
+def _validate_password(v: str) -> str:
+    if len(v) < 8:
+        raise ValueError("Пароль должен быть минимум 8 символов")
+    if not any(c.isalpha() for c in v):
+        raise ValueError("Пароль должен содержать хотя бы одну букву")
+    if not any(c.isdigit() for c in v):
+        raise ValueError("Пароль должен содержать хотя бы одну цифру")
+    return v
 
 
 class RegisterRequest(BaseModel):
-    email: EmailStr
-    password: str = Field(min_length=8, max_length=128)
-    full_name: str = Field(min_length=1, max_length=255)
-    role: PublicRegistrationRole = "student"
+    email: str
+    password: str
+    name: str
+    is_employer: bool = False
     username: str | None = None
-    university_slug: str | None = None
+    accept_terms: bool
+    accept_privacy: bool
+    accept_pd_processing: bool
+    accept_marketing: bool = False
+
+    @field_validator("password")
+    @classmethod
+    def check_password(cls, v: str) -> str:
+        return _validate_password(v)
+
+    @field_validator("accept_terms", "accept_privacy", "accept_pd_processing")
+    @classmethod
+    def must_accept(cls, v: bool) -> bool:
+        if not v:
+            raise ValueError("Необходимо принять документы для регистрации")
+        return v
 
 
 class LoginRequest(BaseModel):
-    # Принимаем email или @username — единое текстовое поле, разруливаем на сервисе.
-    login: str = Field(min_length=1, max_length=255)
+    email: str
     password: str
+
+
+class VerifyRequest(BaseModel):
+    email: str
+    code: str
+
+
+class ResendCodeRequest(BaseModel):
+    email: str
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    refresh_token: str | None = None
 
 
 class RefreshRequest(BaseModel):
     refresh_token: str
 
 
-class TokenResponse(BaseModel):
-    access_token: str
-    refresh_token: str
-    token_type: str = "bearer"
+class RegisterResponse(BaseModel):
+    email: str
+    message: str = "Verification code sent"
+    code: str | None = None
+
+
+class UserResponse(BaseModel):
+    id: str
+    email: str
+    name: str
+    username: str | None = None
+    location: str | None = None
+    job_title: str | None = None
+    github: str | None = None
+    linkedin: str | None = None
+    resume_filename: str | None = None
+    avatar_url: str | None = None
+    onboarding: dict | None = None
+    is_verified: bool = True
+    is_admin: bool = False
+    is_employer: bool = False
+    subscription_plan: str = "free"
+    pro_until: datetime | None = None
+    oauth_provider: str | None = None
+
+
+class UserUpdateRequest(BaseModel):
+    name: str | None = None
+    username: str | None = None
+    location: str | None = None
+    job_title: str | None = None
+    github: str | None = None
+    linkedin: str | None = None
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def check_password(cls, v: str) -> str:
+        return _validate_password(v)
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str
+
+
+class HHCallbackRequest(BaseModel):
+    code: str
+    accept_marketing: bool = False
+
+
+class HHImportResumeRequest(BaseModel):
+    resume_id: str
+
+
+class TelegramAuthRequest(BaseModel):
+    id: int
+    first_name: str
+    last_name: str | None = None
+    username: str | None = None
+    photo_url: str | None = None
+    auth_date: int
+    hash: str
+    accept_marketing: bool = False
 
 
 class ForgotPasswordRequest(BaseModel):
-    email: EmailStr
-
-
-class ForgotPasswordResponse(BaseModel):
-    message: str
-    dev_token: str | None = None
+    email: str
 
 
 class ResetPasswordRequest(BaseModel):
-    token: str = Field(min_length=20, max_length=128)
-    new_password: str = Field(min_length=8, max_length=128)
+    token: str
+    new_password: str
+
+    @field_validator("new_password")
+    @classmethod
+    def check_password(cls, v: str) -> str:
+        return _validate_password(v)
 
 
-class UserPublic(BaseModel):
-    id: int
-    email: EmailStr
-    username: str | None
-    full_name: str
-    role: UserRole
-    university_id: int | None
-    onboarding_completed: bool
-    is_email_verified: bool
-    avatar_url: str
-
-    model_config = {"from_attributes": True}
+class OnboardingRequest(BaseModel):
+    current_role: str | None = None
+    experience_level: str | None = None
+    desired_direction: str | None = None
+    goals: list[str] | None = None
+    pain_points: list[str] | None = None
+    salary_expectation: str | None = None
+    preferred_format: str | None = None

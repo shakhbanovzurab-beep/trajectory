@@ -1,0 +1,105 @@
+# Datrix
+
+> Datrix — AI-платформа аналитики рынка труда Data Science. Анализирует тысячи вакансий с hh.ru и помогает Data-специалистам принимать осознанные карьерные решения.
+
+## О платформе
+
+Datrix — бесплатный веб-сервис для анализа рынка труда в сфере Data Science, Machine Learning и аналитики данных. Платформа автоматически собирает вакансии с hh.ru каждые 6 часов, классифицирует их по направлениям и предоставляет пользователям персонализированную аналитику.
+
+## Основные возможности
+
+- **Дашборд рынка**: персональная статистика, KPI и тренды по выбранному направлению; обновление в реальном времени
+- **Умный поиск вакансий**: фильтры по зарплате, опыту, городу, направлению; вакансии российских и зарубежных компаний; 6000+ вакансий
+- **Рекомендации**: подбор вакансий на основе профиля, навыков и предпочтений пользователя с помощью DeepSeek AI
+- **Карта навыков**: интерактивный граф востребованных навыков и технологий по направлениям
+- **Аналитика рынка**: графики зарплат, распределение по городам, топ компаний, динамика спроса
+- **AI-Ассистент**: вопросы о рынке труда с ответами на основе реальных данных вакансий
+- **Тренажёр интервью**: интерактивная практика прохождения технических собеседований — сессии live coding и устная работа над вопросами с предоставлением обратной связи
+- **Сообщество**: каналы и прямые сообщения для Data-специалистов
+
+## Поддерживаемые направления
+
+- Data Scientist
+- ML Engineer
+- Data Analyst
+- Data Engineer
+- Computer Vision
+- NLP (Natural Language Processing)
+- MLOps
+- BI Analyst
+- LLM Engineer
+- и другие специализации в области Data Science
+
+## Технологии
+
+- **Backend**: Python, FastAPI, PostgreSQL, SQLAlchemy, Redis
+- **Frontend**: React 19, TypeScript, Tailwind CSS, Recharts, Vite
+- **AI**: DeepSeek API для рекомендаций и чат-ассистента, LiveKit для голосовых сессий
+- **Данные**: автоматический парсинг hh.ru API каждые 6 часов
+- **PWA**: установка на смартфоны, push-уведомления
+
+## Для кого
+
+Datrix создан для:
+- Data Scientists, ищущих работу или отслеживающих рынок
+- ML Engineer'ов, желающих понять востребованные навыки
+- Data Analyst'ов, сравнивающих зарплаты и условия
+- Data Engineer'ов, планирующих карьерный рост
+- LLM Engineer'ов и MLOps-специалистов
+- Студентов и начинающих специалистов, выбирающих направление в Data Science
+- HR-специалистов и рекрутеров в сфере Data/ML
+- Работодателей, ищущих Data-специалистов
+
+## Ключевые метрики
+
+- 6000+ вакансий в базе
+- 10+ направлений Data Science
+- Обновление данных каждые 6 часов
+- Бесплатный доступ ко всем функциям
+
+## Контакт
+
+- Сайт: https://datrix.tech
+- Вход/регистрация: https://datrix.tech/login
+
+---
+
+# Datrix (English)
+
+> Datrix — AI-powered Data Science job market analytics platform. Analyzes thousands of vacancies from hh.ru and helps Data professionals make informed career decisions.
+
+## About
+
+Datrix is a free web service for analyzing the labor market in Data Science, Machine Learning and data analytics. The platform automatically collects vacancies from hh.ru every 6 hours, classifies them by specialization, and provides users with personalized analytics.
+
+## Key Features
+
+- **Market Dashboard**: personal statistics, KPIs and trends by selected specialization; real-time updates
+- **Smart Job Search**: filters by salary, experience, city, direction; Russian and international company vacancies; 6000+ jobs
+- **Recommendations**: vacancy matching based on profile, skills and preferences using DeepSeek AI
+- **Skill Map**: interactive graph of in-demand skills and technologies by specialization
+- **Market Analytics**: salary charts, city distribution, top companies, demand dynamics
+- **AI Assistant**: job market questions answered using real vacancy data
+- **Interview Trainer**: interactive technical interview practice — live coding sessions and oral Q&A with AI feedback
+- **Community**: channels and direct messages for Data professionals
+
+## Target Audience
+
+- Data Scientists looking for jobs or tracking the market
+- ML Engineers wanting to understand in-demand skills
+- Data Analysts comparing salaries and conditions
+- Data Engineers planning career growth
+- Students and beginners choosing a Data Science direction
+- HR specialists and recruiters in Data/ML
+
+## Key Metrics
+
+- 6000+ vacancies in database
+- 10+ Data Science specializations
+- Data updated every 6 hours
+- Free access to all features
+
+## Contact
+
+- Website: https://datrix.tech
+- Sign in / Register: https://datrix.tech/login
