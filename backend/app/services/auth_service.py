@@ -198,46 +198,29 @@ async def decode_reset_token(token: str) -> str | None:
 
 
 _LOGO_SVG_DATA = (
-    '<svg height="48" width="48" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">'
-    '<g fill="#111111" transform="translate(7.5,6.5) scale(0.105)">'
-    '<path d="M0.5,181.24215V0.5H174.64183c.08847,1.71191.24484,3.32422.24445,4.93646-.0105,'
-    '41.48117.01819,82.96262-.19223,124.44284a12.3885,12.3885,0,0,1-3.03513,7.77448c-13.66238,'
-    '14.3562-27.58,28.47052-41.52017,42.5592a6.66762,6.66762,0,0,1-4.2795,1.78961q-61.72182,'
-    '.15829-123.44423.09668A19.48747,19.48747,0,0,1,0.5,181.24215ZM32.93544,33.07837V149.82022c'
-    '27.31584,0,54.11846.02319,80.92069-.07086a5.99159,5.99159,0,0,0,3.81959-1.64789c7.62206-'
-    '7.68372,15.20029-15.4162,22.56888-23.34113a9.08529,9.08529,0,0,0,2.15491-5.64459c.16456-'
-    '27.481.15373-54.9631.16612-82.44492.0005-1.1123-.18532-2.22467-.30707-3.59246ZM22.79164,'
-    '22.98291c2.35277,0,4.14426.00079,5.93573-.00016q56.20295-.0297,112.40584-.09567c1.75482-'
-    '.00317,4.05769.07727,5.16373-.92267,3.86633-3.49557,7.31929-7.44836,11.39757-11.71768H9.96601'
-    'V164.1224l1.15149.79889a117.51843,117.51843,0,0,1,7.9646-8.67883,10.84334,10.84334,0,0,0,'
-    '3.8488-9.06555c-.24972-14.48358-.13347-28.97367-.13727-43.46131C22.78662,77.08023,22.79164,'
-    '50.44488,22.79164,22.98291Zm142.5026-5.04349q-.8367-.71636-1.67337-1.43268c-2.53968,3.02677'
-    '-4.774,6.39887-7.70139,8.98721-3.19229,2.8227-4.01617,5.84424-3.9852,10.00953.21567,28.99267'
-    '.16718,57.98776.05118,86.98147-.00848,2.11811-.60614,4.79511-1.961,6.25586-9.05919,9.767-'
-    '18.363,19.3089-27.69692,28.81641a6.61764,6.61764,0,0,1-4.1456,2.00574q-39.98947.04851-'
-    '79.97917-.19208c-4.23567-.02021-8.46847-1.12433-11.70538,3.27624-2.43549,3.311-5.75718,'
-    '5.9701-9.44833,9.68909,2.3327.19507,3.13888.3219,3.945.32141,33.32737-.02057,66.65506-'
-    '.00214,99.98133-.20911,1.98233-.01226,4.37348-1.41937,5.86344-2.89514q18.28643-18.11307,'
-    '36.19935-36.59942a9.72962,9.72962,0,0,0,2.25693-6.11414c.18247-11.32648.01077-22.65829'
-    '.00388-33.98825Q165.27617,55.39551,165.29424,17.93942Z"/>'
-    '<path d="M54.78401,125.54599V60.21951h65.65424v65.32648Zm9.68158-16.93463c13.20771-13.38251'
-    ',25.84972-26.19187,38.55707-39.06739H64.46559ZM111.395,80.10281l-36.58033,35.62192H111.395Z"/>'
-    '</g></svg>'
+    '<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Траектория"'
+    ' viewBox="0 0 1080 220" fill="#0a0a0a">'
+    '<text x="0" y="190" font-family="Inter,system-ui,-apple-system,Segoe UI,sans-serif"'
+    ' font-size="170" font-weight="900" textLength="1000"'
+    ' lengthAdjust="spacingAndGlyphs">Траектория</text>'
+    '<polyline points="899,78 944,40 989,78" fill="none" stroke="#0a0a0a"'
+    ' stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>'
+    '</svg>'
 )
 
 # Gmail strips inline <svg> — use <img> with base64 data URI instead
 _LOGO_IMG = (
     '<img src="data:image/svg+xml;base64,'
     + base64.b64encode(_LOGO_SVG_DATA.encode()).decode()
-    + '" width="48" height="48" alt="Trajectory"'
-    ' style="display:block;border:0;border-radius:8px">'
+    + '" width="200" height="41" alt="Траектория"'
+    ' style="display:block;border:0">'
 )
 
 _EMAIL_TEMPLATE = (
     "<!DOCTYPE html><html lang='ru'><head>"
     "<meta charset='utf-8'>"
     "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-    "<title>Trajectory — код подтверждения</title></head>"
+    "<title>Траектория — код подтверждения</title></head>"
     "<body style='margin:0;padding:0;background:#f0f0f0;"
     "font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif'>"
     "<table width='100%' cellpadding='0' cellspacing='0'"
@@ -246,15 +229,7 @@ _EMAIL_TEMPLATE = (
     "<table width='100%' style='max-width:480px;background:#ffffff;"
     "border:2px solid #111111;border-radius:16px;overflow:hidden'>"
     "<tr><td style='background:#ffffff;padding:28px 40px;"
-    "border-bottom:2px solid #111111'>"
-    "<table cellpadding='0' cellspacing='0'><tr>"
-    "<td style='vertical-align:middle;padding-right:14px'>{logo}</td>"
-    "<td style='vertical-align:middle'>"
-    "<div style='font-size:22px;font-weight:700;"
-    "color:#111111;letter-spacing:-0.5px'>Trajectory</div>"
-    "<div style='font-size:12px;color:#555555;"
-    "margin-top:2px'>Платформа карьерного роста</div>"
-    "</td></tr></table></td></tr>"
+    "border-bottom:2px solid #111111'>{logo}</td></tr>"
     "<tr><td style='padding:36px 40px 32px;border-bottom:2px solid #111111'>"
     "<p style='margin:0 0 8px;font-size:20px;"
     "font-weight:600;color:#111111'>Подтвердите email</p>"
@@ -273,12 +248,12 @@ _EMAIL_TEMPLATE = (
     "</div>"
     "<p style='margin:0;font-size:13px;color:#777777;line-height:1.6'>"
     "Код действителен <strong style='color:#111111'>10 минут</strong>. "
-    "Если вы не регистрировались на Trajectory — просто проигнорируйте это письмо."
+    "Если вы не регистрировались на Траектории — просто проигнорируйте это письмо."
     "</p></td></tr>"
     "<tr><td style='padding:20px 40px;background:#ffffff;"
     "border-top:2px solid #111111'>"
     "<p style='margin:0;font-size:12px;color:#555555;text-align:center'>"
-    "© 2026 Trajectory · Это автоматическое письмо, не отвечайте на него"
+    "© 2026 Траектория · Это автоматическое письмо, не отвечайте на него"
     "</p></td></tr>"
     "</table></td></tr></table></body></html>"
 )
@@ -297,7 +272,7 @@ def send_verification_email(to_email: str, code: str) -> bool:
         msg = MIMEMultipart()
         msg["From"] = settings.smtp_from or settings.smtp_user
         msg["To"] = to_email
-        msg["Subject"] = "Trajectory — Код подтверждения"
+        msg["Subject"] = "Траектория — Код подтверждения"
 
         body = _build_verification_email(code)
         msg.attach(MIMEText(body, "html", "utf-8"))
