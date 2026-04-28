@@ -12,7 +12,8 @@
       "playwright.config.ts",
       "e2e/**",
       "src/__tests__/setup.ts",
-      "src/**/*.{test,spec}.{ts,tsx}"
+      "src/**/*.{test,spec}.{ts,tsx}",
+      "src/lib/catalogues/construction.ts"
     ]
   },
   "scripts": {

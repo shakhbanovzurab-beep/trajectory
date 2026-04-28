@@ -200,6 +200,11 @@ export interface UserProfile {
   resume_filename: string | null
   avatar_url: string | null
   onboarding: OnboardingData | null
+  onboarding_domain?: string | null
+  university?: string | null
+  course?: number | null
+  phone?: string | null
+  telegram?: string | null
   is_verified: boolean
   is_admin?: boolean
   is_employer?: boolean

@@ -1,5 +1,5 @@
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import Column, String, DateTime, Text, Boolean, JSON
+from sqlalchemy import Column, String, DateTime, Text, Boolean, JSON, Integer
 from sqlalchemy.sql import func
 
 from app.database import Base
@@ -52,5 +52,14 @@ class User(Base):
     portfolio_access_key = Column(String(128), nullable=True)
     portfolio_secret_key = Column(String(255), nullable=True)
     portfolio_subdomain = Column(String(253), nullable=True)
+    # Construction-domain onboarding (Phase 0)
+    onboarding_domain = Column(String(20), nullable=True, server_default="construction")
+    university = Column(String(200), nullable=True)
+    course = Column(Integer, nullable=True)
+    birth_date = Column(DateTime, nullable=True)
+    phone = Column(String(20), nullable=True)
+    telegram = Column(String(64), nullable=True)
+    consent_data_processing_at = Column(DateTime(timezone=True), nullable=True)
+    consent_data_processing_ip = Column(String(45), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())

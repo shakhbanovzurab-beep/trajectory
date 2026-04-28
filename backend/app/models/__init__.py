@@ -8,6 +8,8 @@ from app.models.employer_subscription import EmployerSubscription
 from app.models.user_event_log import UserEventLog
 from app.models.growth_hypothesis import GrowthHypothesis
 from app.models.telegram_ingest import TelegramIngest
+from app.models.construction_student_profile import ConstructionStudentProfile
+from app.models.construction_employer_profile import ConstructionEmployerProfile
 from app.models.lms import (
     LMSCertificate,
     LMSCohort,
@@ -37,6 +39,8 @@ __all__ = [
     "UserEventLog",
     "GrowthHypothesis",
     "TelegramIngest",
+    "ConstructionStudentProfile",
+    "ConstructionEmployerProfile",
     "LMSCourse",
     "LMSModule",
     "LMSLesson",

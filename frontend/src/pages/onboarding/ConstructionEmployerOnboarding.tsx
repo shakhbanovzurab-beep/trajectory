@@ -1,0 +1,99 @@
+import { useReducer, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { toast } from 'sonner'
+import Wizard from '@/src/components/onboarding/Wizard'
+import { constructionApi } from '@/src/lib/constructionApi'
+
+import EmployerStep1Identity, {
+  EMP1_INITIAL, emp1IsValid, EmployerStep1State,
+} from './employer/EmployerStep1Identity'
+import EmployerStep2Contacts, {
+  EMP2_INITIAL, emp2IsValid, EmployerStep2State,
+} from './employer/EmployerStep2Contacts'
+
+interface State {
+  s1: EmployerStep1State
+  s2: EmployerStep2State
+}
+
+type Action =
+  | { type: 's1'; payload: EmployerStep1State }
+  | { type: 's2'; payload: EmployerStep2State }
+
+const INITIAL: State = { s1: EMP1_INITIAL, s2: EMP2_INITIAL }
+
+function reducer(state: State, action: Action): State {
+  return { ...state, [action.type]: action.payload }
+}
+
+const STEPS = [
+  { key: 'identity', title: 'Юридические данные и описание' },
+  { key: 'contacts', title: 'Контакты и согласие' },
+]
+
+export default function ConstructionEmployerOnboarding() {
+  const navigate = useNavigate()
+  const [state, dispatch] = useReducer(reducer, INITIAL)
+  const [step, setStep] = useState(0)
+  const [loading, setLoading] = useState(false)
+
+  const canProceed = step === 0 ? emp1IsValid(state.s1) : emp2IsValid(state.s2)
+
+  const onNext = async () => {
+    setLoading(true)
+    try {
+      if (step === 0) {
+        await constructionApi.saveEmployerStep1(toApiStep1(state.s1))
+        setStep(1)
+      } else {
+        await constructionApi.saveEmployerStep2(state.s2)
+        toast.success('Профиль работодателя готов!')
+        navigate('/employer/dashboard')
+      }
+    } catch (e) {
+      toast.error(`Ошибка сохранения: ${e instanceof Error ? e.message : 'неизвестная'}`)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <Wizard
+      steps={STEPS}
+      currentStep={step}
+      onBack={() => setStep(prev => Math.max(0, prev - 1))}
+      onNext={onNext}
+      canProceed={canProceed}
+      loading={loading}
+      isLast={step === STEPS.length - 1}
+    >
+      {step === 0 && (
+        <EmployerStep1Identity
+          value={state.s1}
+          onChange={p => dispatch({ type: 's1', payload: p })}
+        />
+      )}
+      {step === 1 && (
+        <EmployerStep2Contacts
+          value={state.s2}
+          onChange={p => dispatch({ type: 's2', payload: p })}
+        />
+      )}
+    </Wizard>
+  )
+}
+
+function toApiStep1(s: EmployerStep1State) {
+  return {
+    legal_name: s.legal_name,
+    brand_name: s.brand_name || null,
+    inn: s.inn,
+    ogrn: s.ogrn || null,
+    legal_address: s.legal_address || null,
+    website: s.website || null,
+    company_size: s.company_size,
+    cities: s.cities,
+    company_type: s.company_type,
+    description: s.description,
+  }
+}

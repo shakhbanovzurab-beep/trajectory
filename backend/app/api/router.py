@@ -46,6 +46,7 @@ from app.api.health import router as health_router
 from app.api.integrations_oauth import router as integrations_oauth_router
 from app.api.integrations_webhooks import router as integrations_webhooks_router
 from app.api.admin_compliance import router as admin_compliance_router
+from app.api.onboarding_construction import router as onboarding_construction_router
 
 api_router = APIRouter()
 
@@ -94,3 +95,4 @@ api_router.include_router(telegram_webhook_router)
 api_router.include_router(integrations_oauth_router)
 api_router.include_router(integrations_webhooks_router)
 api_router.include_router(admin_compliance_router)
+api_router.include_router(onboarding_construction_router)

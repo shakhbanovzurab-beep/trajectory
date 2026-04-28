@@ -79,6 +79,11 @@ class UserResponse(BaseModel):
     resume_filename: str | None = None
     avatar_url: str | None = None
     onboarding: dict | None = None
+    onboarding_domain: str | None = None
+    university: str | None = None
+    course: int | None = None
+    phone: str | None = None
+    telegram: str | None = None
     is_verified: bool = True
     is_admin: bool = False
     is_employer: bool = False

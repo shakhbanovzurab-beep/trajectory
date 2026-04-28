@@ -149,3 +149,45 @@
 - Articles created: (none)
 - Articles updated: (none)
 - Note: Daily log contains a single "Memory Maintenance" session (01:37) that recaps 2026-04-24 git-task GitHub migration work. All concepts already compiled from daily/2026-04-24.md: lms-git-task-github-migration, github-oauth-provider, oauth-token-encryption, deployment-env-propagation. No new knowledge to extract.
+
+## [2026-04-28T09:34:45+00:00] compile | 2026-04-15.md (verification)
+- Source: daily/2026-04-15.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: All knowledge from this daily log was already compiled on 2026-04-15 (see log entry [2026-04-15T12:31:00]). Existing articles cover all session content: css-theme-variable-debugging (waveform visibility fix), react-query-mutation-invalidation (17 fixes), react-doctor-lint-patterns (22 warnings), theming-and-component-context connection. No new concepts to extract.
+
+## [2026-04-28T09:35:30+00:00] compile | 2026-04-16.md (verification)
+- Source: daily/2026-04-16.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: All knowledge from this daily log was already compiled in two passes on 2026-04-16 (see log entries [2026-04-16T16:37:51] and [2026-04-16T21:13:34]) plus maintenance on 2026-04-17 (see [2026-04-17T00:38:58]). Existing articles cover all session content: shop-quick-buy-flow + usereducer-migration-pitfalls + modal-to-inline-pattern (Session 16:37); trajectory-security-audit + sandbox-hardening + sql-like-injection-prevention + websocket-auth-patterns + security-and-code-quality (Sessions 21:12-21:17). No new concepts to extract.
+
+## [2026-04-28T09:36:18+00:00] compile | 2026-04-17.md (verification)
+- Source: daily/2026-04-17.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: All knowledge from this daily log was already compiled on 2026-04-17 (see log entries [2026-04-17T00:40:44] and [2026-04-17T18:41:55]). Existing articles cover all Session (18:41) content: industrial-maturity-rating (9/10 ceiling, 10-commit sprint), test-coverage-honesty (107 tests, ~15-20% of 531 endpoints), test-production-environment-gap (fakeredis, bcrypt rounds, no-SSL), n-plus-one-query-systematic-debt (0 selectinload before fix), testing-vs-production-validation connection, plus updates to trajectory-security-audit and sql-reaction-query-optimization. No new concepts to extract.
+
+## [2026-04-28T09:36:53+00:00] compile | 2026-04-22.md (verification)
+- Source: daily/2026-04-22.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: All knowledge from this daily log was already compiled on 2026-04-22 (see log entries [2026-04-22T21:35:08] and [2026-04-22T21:35:24]). Existing articles cover all Session (21:35) content: lms-step-component-architecture (complete rewrite of 6 step types), monaco-editor-self-hosting (CDN→self-hosted), lms-quiz-modes (4 modes with per-option explanations), browser-python-runner (Pyodide with graphs/hints), css-theme-variable-debugging (updated with bg-card text-foreground pattern), self-hosting-and-csp connection. No new concepts to extract.
+
+## [2026-04-28T09:37:31+00:00] compile | 2026-04-23.md (verification)
+- Source: daily/2026-04-23.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: All knowledge from this daily log was already compiled across three prior passes (see log entries [2026-04-23T11:25:00], [2026-04-23T17:45:27], [2026-04-23T00:00:00]). Session (11:24) covered by llm-course-curriculum-design and llm-course-reviewer-rubric. Session (11:25) covered by pyodide-web-worker-architecture, monaco-editor-dynamic-height, lms-notebook-platform-features, react-array-dependency-trap, web-worker-and-cross-origin-isolation connection, plus updates to browser-python-runner and lms-step-component-architecture. No new concepts to extract.
+
+## [2026-04-28T09:38:16+00:00] compile | 2026-04-24.md (verification)
+- Source: daily/2026-04-24.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: All knowledge from this daily log was already compiled across 6 prior passes (see log entries [2026-04-24T06:54:19] through [2026-04-24T22:20:32]). Three sessions covered: Session (~15:00) by lms-git-task-github-migration, github-oauth-provider, git-task-and-sandbox-elimination connection, plus lms-step-component-architecture update. Session (22:20 — git deployment) by oauth-token-encryption, deployment-env-propagation, plus updates to lms-git-task-github-migration and github-oauth-provider. Session (22:20 — integrations) by integrations-foundation, integrations-and-oauth-providers connection. No new concepts to extract.
+
+## [2026-04-28T09:39:44+00:00] compile | 2026-04-28.md
+- Source: daily/2026-04-28.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains a single FLUSH_OK memory maintenance entry (09:33) with "Nothing worth saving from this session." No substantive sessions, no concepts to extract.

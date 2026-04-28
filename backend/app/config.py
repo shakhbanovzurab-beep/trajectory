@@ -112,6 +112,11 @@ class Settings(BaseSettings):
     vault_token: str = ""
     vault_kek_path: str = "secret/data/trajectory/kek"  # KV-v2 path where KEK lives
 
+    # DaData (Phase 0: INN auto-fill for construction employer onboarding)
+    dadata_api_key: str = ""
+    dadata_secret_key: str = ""
+    dadata_base_url: str = "https://suggestions.dadata.ru/suggestions/api/4_1/rs"
+
     @field_validator("vapid_private_key")
     @classmethod
     def decode_pem_newlines(cls, v: str) -> str:
