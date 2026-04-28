@@ -206,6 +206,7 @@ export interface UserProfile {
   subscription_plan?: string
   pro_until?: string | null
   oauth_provider?: string | null
+  pro_free?: boolean
 }
 
 function getAuthHeaders(): HeadersInit {

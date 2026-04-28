@@ -85,6 +85,7 @@ class UserResponse(BaseModel):
     subscription_plan: str = "free"
     pro_until: datetime | None = None
     oauth_provider: str | None = None
+    pro_free: bool = False
 
 
 class UserUpdateRequest(BaseModel):

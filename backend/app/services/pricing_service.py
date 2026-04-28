@@ -25,6 +25,22 @@ _DEFAULTS: dict[str, Any] = {
 
 _FIELDS = tuple(_DEFAULTS.keys())
 
+# Module-level cache: True when both b2c Pro tariffs are set to 0,
+# meaning Pro is "free for everyone" — gating must be disabled.
+_PRO_FREE: bool = False
+
+
+def is_pro_free() -> bool:
+    """Synchronous check used by auth gates. Refreshed in get_pricing."""
+    return _PRO_FREE
+
+
+def _refresh_pro_free(cfg: dict[str, Any]) -> None:
+    global _PRO_FREE
+    monthly = int(cfg.get("b2c_pro_price", 0) or 0)
+    annual = int(cfg.get("b2c_annual_price", 0) or 0)
+    _PRO_FREE = monthly == 0 and annual == 0
+
 
 async def get_pricing(db: AsyncSession) -> dict[str, Any]:
     """Return full pricing config merged with defaults."""
@@ -36,6 +52,7 @@ async def get_pricing(db: AsyncSession) -> dict[str, Any]:
                 result[row.key] = int(row.value)
     except Exception:
         logger.debug("pricing_config table not ready, using defaults")
+    _refresh_pro_free(result)
     return result
 
 

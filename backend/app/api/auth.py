@@ -74,6 +74,7 @@ def _client_fingerprint(request: Request) -> tuple[str | None, str | None]:
 
 
 def _user_response(user: User) -> UserResponse:
+    from app.services.pricing_service import is_pro_free
     return UserResponse(
         id=user.id,
         email=user.email,
@@ -92,6 +93,7 @@ def _user_response(user: User) -> UserResponse:
         subscription_plan=getattr(user, "subscription_plan", "free"),
         pro_until=getattr(user, "pro_until", None),
         oauth_provider=user.oauth_provider,
+        pro_free=is_pro_free(),
     )
 
 

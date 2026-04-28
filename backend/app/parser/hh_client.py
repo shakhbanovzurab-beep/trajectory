@@ -49,6 +49,7 @@ class HHClient:
         area: int | str | None = None,
         employment: str | None = None,
         label: str | None = None,
+        experience: str | None = None,
     ) -> dict | None:
         params: dict = {
             "text": text,
@@ -62,6 +63,8 @@ class HHClient:
             params["employment"] = employment
         if label:
             params["label"] = label
+        if experience:
+            params["experience"] = experience
         return await self._request(client, f"{self.base_url}/vacancies", params)
 
     async def get_vacancy_detail(self, client: httpx.AsyncClient, vacancy_id: str) -> dict | None:

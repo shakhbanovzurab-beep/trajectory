@@ -834,7 +834,15 @@ async def get_optional_user(
 
 
 def check_is_pro(user: User) -> bool:
-    """Return True if user has active Pro subscription or is admin."""
+    """Return True if user has active Pro subscription or is admin.
+
+    When admin set Pro price to 0 in admin panel, Pro gating is disabled
+    and every user is treated as Pro.
+    """
+    from app.services.pricing_service import is_pro_free
+
+    if is_pro_free():
+        return True
     if user.is_admin:
         return True
     if getattr(user, "subscription_plan", "free") != "pro":
@@ -851,8 +859,10 @@ async def require_pro(
     db: AsyncSession = Depends(get_db),
 ) -> User:
     """Require Pro subscription (or admin). Raises HTTP 402 otherwise."""
+    from app.services.pricing_service import is_pro_free
+
     user = await get_current_user(credentials, db)
-    if user.is_admin:
+    if is_pro_free() or user.is_admin:
         return user
     is_pro = getattr(user, "subscription_plan", "free") == "pro"
     pro_until = getattr(user, "pro_until", None)

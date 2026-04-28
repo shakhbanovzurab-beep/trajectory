@@ -39,6 +39,15 @@ async def lifespan(app: FastAPI):
         await _init_redis_pubsub()
     except Exception as e:
         logger.error("Redis pubsub init failed: %s", e)
+    # Initialize Pro-free flag from pricing_config so gating reflects
+    # admin-set price=0 even before any /pricing request.
+    try:
+        from app.database import async_session
+        from app.services.pricing_service import get_pricing as _get_pricing
+        async with async_session() as _pdb:
+            await _get_pricing(_pdb)
+    except Exception as e:
+        logger.error("Pricing preload failed: %s", e)
     # Parsers disabled — they consume uvicorn workers and cause 502s
     # start_scheduler()
     # asyncio.create_task(run_parser())
