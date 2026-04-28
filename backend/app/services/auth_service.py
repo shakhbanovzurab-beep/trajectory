@@ -213,7 +213,7 @@ _LOGO_IMG = (
     '<img src="data:image/svg+xml;base64,'
     + base64.b64encode(_LOGO_SVG_DATA.encode()).decode()
     + '" width="200" height="41" alt="Траектория"'
-    ' style="display:block;border:0">'
+    ' style="display:block;border:0;margin:0 auto">'
 )
 
 _EMAIL_TEMPLATE = (
@@ -228,8 +228,8 @@ _EMAIL_TEMPLATE = (
     "<tr><td align='center'>"
     "<table width='100%' style='max-width:480px;background:#ffffff;"
     "border:2px solid #111111;border-radius:16px;overflow:hidden'>"
-    "<tr><td style='background:#ffffff;padding:28px 40px;"
-    "border-bottom:2px solid #111111'>{logo}</td></tr>"
+    "<tr><td align='center' style='background:#ffffff;padding:28px 40px;"
+    "border-bottom:2px solid #111111;text-align:center'>{logo}</td></tr>"
     "<tr><td style='padding:36px 40px 32px;border-bottom:2px solid #111111'>"
     "<p style='margin:0 0 8px;font-size:20px;"
     "font-weight:600;color:#111111'>Подтвердите email</p>"

@@ -27,8 +27,8 @@ _WRAPPER_START = (
     "<tr><td align='center'>"
     "<table width='100%' style='max-width:480px;background:#ffffff;"
     "border:2px solid #111111;border-radius:16px;overflow:hidden'>"
-    "<tr><td style='background:#ffffff;padding:28px 40px;"
-    "border-bottom:2px solid #111111'>{logo}</td></tr>"
+    "<tr><td align='center' style='background:#ffffff;padding:28px 40px;"
+    "border-bottom:2px solid #111111;text-align:center'>{logo}</td></tr>"
     "<tr><td style='padding:36px 40px 32px;border-bottom:2px solid #111111'>"
 )
 
