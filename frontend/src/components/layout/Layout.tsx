@@ -7,7 +7,6 @@ import { useAppStore } from '@/src/lib/store'
 import { cn } from '@/src/lib/utils'
 import { useGlobalWs, useWsNotifStore } from '@/src/lib/useWebSocket'
 import { api } from '@/src/lib/api'
-import { shopApi } from '@/src/lib/shopApi'
 import { isProUser } from '@/src/components/ProGate'
 
 export default function Layout() {
@@ -21,9 +20,6 @@ export default function Layout() {
       const s = useWsNotifStore.getState()
       s.setInvitationsUnread(pending)
       s.setMessagesUnread(new_messages)
-    }).catch(() => {})
-    shopApi.getOrdersUnreadCount().then(({ count }) => {
-      useWsNotifStore.getState().setUnreadShop(count)
     }).catch(() => {})
     if (!isProUser(user)) return
     api.getDMConversations().then((convos) => {

@@ -46,5 +46,5 @@ first — that's the overlap window. Process:
 2. Deploy; verify refresh success rate holds.
 3. Delete the old secret in the vendor console, drop `*_PREVIOUS` env.
 
-Datrix treats env as single-secret today — until the rotation helper lands,
+Trajectory treats env as single-secret today — until the rotation helper lands,
 plan a 5-minute rolling restart instead.

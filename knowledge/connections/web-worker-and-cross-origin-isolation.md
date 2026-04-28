@@ -2,7 +2,7 @@
 title: "Connection: Web Worker Interrupt and Cross-Origin Isolation"
 connects:
   - "concepts/pyodide-web-worker-architecture"
-  - "concepts/datrix-security-audit"
+  - "concepts/trajectory-security-audit"
 sources:
   - "daily/2026-04-23.md"
 created: 2026-04-23
@@ -26,5 +26,5 @@ On 2026-04-16, the security audit added CSP headers. On 2026-04-22, CSP forced M
 ## Related Concepts
 
 - [[concepts/pyodide-web-worker-architecture]]
-- [[concepts/datrix-security-audit]]
+- [[concepts/trajectory-security-audit]]
 - [[connections/self-hosting-and-csp]]

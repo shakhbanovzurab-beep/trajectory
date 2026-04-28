@@ -14,7 +14,7 @@ updated: 2026-04-17
 
 ## The Connection
 
-Test coverage breadth (which endpoints are tested) and test environment fidelity (how closely tests match production) are independent failure modes that compound. Even a 100% endpoint coverage rate would not guarantee production correctness if the test environment uses substitute infrastructure. Conversely, a high-fidelity test environment provides no value for untested code paths. Both gaps must be addressed — and for Datrix at 9/10 maturity, the next step is production-environment validation (staging + observability), not more tests.
+Test coverage breadth (which endpoints are tested) and test environment fidelity (how closely tests match production) are independent failure modes that compound. Even a 100% endpoint coverage rate would not guarantee production correctness if the test environment uses substitute infrastructure. Conversely, a high-fidelity test environment provides no value for untested code paths. Both gaps must be addressed — and for Trajectory at 9/10 maturity, the next step is production-environment validation (staging + observability), not more tests.
 
 ## Key Insight
 

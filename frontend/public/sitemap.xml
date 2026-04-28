@@ -4,29 +4,29 @@
 
   <!-- Homepage -->
   <url>
-    <loc>https://datrix.tech/</loc>
+    <loc>https://trajectory.tech/</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://datrix.tech/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://datrix.tech/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://datrix.tech/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://trajectory.tech/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://trajectory.tech/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://trajectory.tech/" />
   </url>
 
   <!-- Login / Auth -->
   <url>
-    <loc>https://datrix.tech/login</loc>
+    <loc>https://trajectory.tech/login</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://datrix.tech/login" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://datrix.tech/login?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://datrix.tech/login" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://trajectory.tech/login" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://trajectory.tech/login?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://trajectory.tech/login" />
   </url>
 
   <!-- Dashboard -->
   <url>
-    <loc>https://datrix.tech/dashboard</loc>
+    <loc>https://trajectory.tech/dashboard</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
@@ -34,18 +34,18 @@
 
   <!-- Vacancies — high-value page -->
   <url>
-    <loc>https://datrix.tech/vacancies</loc>
+    <loc>https://trajectory.tech/vacancies</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://datrix.tech/vacancies" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://datrix.tech/vacancies?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://datrix.tech/vacancies" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://trajectory.tech/vacancies" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://trajectory.tech/vacancies?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://trajectory.tech/vacancies" />
   </url>
 
   <!-- Recommendations -->
   <url>
-    <loc>https://datrix.tech/recommendations</loc>
+    <loc>https://trajectory.tech/recommendations</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
@@ -53,18 +53,18 @@
 
   <!-- Analytics -->
   <url>
-    <loc>https://datrix.tech/analytics</loc>
+    <loc>https://trajectory.tech/analytics</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://datrix.tech/analytics" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://datrix.tech/analytics?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://datrix.tech/analytics" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://trajectory.tech/analytics" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://trajectory.tech/analytics?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://trajectory.tech/analytics" />
   </url>
 
   <!-- Skill Mind Map -->
   <url>
-    <loc>https://datrix.tech/skill-mindmap</loc>
+    <loc>https://trajectory.tech/skill-mindmap</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -72,7 +72,7 @@
 
   <!-- AI Chat -->
   <url>
-    <loc>https://datrix.tech/chat</loc>
+    <loc>https://trajectory.tech/chat</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -80,7 +80,7 @@
 
   <!-- Interview Trainer -->
   <url>
-    <loc>https://datrix.tech/interviews</loc>
+    <loc>https://trajectory.tech/interviews</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
@@ -88,7 +88,7 @@
 
   <!-- Community Channels -->
   <url>
-    <loc>https://datrix.tech/channels</loc>
+    <loc>https://trajectory.tech/channels</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
@@ -96,7 +96,7 @@
 
   <!-- Skill Gap Analysis -->
   <url>
-    <loc>https://datrix.tech/skill-gap</loc>
+    <loc>https://trajectory.tech/skill-gap</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
@@ -104,7 +104,7 @@
 
   <!-- Favorites -->
   <url>
-    <loc>https://datrix.tech/favorites</loc>
+    <loc>https://trajectory.tech/favorites</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
@@ -112,51 +112,51 @@
 
   <!-- Programmatic SEO: Direction pages (public, no auth) -->
   <url>
-    <loc>https://datrix.tech/direction/data-scientist</loc>
+    <loc>https://trajectory.tech/direction/data-scientist</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://datrix.tech/direction/data-scientist" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://datrix.tech/direction/data-scientist" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://trajectory.tech/direction/data-scientist" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://trajectory.tech/direction/data-scientist" />
   </url>
   <url>
-    <loc>https://datrix.tech/direction/ml-engineer</loc>
-    <lastmod>2026-04-01</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://datrix.tech/direction/data-analyst</loc>
+    <loc>https://trajectory.tech/direction/ml-engineer</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://datrix.tech/direction/data-engineer</loc>
+    <loc>https://trajectory.tech/direction/data-analyst</loc>
+    <lastmod>2026-04-01</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://trajectory.tech/direction/data-engineer</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://datrix.tech/direction/mlops</loc>
+    <loc>https://trajectory.tech/direction/mlops</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://datrix.tech/direction/nlp-engineer</loc>
+    <loc>https://trajectory.tech/direction/nlp-engineer</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://datrix.tech/direction/computer-vision</loc>
+    <loc>https://trajectory.tech/direction/computer-vision</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://datrix.tech/direction/bi-analyst</loc>
+    <loc>https://trajectory.tech/direction/bi-analyst</loc>
     <lastmod>2026-04-01</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>

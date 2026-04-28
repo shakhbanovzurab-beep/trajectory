@@ -55,7 +55,7 @@ const resources = {
 
       "shop.title": "Shop",
       "shop.brandHome": "Shop",
-      "shop.defaultProductDesc": "Books at wholesale for Datrix Pro subscribers",
+      "shop.defaultProductDesc": "Books at wholesale for Trajectory Pro subscribers",
       "shop.allProducts": "All products",
       "shop.featured": "Bestsellers",
       "shop.newArrivals": "New arrivals",
@@ -260,7 +260,7 @@ const resources = {
 
       "shop.title": "Магазин",
       "shop.brandHome": "Магазин",
-      "shop.defaultProductDesc": "Книги по закупочной цене для Pro-подписчиков Datrix",
+      "shop.defaultProductDesc": "Книги по закупочной цене для Pro-подписчиков Trajectory",
       "shop.allProducts": "Все товары",
       "shop.featured": "Бестселлеры",
       "shop.newArrivals": "Новинки",

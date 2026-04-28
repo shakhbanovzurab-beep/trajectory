@@ -24,7 +24,7 @@ const UPGRADE_T = {
     paying: 'Переход к оплате…',
     payError: 'Ошибка оплаты',
     payFail: 'Не удалось инициировать оплату',
-    seoTitle: 'Перейти на Pro | Datrix',
+    seoTitle: 'Перейти на Pro | Trajectory',
     seoDesc: 'Разблокируйте тренажёр собеседований, сообщества и безлимитный AI.',
     plans: {
       free: {
@@ -55,7 +55,7 @@ const UPGRADE_T = {
     paying: 'Redirecting to payment…',
     payError: 'Payment error',
     payFail: 'Failed to initiate payment',
-    seoTitle: 'Upgrade to Pro | Datrix',
+    seoTitle: 'Upgrade to Pro | Trajectory',
     seoDesc: 'Unlock interview trainer, communities, and unlimited AI.',
     plans: {
       free: {

@@ -16,7 +16,7 @@ export default function Recommendations() {
   const { user, language } = useAppStore()
   const ru = language === 'ru'
   useSeoMeta({
-    title: ru ? 'AI-Рекомендации вакансий Data Science | Datrix' : 'AI Job Recommendations for Data Science | Datrix',
+    title: ru ? 'AI-Рекомендации вакансий Data Science | Trajectory' : 'AI Job Recommendations for Data Science | Trajectory',
     description: ru
       ? 'Персональный подбор вакансий Data Science на основе вашего резюме. AI находит лучшие совпадения из 6000+ позиций.'
       : 'Personalized Data Science job matching based on your resume. AI finds the best matches from 6000+ positions.',

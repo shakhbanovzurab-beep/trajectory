@@ -62,7 +62,7 @@ async def push_event_job(
     ctx: dict,
     event_id: int,
 ) -> dict:
-    """Push a Datrix event to every active integration of its owner."""
+    """Push a Trajectory event to every active integration of its owner."""
     async with async_session() as db:
         event = await _load_event(db, event_id)
         if event is None:
@@ -124,12 +124,12 @@ async def _load_event(db, event_id: int) -> CalendarEvent | None:
 async def _push_to_integrations(db, event: CalendarEvent) -> int:
     # Phase 3 ships the push plumbing; integration lookup wires up in Phase 3.b
     # once calendar_integrations carries oauth_account_id. For now, callers
-    # with pre-wired integrations invoke sync_orchestrator.push_datrix_event
+    # with pre-wired integrations invoke sync_orchestrator.push_trajectory_event
     # directly; this shim avoids a dead code path until then.
     _ = await db.execute(
         select(ExternalEventMapping).where(
             and_(
-                ExternalEventMapping.datrix_event_id == event.id,
+                ExternalEventMapping.trajectory_event_id == event.id,
                 ExternalEventMapping.direction.in_(("outbound", "bidirectional")),
             ),
         ),

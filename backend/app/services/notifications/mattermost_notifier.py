@@ -31,7 +31,7 @@ class MattermostNotifier(Notifier):
             raise NotifierPermanentError("mattermost: webhook_url missing")
         payload = {"text": message.text}
         if message.subject:
-            payload["username"] = config.get("username", "Datrix")
+            payload["username"] = config.get("username", "Trajectory")
         async with self._client() as http:
             resp = await http.post(url, json=payload)
         if 200 <= resp.status_code < 300:

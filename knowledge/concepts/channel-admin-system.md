@@ -10,7 +10,7 @@ updated: 2026-04-14
 
 # Channel Admin System
 
-Datrix implements a per-channel admin system allowing specific users to be granted admin privileges on individual channels. This was built to resolve the livestream access control gap where the global `is_admin` flag had no assignment UI. The system includes a dedicated `channel_admins` database table, CRUD API endpoints, a helper function for permission checks, and frontend components for both admin panel management and candidate-side access control.
+Trajectory implements a per-channel admin system allowing specific users to be granted admin privileges on individual channels. This was built to resolve the livestream access control gap where the global `is_admin` flag had no assignment UI. The system includes a dedicated `channel_admins` database table, CRUD API endpoints, a helper function for permission checks, and frontend components for both admin panel management and candidate-side access control.
 
 ## Key Points
 

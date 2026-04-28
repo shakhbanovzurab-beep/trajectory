@@ -12,7 +12,7 @@ updated: 2026-04-16
 
 # react-doctor Lint Patterns
 
-Specific react-doctor warnings encountered during Datrix development and their recommended fixes. These patterns help maintain the 100/100 react-doctor score required by project guidelines.
+Specific react-doctor warnings encountered during Trajectory development and their recommended fixes. These patterns help maintain the 100/100 react-doctor score required by project guidelines.
 
 ## Key Points
 
@@ -36,7 +36,7 @@ The `<label>` without `<input>` warning catches a semantic HTML issue: `<label>`
 
 The `autoFocus` prop on `<input>` elements triggers a react-doctor warning because it can cause accessibility issues (unexpected focus shifts) and layout jank. The recommended alternative is a callback ref pattern: `ref={el => el?.focus()}`. This achieves the same effect (focusing the input on mount) but is explicit and avoids the lint warning. This pattern was used in the inline table editing feature for the shop product management view.
 
-The `js-flatmap-filter` rule flags patterns where `.filter(...).map(...)` or `.map(...).filter(...)` chains can be simplified to a single `.flatMap(...)` call. This is a minor code quality improvement that reduces intermediate array allocations and improves readability. Five instances were fixed across the Datrix frontend on 2026-04-15.
+The `js-flatmap-filter` rule flags patterns where `.filter(...).map(...)` or `.map(...).filter(...)` chains can be simplified to a single `.flatMap(...)` call. This is a minor code quality improvement that reduces intermediate array allocations and improves readability. Five instances were fixed across the Trajectory frontend on 2026-04-15.
 
 The `query-mutation-missing-invalidation` rule is one of the most impactful react-doctor checks. It detects `useMutation` calls that modify server state but do not call `queryClient.invalidateQueries()` for the affected query keys. Without invalidation, the React Query cache retains stale data after a mutation, causing the UI to show outdated information until the next refetch. On 2026-04-15, 17 instances were fixed across approximately 13 files spanning channels, direct messages, shop, and admin panel features. See [[concepts/react-query-mutation-invalidation]] for detailed analysis.
 

@@ -759,24 +759,24 @@ async def admin_channel_bans(
 
 # ── Admin channel broadcast ───────────────────────────────
 
-DATRIX_BOT_USER_ID = "datrix-official"
+TRAJECTORY_BOT_USER_ID = "trajectory-official"
 
 
 class AdminSendMessageRequest(PydanticBaseModel):
     text: str
 
 
-async def _ensure_datrix_user(db: AsyncSession) -> User:
-    """Return (creating if needed) the datrix.tech system bot user."""
+async def _ensure_trajectory_user(db: AsyncSession) -> User:
+    """Return (creating if needed) the trajectory.tech system bot user."""
     existing = (
-        await db.execute(select(User).where(User.id == DATRIX_BOT_USER_ID))
+        await db.execute(select(User).where(User.id == TRAJECTORY_BOT_USER_ID))
     ).scalar_one_or_none()
     if existing:
         return existing
     bot = User(
-        id=DATRIX_BOT_USER_ID,
-        email="bot@datrix.tech",
-        name="Datrix",
+        id=TRAJECTORY_BOT_USER_ID,
+        email="bot@trajectory.tech",
+        name="Trajectory",
         is_verified=True,
         is_admin=False,
     )
@@ -793,7 +793,7 @@ async def admin_send_channel_message(
     admin: User = Depends(get_admin_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Send a message to a channel on behalf of datrix.tech."""
+    """Send a message to a channel on behalf of trajectory.tech."""
     if not req.text or not req.text.strip():
         raise HTTPException(status_code=400, detail="Empty message")
 
@@ -801,7 +801,7 @@ async def admin_send_channel_message(
     if not ch:
         raise HTTPException(status_code=404, detail="Channel not found")
 
-    bot = await _ensure_datrix_user(db)
+    bot = await _ensure_trajectory_user(db)
 
     msg = ChannelMessage(
         channel_id=channel_id,

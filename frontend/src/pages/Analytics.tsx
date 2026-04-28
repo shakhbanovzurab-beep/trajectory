@@ -31,7 +31,7 @@ export default function Analytics() {
   const { language } = useAppStore()
   const ru = language === 'ru'
   useSeoMeta({
-    title: ru ? 'Аналитика рынка Data Science — Зарплаты, навыки, тренды | Datrix' : 'Data Science Market Analytics — Salaries, Skills, Trends | Datrix',
+    title: ru ? 'Аналитика рынка Data Science — Зарплаты, навыки, тренды | Trajectory' : 'Data Science Market Analytics — Salaries, Skills, Trends | Trajectory',
     description: ru
       ? 'Зарплаты Data Science по опыту и городам, топ компании, востребованные навыки, динамика спроса. Актуальные данные 2026.'
       : 'Data Science salary analytics by experience and city, top companies, in-demand skills and market trends 2026.',

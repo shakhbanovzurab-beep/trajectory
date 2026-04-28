@@ -1,6 +1,6 @@
 """Resilience under infrastructure failure.
 
-Datrix must degrade gracefully when Redis or PostgreSQL blink — those
+Trajectory must degrade gracefully when Redis or PostgreSQL blink — those
 outages are inevitable in production. These tests force each failure
 mode and assert the observable contract: memory-fallback for cache, 503
 from /health/ready, no uncaught 500s for the user.

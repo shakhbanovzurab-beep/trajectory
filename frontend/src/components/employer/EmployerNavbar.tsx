@@ -28,9 +28,9 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/src/components/ui/avatar'
 import { cn } from '@/src/lib/utils'
 
-const READ_KEY = 'datrix-employer-read-notifs'
-const DISMISSED_KEY = 'datrix-employer-dismissed-notifs'
-const VIEWED_REC_KEY = 'datrix-viewed-rec-ids'
+const READ_KEY = 'trajectory-employer-read-notifs'
+const DISMISSED_KEY = 'trajectory-employer-dismissed-notifs'
+const VIEWED_REC_KEY = 'trajectory-viewed-rec-ids'
 
 const ICON_MAP: Record<string, typeof Briefcase> = {
   vacancies: Briefcase,

@@ -10,7 +10,7 @@ from app.config import settings
 logger = logging.getLogger(__name__)
 
 BASE_URL = "https://api.timeweb.cloud"
-ROOT_DOMAIN = "datrix.tech"
+ROOT_DOMAIN = "trajectory.tech"
 S3_CNAME_TARGET = "s3.twcstorage.ru"
 
 # S3 Hot v2 10 GB preset (id=2669, ru-1, 79₽/mo, auto-upgradable up to 250 GB)
@@ -70,7 +70,7 @@ def _create_bucket(client: httpx.Client, slug: str) -> dict:
 
 
 def _create_subdomain(client: httpx.Client, slug: str) -> None:
-    """Create subdomain {slug}.datrix.tech — errors are non-fatal."""
+    """Create subdomain {slug}.trajectory.tech — errors are non-fatal."""
     try:
         # API appends ROOT_DOMAIN automatically; pass only the subdomain part
         resp = client.post(f"/api/v1/domains/{ROOT_DOMAIN}/subdomains/{slug}")
@@ -81,7 +81,7 @@ def _create_subdomain(client: httpx.Client, slug: str) -> None:
 
 
 def _create_cname_record(client: httpx.Client, slug: str) -> None:
-    """Add CNAME DNS record for {slug}.datrix.tech — errors are non-fatal."""
+    """Add CNAME DNS record for {slug}.trajectory.tech — errors are non-fatal."""
     body = {"type": "CNAME", "subdomain": slug, "value": S3_CNAME_TARGET, "ttl": 300}
     try:
         resp = client.post(f"/api/v1/domains/{ROOT_DOMAIN}/dns-records", json=body)

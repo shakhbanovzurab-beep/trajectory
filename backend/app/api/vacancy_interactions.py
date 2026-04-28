@@ -99,7 +99,7 @@ async def application_tracker(
 
 
 async def _external_applies(db: AsyncSession, user_id: str) -> list[dict]:
-    """Track external applies (HH/DSJ) from VacancyInteraction."""
+    """Track external applies (HH) from VacancyInteraction."""
     result = await db.execute(
         select(VacancyInteraction.vacancy_id, VacancyInteraction.created_at)
         .where(VacancyInteraction.user_id == user_id, VacancyInteraction.action == "apply")

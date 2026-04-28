@@ -9,7 +9,7 @@
 
 1.2. The Operator considers the observance of human and civil rights and freedoms in the processing of personal data — including the right to privacy and personal and family secrets — to be a fundamental condition of its activity.
 
-1.3. This Policy applies to all information that the Operator may obtain about visitors and users of the website datrix.tech and the Datrix mobile applications (hereinafter — the "Site", the "Service").
+1.3. This Policy applies to all information that the Operator may obtain about visitors and users of the website trajectory.tech and the Trajectory mobile applications (hereinafter — the "Site", the "Service").
 
 ## 2. Key Terms
 
@@ -24,8 +24,8 @@
 - INN: `[INN]`
 - OGRNIP: `[OGRNIP]`
 - Registered address: `[ADDRESS]`
-- Contact email for PD enquiries: **info@datrix.tech**
-- Website: https://datrix.tech
+- Contact email for PD enquiries: **info@trajectory.tech**
+- Website: https://trajectory.tech
 
 ## 4. Legal Grounds for Processing
 
@@ -121,7 +121,7 @@ Pursuant to Art. 14 of 152-FZ, the User has the right to:
 - withdraw consent to the processing of PD at any time;
 - lodge a complaint with the authorised data-protection authority (Roskomnadzor) or with a court.
 
-**To exercise these rights, the User may contact info@datrix.tech** or use the "Delete account" function in the profile settings. The Operator reviews enquiries within ten (10) business days.
+**To exercise these rights, the User may contact info@trajectory.tech** or use the "Delete account" function in the profile settings. The Operator reviews enquiries within ten (10) business days.
 
 ## 13. Cookies
 
@@ -133,7 +133,7 @@ The Service is not intended for use by persons under the age of 18. The Operator
 
 ## 15. Changes to this Policy
 
-15.1. The Operator may amend this Policy. The current version is always available at https://datrix.tech/legal/privacy.
+15.1. The Operator may amend this Policy. The current version is always available at https://trajectory.tech/legal/privacy.
 
 15.2. Material changes affecting the rights of data subjects take effect no earlier than ten (10) days after notification via email or the Service interface.
 
@@ -141,7 +141,7 @@ The Service is not intended for use by persons under the age of 18. The Operator
 
 For any questions regarding the processing of personal data, the User may contact:
 
-- Email: **info@datrix.tech**
+- Email: **info@trajectory.tech**
 - Operator's postal address: `[ADDRESS]`
 
 Supervisory authority: **Federal Service for Supervision of Communications, Information Technology and Mass Media (Roskomnadzor)** — https://rkn.gov.ru

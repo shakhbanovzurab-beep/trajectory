@@ -52,16 +52,16 @@
 
 ## [2026-04-16T21:13:34+00:00] compile | 2026-04-16.md (incremental)
 - Source: daily/2026-04-16.md (Sessions 21:12, 21:13 — comprehensive security audit)
-- Articles created: [[concepts/datrix-security-audit]], [[concepts/sandbox-hardening]], [[concepts/sql-like-injection-prevention]], [[connections/security-and-code-quality]]
+- Articles created: [[concepts/trajectory-security-audit]], [[concepts/sandbox-hardening]], [[concepts/sql-like-injection-prevention]], [[connections/security-and-code-quality]]
 - Articles updated: [[concepts/websocket-auth-patterns]] (fixed broken wikilinks to canonical article names)
 - Cleanup: noted duplicate articles for removal (logged but not executed — see maintenance entry below)
 
 ## [2026-04-17T00:38:58+00:00] maintenance | Duplicate cleanup for 2026-04-16.md
 - Prior compilation logged cleanup of 15 duplicate files but deletions were not executed
-- Actually deleted 12 duplicate concept files: datrix-security-audit-2026-04, datrix-security-audit-april-2026, security-audit-2026-04-16, api-security-hardening, python-sandbox-hardening, sandbox-security-hardening, sandbox-process-hardening, sandbox-resource-hardening, websocket-auth-token-patterns, websocket-auth-redesign, fastapi-rate-limiting-slowapi, fastapi-rate-limiting
+- Actually deleted 12 duplicate concept files: trajectory-security-audit-2026-04, trajectory-security-audit-april-2026, security-audit-2026-04-16, api-security-hardening, python-sandbox-hardening, sandbox-security-hardening, sandbox-process-hardening, sandbox-resource-hardening, websocket-auth-token-patterns, websocket-auth-redesign, fastapi-rate-limiting-slowapi, fastapi-rate-limiting
 - Actually deleted 3 duplicate connection files: defense-in-depth-security, security-defense-in-depth, security-layers-and-system-boundaries
 - Created missing [[connections/security-and-code-quality]] (was in index but file did not exist)
-- Canonical articles retained: [[concepts/datrix-security-audit]], [[concepts/websocket-auth-patterns]], [[concepts/sandbox-hardening]], [[concepts/sql-like-injection-prevention]]
+- Canonical articles retained: [[concepts/trajectory-security-audit]], [[concepts/websocket-auth-patterns]], [[concepts/sandbox-hardening]], [[concepts/sql-like-injection-prevention]]
 
 ## [2026-04-17T00:40:44+00:00] compile | 2026-04-17.md
 - Source: daily/2026-04-17.md
@@ -72,7 +72,7 @@
 ## [2026-04-17T18:41:55+00:00] compile | 2026-04-17.md
 - Source: daily/2026-04-17.md
 - Articles created: [[concepts/industrial-maturity-rating]], [[concepts/test-coverage-honesty]], [[concepts/test-production-environment-gap]], [[concepts/n-plus-one-query-systematic-debt]], [[connections/testing-vs-production-validation]]
-- Articles updated: [[concepts/datrix-security-audit]] (added post-audit status, CSP verification gap, 25 new tests), [[concepts/sql-reaction-query-optimization]] (linked to systematic N+1 debt)
+- Articles updated: [[concepts/trajectory-security-audit]] (added post-audit status, CSP verification gap, 25 new tests), [[concepts/sql-reaction-query-optimization]] (linked to systematic N+1 debt)
 
 ## [2026-04-21T17:11:40+00:00] compile | 2026-04-21.md
 - Source: daily/2026-04-21.md

@@ -10,7 +10,7 @@ updated: 2026-04-24
 
 # OAuth Token Encryption (Fernet/KMS)
 
-Datrix encrypts OAuth access and refresh tokens at rest using Fernet symmetric encryption, with the key managed via a KMS (Key Management Service) abstraction. The encryption key is provided via the `KMS_KEK_B64` environment variable (Key Encryption Key, base64-encoded). A `KMS_PROVIDER=env` setting selects the local environment-based key provider suitable for dev/staging, with the architecture supporting future migration to cloud KMS providers (AWS KMS, GCP KMS).
+Trajectory encrypts OAuth access and refresh tokens at rest using Fernet symmetric encryption, with the key managed via a KMS (Key Management Service) abstraction. The encryption key is provided via the `KMS_KEK_B64` environment variable (Key Encryption Key, base64-encoded). A `KMS_PROVIDER=env` setting selects the local environment-based key provider suitable for dev/staging, with the architecture supporting future migration to cloud KMS providers (AWS KMS, GCP KMS).
 
 ## Key Points
 
@@ -33,7 +33,7 @@ A deployment lesson from 2026-04-24: the `KMS_KEK_B64` variable was initially mi
 ## Related Concepts
 
 - [[concepts/github-oauth-provider]] - One of the OAuth providers whose tokens are encrypted with this scheme
-- [[concepts/datrix-security-audit]] - Token encryption follows the security audit's principle of not storing secrets in plaintext
+- [[concepts/trajectory-security-audit]] - Token encryption follows the security audit's principle of not storing secrets in plaintext
 - [[concepts/integrations-foundation]] - The 5-phase integrations system that uses this encryption for all provider tokens
 - [[concepts/deployment-env-propagation]] - The three-failure debugging chain caused by missing KMS_KEK_B64
 

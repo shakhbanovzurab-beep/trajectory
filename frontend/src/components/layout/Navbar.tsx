@@ -23,9 +23,9 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/src/components/ui/avatar'
 import { cn, safeOpenInNewTab } from '@/src/lib/utils'
 import Logo from './Logo'
 
-const READ_STORAGE_KEY = 'datrix-read-notifications'
-const DISMISSED_STORAGE_KEY = 'datrix-dismissed-notifications'
-const VIEWED_REC_STORAGE_KEY = 'datrix-viewed-rec-ids'
+const READ_STORAGE_KEY = 'trajectory-read-notifications'
+const DISMISSED_STORAGE_KEY = 'trajectory-dismissed-notifications'
+const VIEWED_REC_STORAGE_KEY = 'trajectory-viewed-rec-ids'
 
 const ICON_MAP: Record<string, typeof Briefcase> = {
   vacancies: Briefcase,

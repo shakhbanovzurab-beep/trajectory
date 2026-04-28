@@ -10,7 +10,7 @@ updated: 2026-04-13
 
 # Message List Virtualization
 
-The Datrix chat frontend uses `react-virtuoso` (`GroupedVirtuoso`) in both `Channels.tsx` and `DirectMessages.tsx` to render only ~20-30 visible messages instead of the full message history. This was implemented as Phase 3 of the chat performance optimization plan, replacing the previous approach where all loaded messages were rendered as DOM nodes.
+The Trajectory chat frontend uses `react-virtuoso` (`GroupedVirtuoso`) in both `Channels.tsx` and `DirectMessages.tsx` to render only ~20-30 visible messages instead of the full message history. This was implemented as Phase 3 of the chat performance optimization plan, replacing the previous approach where all loaded messages were rendered as DOM nodes.
 
 ## Key Points
 
@@ -22,7 +22,7 @@ The Datrix chat frontend uses `react-virtuoso` (`GroupedVirtuoso`) in both `Chan
 
 ## Details
 
-The implementation uses `GroupedVirtuoso` rather than the basic `Virtuoso` component because Datrix messages are grouped by date. GroupedVirtuoso handles group headers (date separators) natively while still providing windowed rendering. Only approximately 20-30 messages are in the DOM at any time, compared to the previous approach where all loaded messages (potentially 1000+) occupied DOM nodes simultaneously.
+The implementation uses `GroupedVirtuoso` rather than the basic `Virtuoso` component because Trajectory messages are grouped by date. GroupedVirtuoso handles group headers (date separators) natively while still providing windowed rendering. Only approximately 20-30 messages are in the DOM at any time, compared to the previous approach where all loaded messages (potentially 1000+) occupied DOM nodes simultaneously.
 
 A critical implementation detail is that virtualization alone is insufficient without memoization. React-virtuoso mounts and unmounts item components as the user scrolls, and any state change in the parent triggers re-renders of all currently visible items. Wrapping message bubble components in `React.memo` and stabilizing their props with `useCallback` ensures that visible items only re-render when their own data changes, not on every parent state update.
 

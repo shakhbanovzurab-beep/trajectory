@@ -42,6 +42,7 @@ const EmployerDashboard = lazy(() => import('@/src/pages/employer/EmployerDashbo
 const EmployerVacancies = lazy(() => import('@/src/pages/employer/EmployerVacancies'))
 const EmployerVacancyForm = lazy(() => import('@/src/pages/employer/EmployerVacancyForm'))
 const EmployerCandidates = lazy(() => import('@/src/pages/employer/EmployerCandidates'))
+const EmployerCandidatePortfolio = lazy(() => import('@/src/pages/employer/EmployerCandidatePortfolio'))
 const EmployerRecommendations = lazy(() => import('@/src/pages/employer/EmployerRecommendations'))
 const EmployerInvitations = lazy(() => import('@/src/pages/employer/EmployerInvitations'))
 const EmployerCompanyProfile = lazy(() => import('@/src/pages/employer/EmployerCompanyProfile'))
@@ -103,8 +104,7 @@ const Favorites = lazy(() => import('@/src/pages/Favorites'))
 const Channels = lazy(() => import('@/src/pages/Channels'))
 const DirectMessages = lazy(() => import('@/src/pages/DirectMessages'))
 const OAuthCallback = lazy(() => import('@/src/pages/OAuthCallback'))
-const InterviewTrainer = lazy(() => import('@/src/pages/InterviewTrainer'))
-const InterviewSession = lazy(() => import('@/src/pages/InterviewSession'))
+const StudentPortfolio = lazy(() => import('@/src/pages/student/StudentPortfolio'))
 const DirectionPage = lazy(() => import('@/src/pages/seo/DirectionPage'))
 const SalaryPage = lazy(() => import('@/src/pages/seo/SalaryPage'))
 const Employers = lazy(() => import('@/src/pages/Employers'))
@@ -112,43 +112,6 @@ const ResetPassword = lazy(() => import('@/src/pages/ResetPassword'))
 const Upgrade = lazy(() => import('@/src/pages/Upgrade'))
 const PaymentResult = lazy(() => import('@/src/pages/PaymentResult'))
 const LegalPage = lazy(() => import('@/src/pages/LegalPage'))
-
-// Shop pages
-const ShopLayout = lazy(() => import('@/src/components/shop/ShopLayout'))
-const ShopPublicShell = lazy(() => import('@/src/components/shop/ShopPublicShell'))
-const ShopHome = lazy(() => import('@/src/pages/shop/ShopHome'))
-const ShopCategory = lazy(() => import('@/src/pages/shop/ShopCategory'))
-const ShopProduct = lazy(() => import('@/src/pages/shop/ShopProduct'))
-const ShopCart = lazy(() => import('@/src/pages/shop/ShopCart'))
-const ShopCheckout = lazy(() => import('@/src/pages/shop/ShopCheckout'))
-const ShopOrders = lazy(() => import('@/src/pages/shop/ShopOrders'))
-const ShopOrderDetail = lazy(() => import('@/src/pages/shop/ShopOrderDetail'))
-const ShopWishlist = lazy(() => import('@/src/pages/shop/ShopWishlist'))
-const ShopSearch = lazy(() => import('@/src/pages/shop/ShopSearch'))
-const ShopPaymentResult = lazy(() => import('@/src/pages/shop/ShopPaymentResult'))
-
-// Learn (LMS) pages
-const LearnCatalog = lazy(() => import('@/src/pages/learn/Catalog'))
-const LearnCourse = lazy(() => import('@/src/pages/learn/Course'))
-const LearnDashboard = lazy(() => import('@/src/pages/learn/LearnDashboard'))
-const LearnTools = lazy(() => import('@/src/pages/learn/Tools'))
-const LearnAuthor = lazy(() => import('@/src/pages/learn/author/CourseBuilder'))
-const MentorReviewQueue = lazy(() => import('@/src/pages/learn/mentor/ReviewQueue'))
-const MentorReviewDetail = lazy(() => import('@/src/pages/learn/mentor/ReviewDetail'))
-const PeerReviewQueue = lazy(() => import('@/src/pages/learn/PeerReviewQueue'))
-const PeerReviewDetail = lazy(() => import('@/src/pages/learn/PeerReviewDetail'))
-const AdminCourses = lazy(() => import('@/src/pages/admin/AdminCourses'))
-const CourseAnalytics = lazy(() => import('@/src/pages/admin/CourseAnalytics'))
-
-// Admin shop pages
-const AdminShopDashboard = lazy(() => import('@/src/pages/admin/AdminShopDashboard'))
-const AdminShopProducts = lazy(() => import('@/src/pages/admin/AdminShopProducts'))
-const AdminShopProductForm = lazy(() => import('@/src/pages/admin/AdminShopProductForm'))
-const AdminShopCategories = lazy(() => import('@/src/pages/admin/AdminShopCategories'))
-const AdminShopOrders = lazy(() => import('@/src/pages/admin/AdminShopOrders'))
-const AdminShopPromos = lazy(() => import('@/src/pages/admin/AdminShopPromos'))
-const AdminShopReviews = lazy(() => import('@/src/pages/admin/AdminShopReviews'))
-const AdminShopParser = lazy(() => import('@/src/pages/admin/AdminShopParser'))
 
 export default function App() {
   const { theme, token, user, setAuth, logout, setFavoriteIds } = useAppStore()
@@ -214,6 +177,7 @@ export default function App() {
             <Route path="/admin" element={<AdminDashboard />} />
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/users/:id" element={<AdminUserDetail />} />
+            <Route path="/admin/users/:studentId/portfolio" element={<EmployerCandidatePortfolio />} />
             <Route path="/admin/vacancies" element={<AdminVacancies />} />
             <Route path="/admin/parser" element={<AdminParser />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
@@ -224,17 +188,6 @@ export default function App() {
             <Route path="/admin/ai-analyst" element={<AdminAiAnalyst />} />
             <Route path="/admin/hypotheses" element={<AdminHypotheses />} />
             <Route path="/admin/email" element={<AdminEmail />} />
-            <Route path="/admin/courses" element={<AdminCourses />} />
-            <Route path="/admin/courses/:slug/analytics" element={<CourseAnalytics />} />
-            <Route path="/admin/shop" element={<AdminShopDashboard />} />
-            <Route path="/admin/shop/products" element={<AdminShopProducts />} />
-            <Route path="/admin/shop/products/new" element={<AdminShopProductForm />} />
-            <Route path="/admin/shop/products/:id/edit" element={<AdminShopProductForm />} />
-            <Route path="/admin/shop/categories" element={<AdminShopCategories />} />
-            <Route path="/admin/shop/orders" element={<AdminShopOrders />} />
-            <Route path="/admin/shop/promos" element={<AdminShopPromos />} />
-            <Route path="/admin/shop/reviews" element={<AdminShopReviews />} />
-            <Route path="/admin/shop/parser" element={<AdminShopParser />} />
           </Route>
 
           {/* Employer routes */}
@@ -244,6 +197,7 @@ export default function App() {
             <Route path="/employer/vacancies/new" element={<EmployerVacancyForm />} />
             <Route path="/employer/vacancies/:id/edit" element={<EmployerVacancyForm />} />
             <Route path="/employer/candidates" element={<EmployerCandidates />} />
+            <Route path="/employer/candidates/:studentId/portfolio" element={<EmployerCandidatePortfolio />} />
             <Route path="/employer/recommendations" element={<EmployerRecommendations />} />
             <Route path="/employer/invitations" element={<EmployerInvitations />} />
             <Route path="/employer/company" element={<EmployerCompanyProfile />} />
@@ -278,36 +232,7 @@ export default function App() {
             <Route path="/messages/:userId" element={<DirectMessages />} />
             <Route path="/upgrade" element={<Upgrade />} />
             <Route path="/payment/result" element={<PaymentResult />} />
-            <Route path="/interview" element={<InterviewTrainer />} />
-            <Route path="/interview/:sessionId" element={<InterviewSession />} />
-            <Route path="/learn" element={<LearnCatalog />} />
-            <Route path="/learn/tools" element={<LearnTools />} />
-            <Route path="/learn/my" element={<LearnDashboard />} />
-            <Route path="/learn/author" element={<LearnAuthor />} />
-            <Route path="/learn/author/:slug" element={<LearnAuthor />} />
-            <Route path="/learn/mentor" element={<MentorReviewQueue />} />
-            <Route path="/learn/mentor/submissions/:id" element={<MentorReviewDetail />} />
-            <Route path="/learn/peer" element={<PeerReviewQueue />} />
-            <Route path="/learn/peer/:id" element={<PeerReviewDetail />} />
-            <Route path="/learn/:slug" element={<LearnCourse />} />
-            <Route path="/shop" element={<ShopLayout />}>
-              <Route path="cart" element={<ShopCart />} />
-              <Route path="checkout" element={<ShopCheckout />} />
-              <Route path="orders" element={<ShopOrders />} />
-              <Route path="orders/:id" element={<ShopOrderDetail />} />
-              <Route path="wishlist" element={<ShopWishlist />} />
-              <Route path="payment/result" element={<ShopPaymentResult />} />
-            </Route>
-          </Route>
-
-          {/* Public shop catalog (open to guests for SEO and Pro funnel) */}
-          <Route element={token ? <RequireOnboarding><Layout /></RequireOnboarding> : <ShopPublicShell />}>
-            <Route path="/shop" element={<ShopLayout />}>
-              <Route index element={<ShopHome />} />
-              <Route path="category/:slug" element={<ShopCategory />} />
-              <Route path="product/:slug" element={<ShopProduct />} />
-              <Route path="search" element={<ShopSearch />} />
-            </Route>
+            <Route path="/portfolio" element={<StudentPortfolio />} />
           </Route>
         </Routes>
       </Suspense>

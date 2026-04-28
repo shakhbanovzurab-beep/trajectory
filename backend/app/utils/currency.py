@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 _CBR_URL = "https://www.cbr-xml-daily.ru/daily_json.js"
 _CACHE_TTL = 6 * 3600  # 6 hours
 
-# CBR code → HH/DSJ code mapping
+# CBR code → HH code mapping
 _CBR_MAP = {
     "USD": "USD",
     "EUR": "EUR",

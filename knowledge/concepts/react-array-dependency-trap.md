@@ -10,7 +10,7 @@ updated: 2026-04-23
 
 # React Array Dependency Trap
 
-When a `useEffect` or `useCallback` dependency is an array created during render (e.g., `_packages(step.content)`), React's reference equality check triggers the effect on every render because each render produces a new array object. In the Datrix LMS notebook, this caused a catastrophic infinite loop: render → new array → useEffect fires → loads 20MB Pyodide WASM → state update → re-render → new array → repeat.
+When a `useEffect` or `useCallback` dependency is an array created during render (e.g., `_packages(step.content)`), React's reference equality check triggers the effect on every render because each render produces a new array object. In the Trajectory LMS notebook, this caused a catastrophic infinite loop: render → new array → useEffect fires → loads 20MB Pyodide WASM → state update → re-render → new array → repeat.
 
 ## Key Points
 

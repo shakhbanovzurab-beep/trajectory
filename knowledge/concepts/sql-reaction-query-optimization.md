@@ -11,7 +11,7 @@ updated: 2026-04-17
 
 # SQL Reaction Query Optimization
 
-The Datrix messaging backend issues two additional SQL queries per message batch to fetch reactions, resulting in an N+1-style pattern on every scroll event. The recommended optimization is to merge reaction fetching into the main message query using a JOIN, reducing three round-trips to one.
+The Trajectory messaging backend issues two additional SQL queries per message batch to fetch reactions, resulting in an N+1-style pattern on every scroll event. The recommended optimization is to merge reaction fetching into the main message query using a JOIN, reducing three round-trips to one.
 
 ## Key Points
 

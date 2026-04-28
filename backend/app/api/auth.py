@@ -61,7 +61,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 _USERNAME_RE = __import__("re").compile(r"^[a-z][a-z0-9_]{2,29}$")
-_RESERVED_USERNAMES = frozenset({"admin", "datrix", "datrixtech", "datrix_tech", "tech_datrix"})
+_RESERVED_USERNAMES = frozenset({"admin", "trajectory", "trajectorytech", "trajectory_tech", "tech_trajectory"})
 
 
 def _client_fingerprint(request: Request) -> tuple[str | None, str | None]:
@@ -293,8 +293,8 @@ async def telegram_callback(
     last = req.last_name or ""
     name = f"{first} {last}".strip() or req.username or f"tg_{tg_id}"
 
-    # Build email: username@datrix.tech or tg_<id>@datrix.tech
-    tg_email = f"{req.username}@datrix.tech" if req.username else f"tg_{tg_id}@datrix.tech"
+    # Build email: username@trajectory.tech or tg_<id>@trajectory.tech
+    tg_email = f"{req.username}@trajectory.tech" if req.username else f"tg_{tg_id}@trajectory.tech"
 
     ua, ip = _client_fingerprint(request)
     user = await find_or_create_oauth_user(
@@ -490,7 +490,7 @@ async def forgot_password(request: Request, req: ForgotPasswordRequest, db: Asyn
     if not user:
         return {"message": "Если аккаунт существует, письмо отправлено"}
     token = create_reset_token(user.id)
-    reset_url = f"https://datrix.tech/reset-password?token={token}"
+    reset_url = f"https://trajectory.tech/reset-password?token={token}"
     send_password_reset(user.email, user.name, reset_url)
     return {"message": "Если аккаунт существует, письмо отправлено"}
 

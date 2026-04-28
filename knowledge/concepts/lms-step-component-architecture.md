@@ -12,7 +12,7 @@ updated: 2026-04-24
 
 # LMS Step Component Architecture
 
-The Datrix LMS (Learning Management System) underwent a complete rewrite of all course step components on 2026-04-22, targeting Praktikum-level visual quality. The previous step components (ReadingStep, CodeTaskStep, sql_task) were replaced from scratch with 6 distinct step types: block, table, quiz, python, sql, and notebook. Each type has its own dedicated component in `frontend/src/components/learn/`.
+The Trajectory LMS (Learning Management System) underwent a complete rewrite of all course step components on 2026-04-22, targeting Praktikum-level visual quality. The previous step components (ReadingStep, CodeTaskStep, sql_task) were replaced from scratch with 6 distinct step types: block, table, quiz, python, sql, and notebook. Each type has its own dedicated component in `frontend/src/components/learn/`.
 
 ## Key Points
 
@@ -26,7 +26,7 @@ The Datrix LMS (Learning Management System) underwent a complete rewrite of all 
 
 The LMS step architecture follows a composition model where each course lesson consists of an ordered sequence of steps, each with a `type` field that determines which component renders it. The step types were chosen to cover the full range of educational content: passive reading (block), structured data (table), knowledge verification (quiz in 4 modes — see [[concepts/lms-quiz-modes]]), hands-on coding (python with graph output — see [[concepts/browser-python-runner]]), database practice (sql with autocomplete), and interactive exploration (notebook as a Jupyter visual clone).
 
-The rewrite was triggered by the user's complete rejection of the initial visual implementation ("мне не нравится ни один из них по визуалу!!!"), with a mandate to match the quality level of Yandex Praktikum's learning interface. This led to a ground-up redesign rather than iterative CSS fixes. The decision reflects a pattern seen elsewhere in the Datrix project — when visual quality is a hard requirement, incremental polishing often costs more than a clean rewrite with correct foundations.
+The rewrite was triggered by the user's complete rejection of the initial visual implementation ("мне не нравится ни один из них по визуалу!!!"), with a mandate to match the quality level of Yandex Praktikum's learning interface. This led to a ground-up redesign rather than iterative CSS fixes. The decision reflects a pattern seen elsewhere in the Trajectory project — when visual quality is a hard requirement, incremental polishing often costs more than a clean rewrite with correct foundations.
 
 Supporting infrastructure changes accompanied the step component rewrite: Monaco editor was moved from CDN to self-hosted (see [[concepts/monaco-editor-self-hosting]]), the sidebar was reordered to place "Обучение" immediately after "Ассистент" to increase course visibility, and the bookmark icon was changed from hardcoded `bg-[#1a1a1c]` to theme-aware `bg-card text-foreground`. New shared components were extracted into `frontend/src/components/learn/shared/`, with quiz-specific subcomponents in `frontend/src/components/learn/quiz/` and notebook subcomponents in `frontend/src/components/learn/notebook/`.
 

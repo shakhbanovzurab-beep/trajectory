@@ -1,13 +1,13 @@
 #!/bin/bash
 # ============================================================================
-# Datrix — скрипт деплоя
-# Домен: datrix.tech | SSL: Let's Encrypt с автообновлением
+# Траектория — скрипт деплоя
+# Домен: subspecieaeternitatis.ru | SSL: Let's Encrypt с автообновлением
 # Использование: chmod +x start.sh && sudo ./start.sh
 # ============================================================================
 
 set -e
 
-DOMAIN="datrix.tech"
+DOMAIN="subspecieaeternitatis.ru"
 EMAIL="info@shakhbanov.org"
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
@@ -29,7 +29,7 @@ fi
 
 echo ""
 echo "=========================================="
-echo "  Datrix Deploy — $DOMAIN"
+echo "  Trajectory Deploy — $DOMAIN"
 echo "=========================================="
 echo ""
 

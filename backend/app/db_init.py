@@ -242,19 +242,6 @@ async def _ensure_review_tables():
         logger.info("Company reviews table ensured")
 
 
-# ── DSJ / bilingual ─────────────────────────────────────────────
-
-
-async def _ensure_dsj_columns():
-    """Add bilingual columns and source index for DSJ vacancies."""
-    async with async_session() as db:
-        await db.execute(text("ALTER TABLE vacancies ADD COLUMN IF NOT EXISTS title_en VARCHAR"))
-        await db.execute(text("ALTER TABLE vacancies ADD COLUMN IF NOT EXISTS description_en TEXT"))
-        await db.execute(text("CREATE INDEX IF NOT EXISTS ix_vacancy_source ON vacancies (source)"))
-        await db.commit()
-        logger.info("DSJ bilingual columns ensured")
-
-
 # ── Indexes ──────────────────────────────────────────────────────
 
 
@@ -662,6 +649,50 @@ async def _ensure_employer_files_table():
         logger.info("employer_files table ensured")
 
 
+async def _ensure_student_portfolio_table():
+    """Create student_portfolio_files table for the student portfolio feature."""
+    async with async_session() as db:
+        await db.execute(text("""
+            CREATE TABLE IF NOT EXISTS student_portfolio_files (
+                id VARCHAR(36) PRIMARY KEY,
+                student_id VARCHAR REFERENCES users(id) ON DELETE CASCADE NOT NULL,
+                name VARCHAR(500) NOT NULL,
+                is_folder BOOLEAN NOT NULL DEFAULT FALSE,
+                parent_id VARCHAR(36) REFERENCES student_portfolio_files(id) ON DELETE CASCADE,
+                s3_key VARCHAR(1024),
+                short_url VARCHAR(512),
+                size BIGINT NOT NULL DEFAULT 0,
+                mime_type VARCHAR(255),
+                created_at TIMESTAMPTZ DEFAULT NOW(),
+                updated_at TIMESTAMPTZ DEFAULT NOW()
+            )
+        """))
+        await db.execute(text(
+            "CREATE INDEX IF NOT EXISTS ix_spf_student ON student_portfolio_files (student_id)"
+        ))
+        await db.execute(text(
+            "CREATE INDEX IF NOT EXISTS ix_spf_parent ON student_portfolio_files (parent_id)"
+        ))
+        await db.commit()
+        logger.info("student_portfolio_files table ensured")
+
+
+async def _ensure_portfolio_consent_columns():
+    """Add portfolio consent + per-student bucket columns to users."""
+    async with async_session() as db:
+        for stmt in [
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS portfolio_consent_at TIMESTAMPTZ",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS portfolio_bucket_id VARCHAR(64)",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS portfolio_bucket_name VARCHAR(63)",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS portfolio_access_key VARCHAR(128)",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS portfolio_secret_key VARCHAR(255)",
+            "ALTER TABLE users ADD COLUMN IF NOT EXISTS portfolio_subdomain VARCHAR(253)",
+        ]:
+            await db.execute(text(stmt))
+        await db.commit()
+        logger.info("Portfolio consent columns ensured")
+
+
 # ── Metrics & hypotheses ─────────────────────────────────────────
 
 
@@ -944,7 +975,6 @@ async def _run_startup_steps() -> None:
     await _run_step("seed_admin", _seed_admin())
     await _run_step("ensure_tables", _ensure_tables())
     await _run_step("ensure_employer_columns", _ensure_employer_columns())
-    await _run_step("ensure_dsj_columns", _ensure_dsj_columns())
     await _run_step("ensure_employer_tables", _ensure_employer_tables())
     await _run_step("ensure_review_tables", _ensure_review_tables())
     await _run_step("ensure_indexes", _ensure_indexes())
@@ -954,6 +984,8 @@ async def _run_startup_steps() -> None:
     await _run_step("ensure_calendar_tables", _ensure_calendar_tables())
     await _run_step("ensure_interview_tables", _ensure_interview_tables())
     await _run_step("ensure_employer_files_table", _ensure_employer_files_table())
+    await _run_step("ensure_student_portfolio_table", _ensure_student_portfolio_table())
+    await _run_step("ensure_portfolio_consent_columns", _ensure_portfolio_consent_columns())
     await _run_step("ensure_token_usage_table", _ensure_token_usage_table())
     await _run_step("ensure_metrics_tables", _ensure_metrics_tables())
     await _run_step("ensure_hypotheses_table", _ensure_hypotheses_table())

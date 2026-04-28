@@ -100,7 +100,7 @@ async def download_video(url: str) -> tuple[bytes, str, str]:
     """
     if not _is_safe_video_url(url):
         raise RuntimeError("URL not allowed: only YouTube, Vimeo, RuTube, VK supported")
-    tmpdir = tempfile.mkdtemp(prefix="datrix_video_")
+    tmpdir = tempfile.mkdtemp(prefix="trajectory_video_")
     try:
         filepath = await asyncio.to_thread(_run_ytdlp_sync, url, tmpdir)
         return _read_video_file(filepath)

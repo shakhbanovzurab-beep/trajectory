@@ -1,7 +1,7 @@
 [project]
-name = "datrix-memory"
+name = "trajectory-memory"
 version = "0.1.0"
-description = "Personal knowledge base compiled from AI conversations for datrix project"
+description = "Personal knowledge base compiled from AI conversations for trajectory project"
 requires-python = ">=3.12"
 dependencies = [
     "claude-agent-sdk>=0.1.29",

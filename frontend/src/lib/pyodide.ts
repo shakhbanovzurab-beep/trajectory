@@ -137,7 +137,7 @@ import builtins as _builtins
 _builtins.display = display
 
 
-def _datrix_render(value):
+def _trajectory_render(value):
     """Render the implicit last-expression value."""
     if value is None:
         return None, None
@@ -163,7 +163,7 @@ def _datrix_render(value):
         return None, str(value)
 
 
-def _datrix_run(source):
+def _trajectory_run(source):
     try:
         import matplotlib.pyplot as _plt
         _figure_buffer.clear()
@@ -185,7 +185,7 @@ def _datrix_run(source):
                          "<cell>", "exec"), globals())
             value = eval(compile(ast.Expression(last.value),
                                  "<cell>", "eval"), globals())
-            _last_html, _last_repr = _datrix_render(value)
+            _last_html, _last_repr = _trajectory_render(value)
         else:
             exec(compile(tree, "<cell>", "exec"), globals())
     except Exception:
@@ -246,8 +246,8 @@ export async function runRich(
     if (packages.length) await pyodide.loadPackage(packages)
     await _ensureMatplotlibPatched(pyodide)
     await _ensureHarness(pyodide)
-    pyodide.globals.set('_datrix_source', code)
-    const raw = await pyodide.runPythonAsync('_datrix_run(_datrix_source)')
+    pyodide.globals.set('_trajectory_source', code)
+    const raw = await pyodide.runPythonAsync('_trajectory_run(_trajectory_source)')
     const obj = _unwrapProxy(raw)
     const images = Array.isArray(obj.images)
       ? (obj.images as unknown[]).filter((x): x is string => typeof x === 'string')

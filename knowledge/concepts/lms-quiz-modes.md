@@ -10,7 +10,7 @@ updated: 2026-04-22
 
 # LMS Quiz Component Modes
 
-The Datrix LMS quiz step (`QuizStep.tsx`) supports 4 distinct interaction modes: single-choice, multi-choice, text-input, and matching (connect correct pairs). All modes support per-option explanations — after submission, each option shows why it is correct or incorrect, providing immediate educational feedback beyond a simple right/wrong indicator.
+The Trajectory LMS quiz step (`QuizStep.tsx`) supports 4 distinct interaction modes: single-choice, multi-choice, text-input, and matching (connect correct pairs). All modes support per-option explanations — after submission, each option shows why it is correct or incorrect, providing immediate educational feedback beyond a simple right/wrong indicator.
 
 ## Key Points
 

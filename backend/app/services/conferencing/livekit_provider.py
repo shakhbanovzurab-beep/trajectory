@@ -1,4 +1,4 @@
-"""LiveKit adapter — Datrix's default conferencing backend.
+"""LiveKit adapter — Trajectory's default conferencing backend.
 
 Wraps the existing ``MeetingRoom`` row pattern: the meeting_id is the room
 UUID, the join URL is our standalone ``/meet/{room_id}`` SPA entry point.
@@ -21,7 +21,7 @@ class LiveKitConferencingProvider(ConferencingProvider):
     provider_key = "livekit"
     requires_oauth = False
 
-    def __init__(self, base_url: str = "https://datrix.tech/meet") -> None:
+    def __init__(self, base_url: str = "https://trajectory.tech/meet") -> None:
         self._base_url = base_url.rstrip("/")
 
     async def create_meeting(

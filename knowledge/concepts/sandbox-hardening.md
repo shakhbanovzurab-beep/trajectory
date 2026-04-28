@@ -10,7 +10,7 @@ updated: 2026-04-16
 
 # Sandbox Hardening
 
-The Datrix sandbox service (`sandbox_service.py`) was hardened on 2026-04-16 with OS-level resource limits via `resource.setrlimit` and AST-level blocking of dangerous Python builtins. This defense-in-depth approach restricts both what the sandboxed code can consume (memory, processes, file writes) and what it can execute (no `eval`, `exec`, `compile`, `getattr`, `open`, or dunder attribute access).
+The Trajectory sandbox service (`sandbox_service.py`) was hardened on 2026-04-16 with OS-level resource limits via `resource.setrlimit` and AST-level blocking of dangerous Python builtins. This defense-in-depth approach restricts both what the sandboxed code can consume (memory, processes, file writes) and what it can execute (no `eval`, `exec`, `compile`, `getattr`, `open`, or dunder attribute access).
 
 ## Key Points
 
@@ -22,7 +22,7 @@ The Datrix sandbox service (`sandbox_service.py`) was hardened on 2026-04-16 wit
 
 ## Details
 
-The Datrix platform includes a sandbox feature that allows execution of user-provided Python code in a restricted environment. Prior to the 2026-04-16 hardening, the sandbox relied primarily on string-based restrictions — checking the source code text for forbidden patterns. This approach is fragile: an attacker can bypass string checks via string concatenation (`"ev" + "al"`), Unicode normalization, variable aliasing, or other obfuscation techniques.
+The Trajectory platform includes a sandbox feature that allows execution of user-provided Python code in a restricted environment. Prior to the 2026-04-16 hardening, the sandbox relied primarily on string-based restrictions — checking the source code text for forbidden patterns. This approach is fragile: an attacker can bypass string checks via string concatenation (`"ev" + "al"`), Unicode normalization, variable aliasing, or other obfuscation techniques.
 
 The hardened sandbox operates at two layers. The first layer is OS-level resource isolation using Python's `resource` module. `resource.setrlimit(resource.RLIMIT_AS, ...)` caps the virtual memory at 256MB, preventing memory exhaustion attacks. `resource.setrlimit(resource.RLIMIT_NPROC, (0, 0))` prevents the sandboxed process from spawning subprocesses (no `subprocess.Popen`, no `os.fork`). `resource.setrlimit(resource.RLIMIT_FSIZE, ...)` limits file writes to 1MB, preventing disk exhaustion. Additionally, the process environment is stripped: `PATH` is set to an empty string (preventing command discovery) and `HOME` is set to `/tmp` (isolating from the host user's home directory).
 
@@ -32,7 +32,7 @@ The combination of AST analysis (preventing dangerous operations) and resource l
 
 ## Related Concepts
 
-- [[concepts/datrix-security-audit]] - Sandbox hardening was part of the comprehensive security audit
+- [[concepts/trajectory-security-audit]] - Sandbox hardening was part of the comprehensive security audit
 - [[concepts/sql-like-injection-prevention]] - Another input validation pattern from the same security audit, operating at the SQL layer rather than the Python execution layer
 
 ## Sources

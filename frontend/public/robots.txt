@@ -7,11 +7,11 @@ Disallow: /api/
 Disallow: /auth/hh/callback
 Disallow: /auth/telegram/callback
 
-Sitemap: https://datrix.tech/sitemap.xml
+Sitemap: https://trajectory.tech/sitemap.xml
 
 # LLM-readable site description
 # See https://llmstxt.org
-# https://datrix.tech/llms.txt
+# https://trajectory.tech/llms.txt
 
 # Yandex
 User-agent: Yandex
@@ -23,7 +23,7 @@ Disallow: /api/
 Disallow: /auth/hh/callback
 Disallow: /auth/telegram/callback
 Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content
-Host: https://datrix.tech
+Host: https://trajectory.tech
 
 # Google
 User-agent: Googlebot

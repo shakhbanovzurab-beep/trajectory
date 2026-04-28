@@ -10,7 +10,7 @@ updated: 2026-04-23
 
 # Pyodide Web Worker Architecture
 
-On 2026-04-23, Pyodide execution in the Datrix LMS was moved from the main thread to a dedicated Web Worker (`frontend/public/pyodide-worker.js`). This prevents the ~20MB WASM runtime from blocking the UI during loading and execution. The architecture uses SharedArrayBuffer for code interruption with a fallback to worker terminate-and-respawn, and streams stdout via `postMessage` chunks instead of buffering the full output.
+On 2026-04-23, Pyodide execution in the Trajectory LMS was moved from the main thread to a dedicated Web Worker (`frontend/public/pyodide-worker.js`). This prevents the ~20MB WASM runtime from blocking the UI during loading and execution. The architecture uses SharedArrayBuffer for code interruption with a fallback to worker terminate-and-respawn, and streams stdout via `postMessage` chunks instead of buffering the full output.
 
 ## Key Points
 

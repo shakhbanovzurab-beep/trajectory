@@ -64,7 +64,7 @@ export default function AdminDashboard() {
     <div className="space-y-6 h-full overflow-y-auto">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Админ-панель</h1>
-        <p className="text-muted-foreground">Обзор системы Datrix</p>
+        <p className="text-muted-foreground">Обзор системы Trajectory</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

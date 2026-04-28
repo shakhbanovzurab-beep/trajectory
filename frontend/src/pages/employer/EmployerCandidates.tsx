@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/ui/card'
 import { Button } from '@/src/components/ui/button'
 import { Badge } from '@/src/components/ui/badge'
@@ -11,12 +12,13 @@ import {
   DialogFooter,
 } from '@/src/components/ui/dialog'
 import { Label } from '@/src/components/ui/label'
-import { Search, Send, MapPin, Briefcase, ChevronLeft, ChevronRight, FileText, Eye, Target, Download } from 'lucide-react'
+import { Search, Send, MapPin, Briefcase, ChevronLeft, ChevronRight, FileText, Eye, Target, Download, FolderOpen } from 'lucide-react'
 import { employerApi, EmployerCandidate, EmployerCandidateDetail, EmployerVacancy } from '@/src/lib/employerApi'
 import { useAppStore } from '@/src/lib/store'
 import { toast } from 'sonner'
 
 export default function EmployerCandidates() {
+  const navigate = useNavigate()
   const { language } = useAppStore()
 
   const t = {
@@ -340,10 +342,14 @@ export default function EmployerCandidates() {
                   </div>
                 )}
 
-                <div className="flex gap-2">
+                <div className="flex gap-2 flex-wrap">
                   <Button size="sm" variant="outline" onClick={() => openProfile(candidate)}>
                     <Eye className="w-4 h-4 mr-2" />
                     {t.profile}
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => navigate(`/employer/candidates/${candidate.id}/portfolio`)}>
+                    <FolderOpen className="w-4 h-4 mr-2" />
+                    {language === 'ru' ? 'Портфолио' : 'Portfolio'}
                   </Button>
                   <Button size="sm" onClick={() => openInviteDialog(candidate)}>
                     <Send className="w-4 h-4 mr-2" />

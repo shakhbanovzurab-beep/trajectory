@@ -11,11 +11,11 @@ updated: 2026-04-22
 
 # CSS Theme Variable Debugging
 
-CSS custom properties (variables) like `--primary` can have vastly different lightness values between light and dark themes. In Datrix's dark theme, `--primary: 0 0% 98%` is nearly white, while in the light theme it is dark. This divergence means a color that is visible on one theme's background can be invisible on another, and the debugging difficulty compounds when a component renders differently based on context (e.g., own vs. non-own messages).
+CSS custom properties (variables) like `--primary` can have vastly different lightness values between light and dark themes. In Trajectory's dark theme, `--primary: 0 0% 98%` is nearly white, while in the light theme it is dark. This divergence means a color that is visible on one theme's background can be invisible on another, and the debugging difficulty compounds when a component renders differently based on context (e.g., own vs. non-own messages).
 
 ## Key Points
 
-- Datrix audio waveform bars were invisible on own messages in dark theme because `bg-primary` (the message background) was nearly white (`--primary: 0 0% 98%`), and the bar color was also white-ish
+- Trajectory audio waveform bars were invisible on own messages in dark theme because `bg-primary` (the message background) was nearly white (`--primary: 0 0% 98%`), and the bar color was also white-ish
 - Multiple hardcoded color attempts failed (`hsl(var(--muted-foreground))`, `rgb(113 113 122 / 0.8)`, `#52525b`, `#1f2937`) because the developer was editing the wrong element — non-own bars instead of own-message bars
 - The root cause was not the color value but the component context: the `isOwn=true` code path applied a different background, making the chosen bar color invisible
 - Final fix: theme-aware CSS variables — `hsl(var(--primary-foreground))` for own-message bars, `hsl(var(--muted-foreground))` for non-own bars — adapts automatically to any theme
@@ -23,9 +23,9 @@ CSS custom properties (variables) like `--primary` can have vastly different lig
 
 ## Details
 
-The Datrix chat UI renders message bubbles with different backgrounds depending on whether the message belongs to the current user (`isOwn=true`, using `bg-primary`) or another user. Audio messages include animated waveform bars rendered as small `<div>` elements with a background color. The bug manifested as invisible waveform bars, but only on own messages in the dark theme.
+The Trajectory chat UI renders message bubbles with different backgrounds depending on whether the message belongs to the current user (`isOwn=true`, using `bg-primary`) or another user. Audio messages include animated waveform bars rendered as small `<div>` elements with a background color. The bug manifested as invisible waveform bars, but only on own messages in the dark theme.
 
-The debugging process went through several iterations of changing the bar color, each time confirming that the color should be visible against a typical dark background. The error was that the developer was modifying the bars for non-own messages (which rendered correctly) rather than the own-message variant. The own-message bars sat on `bg-primary`, which in Datrix's dark theme resolves to `hsl(0, 0%, 98%)` — nearly pure white. Any light or semi-transparent color was invisible against this background. The user correctly identified that browser cache was not the issue; the actual problem was that the wrong CSS rule was being modified.
+The debugging process went through several iterations of changing the bar color, each time confirming that the color should be visible against a typical dark background. The error was that the developer was modifying the bars for non-own messages (which rendered correctly) rather than the own-message variant. The own-message bars sat on `bg-primary`, which in Trajectory's dark theme resolves to `hsl(0, 0%, 98%)` — nearly pure white. Any light or semi-transparent color was invisible against this background. The user correctly identified that browser cache was not the issue; the actual problem was that the wrong CSS rule was being modified.
 
 The solution uses CSS custom properties that are semantically tied to their context: `hsl(var(--primary-foreground))` is always the contrasting color for `bg-primary` backgrounds (own messages), and `hsl(var(--muted-foreground))` provides adequate contrast for the default message background (non-own messages). This approach is resilient to theme changes because the variable values are defined per-theme, ensuring automatic contrast adaptation. Hardcoded hex/rgb values would require manual verification against every theme variant and are fragile to future theme modifications.
 

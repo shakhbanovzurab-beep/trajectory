@@ -29,7 +29,7 @@ export default function Dashboard() {
   const { user, language } = useAppStore()
   const ru = language === 'ru'
   useSeoMeta({
-    title: ru ? 'Дашборд рынка Data Science | Datrix' : 'Data Science Market Dashboard | Datrix',
+    title: ru ? 'Дашборд рынка Data Science | Trajectory' : 'Data Science Market Dashboard | Trajectory',
     description: ru
       ? 'Персональная аналитика рынка труда Data Science — KPI, тренды, зарплаты по вашему направлению. Обновление каждые 6 часов.'
       : 'Personal Data Science job market analytics — KPIs, trends, salaries by your specialization.',

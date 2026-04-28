@@ -28,7 +28,7 @@ const DIRS: Record<string, DirConfig> = {
   'data-scientist': {
     name: 'Data Scientist',
     apiValue: 'Data Scientist',
-    metaTitle: 'Вакансии Data Scientist в России 2026 | Datrix',
+    metaTitle: 'Вакансии Data Scientist в России 2026 | Trajectory',
     metaDesc: 'Актуальные вакансии Data Scientist: зарплаты 80–350K ₽, требования, топ компании. 6000+ вакансий с hh.ru и зарубежных компаний. Обновление каждые 6 часов.',
     h1: 'Вакансии Data Scientist',
     intro: 'Data Scientist — одна из самых востребованных профессий в России. Специалисты по данным строят ML-модели, анализируют данные и создают продукты на основе ИИ.',
@@ -37,13 +37,13 @@ const DIRS: Record<string, DirConfig> = {
       { q: 'Сколько зарабатывает Data Scientist в России в 2026?', a: 'Средняя зарплата Data Scientist в России — 180–250K ₽/мес. В Москве опытный специалист получает до 350K ₽. Начинающие без опыта — 80–120K ₽.' },
       { q: 'Какие навыки нужны Data Scientist?', a: 'Ключевые навыки: Python, SQL, машинное обучение (scikit-learn, PyTorch, TensorFlow), статистика и теория вероятностей, работа с данными (Pandas, Spark), визуализация (Matplotlib, Seaborn, Tableau).' },
       { q: 'Как стать Data Scientist с нуля?', a: 'Путь: Python + SQL → математика и статистика → ML-алгоритмы через sklearn → проекты на Kaggle → портфолио на GitHub → позиция Data Analyst или Junior DS. Процесс обычно занимает 12–18 месяцев при систематических занятиях.' },
-      { q: 'Где найти вакансии Data Scientist?', a: 'Основные источники: hh.ru, Habr Career, LinkedIn, Telegram-каналы (DataJobs, ML Jobs Russia). Datrix агрегирует вакансии с hh.ru и зарубежных платформ с автоматическим обновлением каждые 6 часов.' },
+      { q: 'Где найти вакансии Data Scientist?', a: 'Основные источники: hh.ru, Habr Career, LinkedIn, Telegram-каналы (DataJobs, ML Jobs Russia). Trajectory агрегирует вакансии с hh.ru и зарубежных платформ с автоматическим обновлением каждые 6 часов.' },
     ],
   },
   'ml-engineer': {
     name: 'ML Engineer',
     apiValue: 'ML Engineer',
-    metaTitle: 'Вакансии ML Engineer в России 2026 | Datrix',
+    metaTitle: 'Вакансии ML Engineer в России 2026 | Trajectory',
     metaDesc: 'Актуальные вакансии ML Engineer: зарплаты, требования, топ работодатели. Фильтр по опыту, городу, зарплате. Обновляется каждые 6 часов.',
     h1: 'Вакансии ML Engineer',
     intro: 'ML Engineer разрабатывает и деплоит системы машинного обучения в продакшн. Фокус — инженерная сторона: масштабирование, оптимизация и интеграция ML-моделей.',
@@ -58,7 +58,7 @@ const DIRS: Record<string, DirConfig> = {
   'data-analyst': {
     name: 'Data Analyst',
     apiValue: 'Data Analyst',
-    metaTitle: 'Вакансии Data Analyst в России 2026 | Datrix',
+    metaTitle: 'Вакансии Data Analyst в России 2026 | Trajectory',
     metaDesc: 'Актуальные вакансии Data Analyst: зарплаты, навыки SQL, Python, Power BI. Фильтрация по городу, опыту, зарплате. 6000+ вакансий Data Science.',
     h1: 'Вакансии Data Analyst',
     intro: 'Data Analyst анализирует данные для поддержки бизнес-решений. Специалист работает с SQL, строит дашборды в BI-инструментах и находит закономерности в данных компании.',
@@ -73,7 +73,7 @@ const DIRS: Record<string, DirConfig> = {
   'data-engineer': {
     name: 'Data Engineer',
     apiValue: 'Data Engineer',
-    metaTitle: 'Вакансии Data Engineer в России 2026 | Datrix',
+    metaTitle: 'Вакансии Data Engineer в России 2026 | Trajectory',
     metaDesc: 'Актуальные вакансии Data Engineer: зарплаты, навыки Spark, Kafka, Airflow. Инженеры данных — фильтр по городу, опыту, зарплате.',
     h1: 'Вакансии Data Engineer',
     intro: 'Data Engineer проектирует и поддерживает инфраструктуру данных: пайплайны, хранилища, ETL-процессы. Без Data Engineer аналитики и Data Scientist не имеют доступа к качественным данным.',
@@ -88,7 +88,7 @@ const DIRS: Record<string, DirConfig> = {
   'mlops': {
     name: 'MLOps Engineer',
     apiValue: 'MLOps',
-    metaTitle: 'Вакансии MLOps Engineer в России 2026 | Datrix',
+    metaTitle: 'Вакансии MLOps Engineer в России 2026 | Trajectory',
     metaDesc: 'Актуальные вакансии MLOps: Kubernetes, MLflow, CI/CD для ML-моделей. Зарплаты и требования к MLOps инженерам в России.',
     h1: 'Вакансии MLOps Engineer',
     intro: 'MLOps Engineer обеспечивает жизненный цикл ML-моделей в продакшне: от обучения до мониторинга. Специальность сочетает DevOps, ML и программную инженерию.',
@@ -103,7 +103,7 @@ const DIRS: Record<string, DirConfig> = {
   'nlp-engineer': {
     name: 'NLP / LLM Engineer',
     apiValue: 'NLP',
-    metaTitle: 'Вакансии NLP Engineer и LLM Engineer в России 2026 | Datrix',
+    metaTitle: 'Вакансии NLP Engineer и LLM Engineer в России 2026 | Trajectory',
     metaDesc: 'Актуальные вакансии NLP Engineer: LLM, BERT, RAG, fine-tuning. Зарплаты и требования к специалистам по NLP и LLM инженерии в России.',
     h1: 'Вакансии NLP / LLM Engineer',
     intro: 'NLP Engineer специализируется на обработке естественного языка. С ростом LLM-технологий спрос на NLP-специалистов резко вырос — компании активно ищут экспертов в RAG, fine-tuning и LLM-интеграции.',
@@ -118,7 +118,7 @@ const DIRS: Record<string, DirConfig> = {
   'computer-vision': {
     name: 'Computer Vision Engineer',
     apiValue: 'Computer Vision',
-    metaTitle: 'Вакансии Computer Vision Engineer в России 2026 | Datrix',
+    metaTitle: 'Вакансии Computer Vision Engineer в России 2026 | Trajectory',
     metaDesc: 'Актуальные вакансии Computer Vision: детекция объектов, YOLO, OpenCV, PyTorch. Зарплаты и требования к CV-инженерам в России.',
     h1: 'Вакансии Computer Vision Engineer',
     intro: 'Computer Vision Engineer разрабатывает системы машинного зрения: распознавание объектов, медицинская диагностика, автопилоты, промышленный контроль качества.',
@@ -133,7 +133,7 @@ const DIRS: Record<string, DirConfig> = {
   'bi-analyst': {
     name: 'BI Analyst',
     apiValue: 'BI Analyst',
-    metaTitle: 'Вакансии BI Analyst в России 2026 | Datrix',
+    metaTitle: 'Вакансии BI Analyst в России 2026 | Trajectory',
     metaDesc: 'Актуальные вакансии BI Analyst: Power BI, Tableau, Superset, SQL. Зарплаты и требования к специалистам по бизнес-аналитике.',
     h1: 'Вакансии BI Analyst',
     intro: 'BI Analyst (Business Intelligence Analyst) превращает сырые данные в понятные дашборды и отчёты для принятия бизнес-решений. Специалист работает в тесном контакте с бизнесом.',
@@ -178,7 +178,7 @@ function DirNav({ token }: { token: string | null }) {
   return (
     <nav className="border-b bg-background/90 backdrop-blur-sm sticky top-0 z-40">
       <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-        <Link to="/" className="font-bold text-lg tracking-tight">Datrix</Link>
+        <Link to="/" className="font-bold text-lg tracking-tight">Trajectory</Link>
         <div className="flex items-center gap-2">
           <Link to="/direction/data-scientist" className="text-sm text-muted-foreground hover:text-foreground hidden md:block">Вакансии</Link>
           <Link to={token ? '/vacancies' : '/login'}>
@@ -271,9 +271,9 @@ export default function DirectionPage() {
   const config = DIRS[slug]
 
   useSeoMeta({
-    title: config?.metaTitle ?? 'Вакансии Data Science | Datrix',
+    title: config?.metaTitle ?? 'Вакансии Data Science | Trajectory',
     description: config?.metaDesc,
-    canonical: `https://datrix.tech/direction/${slug}`,
+    canonical: `https://trajectory.tech/direction/${slug}`,
   })
 
   useDirJsonLd(config ?? DIRS['data-scientist'], slug)
@@ -300,7 +300,7 @@ export default function DirectionPage() {
       {/* Hero */}
       <section className="max-w-5xl mx-auto px-4 pt-16 pb-12">
         <p className="text-sm font-medium text-blue-500 flex items-center gap-1.5 mb-4">
-          <BarChart3 size={14} /> Аналитика рынка · Datrix
+          <BarChart3 size={14} /> Аналитика рынка · Trajectory
         </p>
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">{config.h1}</h1>
         <p className="text-xl text-muted-foreground max-w-2xl leading-relaxed">{config.intro}</p>
@@ -365,7 +365,7 @@ export default function DirectionPage() {
             Готовы найти работу {config.name}?
           </h2>
           <p className="text-blue-100 mb-6 max-w-lg mx-auto text-sm">
-            Datrix — бесплатная платформа аналитики рынка Data Science. 6000+ вакансий, AI-рекомендации, аналитика зарплат.
+            Trajectory — бесплатная платформа аналитики рынка Data Science. 6000+ вакансий, AI-рекомендации, аналитика зарплат.
           </p>
           <Link to={token ? vacHref : '/login'}>
             <Button size="lg" variant="secondary" className="gap-2 font-semibold text-blue-700">
@@ -377,7 +377,7 @@ export default function DirectionPage() {
 
       {/* Footer */}
       <footer className="border-t py-6 text-center text-sm text-muted-foreground">
-        <Link to="/" className="font-semibold text-foreground mr-2">Datrix</Link>
+        <Link to="/" className="font-semibold text-foreground mr-2">Trajectory</Link>
         — Аналитика рынка Data Science ·{' '}
         <Link to="/vacancies" className="hover:underline">Вакансии</Link> ·{' '}
         <Link to="/analytics" className="hover:underline">Аналитика</Link> ·{' '}

@@ -83,7 +83,7 @@ function _withAuth(init: RequestInit | undefined, token: string): RequestInit {
 }
 
 export function installAuthFetch(onAuthFailure: () => void): void {
-  if ((window.fetch as unknown as {__datrixAuth?: boolean}).__datrixAuth) return;
+  if ((window.fetch as unknown as {__trajectoryAuth?: boolean}).__trajectoryAuth) return;
   const origFetch: FetchFn = window.fetch.bind(window);
 
   const wrapped: FetchFn = async (input, init) => {
@@ -105,6 +105,6 @@ export function installAuthFetch(onAuthFailure: () => void): void {
     return origFetch(input, _withAuth(init, newToken));
   };
 
-  (wrapped as unknown as {__datrixAuth: boolean}).__datrixAuth = true;
+  (wrapped as unknown as {__trajectoryAuth: boolean}).__trajectoryAuth = true;
   window.fetch = wrapped;
 }

@@ -12,7 +12,7 @@ const CURRENCY_SYMBOLS: Record<string, string> = {
 }
 
 const TRUSTED_REDIRECT_DOMAINS = [
-  'securepay.tinkoff.ru', 'tbank.ru', 'datrix.tech',
+  'securepay.tinkoff.ru', 'tbank.ru', 'trajectory.tech',
   'hh.ru', 'oauth.telegram.org',
 ]
 

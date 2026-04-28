@@ -2,7 +2,7 @@
 
 | Article | Summary | Compiled From | Updated |
 |---------|---------|---------------|---------|
-| [[concepts/chat-performance-optimization-plan]] | Four-phase plan to optimize Datrix messaging; Phase 3 complete, Phase 1 partial, Phase 2/4 pending | daily/2026-04-13.md | 2026-04-13 |
+| [[concepts/chat-performance-optimization-plan]] | Four-phase plan to optimize Trajectory messaging; Phase 3 complete, Phase 1 partial, Phase 2/4 pending | daily/2026-04-13.md | 2026-04-13 |
 | [[concepts/database-indexing-chat-tables]] | Composite indexes on message, conversation, and reaction tables; only channel_messages index created so far | daily/2026-04-13.md | 2026-04-13 |
 | [[concepts/s3-presigned-url-caching]] | In-memory TTL cache for S3 presigned URLs; not yet implemented, lru_cache added to _resolve_bucket | daily/2026-04-13.md | 2026-04-13 |
 | [[concepts/message-list-virtualization]] | react-virtuoso GroupedVirtuoso implemented in Channels.tsx and DirectMessages.tsx with React.memo | daily/2026-04-13.md | 2026-04-13 |
@@ -11,7 +11,7 @@
 | [[concepts/sql-filter-pushdown]] | Moving deleted_for filter from Python to SQL reduces data transfer from database | daily/2026-04-13.md | 2026-04-13 |
 | [[connections/indexing-and-virtualization]] | Database indexing and frontend virtualization are complementary — cache eviction requires fast re-fetch | daily/2026-04-13.md | 2026-04-13 |
 | [[connections/virtualization-and-memoization]] | Virtualization requires memoization; React.memo requires component extraction which breaks closures | daily/2026-04-13.md | 2026-04-13 |
-| [[concepts/flutter-migration-planning]] | Feasibility analysis and architecture plan for porting Datrix React frontend to Flutter (Android/iOS/Desktop) | daily/2026-04-13.md | 2026-04-13 |
+| [[concepts/flutter-migration-planning]] | Feasibility analysis and architecture plan for porting Trajectory React frontend to Flutter (Android/iOS/Desktop) | daily/2026-04-13.md | 2026-04-13 |
 | [[concepts/livekit-livestream-channels]] | LiveKit-based live streaming for channels with pub-sub architecture; access control resolved via channel admins, modal overlay | daily/2026-04-14.md | 2026-04-14 |
 | [[concepts/livestream-access-control]] | Livestream access control resolved via per-channel admin system; stale cache bug fixed with re-fetch on menu open | daily/2026-04-14.md | 2026-04-14 |
 | [[concepts/admin-panel-feature-parity]] | AdminChannels.tsx missing polls, location, media viewer, livestream, voice/video recording vs Channels.tsx | daily/2026-04-14.md | 2026-04-14 |
@@ -32,8 +32,8 @@
 | [[concepts/shop-quick-buy-flow]] | QuickBuyModal eliminated; PVZ + recipient moved inline to ShopOrderDetail for pending orders with new PATCH endpoint | daily/2026-04-16.md | 2026-04-16 |
 | [[concepts/usereducer-migration-pitfalls]] | Automated useState→useReducer replace_all breaks syntax on misaligned brackets; inline callbacks easily missed | daily/2026-04-16.md | 2026-04-16 |
 | [[connections/modal-to-inline-pattern]] | Quick-buy modal and product edit modal both eliminated in favor of inline UI on the natural page | daily/2026-04-16.md | 2026-04-16 |
-| [[concepts/datrix-security-audit]] | Comprehensive 28-vulnerability audit: secrets, rate limiting, WS auth, SSRF, SQL LIKE injection, sandbox, CORS, CSP | daily/2026-04-16.md, daily/2026-04-17.md | 2026-04-17 |
-| [[concepts/websocket-auth-patterns]] | Three WS auth approaches (query param, subprotocol, first-message); Datrix migrated from query param to first-message | daily/2026-04-16.md | 2026-04-16 |
+| [[concepts/trajectory-security-audit]] | Comprehensive 28-vulnerability audit: secrets, rate limiting, WS auth, SSRF, SQL LIKE injection, sandbox, CORS, CSP | daily/2026-04-16.md, daily/2026-04-17.md | 2026-04-17 |
+| [[concepts/websocket-auth-patterns]] | Three WS auth approaches (query param, subprotocol, first-message); Trajectory migrated from query param to first-message | daily/2026-04-16.md | 2026-04-16 |
 | [[concepts/sandbox-hardening]] | resource.setrlimit (256MB RAM, 0 procs, 1MB fwrite) + AST-level blocking of eval/exec/getattr/__dunder__ | daily/2026-04-16.md | 2026-04-16 |
 | [[concepts/sql-like-injection-prevention]] | escape_like() helper applied to 30+ ilike calls across 14 files; prevents wildcard injection in LIKE patterns | daily/2026-04-16.md | 2026-04-16 |
 | [[connections/security-and-code-quality]] | 28 security fixes maintained python-doctor and react-doctor 100/100 via focused helper extraction | daily/2026-04-16.md | 2026-04-16 |

@@ -432,7 +432,7 @@ const MessageBubble = memo(function MessageBubble({
   const initials = msg.sender_name
     .split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
 
-  const isDatrix = msg.sender_id === 'datrix-official'
+  const isTrajectory = msg.sender_id === 'trajectory-official'
   const isBot = msg.sender_id?.startsWith('bot:') ?? false
   const isVoice = msg.message_type === 'voice'
   const isVideoNote = msg.message_type === 'video_note'
@@ -460,8 +460,8 @@ const MessageBubble = memo(function MessageBubble({
         )}
         {!msg.is_mine && (
           <Avatar className="w-8 h-8 mt-1 shrink-0">
-            {isDatrix ? (
-              <AvatarFallback className="bg-gray-950"><img src="/favicon.svg" alt="Datrix" className="w-5 h-5" /></AvatarFallback>
+            {isTrajectory ? (
+              <AvatarFallback className="bg-gray-950"><img src="/favicon.svg" alt="Trajectory" className="w-5 h-5" /></AvatarFallback>
             ) : isBot ? (
               <AvatarFallback className="text-[10px] bg-violet-500/20 text-violet-500"><Bot className="w-4 h-4" /></AvatarFallback>
             ) : (
@@ -475,8 +475,8 @@ const MessageBubble = memo(function MessageBubble({
         <div className={cn("relative", msg.is_mine && "items-end")}>
           {!msg.is_mine && (
             <span className="text-xs font-medium text-primary mb-0.5 flex items-center gap-1">
-              <span role="button" tabIndex={0} className="cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); if (!isBot && !isDatrix) navigate(`/messages/${msg.sender_id}`) }} onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); if (!isBot && !isDatrix) navigate(`/messages/${msg.sender_id}`) } }}>{msg.sender_name}</span>
-              {isDatrix && <Badge className="text-[9px] px-1 py-0 h-4 bg-primary/20 text-primary border-0">admin</Badge>}
+              <span role="button" tabIndex={0} className="cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); if (!isBot && !isTrajectory) navigate(`/messages/${msg.sender_id}`) }} onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); if (!isBot && !isTrajectory) navigate(`/messages/${msg.sender_id}`) } }}>{msg.sender_name}</span>
+              {isTrajectory && <Badge className="text-[9px] px-1 py-0 h-4 bg-primary/20 text-primary border-0">admin</Badge>}
               {isBot && <Badge className="text-[9px] px-1 py-0 h-4 bg-violet-500/20 text-violet-600 border-0">Bot</Badge>}
             </span>
           )}
@@ -586,8 +586,8 @@ const MessageBubble = memo(function MessageBubble({
       )}
       {!msg.is_mine && (
         <Avatar className="w-8 h-8 mt-1 shrink-0">
-          {isDatrix ? (
-            <AvatarFallback className="bg-gray-950"><img src="/favicon.svg" alt="Datrix" className="w-5 h-5" /></AvatarFallback>
+          {isTrajectory ? (
+            <AvatarFallback className="bg-gray-950"><img src="/favicon.svg" alt="Trajectory" className="w-5 h-5" /></AvatarFallback>
           ) : isBot ? (
             <AvatarFallback className="text-[10px] bg-violet-500/20 text-violet-500"><Bot className="w-4 h-4" /></AvatarFallback>
           ) : (
@@ -601,8 +601,8 @@ const MessageBubble = memo(function MessageBubble({
       <div className={cn("max-w-[70%] min-w-[120px]", msg.is_mine && "items-end")}>
         {!msg.is_mine && (
           <span className="text-xs font-medium text-primary mb-0.5 flex items-center gap-1">
-            <span role="button" tabIndex={0} className="cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); if (!isBot && !isDatrix) navigate(`/messages/${msg.sender_id}`) }} onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); if (!isBot && !isDatrix) navigate(`/messages/${msg.sender_id}`) } }}>{msg.sender_name}</span>
-            {isDatrix && <Badge className="text-[9px] px-1 py-0 h-4 bg-primary/20 text-primary border-0">admin</Badge>}
+            <span role="button" tabIndex={0} className="cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); if (!isBot && !isTrajectory) navigate(`/messages/${msg.sender_id}`) }} onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); if (!isBot && !isTrajectory) navigate(`/messages/${msg.sender_id}`) } }}>{msg.sender_name}</span>
+            {isTrajectory && <Badge className="text-[9px] px-1 py-0 h-4 bg-primary/20 text-primary border-0">admin</Badge>}
             {isBot && <Badge className="text-[9px] px-1 py-0 h-4 bg-violet-500/20 text-violet-600 border-0">Bot</Badge>}
           </span>
         )}
@@ -1306,7 +1306,7 @@ function ChatArea({
         >
           <div className="w-1 h-8 bg-primary rounded-full shrink-0" />
           <div className="flex-1 min-w-0 flex items-center gap-2">
-            <span className="text-[11px] font-semibold text-primary">Datrix</span>
+            <span className="text-[11px] font-semibold text-primary">Trajectory</span>
             <span className="text-[10px] bg-primary/15 text-primary px-2 py-0.5 rounded-full font-medium">
               {language === 'ru' ? 'Правила чата' : 'Chat rules'}
             </span>
@@ -1388,11 +1388,11 @@ function ChatArea({
                     <div ref={pinnedRef} className="px-4 py-3">
                       <div className="flex items-start gap-3 max-w-[85%]">
                         <div className="w-9 h-9 rounded-full bg-gray-950 flex items-center justify-center shrink-0">
-                          <img src="/favicon.svg" alt="Datrix" className="w-7 h-7" />
+                          <img src="/favicon.svg" alt="Trajectory" className="w-7 h-7" />
                         </div>
                         <div>
                           <div className="flex items-baseline gap-2 mb-1">
-                            <span className="text-sm font-semibold text-primary">Datrix</span>
+                            <span className="text-sm font-semibold text-primary">Trajectory</span>
                             <span className="text-[10px] text-muted-foreground">{language === 'ru' ? 'закреплено' : 'pinned'}</span>
                           </div>
                           <div className="rounded-2xl rounded-tl-sm bg-muted px-3.5 py-2">

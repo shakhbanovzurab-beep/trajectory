@@ -31,7 +31,7 @@ cd backend && python -m scripts.seed_e2e
 
 ```bash
 k6 run tests/load/health_baseline.js
-k6 run --env E2E_EMAIL=e2e-free@datrix.test \
+k6 run --env E2E_EMAIL=e2e-free@trajectory.test \
        --env E2E_PASSWORD=E2eSeed12345! \
        tests/load/auth_login.js
 k6 run --env PRODUCT_ID=<uuid> \

@@ -1,4 +1,4 @@
-# Datrix Integrations — Operator's Guide
+# Trajectory Integrations — Operator's Guide
 
 This directory is the single entry point for operating the integrations
 stack built in the `feat/integrations-foundation` track. Each document is
@@ -15,6 +15,6 @@ action-oriented: what to click, what env var to set, when to page someone.
 | [`runbook.md`](./runbook.md) | Incident runbook (quota, expired subs, DLQ). |
 
 All OAuth apps share one redirect pattern:
-`https://datrix.tech/api/integrations/oauth/{provider}/callback`. The
+`https://trajectory.tech/api/integrations/oauth/{provider}/callback`. The
 `{provider}` slug (`google`, `microsoft`, `yandex`, `zoom`) matches the
 provider keys registered in `app/services/oauth_service.py`.

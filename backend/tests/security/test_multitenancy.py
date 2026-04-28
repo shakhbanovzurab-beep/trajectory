@@ -1,6 +1,6 @@
 """Cross-user (IDOR) regression tests across the major user-scoped domains.
 
-Datrix enforces tenancy at the code level (WHERE user_id = current_user)
+Trajectory enforces tenancy at the code level (WHERE user_id = current_user)
 rather than with row-level security or separate schemas, so these tests
 are the main automated guard against "user B can read/modify A's data"
 bugs — historically the largest class of silent vulnerabilities in

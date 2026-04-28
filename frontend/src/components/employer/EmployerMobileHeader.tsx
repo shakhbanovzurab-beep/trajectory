@@ -13,8 +13,8 @@ import {
 } from '@/src/components/ui/popover'
 import { cn } from '@/src/lib/utils'
 
-const NOTIF_READ_KEY = 'datrix-employer-read-notifs'
-const VIEWED_REC_KEY = 'datrix-viewed-rec-ids'
+const NOTIF_READ_KEY = 'trajectory-employer-read-notifs'
+const VIEWED_REC_KEY = 'trajectory-viewed-rec-ids'
 
 function getStored(key: string): Set<string> {
   try { return new Set(JSON.parse(localStorage.getItem(key) ?? '[]')) } catch { return new Set() }

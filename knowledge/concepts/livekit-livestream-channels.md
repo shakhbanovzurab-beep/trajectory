@@ -10,7 +10,7 @@ updated: 2026-04-14
 
 # LiveKit Live Stream for Channels
 
-Datrix channels support live streaming via LiveKit, allowing channel administrators to broadcast audio/video to all channel members in real time. The feature was implemented across both backend (FastAPI service) and frontend (React components) layers on 2026-04-14.
+Trajectory channels support live streaming via LiveKit, allowing channel administrators to broadcast audio/video to all channel members in real time. The feature was implemented across both backend (FastAPI service) and frontend (React components) layers on 2026-04-14.
 
 ## Key Points
 

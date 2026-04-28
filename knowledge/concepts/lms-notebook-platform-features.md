@@ -10,7 +10,7 @@ updated: 2026-04-23
 
 # LMS Notebook Platform Features
 
-On 2026-04-23, the Datrix LMS notebook step received 14 improvements elevating it from a basic Jupyter visual clone to a platform-grade interactive notebook. Key additions include lazy Pyodide loading, Web Worker execution, autosave to localStorage, per-cell autograde via expected output comparison, mentor per-cell comments, and import/export of `.ipynb` files.
+On 2026-04-23, the Trajectory LMS notebook step received 14 improvements elevating it from a basic Jupyter visual clone to a platform-grade interactive notebook. Key additions include lazy Pyodide loading, Web Worker execution, autosave to localStorage, per-cell autograde via expected output comparison, mentor per-cell comments, and import/export of `.ipynb` files.
 
 ## Key Points
 

@@ -943,8 +943,8 @@ function IntegrationsPanel({ onClose, integrations, icalUrl, onToggle, onCopyUrl
             <p className="text-xs font-semibold">{ru ? 'Добавить Webhook' : 'Add Webhook'}</p>
             <p className="text-[11px] text-muted-foreground">
               {ru
-                ? 'Вставьте URL из Zapier (Catch Hook) или Make (Custom Webhook). Datrix будет отправлять события при создании, изменении или удалении событий календаря.'
-                : 'Paste the URL from Zapier (Catch Hook) or Make (Custom Webhook). Datrix will send events when calendar events are created, updated, or deleted.'}
+                ? 'Вставьте URL из Zapier (Catch Hook) или Make (Custom Webhook). Trajectory будет отправлять события при создании, изменении или удалении событий календаря.'
+                : 'Paste the URL from Zapier (Catch Hook) or Make (Custom Webhook). Trajectory will send events when calendar events are created, updated, or deleted.'}
             </p>
             <div className="flex gap-2">
               <Input placeholder="https://hooks.zapier.com/..." value={webhookUrl} onChange={e => setWebhookUrl(e.target.value)} className="text-xs h-9" />

@@ -5,7 +5,7 @@
 This project enforces **100/100** scores on code health tools. All code changes must maintain these scores.
 
 ### Backend (Python) — `python-doctor`
-- Run from `/root/datrix/backend`: `python-doctor`
+- Run from `/root/trajectory/backend`: `python-doctor`
 - Must score **100/100** across all categories: security, lint, complexity, structure, imports, exceptions, zen
 - **Never cheat**: do not suppress rules for complexity or zen categories. Fix issues through real refactoring.
 - Allowed suppressions are already configured in `pyproject.toml` (bandit/B404, B603, structure/no-tests, etc.)
@@ -14,15 +14,15 @@ This project enforces **100/100** scores on code health tools. All code changes 
 - When writing new functions, keep them small and focused. Extract helpers proactively.
 
 ### Frontend (React/TypeScript) — `react-doctor`
-- Run from `/root/datrix/frontend`: `npx react-doctor`
+- Run from `/root/trajectory/frontend`: `npx react-doctor`
 - Must score **100/100**
 - Follow existing patterns in the codebase
 
 ## After Writing Code
 
 After making code changes, always verify the relevant doctor score:
-- Python changes: run `python-doctor` in `/root/datrix/backend`
-- React changes: run `npx react-doctor` in `/root/datrix/frontend`
+- Python changes: run `python-doctor` in `/root/trajectory/backend`
+- React changes: run `npx react-doctor` in `/root/trajectory/frontend`
 
 If the score drops below 100, fix the issues before considering the task complete.
 
@@ -30,7 +30,7 @@ After doctor checks pass, run `/security-review` to check for vulnerabilities. F
 
 ## Git Workflow
 
-Repository: `shakhbanov/datrix` (private)
+Repository: `shakhbanov/trajectory` (private)
 
 ### When the user says "Принято"
 

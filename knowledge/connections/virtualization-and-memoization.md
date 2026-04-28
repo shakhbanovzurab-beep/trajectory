@@ -17,7 +17,7 @@ DOM virtualization (rendering only visible items) and component memoization (`Re
 
 ## Key Insight
 
-Virtualization alone is insufficient — it reduces the number of DOM nodes but does not prevent re-renders of the visible ones. In the Datrix implementation, wrapping `MessageBubble` and `DMMessageBubble` in `React.memo` and stabilizing callback props with `useCallback` was essential to prevent the virtualized list from re-rendering every visible item on each state change. However, `React.memo` requires components to be defined at module scope (not inline), which forces component extraction and introduces the closure pitfall where parent-scope variables become inaccessible.
+Virtualization alone is insufficient — it reduces the number of DOM nodes but does not prevent re-renders of the visible ones. In the Trajectory implementation, wrapping `MessageBubble` and `DMMessageBubble` in `React.memo` and stabilizing callback props with `useCallback` was essential to prevent the virtualized list from re-rendering every visible item on each state change. However, `React.memo` requires components to be defined at module scope (not inline), which forces component extraction and introduces the closure pitfall where parent-scope variables become inaccessible.
 
 ## Evidence
 

@@ -57,7 +57,7 @@ export default function Vacancies() {
     ? `${marketStats.totalVacancies.toLocaleString('ru')}+`
     : '6000+'
   useSeoMeta({
-    title: ru ? `Вакансии Data Science — ${vacCount} позиций | Datrix` : `Data Science Jobs — ${vacCount} Positions | Datrix`,
+    title: ru ? `Вакансии Data Science — ${vacCount} позиций | Trajectory` : `Data Science Jobs — ${vacCount} Positions | Trajectory`,
     description: ru
       ? `Актуальные вакансии Data Scientist, ML Engineer, Data Analyst, Data Engineer. ${vacCount} позиций с hh.ru и зарубежных компаний. Фильтры по зарплате, опыту, городу.`
       : `Find Data Scientist, ML Engineer, Data Analyst, Data Engineer jobs. ${vacCount} vacancies from Russian and international companies.`,

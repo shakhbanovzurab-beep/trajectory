@@ -5,7 +5,7 @@
 Flow:
     1. Студент жмёт «Подключить GitHub» → OAuth через /api/integrations/oauth/github
     2. На шаге «git_task» жмёт «Создать репозиторий»
-        → POST /user/repos  — имя `datrix-<course>-<step>`
+        → POST /user/repos  — имя `trajectory-<course>-<step>`
         → PUT /repos/{owner}/{repo}/contents/{path} для каждого starter-файла
         → сохраняем owner/repo_name/html_url в lms_git_repos
     3. Студент клонирует по https://github.com/<login>/<repo>.git, работает
@@ -85,7 +85,7 @@ async def _course_slug_for_step(
 
 
 def _repo_name(course_slug: str, step_slug: str) -> str:
-    raw = f"datrix-{course_slug}-{step_slug}".lower()
+    raw = f"trajectory-{course_slug}-{step_slug}".lower()
     safe = "".join(ch if (ch.isalnum() or ch in "-_") else "-" for ch in raw)
     return safe[:90]
 
@@ -135,7 +135,7 @@ async def _put_file(
             if isinstance(body_json, dict):
                 sha = body_json.get("sha")
         payload: dict[str, Any] = {
-            "message": f"Datrix: seed {path}",
+            "message": f"Trajectory: seed {path}",
             "content": content_b64, "branch": branch,
         }
         if sha:
@@ -174,7 +174,7 @@ async def ensure_repo(
     course_slug = await _course_slug_for_step(db, step_id)
     repo_name = _repo_name(course_slug, step.slug)
     created = await _create_github_repo(
-        token, repo_name, content.get("instructions", "")[:300] or f"Datrix {step.title}",
+        token, repo_name, content.get("instructions", "")[:300] or f"Trajectory {step.title}",
     )
     owner = created["owner"]["login"]
     default_branch = created.get("default_branch") or "main"

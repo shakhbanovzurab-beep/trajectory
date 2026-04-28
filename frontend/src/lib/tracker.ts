@@ -2,7 +2,7 @@
  * Analytics tracker — collects browser/device data and sends page views to the backend.
  */
 
-const SESSION_KEY = 'datrix-session-id'
+const SESSION_KEY = 'trajectory-session-id'
 
 function getSessionId(): string {
   let sid = sessionStorage.getItem(SESSION_KEY)

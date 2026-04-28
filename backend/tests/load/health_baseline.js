@@ -2,7 +2,7 @@
 // A degraded /health/ready is the canary for DB/Redis pressure, so
 // latency here correlates with user-visible slowness on every page.
 //
-// Run: k6 run --env API_BASE_URL=https://staging.datrix.tech health_baseline.js
+// Run: k6 run --env API_BASE_URL=https://staging.subspecieaeternitatis.ru health_baseline.js
 
 import http from 'k6/http';
 import {check} from 'k6';

@@ -10,7 +10,7 @@ updated: 2026-04-13
 
 # S3 Presigned URL Caching
 
-The Datrix backend generates AWS S3 presigned URLs for every message attachment without caching, resulting in approximately 50 S3 API calls per page load in attachment-heavy channels. An in-memory TTL cache with a 50-minute expiry (presigned URLs typically expire in 1 hour) eliminates redundant API calls.
+The Trajectory backend generates AWS S3 presigned URLs for every message attachment without caching, resulting in approximately 50 S3 API calls per page load in attachment-heavy channels. An in-memory TTL cache with a 50-minute expiry (presigned URLs typically expire in 1 hour) eliminates redundant API calls.
 
 ## Key Points
 
@@ -22,7 +22,7 @@ The Datrix backend generates AWS S3 presigned URLs for every message attachment 
 
 ## Details
 
-Presigned URLs are time-limited signed URLs that grant temporary access to private S3 objects. In Datrix, `s3_service.py` generates these URLs for every attachment reference in every message returned by the API. When loading a channel with 50 messages containing attachments, this means 50 synchronous calls to the S3 API just for URL generation, adding significant latency to every page load and scroll event.
+Presigned URLs are time-limited signed URLs that grant temporary access to private S3 objects. In Trajectory, `s3_service.py` generates these URLs for every attachment reference in every message returned by the API. When loading a channel with 50 messages containing attachments, this means 50 synchronous calls to the S3 API just for URL generation, adding significant latency to every page load and scroll event.
 
 The fix involves adding a simple Python dict-based cache keyed by the S3 object key, with each entry storing the generated URL and a timestamp. Before generating a new URL, the service checks the cache; if a valid (non-expired) entry exists, it returns the cached URL. The TTL should be set to approximately 50 minutes to provide a safety margin before the default 1-hour presigned URL expiration.
 

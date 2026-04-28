@@ -12,7 +12,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-: "${DATRIX_TEST_DATABASE_URL:?set DATRIX_TEST_DATABASE_URL=postgresql+asyncpg://...}"
+: "${TRAJECTORY_TEST_DATABASE_URL:?set TRAJECTORY_TEST_DATABASE_URL=postgresql+asyncpg://...}"
 : "${JWT_SECRET_KEY:?set JWT_SECRET_KEY=anything-for-tests}"
 
 # Kill cached mutants from previous runs so we start fresh.

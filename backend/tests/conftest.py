@@ -1,7 +1,7 @@
-"""Shared fixtures for the Datrix backend test suite.
+"""Shared fixtures for the Trajectory backend test suite.
 
 Unit tests run without external services. Integration tests need a real
-PostgreSQL + Redis: set DATRIX_TEST_DATABASE_URL and DATRIX_TEST_REDIS_URL
+PostgreSQL + Redis: set TRAJECTORY_TEST_DATABASE_URL and TRAJECTORY_TEST_REDIS_URL
 before `pytest`. CI provides both via `services:` in ci.yml.
 """
 
@@ -16,11 +16,11 @@ import pytest
 # Inject env BEFORE any `app.*` import. `app.config.Settings` caches env at
 # first import, so setting these late has no effect.
 os.environ.setdefault(
-    "DATABASE_URL", os.environ.get("DATRIX_TEST_DATABASE_URL", ""),
+    "DATABASE_URL", os.environ.get("TRAJECTORY_TEST_DATABASE_URL", ""),
 )
 os.environ.setdefault(
     "REDIS_URL",
-    os.environ.get("DATRIX_TEST_REDIS_URL", "redis://localhost:6379/0"),
+    os.environ.get("TRAJECTORY_TEST_REDIS_URL", "redis://localhost:6379/0"),
 )
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret-do-not-use-in-prod")
 os.environ.setdefault("ACCESS_TOKEN_EXPIRE_MINUTES", "60")
@@ -30,7 +30,7 @@ os.environ.setdefault("DATABASE_SSL", "off")
 
 
 def _has_integration_env() -> bool:
-    return bool(os.environ.get("DATRIX_TEST_DATABASE_URL"))
+    return bool(os.environ.get("TRAJECTORY_TEST_DATABASE_URL"))
 
 
 @pytest.fixture(scope="session")
@@ -93,7 +93,7 @@ async def _integration_schema() -> AsyncIterator[None]:
 async def db(_integration_schema) -> AsyncIterator[object]:
     """Per-test AsyncSession. Skips when integration env is absent."""
     if not _has_integration_env():
-        pytest.skip("integration env (DATRIX_TEST_DATABASE_URL) not set")
+        pytest.skip("integration env (TRAJECTORY_TEST_DATABASE_URL) not set")
 
     from app.database import async_session
 
@@ -113,7 +113,7 @@ async def client(_integration_schema) -> AsyncIterator[object]:
     quota and start returning 429 to unrelated tests.
     """
     if not _has_integration_env():
-        pytest.skip("integration env (DATRIX_TEST_DATABASE_URL) not set")
+        pytest.skip("integration env (TRAJECTORY_TEST_DATABASE_URL) not set")
 
     from httpx import ASGITransport, AsyncClient
 

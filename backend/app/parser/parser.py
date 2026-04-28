@@ -17,31 +17,37 @@ from app.utils.currency import to_rub
 
 logger = logging.getLogger(__name__)
 
-SEARCH_QUERIES: list[tuple[str, str]] = [
-    ("Data Scientist", "data scientist"),
-    ("Data Scientist", "датасаентист"),
-    ("ML Engineer", "machine learning engineer"),
-    ("ML Engineer", "ML engineer"),
-    ("ML Engineer", "инженер машинного обучения"),
-    ("Data Analyst", "data analyst"),
-    ("Data Analyst", "аналитик данных"),
-    ("Data Engineer", "data engineer"),
-    ("Data Engineer", "инженер данных"),
-    ("MLOps Engineer", "MLOps"),
-    ("CV Engineer", "computer vision"),
-    ("CV Engineer", "компьютерное зрение"),
-    ("NLP Engineer", "NLP engineer"),
-    ("NLP Engineer", "обработка естественного языка"),
-    ("LLM Engineer", "LLM engineer"),
-    ("LLM Engineer", "large language model"),
-    ("Deep Learning Engineer", "deep learning"),
-    ("Deep Learning Engineer", "глубокое обучение"),
-    ("RecSys Engineer", "рекомендательные системы"),
-    ("RecSys Engineer", "RecSys"),
-    ("BI Analyst", "BI analyst"),
-    ("BI Analyst", "business intelligence"),
-    ("Time Series Specialist", "time series"),
-    ("Time Series Specialist", "временные ряды"),
+# Стажировки и подработки в строительстве (преимущественно ПГС) для студентов
+# в Ростове-на-Дону. HH area id 76 = Ростов-на-Дону.
+HH_AREA_ROSTOV: int = 76
+
+# (direction_hint, search_text, employment, label)
+# employment: 'part' = подработка, 'full' = полный, None = любой
+# label: 'internship' для стажировок (HH-фильтр)
+SEARCH_QUERIES: list[tuple[str, str, str | None, str | None]] = [
+    # Стажировки ПГС / строительство
+    ("Стажер ПГС", "стажер строительство", None, "internship"),
+    ("Стажер ПГС", "стажер ПГС", None, None),
+    ("Стажер-проектировщик", "стажер проектировщик", None, "internship"),
+    ("Стажировка строительство", "стажировка строительство", None, None),
+    ("Стажировка ПГС", "стажировка ПГС", None, None),
+    ("Стажер инженер", "стажер инженер строительство", None, "internship"),
+    ("Стажер BIM", "стажер BIM", None, None),
+    ("Практикант", "практикант строительство", None, None),
+    # Помощник / ассистент
+    ("Помощник проектировщика", "помощник проектировщика", None, None),
+    ("Помощник инженера-строителя", "помощник инженера-строителя", None, None),
+    ("Помощник сметчика", "помощник сметчика", None, None),
+    ("Помощник геодезиста", "помощник геодезиста", None, None),
+    # Подработка для студентов в стройке
+    ("Подработка строительство", "подработка строительство", "part", None),
+    ("Подработка стройка", "подработка стройка", "part", None),
+    ("Подработка проектирование", "подработка проектировщик", "part", None),
+    ("Подработка студенту", "студент строительство", "part", None),
+    ("Подработка студенту", "студент проектирование", "part", None),
+    # Базовые роли без опыта (отфильтруем по experience=noExperience при детальном parse)
+    ("Инженер ПГС (без опыта)", "инженер ПГС", None, None),
+    ("Инженер-проектировщик (без опыта)", "инженер проектировщик строительство", None, None),
 ]
 
 # Parser state
@@ -57,11 +63,18 @@ parser_status = {
 async def _collect_vacancy_ids(client: httpx.AsyncClient) -> dict[str, str]:
     """Phase 1: Search HH and collect unique vacancy IDs with direction hints."""
     vacancy_hints: dict[str, str] = {}
-    for hint, query in SEARCH_QUERIES:
-        logger.info("Searching: %s", query)
+    for hint, query, employment, label in SEARCH_QUERIES:
+        logger.info("Searching: %s [emp=%s label=%s]", query, employment, label)
         page = 0
         while page < 20:
-            result = await hh_client.search_vacancies(client, query, page=page)
+            result = await hh_client.search_vacancies(
+                client,
+                query,
+                page=page,
+                area=HH_AREA_ROSTOV,
+                employment=employment,
+                label=label,
+            )
             if not result or not result.get("items"):
                 break
             for item in result["items"]:
@@ -176,11 +189,11 @@ async def _backfill_embeddings():
 
 
 async def _post_parse_cleanup():
-    """Phase 5+6: Cleanup and rebuild."""
-    try:
-        await _ai_reclassify_uncertain()
-    except Exception as e:
-        logger.error("AI reclassify failed: %s", e)
+    """Phase 5+6: Cleanup and rebuild.
+
+    AI reclassify is skipped: DeepSeek prompt is tuned for DS taxonomy and
+    would misclassify construction roles. Direction comes from search hint.
+    """
     try:
         await _backfill_embeddings()
     except Exception as e:

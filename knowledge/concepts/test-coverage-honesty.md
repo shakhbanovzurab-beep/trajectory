@@ -10,11 +10,11 @@ updated: 2026-04-17
 
 # Test Coverage Honesty
 
-On 2026-04-17, an honest assessment of the Datrix test suite revealed that 107 green tests cover approximately 15-20% of the application's 531 endpoints. While critical SaaS paths (authentication, payments, core CRUD) are well-covered, entire modules — parser, admin panel, livestream, interview AI — have 0% test coverage. The key lesson: test count alone does not prove application quality.
+On 2026-04-17, an honest assessment of the Trajectory test suite revealed that 107 green tests cover approximately 15-20% of the application's 531 endpoints. While critical SaaS paths (authentication, payments, core CRUD) are well-covered, entire modules — parser, admin panel, livestream, interview AI — have 0% test coverage. The key lesson: test count alone does not prove application quality.
 
 ## Key Points
 
-- 107 tests across the Datrix backend and frontend, covering ~15-20% of 531 API endpoints
+- 107 tests across the Trajectory backend and frontend, covering ~15-20% of 531 API endpoints
 - Critical SaaS paths are well-covered: authentication, JWT refresh, payment flows, core user/employer CRUD
 - Modules at 0% coverage: shop parser (5 publisher-specific parsers), admin panel features, livestream (LiveKit integration), interview AI
 - Real validation requires staging deployment + Sentry DSN + k6 load baseline + CSP browser smoke test — not more test count
@@ -34,7 +34,7 @@ The actionable conclusion was that the next validation step is not more tests bu
 
 - [[concepts/industrial-maturity-rating]] - Test coverage analysis was part of the 9/10 maturity assessment
 - [[concepts/test-production-environment-gap]] - The specific ways test infrastructure diverges from production
-- [[concepts/datrix-security-audit]] - 25 new security tests were part of the 107 total, but security coverage is still partial
+- [[concepts/trajectory-security-audit]] - 25 new security tests were part of the 107 total, but security coverage is still partial
 
 ## Sources
 

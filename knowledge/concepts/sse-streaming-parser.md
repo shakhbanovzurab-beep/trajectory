@@ -10,7 +10,7 @@ updated: 2026-04-14
 
 # SSE Streaming for Parser
 
-The Datrix shop parser was refactored from a batch HTTP response to Server-Sent Events (SSE) streaming, allowing results to be delivered to the frontend incrementally as each URL is processed. This replaced the previous pattern where the client waited for all URLs to finish before receiving any data, providing real-time progress feedback for large batches (100+ URLs).
+The Trajectory shop parser was refactored from a batch HTTP response to Server-Sent Events (SSE) streaming, allowing results to be delivered to the frontend incrementally as each URL is processed. This replaced the previous pattern where the client waited for all URLs to finish before receiving any data, providing real-time progress feedback for large batches (100+ URLs).
 
 ## Key Points
 

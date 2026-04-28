@@ -23,7 +23,7 @@ class CalendarEvent(Base):
     # Reminders in minutes before
     reminders = Column(JSON, default=lambda: [15])
     is_cancelled = Column(Boolean, default=False)
-    # Phase 3: external origin tag (nullable = native Datrix event)
+    # Phase 3: external origin tag (nullable = native Trajectory event)
     external_source = Column(String(30), nullable=True)  # google|microsoft|caldav|...
     # Phase 3: recurrence override — instance id of a parent recurring series
     parent_event_id = Column(

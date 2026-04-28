@@ -1,5 +1,5 @@
 """Cohort and course-community bridge: create an LMS cohort and spin up a
-private Datrix channel to serve as its cohort chat (Plan §5.5)."""
+private Trajectory channel to serve as its cohort chat (Plan §5.5)."""
 
 from __future__ import annotations
 

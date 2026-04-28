@@ -1,8 +1,8 @@
-# Datrix
+# Trajectory
 
 Двусторонняя SaaS-платформа для рынка Data Science в России и СНГ. Агрегирует вакансии с HH.ru и DataScienceJobs, предоставляет AI-инструменты для соискателей и работодателей (рекомендации, тренажер собеседований, аналитика зарплат), сообщества по направлениям, личные сообщения, магазин профессиональной литературы и систему подписок.
 
-Продакшен: **[datrix.tech](https://datrix.tech)** · Репозиторий: **[shakhbanov/datrix](https://github.com/shakhbanov/datrix)**
+Продакшен: **[trajectory.tech](https://trajectory.tech)** · Репозиторий: **[shakhbanov/trajectory](https://github.com/shakhbanov/trajectory)**
 
 ---
 
@@ -142,7 +142,7 @@ Real-time (сообщения, нотификации, livestream) — чере�
 ## Структура проекта
 
 ```
-datrix/
+trajectory/
 ├── backend/
 │   ├── app/
 │   │   ├── api/                  # Роутеры FastAPI (57+ модулей)
@@ -241,8 +241,8 @@ datrix/
 ### Установка
 
 ```bash
-git clone https://github.com/shakhbanov/datrix.git
-cd datrix
+git clone https://github.com/shakhbanov/trajectory.git
+cd trajectory
 
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
@@ -621,7 +621,7 @@ Middleware в [`app/main.py`](backend/app/main.py) ставит на кажды�
 
 ### Платёжный поток T-Bank
 
-1. `POST /api/payments/init` → Datrix вызывает T-Bank Init, возвращает URL
+1. `POST /api/payments/init` → Trajectory вызывает T-Bank Init, возвращает URL
 2. Пользователь оплачивает на стороне T-Bank
 3. T-Bank шлёт webhook → `POST /api/payments/webhook` (HMAC-SHA256 проверка)
 4. Бэкенд активирует подписку, шлёт email
@@ -671,8 +671,8 @@ Middleware в [`app/main.py`](backend/app/main.py) ставит на кажды�
 ```bash
 cd backend
 pip install -r requirements-dev.txt
-DATRIX_TEST_DATABASE_URL=postgresql+asyncpg://... \
-DATRIX_TEST_REDIS_URL=redis://... \
+TRAJECTORY_TEST_DATABASE_URL=postgresql+asyncpg://... \
+TRAJECTORY_TEST_REDIS_URL=redis://... \
 DATABASE_URL=... DATABASE_SSL=off JWT_SECRET_KEY=test \
 pytest
 ```
@@ -712,7 +712,7 @@ npx playwright test           # E2E smoke
 ### Ручной запуск нагрузки
 
 ```bash
-k6 run --env API_BASE_URL=https://staging.datrix.tech \
+k6 run --env API_BASE_URL=https://staging.trajectory.tech \
   backend/tests/load/health_baseline.js
 ```
 
@@ -811,8 +811,8 @@ DATABASE_URL=... DATABASE_SSL=off alembic upgrade head  # только посл�
 
 ```bash
 DATABASE_URL=postgresql://... \
-BACKUP_DIR=/var/backups/datrix \
-BACKUP_S3_TARGET=s3://datrix-backups/pg \
+BACKUP_DIR=/var/backups/trajectory \
+BACKUP_S3_TARGET=s3://trajectory-backups/pg \
 bash backend/scripts/backup_pg.sh
 ```
 
@@ -874,8 +874,8 @@ Let's Encrypt обновляется автоматически каждые 12�
 
 ### Постдеплой-чеклист
 
-- [ ] `curl -sf https://datrix.tech/api/health/live` → `{"status":"ok"}`
-- [ ] `curl -sf https://datrix.tech/api/health/ready` → `{"status":"ok","checks":{"db":true,"redis":true}}`
+- [ ] `curl -sf https://trajectory.tech/api/health/live` → `{"status":"ok"}`
+- [ ] `curl -sf https://trajectory.tech/api/health/ready` → `{"status":"ok","checks":{"db":true,"redis":true}}`
 - [ ] `SENTRY_DSN` выставлен — sanity-check бросить исключение и увидеть его в Sentry
 - [ ] `VITE_SENTRY_DSN` выставлен на фронте
 - [ ] `ACCESS_TOKEN_EXPIRE_MINUTES=30` (когда refresh-flow выкатан полностью)

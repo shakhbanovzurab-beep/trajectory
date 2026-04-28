@@ -30,7 +30,7 @@ const T = {
     resendIn: (s: number) => `Отправить повторно через ${s}с`,
     resendCode: 'Отправить код повторно',
     back: 'Назад',
-    namePlaceholder: 'Имя',
+    namePlaceholder: 'ФИО',
     emailPlaceholder: 'Email или логин',
     emailOnlyPlaceholder: 'Email',
     passwordPlaceholder: 'Пароль',
@@ -86,7 +86,7 @@ const T = {
     resendIn: (s: number) => `Resend in ${s}s`,
     resendCode: 'Resend code',
     back: 'Back',
-    namePlaceholder: 'Name',
+    namePlaceholder: 'Full name',
     emailPlaceholder: 'Email or login',
     emailOnlyPlaceholder: 'Email',
     passwordPlaceholder: 'Password',
@@ -147,16 +147,16 @@ export default function Login() {
     isRegister: searchParams.get('register') === 'true', step: 'auth' as Step, loading: false,
     email: '', password: '', name: '', username: '', role: 'applicant' as Role,
     code: ['', '', '', '', '', ''], resendTimer: 0,
-    lang: ((localStorage.getItem('datrix-lang') as Lang) || 'ru') as Lang,
+    lang: ((localStorage.getItem('trajectory-lang') as Lang) || 'ru') as Lang,
     acceptLegal: false, acceptMarketing: false, showPassword: false,
   })
   const { isRegister, step, loading, email, password, name, username, role, code, resendTimer, lang, acceptLegal, acceptMarketing, showPassword } = st
   useSeoMeta({
-    title: lang === 'en' ? 'Sign in to Datrix — Data Science Analytics' : 'Войти в Datrix — Аналитика рынка Data Science',
+    title: lang === 'en' ? 'Sign in to Trajectory — Data Science Analytics' : 'Войти в Trajectory — Аналитика рынка Data Science',
     description: lang === 'en'
-      ? 'Sign in to Datrix: 6000+ Data Science jobs, AI recommendations, salary analytics. Free.'
-      : 'Войдите в Datrix — 6000+ вакансий Data Science, AI-рекомендации, аналитика зарплат. Бесплатно.',
-    canonical: 'https://datrix.tech/login',
+      ? 'Sign in to Trajectory: 6000+ Data Science jobs, AI recommendations, salary analytics. Free.'
+      : 'Войдите в Trajectory — 6000+ вакансий Data Science, AI-рекомендации, аналитика зарплат. Бесплатно.',
+    canonical: 'https://trajectory.tech/login',
   })
   const setIsRegister = (v: boolean) => setSt(s => ({ ...s, isRegister: v }))
   const setStep = (v: Step) => setSt(s => ({ ...s, step: v }))
@@ -184,7 +184,7 @@ export default function Login() {
   const t = T[lang]
 
   useEffect(() => {
-    localStorage.setItem('datrix-lang', lang)
+    localStorage.setItem('trajectory-lang', lang)
   }, [lang])
 
   // Auto-focus first code input when verify step shows
@@ -557,7 +557,7 @@ export default function Login() {
           <div className="flex justify-center">
             <img
               src={theme === 'dark' ? '/logo-white.svg' : '/logo-black.svg'}
-              alt="Datrix"
+              alt="Trajectory"
               className="h-12"
             />
           </div>

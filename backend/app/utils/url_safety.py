@@ -1,6 +1,6 @@
 """SSRF guards for user-supplied URLs.
 
-Datrix stores webhook URLs coming from the user (calendar integrations,
+Trajectory stores webhook URLs coming from the user (calendar integrations,
 future T-Bank callbacks, Telegram relay). If we fire httpx at those
 without checking, an attacker can aim the backend at internal metadata
 services or co-located Redis to fetch secrets we'd never knowingly

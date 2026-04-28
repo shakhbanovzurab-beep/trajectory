@@ -11,7 +11,7 @@ updated: 2026-04-23
 
 # Browser-Based Python Runner
 
-The Datrix LMS Python step (`PythonStep.tsx`) executes Python code directly in the browser using Pyodide (CPython compiled to WebAssembly). The runner supports full output types: numbers, strings, iteration results, and graphs rendered via Recharts. A hints function provides progressive assistance to students without revealing the full solution.
+The Trajectory LMS Python step (`PythonStep.tsx`) executes Python code directly in the browser using Pyodide (CPython compiled to WebAssembly). The runner supports full output types: numbers, strings, iteration results, and graphs rendered via Recharts. A hints function provides progressive assistance to students without revealing the full solution.
 
 ## Key Points
 

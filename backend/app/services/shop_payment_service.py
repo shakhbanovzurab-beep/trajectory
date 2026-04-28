@@ -19,8 +19,8 @@ from app.services.shop_order_service import mark_order_paid
 logger = logging.getLogger(__name__)
 
 _ORDER_TTL = 86_400
-_REDIRECT_URL = "https://datrix.tech/shop/payment/result"
-_WEBHOOK_URL = "https://datrix.tech/api/shop/webhook/payment"
+_REDIRECT_URL = "https://trajectory.tech/shop/payment/result"
+_WEBHOOK_URL = "https://trajectory.tech/api/shop/webhook/payment"
 
 
 async def initiate_order_payment(
@@ -39,7 +39,7 @@ async def initiate_order_payment(
     payload = build_init_payload(
         order_id=f"shop-{order_id}",
         amount_rub=amount_rub,
-        description=f"Datrix Shop — заказ {order_number}",
+        description=f"Trajectory Shop — заказ {order_number}",
         customer_email=email,
         redirect_url=_REDIRECT_URL,
         webhook_url=_WEBHOOK_URL,

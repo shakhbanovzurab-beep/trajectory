@@ -10,7 +10,7 @@ updated: 2026-04-14
 
 # Shop Parser Architecture
 
-The Datrix shop module includes a web scraping service (`shop_parser_service.py`) that extracts product metadata from external bookstore websites. Each supported site has a site-specific parser that maps the site's HTML structure to a common product schema. As of 2026-04-14, five publishers are supported: Питер (piter.com), ДМК Пресс (dmkpress.com), БХВ (bhv.ru, in progress), Альпина (alpinabook.ru), and Эксмо (eksmo.ru). The parser uses SSE streaming for real-time progress feedback.
+The Trajectory shop module includes a web scraping service (`shop_parser_service.py`) that extracts product metadata from external bookstore websites. Each supported site has a site-specific parser that maps the site's HTML structure to a common product schema. As of 2026-04-14, five publishers are supported: Питер (piter.com), ДМК Пресс (dmkpress.com), БХВ (bhv.ru, in progress), Альпина (alpinabook.ru), and Эксмо (eksmo.ru). The parser uses SSE streaming for real-time progress feedback.
 
 ## Key Points
 

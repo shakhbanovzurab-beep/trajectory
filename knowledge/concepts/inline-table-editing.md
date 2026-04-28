@@ -10,7 +10,7 @@ updated: 2026-04-14
 
 # Inline Table Editing for Products
 
-The Datrix admin "Управление товарами" (product management) section includes a table view with inline editing, allowing administrators to quickly modify product prices, old prices, and stock quantities directly in the table without opening a separate edit form. Changes are saved via PATCH on Enter or blur, and canceled on Escape.
+The Trajectory admin "Управление товарами" (product management) section includes a table view with inline editing, allowing administrators to quickly modify product prices, old prices, and stock quantities directly in the table without opening a separate edit form. Changes are saved via PATCH on Enter or blur, and canceled on Escape.
 
 ## Key Points
 

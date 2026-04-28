@@ -10,7 +10,7 @@ updated: 2026-04-14
 
 # Bulk Operation Scalability
 
-When processing large batches of items (e.g., 100+ URLs for product scraping), standard HTTP request timeouts and frontend UX patterns break down. The Datrix shop parser encountered this when users submitted 143 URLs for batch parsing, requiring explicit timeout increases and revealing the need for progress feedback.
+When processing large batches of items (e.g., 100+ URLs for product scraping), standard HTTP request timeouts and frontend UX patterns break down. The Trajectory shop parser encountered this when users submitted 143 URLs for batch parsing, requiring explicit timeout increases and revealing the need for progress feedback.
 
 ## Key Points
 
@@ -22,7 +22,7 @@ When processing large batches of items (e.g., 100+ URLs for product scraping), s
 
 ## Details
 
-The Datrix shop parser allows administrators to paste a list of product URLs for batch metadata extraction. The original implementation assumed small batches (max 20 URLs), but real usage involved importing entire publisher catalogs — 143 URLs in the first reported case. This exposed three scaling issues at different layers of the stack.
+The Trajectory shop parser allows administrators to paste a list of product URLs for batch metadata extraction. The original implementation assumed small batches (max 20 URLs), but real usage involved importing entire publisher catalogs — 143 URLs in the first reported case. This exposed three scaling issues at different layers of the stack.
 
 At the validation layer, Pydantic's `max_length=20` constraint on the URL list silently rejected large batches with a 422 error. At the network layer, the frontend's default HTTP timeout (likely 30-60 seconds from Axios defaults) caused the request to fail before the backend finished processing. At the UX layer, even after fixing timeouts, users had no indication of progress during a 5-10 minute processing window — just a spinner with no feedback on how many URLs had been processed or how many remained.
 

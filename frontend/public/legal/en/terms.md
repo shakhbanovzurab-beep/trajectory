@@ -3,7 +3,7 @@
 
 **Version of April 21, 2026**
 
-These Terms of Use (the "Terms") constitute a public offer by Individual Entrepreneur Shakhbanov Zurab Mukhtarovich (the "Operator") addressed to any legally capable individual (the "User") aged 18 or over, governing the use of the website datrix.tech and the related services (the "Service", "Datrix").
+These Terms of Use (the "Terms") constitute a public offer by Individual Entrepreneur Shakhbanov Zurab Mukhtarovich (the "Operator") addressed to any legally capable individual (the "User") aged 18 or over, governing the use of the website trajectory.tech and the related services (the "Service", "Trajectory").
 
 ## 1. Acceptance of the Offer
 
@@ -15,7 +15,7 @@ These Terms of Use (the "Terms") constitute a public offer by Individual Entrepr
 
 ## 2. Definitions
 
-- **Service / Datrix** — the set of software and hardware resources, including the site datrix.tech, the mobile applications, and the API, providing job-search, candidate-sourcing, messaging, interview-trainer, bookshop, and related functionality.
+- **Service / Trajectory** — the set of software and hardware resources, including the site trajectory.tech, the mobile applications, and the API, providing job-search, candidate-sourcing, messaging, interview-trainer, bookshop, and related functionality.
 - **Account** — the User's record created after registration and email verification.
 - **User Content** — any material posted by the User: résumés, messages, voice recordings, files, reviews, channel posts, and the like.
 - **Pro subscription** — a paid subscription that extends the functionality of the Service.
@@ -54,7 +54,7 @@ These Terms of Use (the "Terms") constitute a public offer by Individual Entrepr
 
 5.2. The User has the right to:
 - edit or delete their Content and Account at any time;
-- contact support at info@datrix.tech;
+- contact support at info@trajectory.tech;
 - withdraw consent to the processing of personal data as provided by the [Privacy Policy](/legal/privacy).
 
 ## 6. Operator Rights and Obligations
@@ -83,7 +83,7 @@ These Terms of Use (the "Terms") constitute a public offer by Individual Entrepr
 
 8.1. Certain features of the Service are provided on a paid basis: the Pro subscription and Shop purchases.
 
-8.2. Prices, payment procedures, and service terms are published at https://datrix.tech/upgrade and in Shop item pages. Payment constitutes acceptance of those terms.
+8.2. Prices, payment procedures, and service terms are published at https://trajectory.tech/upgrade and in Shop item pages. Payment constitutes acceptance of those terms.
 
 8.3. Payments are processed by a certified payment service provider. The Operator does not store bank card data.
 
@@ -110,11 +110,11 @@ These Terms of Use (the "Terms") constitute a public offer by Individual Entrepr
 
 10.1. The Operator may unilaterally suspend access to an Account or delete it entirely in case of gross or systematic breach of these Terms.
 
-10.2. The User may delete their Account at any time through the Service interface or by sending a request to info@datrix.tech. Upon account deletion, the User's PD are destroyed as described in the [Privacy Policy](/legal/privacy).
+10.2. The User may delete their Account at any time through the Service interface or by sending a request to info@trajectory.tech. Upon account deletion, the User's PD are destroyed as described in the [Privacy Policy](/legal/privacy).
 
 ## 11. Changes to the Terms
 
-11.1. The Operator may amend these Terms. The current version is always available at https://datrix.tech/legal/terms.
+11.1. The Operator may amend these Terms. The current version is always available at https://trajectory.tech/legal/terms.
 
 11.2. Continued use of the Service after the effective date of such changes constitutes acceptance of the new Terms. If the User disagrees with the changes, they must stop using the Service.
 
@@ -122,7 +122,7 @@ These Terms of Use (the "Terms") constitute a public offer by Individual Entrepr
 
 12.1. These Terms are governed by the law of the Russian Federation.
 
-12.2. Disputes are subject to pre-trial settlement by written claim to info@datrix.tech. The Operator's response period is thirty (30) calendar days.
+12.2. Disputes are subject to pre-trial settlement by written claim to info@trajectory.tech. The Operator's response period is thirty (30) calendar days.
 
 12.3. Failing settlement, disputes shall be referred to the court at the Operator's registered place of business.
 
@@ -132,4 +132,4 @@ These Terms of Use (the "Terms") constitute a public offer by Individual Entrepr
 - INN: `[INN]`
 - OGRNIP: `[OGRNIP]`
 - Address: `[ADDRESS]`
-- Email: info@datrix.tech
+- Email: info@trajectory.tech

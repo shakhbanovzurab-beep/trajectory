@@ -41,14 +41,27 @@ class HHClient:
             return None
 
     async def search_vacancies(
-        self, client: httpx.AsyncClient, text: str, page: int = 0, per_page: int = 100
+        self,
+        client: httpx.AsyncClient,
+        text: str,
+        page: int = 0,
+        per_page: int = 100,
+        area: int | str | None = None,
+        employment: str | None = None,
+        label: str | None = None,
     ) -> dict | None:
-        params = {
+        params: dict = {
             "text": text,
             "per_page": per_page,
             "page": page,
             "search_field": "name",
         }
+        if area is not None:
+            params["area"] = area
+        if employment:
+            params["employment"] = employment
+        if label:
+            params["label"] = label
         return await self._request(client, f"{self.base_url}/vacancies", params)
 
     async def get_vacancy_detail(self, client: httpx.AsyncClient, vacancy_id: str) -> dict | None:

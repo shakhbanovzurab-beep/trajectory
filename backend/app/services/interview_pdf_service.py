@@ -62,7 +62,7 @@ class _PDF(FPDF):
         self.set_y(-12)
         self.set_font(_FONT_FAMILY, "I", 8)
         self.set_text_color(*_GREY)
-        self.cell(0, 6, f"Datrix Interview Report  |  Page {self.page_no()}", align="C")
+        self.cell(0, 6, f"Trajectory Interview Report  |  Page {self.page_no()}", align="C")
 
 
 def _register_fonts(pdf: _PDF) -> None:

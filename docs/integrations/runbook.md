@@ -14,7 +14,7 @@
 
 ### "Google sync stopped after quota exhaustion"
 - Quota: 500/100s/user, 1M/day/project.
-- Dashboard: `datrix_rate_limit_remaining{provider="google"}` hits 0.
+- Dashboard: `trajectory_rate_limit_remaining{provider="google"}` hits 0.
 - Action: the token bucket in `services/calendar/rate_limiter.py` already
   shed traffic; wait for refill. If the whole project quota is gone,
   request an increase via Google Cloud console.
@@ -25,7 +25,7 @@
   integration's `calendar_sync_state.consecutive_failures` — anything > 0
   warrants a manual `sync_integration_job` enqueue.
 
-### "Webhook DLQ growing (`datrix_dlq_size{source='webhook'}` ≠ 0)"
+### "Webhook DLQ growing (`trajectory_dlq_size{source='webhook'}` ≠ 0)"
 - A downstream endpoint is down or rejecting us permanently (4xx).
 - Query `dead_letters where source='webhook' and replayed_at is null`.
 - Action:
@@ -50,4 +50,4 @@
 - `oauth_refresh_failures_total` rate > 10/min for 5 min → Warning.
 - `dlq_size{source="webhook"}` > 100 for 10 min → Warning.
 - `external_api_errors_total{status="circuit_open"}` > 0 for 15 min → Warning.
-- Datrix API error rate on `/api/integrations/*` > 5 % for 5 min → **Page**.
+- Trajectory API error rate on `/api/integrations/*` > 5 % for 5 min → **Page**.

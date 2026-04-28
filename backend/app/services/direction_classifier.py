@@ -539,7 +539,14 @@ def classify_direction(
     key_skills: list[str],
     hint: str | None = None,
 ) -> str:
-    """Synchronous heuristic-only classification (used during parsing)."""
+    """Synchronous heuristic-only classification (used during parsing).
+
+    Construction-domain mode: when a hint is provided by the parser query map,
+    trust it directly and skip the DS-tuned heuristic to avoid misclassifying
+    construction roles as Data Scientist.
+    """
+    if hint:
+        return hint
     direction, _score, _confident = _heuristic_classify(
         title, description, key_skills, hint,
     )

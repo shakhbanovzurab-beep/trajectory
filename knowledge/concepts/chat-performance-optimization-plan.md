@@ -10,7 +10,7 @@ updated: 2026-04-13
 
 # Chat Performance Optimization Plan
 
-A four-phase plan to optimize Datrix messaging performance, addressing database, storage, frontend, and query layers. The phases are ordered by impact-to-effort ratio, with database indexing providing the highest immediate payoff.
+A four-phase plan to optimize Trajectory messaging performance, addressing database, storage, frontend, and query layers. The phases are ordered by impact-to-effort ratio, with database indexing providing the highest immediate payoff.
 
 ## Key Points
 
@@ -35,7 +35,7 @@ Additional optimizations implemented outside the original plan: `deleted_for` fi
 
 ## Details
 
-The plan emerged from a comprehensive performance audit of the Datrix messaging system on 2026-04-13. The audit examined both backend (`channels.py`, `s3_service.py`, database schema in `db_ddl.py`) and frontend (`Channels.tsx`, `chatCache.ts`) components.
+The plan emerged from a comprehensive performance audit of the Trajectory messaging system on 2026-04-13. The audit examined both backend (`channels.py`, `s3_service.py`, database schema in `db_ddl.py`) and frontend (`Channels.tsx`, `chatCache.ts`) components.
 
 Seven specific bottlenecks were identified and categorized by severity. The four critical issues (missing indexes, uncached presigned URLs, no DOM virtualization, extra reaction queries) were grouped into the first three phases. Three medium-severity issues (missing conversation index, synchronous ffmpeg, unbounded cache) were distributed across the phases where they fit naturally.
 

@@ -30,7 +30,7 @@ from app.api.calendar import router as calendar_router
 from app.api.ai_proxy import router as ai_proxy_router
 from app.api.employer_chat import router as employer_chat_router
 from app.api.employer_files import router as employer_files_router
-from app.api.interview import router as interview_router
+from app.api.student_portfolio import router as student_portfolio_router
 from app.api.sandbox import router as sandbox_router
 from app.api.neuro_lawyer import router as neuro_lawyer_router
 from app.api.push import router as push_router
@@ -41,22 +41,8 @@ from app.api.admin_email import router as admin_email_router
 from app.api.salary import router as salary_router
 from app.api.payments import router as payments_router
 from app.api.vacancy_interactions import router as interactions_router
-from app.api.shop import router as shop_router
-from app.api.shop_public import router as shop_public_router
-from app.api.shop_orders import router as shop_orders_router
-from app.api.shop_reviews import router as shop_reviews_router
-from app.api.shop_recommendations import router as shop_recommendations_router
-from app.api.shop_webhooks import router as shop_webhooks_router
-from app.api.shop_delivery import router as shop_delivery_router
-from app.api.admin_shop import router as admin_shop_router
 from app.api.telegram_webhook import router as telegram_webhook_router
 from app.api.health import router as health_router
-from app.api.lms_catalog import router as lms_catalog_router
-from app.api.lms_runtime import router as lms_runtime_router
-from app.api.lms_mentor import router as lms_mentor_router
-from app.api.lms_author import router as lms_author_router
-from app.api.lms_admin import router as lms_admin_router
-from app.api.lms_ext import router as lms_ext_router
 from app.api.integrations_oauth import router as integrations_oauth_router
 from app.api.integrations_webhooks import router as integrations_webhooks_router
 from app.api.admin_compliance import router as admin_compliance_router
@@ -93,7 +79,7 @@ api_router.include_router(calendar_router)
 api_router.include_router(ai_proxy_router)
 api_router.include_router(employer_chat_router)
 api_router.include_router(employer_files_router)
-api_router.include_router(interview_router, dependencies=[Depends(require_pro)])
+api_router.include_router(student_portfolio_router)
 api_router.include_router(sandbox_router)
 api_router.include_router(neuro_lawyer_router)
 api_router.include_router(push_router)
@@ -104,21 +90,7 @@ api_router.include_router(admin_email_router)
 api_router.include_router(salary_router)
 api_router.include_router(payments_router)
 api_router.include_router(interactions_router)
-api_router.include_router(shop_public_router)
-api_router.include_router(shop_router)
-api_router.include_router(shop_orders_router)
-api_router.include_router(shop_reviews_router)
-api_router.include_router(shop_recommendations_router)
-api_router.include_router(shop_webhooks_router)
-api_router.include_router(shop_delivery_router)
-api_router.include_router(admin_shop_router)
 api_router.include_router(telegram_webhook_router)
-api_router.include_router(lms_catalog_router)
-api_router.include_router(lms_runtime_router)
-api_router.include_router(lms_mentor_router)
-api_router.include_router(lms_author_router)
-api_router.include_router(lms_admin_router)
-api_router.include_router(lms_ext_router)
 api_router.include_router(integrations_oauth_router)
 api_router.include_router(integrations_webhooks_router)
 api_router.include_router(admin_compliance_router)

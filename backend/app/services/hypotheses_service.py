@@ -30,7 +30,7 @@ _STATUSES = frozenset({
     "Новая", "В работе", "Проверена", "Отклонена",
 })
 
-_GENERATE_PROMPT_TMPL = """Ты автономный агент роста SaaS-платформы Datrix — маркетплейса Data Science вакансий.
+_GENERATE_PROMPT_TMPL = """Ты автономный агент роста SaaS-платформы Trajectory — маркетплейса Data Science вакансий.
 B2C подписка: {b2c_price} ₽/мес, B2B подписка: {b2b_price} ₽/мес.
 
 Текущие метрики платформы:
@@ -59,7 +59,7 @@ B2B-продажи, community, интеграции — что угодно, ч�
   }}
 ]"""
 
-_COMMENT_PROMPT_TMPL = """Ты аналитик роста SaaS-платформы Datrix.
+_COMMENT_PROMPT_TMPL = """Ты аналитик роста SaaS-платформы Trajectory.
 B2C подписка: {b2c_price} ₽/мес, B2B подписка: {b2b_price} ₽/мес.
 
 Текущие метрики:

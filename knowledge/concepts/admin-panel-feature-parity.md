@@ -10,7 +10,7 @@ updated: 2026-04-14
 
 # Admin Panel Feature Parity
 
-The Datrix admin panel's channel view (`AdminChannels.tsx`) must mirror all capabilities available in the client-side channel view (`Channels.tsx`). As of 2026-04-14, significant feature gaps exist — the admin panel lacks several interactive components that are available to end users.
+The Trajectory admin panel's channel view (`AdminChannels.tsx`) must mirror all capabilities available in the client-side channel view (`Channels.tsx`). As of 2026-04-14, significant feature gaps exist — the admin panel lacks several interactive components that are available to end users.
 
 ## Key Points
 
@@ -22,7 +22,7 @@ The Datrix admin panel's channel view (`AdminChannels.tsx`) must mirror all capa
 
 ## Details
 
-The Datrix application has two separate channel interfaces: the user-facing `Channels.tsx` for regular users (job seekers) and the admin-facing `AdminChannels.tsx` for company administrators. These were developed at different times and have diverged in functionality. The user-facing view accumulated interactive features (polls, location sharing, media viewing, livestreaming, voice/video recording) that were never ported to the admin view.
+The Trajectory application has two separate channel interfaces: the user-facing `Channels.tsx` for regular users (job seekers) and the admin-facing `AdminChannels.tsx` for company administrators. These were developed at different times and have diverged in functionality. The user-facing view accumulated interactive features (polls, location sharing, media viewing, livestreaming, voice/video recording) that were never ported to the admin view.
 
 The missing components fall into several categories. Interactive message types (PollCard, LocationCard) affect how messages are rendered — without them, the admin panel shows raw data or broken placeholders instead of interactive widgets. Media capabilities (MediaViewer, voice/video recording) affect what content admins can create and view. Modal dialogs (PollCreateModal, LocationPickerModal) affect what actions admins can initiate. The livestream feature is both a rendering concern (showing the live banner) and an action concern (starting/stopping streams).
 

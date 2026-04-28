@@ -10,7 +10,6 @@ import {
   Shield,
   ArrowLeft,
   BarChart3,
-  GraduationCap,
   MessageSquare,
   Sun,
   Moon,
@@ -19,7 +18,6 @@ import {
   Bot,
   Lightbulb,
   Mail,
-  ShoppingBag,
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import { cn } from '@/src/lib/utils'
@@ -37,8 +35,6 @@ const menuItems = [
   { icon: Bot, label: 'AI-аналитик', path: '/admin/ai-analyst' },
   { icon: Lightbulb, label: 'Гипотезы', path: '/admin/hypotheses' },
   { icon: Mail, label: 'Email', path: '/admin/email' },
-  { icon: GraduationCap, label: 'Обучение', path: '/admin/courses' },
-  { icon: ShoppingBag, label: 'Магазин', path: '/admin/shop' },
   { icon: RefreshCw, label: 'Парсер', path: '/admin/parser' },
   { icon: Settings, label: 'Настройки', path: '/admin/settings' },
 ]

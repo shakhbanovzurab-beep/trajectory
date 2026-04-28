@@ -10,7 +10,7 @@ updated: 2026-04-13
 
 # Database Indexing for Chat Tables
 
-The Datrix messaging system requires specific composite indexes on message and conversation tables to avoid full table scans during paginated message loading. Without these indexes, every scroll or channel load triggers a sequential scan across the entire table, which becomes the single biggest performance bottleneck as message volume grows.
+The Trajectory messaging system requires specific composite indexes on message and conversation tables to avoid full table scans during paginated message loading. Without these indexes, every scroll or channel load triggers a sequential scan across the entire table, which becomes the single biggest performance bottleneck as message volume grows.
 
 ## Key Points
 
@@ -22,7 +22,7 @@ The Datrix messaging system requires specific composite indexes on message and c
 
 ## Details
 
-The Datrix backend uses a dual-table architecture for messaging: `channel_messages` for group channels and `direct_messages` for 1:1 conversations. Both tables are queried with a `WHERE channel_id = ? ORDER BY id DESC LIMIT ?` pattern (or equivalent for DMs), which without an index requires PostgreSQL to scan the entire table, sort the results, and then return the page.
+The Trajectory backend uses a dual-table architecture for messaging: `channel_messages` for group channels and `direct_messages` for 1:1 conversations. Both tables are queried with a `WHERE channel_id = ? ORDER BY id DESC LIMIT ?` pattern (or equivalent for DMs), which without an index requires PostgreSQL to scan the entire table, sort the results, and then return the page.
 
 Adding a composite index with `id DESC` as the second column means PostgreSQL can satisfy both the filter and the sort order directly from the index using a backward index scan, reducing query time from O(n) to O(log n). For reaction tables, the per-message lookup pattern means each batch of messages triggers additional queries filtered by `message_id`, making indexes on those columns critical for avoiding multiplied latency.
 

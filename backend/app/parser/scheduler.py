@@ -16,17 +16,6 @@ def _schedule_parsers() -> None:
         run_parser, "interval", hours=settings.parse_interval_hours,
         id="vacancy_parser", replace_existing=True,
     )
-    if settings.dsj_parse_enabled:
-        from app.parser.dsj_parser import run_dsj_parser
-        scheduler.add_job(
-            run_dsj_parser, "interval",
-            hours=settings.dsj_parse_interval_hours,
-            id="dsj_vacancy_parser", replace_existing=True,
-        )
-        logger.info(
-            "DSJ parser scheduled: every %d hours",
-            settings.dsj_parse_interval_hours,
-        )
 
 
 def _schedule_daily_tasks() -> None:

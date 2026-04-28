@@ -10,7 +10,7 @@ updated: 2026-04-23
 
 # LLM Course Curriculum Design
 
-The Datrix LMS hosts a course "Строим LLM с нуля" (Building LLM from Scratch), structured around a foundational book on LLM construction. The curriculum follows a PyTorch-first philosophy: students build essential PyTorch intuition before approaching LLM-specific content. A dedicated Agent-reviewer evaluates each course module against a 5-criterion rubric with an 8/10 pass threshold.
+The Trajectory LMS hosts a course "Строим LLM с нуля" (Building LLM from Scratch), structured around a foundational book on LLM construction. The curriculum follows a PyTorch-first philosophy: students build essential PyTorch intuition before approaching LLM-specific content. A dedicated Agent-reviewer evaluates each course module against a 5-criterion rubric with an 8/10 pass threshold.
 
 ## Key Points
 

@@ -7,12 +7,12 @@ fallback so a fresh deploy still sends activation emails.
 ## 1. Domain
 
 1. https://app.eu.mailgun.com → **Sending → Domains → Add New Domain**.
-2. Domain: `mg.datrix.tech` (sub-domain, never the apex).
-3. Add DNS records to Datrix's zone:
-   - `TXT mg.datrix.tech "v=spf1 include:mailgun.org ~all"`
-   - `TXT mg._domainkey.datrix.tech <DKIM key from Mailgun>`
-   - `MX mg.datrix.tech 10 mxa.eu.mailgun.org`
-   - `MX mg.datrix.tech 10 mxb.eu.mailgun.org`
+2. Domain: `mg.trajectory.tech` (sub-domain, never the apex).
+3. Add DNS records to Trajectory's zone:
+   - `TXT mg.trajectory.tech "v=spf1 include:mailgun.org ~all"`
+   - `TXT mg._domainkey.trajectory.tech <DKIM key from Mailgun>`
+   - `MX mg.trajectory.tech 10 mxa.eu.mailgun.org`
+   - `MX mg.trajectory.tech 10 mxb.eu.mailgun.org`
 
 4. Wait for Mailgun's verification tick.
 
@@ -20,15 +20,15 @@ fallback so a fresh deploy still sends activation emails.
 
 ```bash
 MAILGUN_API_KEY=key-...
-MAILGUN_DOMAIN=mg.datrix.tech
+MAILGUN_DOMAIN=mg.trajectory.tech
 MAILGUN_REGION=eu
 MAILGUN_WEBHOOK_SIGNING_KEY=...
-DEFAULT_FROM_EMAIL=no-reply@mg.datrix.tech
+DEFAULT_FROM_EMAIL=no-reply@mg.trajectory.tech
 ```
 
 ## 3. Webhooks (open/click tracking)
 
-Route tracking events to `https://datrix.tech/api/integrations/mailgun/
+Route tracking events to `https://trajectory.tech/api/integrations/mailgun/
 events` (added in a follow-up PR — for now we keep the signing key in env
 so we can verify on arrival).
 

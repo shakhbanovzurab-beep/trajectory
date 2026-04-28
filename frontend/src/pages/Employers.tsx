@@ -36,14 +36,14 @@ const FEATURES = [
   {
     icon: Clock,
     title: 'Быстрее чем HH.ru',
-    desc: 'На HH.ru вы конкурируете с тысячами компаний. На Datrix — только с теми, кто нанимает Data Scientist. Меньше шума, больше результата.',
+    desc: 'На HH.ru вы конкурируете с тысячами компаний. На Trajectory — только с теми, кто нанимает Data Scientist. Меньше шума, больше результата.',
     color: 'text-pink-500',
     bg: 'bg-pink-500/10',
   },
   {
     icon: CheckCircle,
     title: 'Дешевле агентства',
-    desc: 'Рекрутинговое агентство берёт 15–20% от годовой зарплаты. Подписка Datrix — фиксированная стоимость без процентов от найма.',
+    desc: 'Рекрутинговое агентство берёт 15–20% от годовой зарплаты. Подписка Trajectory — фиксированная стоимость без процентов от найма.',
     color: 'text-cyan-500',
     bg: 'bg-cyan-500/10',
   },
@@ -68,7 +68,7 @@ function EmpNav() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-        <Link to="/" className="font-bold text-lg tracking-tight">Datrix</Link>
+        <Link to="/" className="font-bold text-lg tracking-tight">Trajectory</Link>
         <div className="flex items-center gap-2">
           <Link to="/" className="text-sm text-muted-foreground hover:text-foreground hidden sm:block">
             Для соискателей
@@ -99,7 +99,7 @@ function EmpHero({ navigate }: { navigate: (p: string) => void }) {
           </span>
         </h1>
         <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-          Datrix — платформа найма Data Science специалистов. AI-скоринг резюме, прямые приглашения
+          Trajectory — платформа найма Data Science специалистов. AI-скоринг резюме, прямые приглашения
           кандидатам, аналитика рынка DS. Попробуйте 14 дней бесплатно.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -247,13 +247,13 @@ function EmpFooter() {
   return (
     <footer className="border-t border-border/50 py-8 px-4">
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-        <Link to="/" className="font-semibold text-foreground">Datrix</Link>
+        <Link to="/" className="font-semibold text-foreground">Trajectory</Link>
         <div className="flex items-center gap-4">
           <Link to="/" className="hover:text-foreground">Для соискателей</Link>
           <Link to="/direction/data-scientist" className="hover:text-foreground">Вакансии DS</Link>
           <Link to="/login" className="hover:text-foreground">Войти</Link>
         </div>
-        <p>&copy; {new Date().getFullYear()} Datrix</p>
+        <p>&copy; {new Date().getFullYear()} Trajectory</p>
       </div>
     </footer>
   )

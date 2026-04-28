@@ -102,7 +102,7 @@ class CalendarProvider(abc.ABC):
         calendar_id: str,
         event: ExternalEvent,
     ) -> ExternalEvent:
-        """Push a Datrix event to the provider. Returns provider's view with id+etag."""
+        """Push a Trajectory event to the provider. Returns provider's view with id+etag."""
 
     @abc.abstractmethod
     async def update_event(

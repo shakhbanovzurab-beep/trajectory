@@ -1,6 +1,6 @@
 """Seed deterministic users and a sample product for end-to-end tests.
 
-Usage: `python -m scripts.seed_e2e` from /root/datrix/backend. Reads
+Usage: `python -m scripts.seed_e2e` from /root/trajectory/backend. Reads
 DATABASE_URL from the env (or .env). Idempotent: safe to rerun.
 """
 
@@ -19,10 +19,10 @@ from app.services.auth_service import hash_password
 logger = logging.getLogger(__name__)
 
 SEED_USERS = [
-    {"email": "e2e-free@datrix.test", "password": "E2eSeed12345!", "is_pro": False},
-    {"email": "e2e-pro@datrix.test", "password": "E2eSeed12345!", "is_pro": True},
+    {"email": "e2e-free@trajectory.test", "password": "E2eSeed12345!", "is_pro": False},
+    {"email": "e2e-pro@trajectory.test", "password": "E2eSeed12345!", "is_pro": True},
     {
-        "email": "e2e-admin@datrix.test", "password": "E2eSeed12345!",
+        "email": "e2e-admin@trajectory.test", "password": "E2eSeed12345!",
         "is_pro": True, "is_admin": True,
     },
 ]

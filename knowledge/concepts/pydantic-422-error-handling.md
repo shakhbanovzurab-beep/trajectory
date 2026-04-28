@@ -16,7 +16,7 @@ FastAPI returns HTTP 422 responses when Pydantic validation fails, with a `detai
 
 - Pydantic 422 `detail` format: `[{"type": "...", "loc": ["body", "field"], "msg": "human-readable message"}, ...]`
 - Frontend error handlers must parse `detail[0].msg` or join all `.msg` values, not treat `detail` as a string
-- In Datrix, the toast notification showed no useful error text because the handler expected `err.detail` to be a string
+- In Trajectory, the toast notification showed no useful error text because the handler expected `err.detail` to be a string
 - This surfaced when sending 143 URLs to the shop parser with a Pydantic `max_length=20` limit on the URL list
 - The fix has two parts: (1) raise the validation limit to match actual usage, (2) fix the frontend to parse the array format
 
@@ -26,7 +26,7 @@ FastAPI uses Pydantic for request validation. When a request body fails validati
 
 A common frontend mistake is to treat the `detail` field as a string (e.g., `toast.error(err.detail)` or `toast.error(err.response.data.detail)`). When `detail` is an array, JavaScript's implicit string conversion produces `[object Object]` or the toast library may display nothing at all. The correct approach is to extract the human-readable message: `const msg = Array.isArray(detail) ? detail.map(e => e.msg).join('; ') : detail`. This handles both Pydantic's array format and FastAPI's custom string `detail` format (used in manually raised `HTTPException`).
 
-In the Datrix shop parser case, the user attempted to parse 143 URLs but the `ParseRequest` model had `max_length=20` on the URL list field. The Pydantic validation correctly rejected the request, but the frontend's toast notification was silent because it couldn't render the array-format error. The root fix was twofold: the URL limit was raised to 500 to accommodate real usage, and the error handling logic was corrected to parse the Pydantic error format.
+In the Trajectory shop parser case, the user attempted to parse 143 URLs but the `ParseRequest` model had `max_length=20` on the URL list field. The Pydantic validation correctly rejected the request, but the frontend's toast notification was silent because it couldn't render the array-format error. The root fix was twofold: the URL limit was raised to 500 to accommodate real usage, and the error handling logic was corrected to parse the Pydantic error format.
 
 ## Related Concepts
 

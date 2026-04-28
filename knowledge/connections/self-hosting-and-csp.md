@@ -2,7 +2,7 @@
 title: "Connection: Monaco Self-Hosting and CSP Enforcement"
 connects:
   - "concepts/monaco-editor-self-hosting"
-  - "concepts/datrix-security-audit"
+  - "concepts/trajectory-security-audit"
 sources:
   - "daily/2026-04-22.md"
 created: 2026-04-22
@@ -26,5 +26,5 @@ The 2026-04-16 security audit added a CSP meta-tag to `index.html` as one of 28 
 ## Related Concepts
 
 - [[concepts/monaco-editor-self-hosting]]
-- [[concepts/datrix-security-audit]]
+- [[concepts/trajectory-security-audit]]
 - [[concepts/lms-step-component-architecture]]

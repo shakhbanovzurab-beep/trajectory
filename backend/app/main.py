@@ -42,9 +42,6 @@ async def lifespan(app: FastAPI):
     # Parsers disabled — they consume uvicorn workers and cause 502s
     # start_scheduler()
     # asyncio.create_task(run_parser())
-    # if settings.dsj_parse_enabled:
-    #     from app.parser.dsj_parser import run_dsj_parser
-    #     asyncio.create_task(run_dsj_parser())
     yield
     # stop_scheduler()
     await close_redis()
@@ -70,8 +67,8 @@ async def _rate_limit_handler(request: Request, exc: RateLimitExceeded):
     )
 
 _cors_origins = [
-    "https://datrix.tech",
-    "https://www.datrix.tech",
+    "https://trajectory.tech",
+    "https://www.trajectory.tech",
     "https://hh.shakhbanov.org",
 ]
 if settings.log_level == "DEBUG":
@@ -87,7 +84,7 @@ app.add_middleware(
 
 _CSP = "; ".join([
     "default-src 'self'",
-    # Vite bundles inline runtime helpers and vendor scripts from datrix.tech.
+    # Vite bundles inline runtime helpers and vendor scripts from trajectory.tech.
     # cdn.jsdelivr.net serves Monaco worker loader and the Pyodide runtime
     # (LMS in-browser Python). 'wasm-unsafe-eval' lets Pyodide compile its WASM.
     "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' "

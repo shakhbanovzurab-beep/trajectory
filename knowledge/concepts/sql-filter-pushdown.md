@@ -10,7 +10,7 @@ updated: 2026-04-13
 
 # SQL Filter Pushdown
 
-Moving data filtering logic from application code (Python) into SQL queries reduces the amount of data transferred from the database to the application layer. In Datrix, the `deleted_for` filter on direct messages was relocated from Python post-processing to a SQL `WHERE` clause, reducing both network transfer and memory usage.
+Moving data filtering logic from application code (Python) into SQL queries reduces the amount of data transferred from the database to the application layer. In Trajectory, the `deleted_for` filter on direct messages was relocated from Python post-processing to a SQL `WHERE` clause, reducing both network transfer and memory usage.
 
 ## Key Points
 
@@ -24,7 +24,7 @@ Moving data filtering logic from application code (Python) into SQL queries redu
 
 Soft-delete patterns in messaging applications mark messages as deleted for specific users without removing them from the database. The naive implementation fetches all messages and then filters in application code, which is wasteful because the database has all the information needed to exclude these rows.
 
-In the Datrix direct messaging system, messages have a `deleted_for` field that tracks which users have deleted the message from their view. Previously, the backend fetched all messages for a conversation and then filtered out messages where the requesting user appeared in `deleted_for`. By adding a `WHERE` condition to the SQL query (e.g., `WHERE NOT (deleted_for @> ARRAY[user_id])` or equivalent), the database handles the filtering using its query engine, which is optimized for this kind of operation and can leverage indexes.
+In the Trajectory direct messaging system, messages have a `deleted_for` field that tracks which users have deleted the message from their view. Previously, the backend fetched all messages for a conversation and then filtered out messages where the requesting user appeared in `deleted_for`. By adding a `WHERE` condition to the SQL query (e.g., `WHERE NOT (deleted_for @> ARRAY[user_id])` or equivalent), the database handles the filtering using its query engine, which is optimized for this kind of operation and can leverage indexes.
 
 This pattern — pushing filters from the application layer down into SQL — is a general performance principle. It applies whenever the database can evaluate the filter condition without needing application-specific logic. The savings compound with table size: the larger the table, the more rows are excluded before serialization and network transfer.
 

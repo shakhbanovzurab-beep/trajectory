@@ -12,7 +12,7 @@ on:
       zap_target:
         description: 'URL for OWASP ZAP baseline scan (defaults to staging)'
         required: false
-        default: 'https://staging.datrix.tech'
+        default: 'https://staging.trajectory.tech'
 
 concurrency:
   group: nightly-${{ github.ref }}
@@ -31,7 +31,7 @@ jobs:
         image: pgvector/pgvector:pg16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: datrix_test
+          POSTGRES_DB: trajectory_test
         ports: ['5432:5432']
         options: >-
           --health-cmd pg_isready --health-interval 5s
@@ -46,9 +46,9 @@ jobs:
       run:
         working-directory: backend
     env:
-      DATRIX_TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/datrix_test
-      DATRIX_TEST_REDIS_URL: redis://localhost:6379/0
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/datrix_test
+      TRAJECTORY_TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/trajectory_test
+      TRAJECTORY_TEST_REDIS_URL: redis://localhost:6379/0
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/trajectory_test
       REDIS_URL: redis://localhost:6379/0
       DATABASE_SSL: 'off'
       JWT_SECRET_KEY: nightly-mutmut-secret
@@ -88,7 +88,7 @@ jobs:
         uses: zaproxy/action-baseline@v0.14.0
         continue-on-error: true
         with:
-          target: ${{ github.event.inputs.zap_target || 'https://staging.datrix.tech' }}
+          target: ${{ github.event.inputs.zap_target || 'https://staging.trajectory.tech' }}
           # -a (active) would be intrusive; baseline is passive spidering
           # + known-issue checks. Non-destructive, safe against staging.
           cmd_options: '-a -T 10 -I'

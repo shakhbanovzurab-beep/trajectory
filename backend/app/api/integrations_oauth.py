@@ -55,7 +55,7 @@ async def callback(
     state: str = Query(...),
     db: AsyncSession = Depends(get_db),
 ) -> RedirectResponse:
-    """Provider → Datrix callback. Exchanges code, persists account, redirects."""
+    """Provider → Trajectory callback. Exchanges code, persists account, redirects."""
     _ensure_supported(provider)
     try:
         account = await oauth_service.handle_callback(

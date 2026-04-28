@@ -167,7 +167,7 @@ function AttachedVacancyBadge({ vacancy, onRemove, ru }: { vacancy: Vacancy; onR
 export default function Chat() {
   const { user, theme, language } = useAppStore()
   useSeoMeta({
-    title: language === 'ru' ? 'AI-Ассистент по рынку Data Science | Datrix' : 'AI Assistant for Data Science Market | Datrix',
+    title: language === 'ru' ? 'AI-Ассистент по рынку Data Science | Trajectory' : 'AI Assistant for Data Science Market | Trajectory',
     description: language === 'ru'
       ? 'Задавайте вопросы о рынке труда Data Science — AI отвечает на основе актуальных данных 6000+ вакансий.'
       : 'Ask questions about the Data Science job market — AI answers based on real data from 6000+ vacancies.',

@@ -9,5 +9,5 @@ Layered:
     caldav_calendar.py  — CalDAV adapter (CTag polling)
     conflict_detector.py — local+external overlap checks for scheduling UX
     sync_orchestrator.py — public entry points: sync_integration,
-                           push_datrix_event, handle_external_notification
+                           push_trajectory_event, handle_external_notification
 """

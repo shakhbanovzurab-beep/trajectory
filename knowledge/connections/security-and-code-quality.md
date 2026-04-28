@@ -1,7 +1,7 @@
 ---
 title: "Connection: Security Fixes and Code Quality Scores"
 connects:
-  - "concepts/datrix-security-audit"
+  - "concepts/trajectory-security-audit"
   - "concepts/react-doctor-lint-patterns"
   - "concepts/sql-like-injection-prevention"
   - "concepts/sandbox-hardening"
@@ -15,7 +15,7 @@ updated: 2026-04-16
 
 ## The Connection
 
-The 2026-04-16 security audit fixed 28 vulnerabilities across the Datrix backend and frontend while maintaining both python-doctor and react-doctor 100/100 scores throughout. Security hardening and code quality enforcement are typically seen as independent concerns, but in practice the code quality constraints shaped how the security fixes were implemented.
+The 2026-04-16 security audit fixed 28 vulnerabilities across the Trajectory backend and frontend while maintaining both python-doctor and react-doctor 100/100 scores throughout. Security hardening and code quality enforcement are typically seen as independent concerns, but in practice the code quality constraints shaped how the security fixes were implemented.
 
 ## Key Insight
 
@@ -29,7 +29,7 @@ All 28 fixes were committed with python-doctor 100/100 and react-doctor 100/100.
 
 ## Related Concepts
 
-- [[concepts/datrix-security-audit]]
+- [[concepts/trajectory-security-audit]]
 - [[concepts/react-doctor-lint-patterns]]
 - [[concepts/sql-like-injection-prevention]]
 - [[concepts/sandbox-hardening]]

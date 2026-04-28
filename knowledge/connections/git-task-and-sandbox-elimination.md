@@ -17,7 +17,7 @@ The self-hosted git-task system ran `git` commands on the server via `subprocess
 
 ## Key Insight
 
-Moving execution to a third-party platform (GitHub) is a different class of security solution than sandboxing. The Python sandbox needed `resource.setrlimit` and AST-level blocking because student Python code must run on Datrix's server. Git tasks had the same fundamental problem — student-pushed code existed on the server and git operations ran as subprocess calls. The GitHub migration eliminates this category of risk entirely: the server never clones, checks out, or executes any student code. All interaction happens through GitHub's authenticated REST API, where GitHub handles the security boundary. This is analogous to how the browser-based Pyodide runner eliminates server-side Python sandbox concerns — in both cases, moving execution off the server is a stronger security posture than sandboxing on the server.
+Moving execution to a third-party platform (GitHub) is a different class of security solution than sandboxing. The Python sandbox needed `resource.setrlimit` and AST-level blocking because student Python code must run on Trajectory's server. Git tasks had the same fundamental problem — student-pushed code existed on the server and git operations ran as subprocess calls. The GitHub migration eliminates this category of risk entirely: the server never clones, checks out, or executes any student code. All interaction happens through GitHub's authenticated REST API, where GitHub handles the security boundary. This is analogous to how the browser-based Pyodide runner eliminates server-side Python sandbox concerns — in both cases, moving execution off the server is a stronger security posture than sandboxing on the server.
 
 ## Evidence
 

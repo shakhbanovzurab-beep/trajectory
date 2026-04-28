@@ -10,36 +10,23 @@ import {
   Mail,
   MessageSquare,
   MessageCircle,
-  GraduationCap,
+  FolderOpen,
   MoreHorizontal,
   X,
-  Mic,
-  ShoppingBag,
-  ShoppingCart,
-  Package,
-  ArrowLeft,
 } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
 import { useAppStore } from '@/src/lib/store'
 import { useWsNotifStore } from '@/src/lib/useWebSocket'
-import { shopApi } from '@/src/lib/shopApi'
 import { cn } from '@/src/lib/utils'
 import { LazyMotion, domAnimation, m, AnimatePresence } from 'motion/react'
 
 export default function MobileMenu() {
   const location = useLocation()
-  const { language, user } = useAppStore()
-  const { unreadInvitations, unreadMessages, unreadChannels, totalUnreadDMs, unreadShop, channelMentions } = useWsNotifStore()
+  const { language } = useAppStore()
+  const { unreadInvitations, unreadMessages, unreadChannels, totalUnreadDMs, channelMentions } = useWsNotifStore()
   const totalUnreadChannels = Object.values(unreadChannels).reduce((a, b) => a + b, 0)
   const totalMentions = Object.values(channelMentions).reduce((a, b) => a + b, 0)
   const [moreOpen, setMoreOpen] = useState(false)
   const ru = language === 'ru'
-  const isShop = location.pathname.startsWith('/shop')
-
-  const { data: cart } = useQuery({ queryKey: ['shop', 'cart'], queryFn: shopApi.getCart, enabled: isShop && !!user })
-  const { data: wishlist } = useQuery({ queryKey: ['shop', 'wishlist'], queryFn: shopApi.getWishlist, enabled: isShop && !!user })
-  const cartCount = cart?.item_count || 0
-  const wishlistCount = wishlist?.length || 0
 
   // Main 4 tabs + More
   const mainTabs = [
@@ -49,15 +36,7 @@ export default function MobileMenu() {
     { icon: Briefcase, label: ru ? 'Вакансии' : 'Jobs', path: '/vacancies' },
   ]
 
-  const shopTabs = [
-    { icon: ArrowLeft, label: ru ? 'Назад' : 'Back', path: '/dashboard' },
-    { icon: ShoppingBag, label: ru ? 'Каталог' : 'Catalog', path: '/shop' },
-    { icon: Heart, label: ru ? 'Избранное' : 'Wishlist', path: '/shop/wishlist', badge: wishlistCount },
-    { icon: ShoppingCart, label: ru ? 'Корзина' : 'Cart', path: '/shop/cart', badge: cartCount },
-    { icon: Package, label: ru ? 'Заказы' : 'Orders', path: '/shop/orders' },
-  ]
-
-  const tabs = isShop ? shopTabs : mainTabs
+  const tabs = mainTabs
 
   // "More" menu items
   const moreItems = [
@@ -65,17 +44,13 @@ export default function MobileMenu() {
     { icon: Heart, label: ru ? 'Избранное' : 'Favorites', path: '/favorites' },
     { icon: Sparkles, label: ru ? 'Рекомендации' : 'Recommend.', path: '/recommendations' },
     { icon: Bot, label: ru ? 'Ассистент' : 'Assistant', path: '/chat' },
+    { icon: FolderOpen, label: ru ? 'Портфолио' : 'Portfolio', path: '/portfolio' },
     { icon: Mail, label: ru ? 'Приглашения' : 'Invitations', path: '/invitations', badge: unreadInvitations + unreadMessages },
-    { icon: GraduationCap, label: ru ? 'Обучение' : 'Learn', path: '/learn' },
-    { icon: Mic, label: ru ? 'Тренажёр' : 'Interview', path: '/interview' },
-    { icon: ShoppingBag, label: ru ? 'Магазин' : 'Shop', path: '/shop', badge: unreadShop },
   ]
 
   const isTabActive = (path: string) => {
     if (path === '/channels') return location.pathname.startsWith('/channels')
     if (path === '/messages') return location.pathname.startsWith('/messages')
-    if (path === '/shop') return location.pathname === '/shop'
-    if (path === '/shop/orders') return location.pathname.startsWith('/shop/orders')
     return location.pathname === path
   }
 
@@ -115,8 +90,8 @@ export default function MobileMenu() {
             )
           })}
 
-          {/* More tab — hidden when in shop (shop has its own 5 tabs) */}
-          {!isShop && (
+          {/* More tab */}
+          {(
             <button
               onClick={() => setMoreOpen(true)}
               className={cn(

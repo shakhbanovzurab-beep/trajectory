@@ -109,7 +109,7 @@ def _render_value(value):
     except Exception:
         return None, str(value)
 
-def _datrix_run(source):
+def _trajectory_run(source):
     _figure_buffer.clear()
     _display_html_buffer.clear()
     _display_text_buffer.clear()
@@ -153,7 +153,7 @@ def _datrix_run(source):
 def _reset_namespace():
     mine = {k: v for k, v in globals().items() if k.startswith("_") or k in (
         "sys", "io", "ast", "base64", "traceback", "_Stream", "display",
-        "_datrix_run", "_reset_namespace", "_install_streams",
+        "_trajectory_run", "_reset_namespace", "_install_streams",
         "_install_matplotlib_hook",
     )}
     globals().clear()
@@ -210,12 +210,12 @@ self.onmessage = async (e) => {
       const streamProxy = (stream, text) => {
         self.postMessage({ type: 'stream', id, stream, text })
       }
-      py.globals.set('_datrix_stream_proxy', streamProxy)
-      py.runPython('_install_streams(_datrix_stream_proxy)')
-      py.globals.set('_datrix_source', code)
+      py.globals.set('_trajectory_stream_proxy', streamProxy)
+      py.runPython('_install_streams(_trajectory_stream_proxy)')
+      py.globals.set('_trajectory_source', code)
       let resultObj = null
       try {
-        resultObj = await py.runPythonAsync('_datrix_run(_datrix_source)')
+        resultObj = await py.runPythonAsync('_trajectory_run(_trajectory_source)')
       } catch (err) {
         self.postMessage({
           type: 'result', id,

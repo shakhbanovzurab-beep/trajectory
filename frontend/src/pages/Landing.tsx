@@ -41,7 +41,7 @@ const T = {
     stepsDesc: 'Три простых шага к пониманию рынка',
     steps: [
       { title: 'Создайте профиль', desc: 'Укажите направление, навыки и опыт работы' },
-      { title: 'Анализируем рынок', desc: 'Datrix подбирает данные и вакансии под ваш профиль' },
+      { title: 'Анализируем рынок', desc: 'Trajectory подбирает данные и вакансии под ваш профиль' },
       { title: 'Получайте инсайты', desc: 'Рекомендации, аналитика и тренды для карьерных решений' },
     ],
     ctaTitle: 'Готовы узнать свой рынок?',
@@ -129,11 +129,11 @@ const T = {
     stepsDesc: 'Three simple steps to understand the market',
     steps: [
       { title: 'Create your profile', desc: 'Set your direction, skills and experience' },
-      { title: 'We analyze the market', desc: 'Datrix picks data and vacancies tailored to you' },
+      { title: 'We analyze the market', desc: 'Trajectory picks data and vacancies tailored to you' },
       { title: 'Get insights', desc: 'Recommendations, analytics and trends for career decisions' },
     ],
     ctaTitle: 'Ready to explore your market?',
-    ctaDesc: 'Join Datrix and get access to up-to-date Data Science market analytics',
+    ctaDesc: 'Join Trajectory and get access to up-to-date Data Science market analytics',
     footer: 'Data Science market analytics.',
     ctaMicro: '',
     forEmployers: 'Are you an employer?',
@@ -358,7 +358,7 @@ function BrowserChrome() {
         <span className="w-3 h-3 rounded-full bg-green-500/70" />
       </div>
       <div className="flex-1 min-w-0 bg-background/60 rounded-md px-3 py-1 text-[11px] text-muted-foreground truncate">
-        datrix.tech/dashboard
+        trajectory.tech/dashboard
       </div>
       <div className="flex items-center gap-1.5 text-[11px] text-emerald-500 font-semibold shrink-0">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -416,7 +416,7 @@ function NavBar({ theme, lang, t, toggleTheme, toggleLang, navigate }: NavBarPro
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <img
             src={theme === 'dark' ? '/logo-white.svg' : '/logo-black.svg'}
-            alt="Datrix"
+            alt="Trajectory"
             className="h-7"
           />
           <div className="flex items-center gap-1">
@@ -619,7 +619,7 @@ function FooterSection({ t, theme }: FooterProps) {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <img
             src={theme === 'dark' ? '/logo-white.svg' : '/logo-black.svg'}
-            alt="Datrix"
+            alt="Trajectory"
             className="h-6"
           />
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
@@ -627,7 +627,7 @@ function FooterSection({ t, theme }: FooterProps) {
             <a href="/employers" className="text-blue-500 hover:underline font-medium">{t.forEmployersLink}</a>
           </div>
           <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} Datrix. {t.footer}
+            &copy; {new Date().getFullYear()} Trajectory. {t.footer}
           </p>
         </div>
         <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground border-t border-border/30 pt-4">
@@ -812,19 +812,19 @@ function PricingSection({
 export default function Landing() {
   const navigate = useNavigate()
   const { theme, setTheme, token } = useAppStore()
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('datrix-lang') as Lang) || 'ru')
+  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('trajectory-lang') as Lang) || 'ru')
   const [cookieAccepted, setCookieAccepted] = useState(
-    () => localStorage.getItem('datrix-cookie-accepted') === 'true',
+    () => localStorage.getItem('trajectory-cookie-accepted') === 'true',
   )
 
   const t = T[lang]
 
   useEffect(() => {
-    localStorage.setItem('datrix-lang', lang)
+    localStorage.setItem('trajectory-lang', lang)
     document.documentElement.lang = lang
     document.title = lang === 'ru'
-      ? 'Datrix — Аналитика рынка Data Science | Вакансии, зарплаты, навыки'
-      : 'Datrix — Data Science Job Market Analytics | Vacancies, Salaries, Skills'
+      ? 'Trajectory — Аналитика рынка Data Science | Вакансии, зарплаты, навыки'
+      : 'Trajectory — Data Science Job Market Analytics | Vacancies, Salaries, Skills'
   }, [lang])
 
   const { data: stats, isLoading } = useQuery({
@@ -841,15 +841,15 @@ export default function Landing() {
     const metaDesc = document.querySelector('meta[name="description"]')
     if (metaDesc) {
       metaDesc.setAttribute('content', lang === 'ru'
-        ? `Datrix — платформа аналитики рынка Data Science. Анализ ${count} вакансий, зарплат, навыков. AI-рекомендации, тренажёр интервью, чат-ассистент.`
-        : `Datrix — Data Science market analytics platform. ${count} vacancies, salaries, skills. AI recommendations, interview trainer, chat assistant.`,
+        ? `Trajectory — платформа аналитики рынка Data Science. Анализ ${count} вакансий, зарплат, навыков. AI-рекомендации, тренажёр интервью, чат-ассистент.`
+        : `Trajectory — Data Science market analytics platform. ${count} vacancies, salaries, skills. AI recommendations, interview trainer, chat assistant.`,
       )
     }
   }, [lang, totalVacancies])
 
   const acceptCookies = () => {
     setCookieAccepted(true)
-    localStorage.setItem('datrix-cookie-accepted', 'true')
+    localStorage.setItem('trajectory-cookie-accepted', 'true')
   }
 
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark')

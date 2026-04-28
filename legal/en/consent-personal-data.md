@@ -9,7 +9,7 @@ version: "2026-04-21"
 
 **Version of April 21, 2026**
 
-The User, acting freely, by their own will and in their own interest, in accordance with Articles 6 and 9 of Federal Law No. 152-FZ of the Russian Federation, dated 27 July 2006, "On Personal Data", hereby grants **Individual Entrepreneur Shakhbanov Zurab Mukhtarovich** (INN `[INN]`, OGRNIP `[OGRNIP]`, registered address: `[ADDRESS]`, email: info@datrix.tech; the "Operator") consent to the processing of their personal data on the terms set out below.
+The User, acting freely, by their own will and in their own interest, in accordance with Articles 6 and 9 of Federal Law No. 152-FZ of the Russian Federation, dated 27 July 2006, "On Personal Data", hereby grants **Individual Entrepreneur Shakhbanov Zurab Mukhtarovich** (INN `[INN]`, OGRNIP `[OGRNIP]`, registered address: `[ADDRESS]`, email: info@trajectory.tech; the "Operator") consent to the processing of their personal data on the terms set out below.
 
 ## 1. Categories of Personal Data
 
@@ -69,7 +69,7 @@ On expiry, the personal data are destroyed or anonymised in accordance with the 
 
 The User may withdraw this consent at any time by:
 
-- sending a written request to **info@datrix.tech**;
+- sending a written request to **info@trajectory.tech**;
 - using the "Delete account" function in the profile settings.
 
 Withdrawal results in the cessation of processing and in deletion or anonymisation of the data within thirty (30) days, except where further processing is required by law (e.g., accounting retention periods).

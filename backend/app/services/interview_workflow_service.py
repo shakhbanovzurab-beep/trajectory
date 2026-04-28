@@ -2,7 +2,7 @@
 
 Orchestrates the four subsystems Phase 4 wired up:
     conferencing_dispatcher → video link
-    sync_orchestrator       → Datrix CalendarEvent + external push
+    sync_orchestrator       → Trajectory CalendarEvent + external push
     notifications.dispatcher → Slack/Mattermost/Telegram/email fan-out
     workers.queue           → reminders (24h + 1h)
 
@@ -143,7 +143,7 @@ async def _build_context(
         "organizer_email": employer.email,
         "employer_default_provider": _pick_default_conference(company),
         "vacancy_title": vacancy.title if vacancy else "вакансия",
-        "company_name": (company.company_name if company else None) or "Datrix",
+        "company_name": (company.company_name if company else None) or "Trajectory",
         "company_id": company.id if company else 0,
         "start_at_human": _human_time(start_at),
         "end_at_human": _human_time(end_at),
@@ -286,7 +286,7 @@ def _build_invite_attachment(
         return None
     return build_invite(
         IcsRequest(
-            uid=f"interview-{invitation.id}@datrix.tech",
+            uid=f"interview-{invitation.id}@trajectory.tech",
             title=f"Интервью: {context['vacancy_title']}",
             description=f"Ссылка: {meeting.join_url}",
             location=meeting.join_url,
@@ -306,7 +306,7 @@ def _build_cancel_attachment(
         return None
     return build_cancel(
         IcsRequest(
-            uid=f"interview-{invitation.id}@datrix.tech",
+            uid=f"interview-{invitation.id}@trajectory.tech",
             title=f"Интервью: {context['vacancy_title']}",
             description=context.get("reason") or "Интервью отменено",
             location=None,

@@ -119,7 +119,7 @@ function SalaryNav({ token }: { token: string | null }) {
   return (
     <nav className="border-b bg-background/90 backdrop-blur-sm sticky top-0 z-40">
       <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
-        <Link to="/" className="font-bold text-lg tracking-tight">Datrix</Link>
+        <Link to="/" className="font-bold text-lg tracking-tight">Trajectory</Link>
         <Link to={token ? '/vacancies' : '/login'}>
           <Button size="sm">{token ? 'Открыть платформу' : 'Начать бесплатно'}</Button>
         </Link>
@@ -218,8 +218,8 @@ export default function SalaryPage() {
   })
 
   const metaTitle = validPage
-    ? `Зарплата ${dirName} в ${cityNom} ${YEAR} | Datrix`
-    : 'Зарплата Data Science специалистов | Datrix'
+    ? `Зарплата ${dirName} в ${cityNom} ${YEAR} | Trajectory`
+    : 'Зарплата Data Science специалистов | Trajectory'
   const metaDesc = stats
     ? `Зарплата ${dirName} в ${cityNom} ${YEAR}: средняя ${fmt(stats.avgSalary)}/мес, медиана ${fmt(stats.medianSalary)}. Анализ ${stats.totalVacancies} вакансий. Топ навыки: ${stats.topSkills.slice(0, 3).map(s => s.name).join(', ')}.`
     : `Актуальная зарплата ${dirName ?? 'Data Science специалистов'} в ${cityNom ?? 'России'}. Данные hh.ru, обновление каждые 6 часов.`
@@ -227,7 +227,7 @@ export default function SalaryPage() {
   useSeoMeta({
     title: metaTitle,
     description: metaDesc,
-    canonical: `https://datrix.tech/salary/${direction}/${city}`,
+    canonical: `https://trajectory.tech/salary/${direction}/${city}`,
   })
 
   useSalaryJsonLd(stats, direction, city)
@@ -252,7 +252,7 @@ export default function SalaryPage() {
       {/* Breadcrumb */}
       <div className="max-w-5xl mx-auto px-4 pt-6">
         <p className="text-xs text-muted-foreground flex items-center gap-1">
-          <Link to="/" className="hover:text-foreground">Datrix</Link>
+          <Link to="/" className="hover:text-foreground">Trajectory</Link>
           <span>→</span>
           <Link to={`/direction/${direction}`} className="hover:text-foreground">{dirName}</Link>
           <span>→</span>
@@ -263,7 +263,7 @@ export default function SalaryPage() {
       {/* Hero */}
       <section className="max-w-5xl mx-auto px-4 pt-8 pb-10">
         <div className="flex items-center gap-1.5 text-sm font-medium text-blue-500 mb-4">
-          <MapPin size={14} /> {cityNom} · Datrix
+          <MapPin size={14} /> {cityNom} · Trajectory
         </div>
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
           Зарплата {dirName} в {cityPrep} — {YEAR}
@@ -379,7 +379,7 @@ export default function SalaryPage() {
 
       {/* Footer */}
       <footer className="border-t py-6 text-center text-sm text-muted-foreground">
-        <Link to="/" className="font-semibold text-foreground mr-2">Datrix</Link>
+        <Link to="/" className="font-semibold text-foreground mr-2">Trajectory</Link>
         — Аналитика рынка Data Science ·{' '}
         <Link to={`/direction/${direction}`} className="hover:underline">Вакансии {dirName}</Link> ·{' '}
         <Link to="/analytics" className="hover:underline">Аналитика</Link> ·{' '}

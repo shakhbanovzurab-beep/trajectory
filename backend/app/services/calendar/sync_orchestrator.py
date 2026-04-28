@@ -6,7 +6,7 @@ the provider's circuit breaker and is rate-limited per user.
 
 Entry points used by ARQ tasks and webhook handlers:
     sync_integration(integration_id)
-    push_datrix_event(event_id)
+    push_trajectory_event(event_id)
     handle_external_notification(channel_id, resource_state)
 
 Persistence lives on ``calendar_sync_state`` (bookmarks) and
@@ -115,7 +115,7 @@ async def sync_integration(
     return summary
 
 
-async def push_datrix_event(
+async def push_trajectory_event(
     db: AsyncSession,
     *,
     event_id: int,
@@ -125,7 +125,7 @@ async def push_datrix_event(
     access_token: str,
     user_id: str,
 ) -> None:
-    """Upsert a Datrix CalendarEvent to the external provider."""
+    """Upsert a Trajectory CalendarEvent to the external provider."""
     if not await rate_limiter.try_acquire(provider_key, user_id):
         external_api_errors_total.labels(provider_key, "push", "rate_limited").inc()
         return
@@ -284,7 +284,7 @@ async def _upsert_inbound_event(
         db.add(
             ExternalEventMapping(
                 integration_id=integration_id,
-                datrix_event_id=local.id,
+                trajectory_event_id=local.id,
                 external_event_id=event.external_id,
                 external_etag=event.etag,
                 external_ical_uid=event.ical_uid,
@@ -298,7 +298,7 @@ async def _upsert_inbound_event(
         return "skipped"
     await db.execute(
         update(CalendarEvent)
-        .where(CalendarEvent.id == mapping.datrix_event_id)
+        .where(CalendarEvent.id == mapping.trajectory_event_id)
         .values(
             title=event.title,
             description=event.description,
@@ -323,7 +323,7 @@ async def _tombstone(db: AsyncSession, integration_id: int, external_id: str) ->
     mapping.deleted_at = datetime.now(timezone.utc)
     await db.execute(
         update(CalendarEvent)
-        .where(CalendarEvent.id == mapping.datrix_event_id)
+        .where(CalendarEvent.id == mapping.trajectory_event_id)
         .values(is_cancelled=True),
     )
     return True
@@ -336,7 +336,7 @@ async def _load_mapping(
         select(ExternalEventMapping).where(
             and_(
                 ExternalEventMapping.integration_id == integration_id,
-                ExternalEventMapping.datrix_event_id == event_id,
+                ExternalEventMapping.trajectory_event_id == event_id,
             ),
         ),
     )
@@ -376,7 +376,7 @@ async def _upsert_mapping(
         db.add(
             ExternalEventMapping(
                 integration_id=integration_id,
-                datrix_event_id=event_id,
+                trajectory_event_id=event_id,
                 external_event_id=pushed.external_id,
                 external_etag=pushed.etag,
                 external_ical_uid=pushed.ical_uid,

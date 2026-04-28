@@ -56,7 +56,7 @@ class MailgunEmailProvider(EmailProvider):
 
 def _form_fields(envelope: EmailEnvelope) -> list[tuple[str, str]]:
     fields: list[tuple[str, str]] = [
-        ("from", envelope.from_email or "noreply@datrix.tech"),
+        ("from", envelope.from_email or "noreply@trajectory.tech"),
         ("subject", envelope.subject),
         ("text", envelope.text),
         ("html", envelope.html),

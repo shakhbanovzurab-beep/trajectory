@@ -158,7 +158,7 @@ async function deriveE2EEKey(
   roomId: string,
   serverSecret: string | null,
 ): Promise<ArrayBuffer> {
-  const seed = serverSecret ? `${serverSecret}:${roomId}` : `datrix-e2ee-${roomId}`
+  const seed = serverSecret ? `${serverSecret}:${roomId}` : `trajectory-e2ee-${roomId}`
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(seed))
 }
 
@@ -744,7 +744,7 @@ function CopilotPanel({
           <div className="w-1.5 h-1.5 rounded-full bg-yellow-400" />
           <div className="absolute inset-0 w-1.5 h-1.5 rounded-full bg-yellow-400 animate-ping opacity-40" />
         </div>
-        <p className="text-[9px] tracking-[0.15em] uppercase font-medium text-white/20">Copilot • Datrix</p>
+        <p className="text-[9px] tracking-[0.15em] uppercase font-medium text-white/20">Copilot • Trajectory</p>
       </div>
     </div>
   )
@@ -837,8 +837,8 @@ function WaitingRoom({ roomId, userName, isGuest, onJoin, onCancel, onNameChange
             </button>
             {showSettings && (
               <div className="space-y-3 p-4 rounded-xl border bg-muted/30 animate-in fade-in duration-200">
-                <DeviceSelect label="Камера" icon={<Video className="w-3.5 h-3.5 text-muted-foreground" />} devices={devices.cameras} value={selectedCamera} onChange={v => { setSelectedCamera(v); localStorage.setItem('datrix_camera', v) }} />
-                <DeviceSelect label="Микрофон" icon={<Mic className="w-3.5 h-3.5 text-muted-foreground" />} devices={devices.mics} value={selectedMic} onChange={v => { setSelectedMic(v); localStorage.setItem('datrix_mic', v) }} />
+                <DeviceSelect label="Камера" icon={<Video className="w-3.5 h-3.5 text-muted-foreground" />} devices={devices.cameras} value={selectedCamera} onChange={v => { setSelectedCamera(v); localStorage.setItem('trajectory_camera', v) }} />
+                <DeviceSelect label="Микрофон" icon={<Mic className="w-3.5 h-3.5 text-muted-foreground" />} devices={devices.mics} value={selectedMic} onChange={v => { setSelectedMic(v); localStorage.setItem('trajectory_mic', v) }} />
               </div>)}
           </div>
           <button onClick={copyCode} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border text-sm hover:bg-accent/50">
@@ -1141,7 +1141,7 @@ interface MeetingStoredData {
   createdAt: number
 }
 
-function getMeetingStorageKey(roomId: string) { return `datrix_meeting_${roomId}` }
+function getMeetingStorageKey(roomId: string) { return `trajectory_meeting_${roomId}` }
 
 function loadMeetingData(roomId: string): MeetingStoredData | null {
   try {
@@ -1175,7 +1175,7 @@ function saveMeetingData(roomId: string, data: Partial<MeetingStoredData>) {
 // Cleanup expired meetings on load
 function cleanupExpiredMeetings() {
   try {
-    const keys = Object.keys(localStorage).filter(k => k.startsWith('datrix_meeting_'))
+    const keys = Object.keys(localStorage).filter(k => k.startsWith('trajectory_meeting_'))
     for (const key of keys) {
       try {
         const raw = localStorage.getItem(key)
@@ -1208,7 +1208,7 @@ export default function MeetingRoomPage() {
   type ChatMsg2 = { id: string | number; sender: string; text: string; time: string; file?: ChatFileAttachment }
   type LayoutMode2 = 'auto' | 'spotlight' | 'sidebar' | 'grid'
   const [mr, setMr] = useState({
-    guestName: localStorage.getItem('datrix_guest_name') || '',
+    guestName: localStorage.getItem('trajectory_guest_name') || '',
     guestId: null as string | null,
     phase: 'waiting' as 'waiting' | 'meeting',
     isMuted: false, isCameraOff: false, isSharing: false, isFullscreen: false,
@@ -1711,9 +1711,9 @@ export default function MeetingRoomPage() {
       await room.connect(livekitUrl, livekitToken, {
         rtcConfig: {
           iceServers: [
-            { urls: 'stun:datrix.tech:3478' },
-            { urls: 'turn:datrix.tech:3478?transport=udp', username: 'livekit', credential: 'livekitturn' },
-            { urls: 'turns:datrix.tech:5349?transport=tcp', username: 'livekit', credential: 'livekitturn' },
+            { urls: 'stun:trajectory.tech:3478' },
+            { urls: 'turn:trajectory.tech:3478?transport=udp', username: 'livekit', credential: 'livekitturn' },
+            { urls: 'turns:trajectory.tech:5349?transport=tcp', username: 'livekit', credential: 'livekitturn' },
           ],
           iceTransportPolicy: 'all',
         },
@@ -2060,7 +2060,7 @@ export default function MeetingRoomPage() {
   }, [phase, isCameraOff])
 
   const handleJoin = useCallback(async (opts: { isMuted: boolean; isCameraOff: boolean }) => {
-    if (isGuest) localStorage.setItem('datrix_guest_name', guestName)
+    if (isGuest) localStorage.setItem('trajectory_guest_name', guestName)
     await startLocalMedia(opts)
     setPhase('meeting')
     connectLiveKit()

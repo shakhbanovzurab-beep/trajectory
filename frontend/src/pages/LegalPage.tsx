@@ -29,7 +29,7 @@ const LABELS = {
 
 function detectLocale(): Locale {
   try {
-    const stored = localStorage.getItem('datrix-lang')
+    const stored = localStorage.getItem('trajectory-lang')
     if (stored === 'en' || stored === 'ru') return stored
     return navigator.language?.toLowerCase().startsWith('en') ? 'en' : 'ru'
   } catch {
@@ -48,7 +48,7 @@ export default function LegalPage({ slug }: LegalPageProps) {
   const [locale, setLocale] = useState<Locale>(detectLocale)
 
   useEffect(() => {
-    try { localStorage.setItem('datrix-lang', locale) } catch { /* ignore */ }
+    try { localStorage.setItem('trajectory-lang', locale) } catch { /* ignore */ }
   }, [locale])
 
   const { data: markdown, isError, isLoading } = useQuery({
@@ -67,8 +67,8 @@ export default function LegalPage({ slug }: LegalPageProps) {
       <header className="sticky top-0 z-10 border-b border-border/50 bg-background/80 backdrop-blur-sm">
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/logo-black.svg" alt="Datrix" className="h-6 dark:hidden" />
-            <img src="/logo-white.svg" alt="Datrix" className="h-6 hidden dark:block" />
+            <img src="/logo-black.svg" alt="Trajectory" className="h-6 dark:hidden" />
+            <img src="/logo-white.svg" alt="Trajectory" className="h-6 hidden dark:block" />
           </Link>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="sm" onClick={toggleLocale} aria-label="Switch language">
@@ -98,7 +98,7 @@ export default function LegalPage({ slug }: LegalPageProps) {
         )}
       </main>
       <footer className="border-t border-border/30 py-6 text-center text-xs text-muted-foreground">
-        &copy; {new Date().getFullYear()} Datrix · info@datrix.tech
+        &copy; {new Date().getFullYear()} Trajectory · info@trajectory.tech
       </footer>
     </div>
   )

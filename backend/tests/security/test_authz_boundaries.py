@@ -1,7 +1,7 @@
 """Authorization boundaries: anonymous → 401, cross-tenant → 404,
 non-admin → 403 on admin routes, non-pro → 402 on Pro-only routes.
 
-Multi-tenancy in Datrix is row-level (WHERE user_id = current_user),
+Multi-tenancy in Trajectory is row-level (WHERE user_id = current_user),
 not schema-level, so these checks are the main safety net against
 IDOR-style leaks.
 """

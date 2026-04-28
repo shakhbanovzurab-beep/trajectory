@@ -7,7 +7,7 @@ Erasure path:
        so event-flow analysis stays possible in aggregate.
 
 Export path:
-    Produces a JSON dump of everything Datrix stores about the user across
+    Produces a JSON dump of everything Trajectory stores about the user across
     our integration tables. Tokens are never included — only metadata.
 """
 
@@ -73,14 +73,14 @@ async def _revoke_oauth(db: AsyncSession, user_id: str) -> int:
 
 
 async def _drop_mappings(db: AsyncSession, user_id: str) -> int:
-    # Mapping is keyed by datrix_event_id; we resolve via CalendarEvent.owner_id
+    # Mapping is keyed by trajectory_event_id; we resolve via CalendarEvent.owner_id
     # with a subquery to keep the join simple.
     from app.models.calendar import CalendarEvent
 
     subquery = select(CalendarEvent.id).where(CalendarEvent.owner_id == user_id)
     result = await db.execute(
         delete(ExternalEventMapping).where(
-            ExternalEventMapping.datrix_event_id.in_(subquery),
+            ExternalEventMapping.trajectory_event_id.in_(subquery),
         ),
     )
     await db.commit()
@@ -112,7 +112,7 @@ async def _list_mappings(
     subquery = select(CalendarEvent.id).where(CalendarEvent.owner_id == user_id)
     result = await db.execute(
         select(ExternalEventMapping).where(
-            ExternalEventMapping.datrix_event_id.in_(subquery),
+            ExternalEventMapping.trajectory_event_id.in_(subquery),
         ),
     )
     return list(result.scalars().all())
@@ -134,7 +134,7 @@ def _safe_mapping(mapping: ExternalEventMapping) -> dict:
     return {
         "id": mapping.id,
         "integration_id": mapping.integration_id,
-        "datrix_event_id": mapping.datrix_event_id,
+        "trajectory_event_id": mapping.trajectory_event_id,
         "external_event_id": mapping.external_event_id,
         "direction": mapping.direction,
     }

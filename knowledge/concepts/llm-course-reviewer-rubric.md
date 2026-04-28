@@ -10,7 +10,7 @@ updated: 2026-04-23
 
 # LLM Course Reviewer Rubric
 
-The Datrix LMS uses a dedicated Agent-reviewer to evaluate course modules before publication. The reviewer applies a 5-criterion rubric scored on a 0–10 scale per criterion, with a composite pass threshold of 8/10. The rubric targets the "Строим LLM с нуля" course but is designed to generalize to any technical programming course in the LMS.
+The Trajectory LMS uses a dedicated Agent-reviewer to evaluate course modules before publication. The reviewer applies a 5-criterion rubric scored on a 0–10 scale per criterion, with a composite pass threshold of 8/10. The rubric targets the "Строим LLM с нуля" course but is designed to generalize to any technical programming course in the LMS.
 
 ## Key Points
 

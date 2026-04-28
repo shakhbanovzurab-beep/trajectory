@@ -80,7 +80,7 @@ export default function EmployerIntegrations() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm text-slate-500">
-            Подключите рабочий календарь — Datrix будет синхронизировать события
+            Подключите рабочий календарь — Trajectory будет синхронизировать события
             в обе стороны и автоматически создавать ссылки на видеовстречу.
           </p>
           {error ? (

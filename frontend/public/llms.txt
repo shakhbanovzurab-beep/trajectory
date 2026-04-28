@@ -1,10 +1,10 @@
-# Datrix
+# Trajectory
 
-> Datrix — AI-платформа аналитики рынка труда Data Science. Анализирует тысячи вакансий с hh.ru и помогает Data-специалистам принимать осознанные карьерные решения.
+> Trajectory — AI-платформа аналитики рынка труда Data Science. Анализирует тысячи вакансий с hh.ru и помогает Data-специалистам принимать осознанные карьерные решения.
 
 ## О платформе
 
-Datrix — бесплатный веб-сервис для анализа рынка труда в сфере Data Science, Machine Learning и аналитики данных. Платформа автоматически собирает вакансии с hh.ru каждые 6 часов, классифицирует их по направлениям и предоставляет пользователям персонализированную аналитику.
+Trajectory — бесплатный веб-сервис для анализа рынка труда в сфере Data Science, Machine Learning и аналитики данных. Платформа автоматически собирает вакансии с hh.ru каждые 6 часов, классифицирует их по направлениям и предоставляет пользователям персонализированную аналитику.
 
 ## Основные возможности
 
@@ -40,7 +40,7 @@ Datrix — бесплатный веб-сервис для анализа рын
 
 ## Для кого
 
-Datrix создан для:
+Trajectory создан для:
 - Data Scientists, ищущих работу или отслеживающих рынок
 - ML Engineer'ов, желающих понять востребованные навыки
 - Data Analyst'ов, сравнивающих зарплаты и условия
@@ -59,18 +59,18 @@ Datrix создан для:
 
 ## Контакт
 
-- Сайт: https://datrix.tech
-- Вход/регистрация: https://datrix.tech/login
+- Сайт: https://trajectory.tech
+- Вход/регистрация: https://trajectory.tech/login
 
 ---
 
-# Datrix (English)
+# Trajectory (English)
 
-> Datrix — AI-powered Data Science job market analytics platform. Analyzes thousands of vacancies from hh.ru and helps Data professionals make informed career decisions.
+> Trajectory — AI-powered Data Science job market analytics platform. Analyzes thousands of vacancies from hh.ru and helps Data professionals make informed career decisions.
 
 ## About
 
-Datrix is a free web service for analyzing the labor market in Data Science, Machine Learning and data analytics. The platform automatically collects vacancies from hh.ru every 6 hours, classifies them by specialization, and provides users with personalized analytics.
+Trajectory is a free web service for analyzing the labor market in Data Science, Machine Learning and data analytics. The platform automatically collects vacancies from hh.ru every 6 hours, classifies them by specialization, and provides users with personalized analytics.
 
 ## Key Features
 
@@ -101,5 +101,5 @@ Datrix is a free web service for analyzing the labor market in Data Science, Mac
 
 ## Contact
 
-- Website: https://datrix.tech
-- Sign in / Register: https://datrix.tech/login
+- Website: https://trajectory.tech
+- Sign in / Register: https://trajectory.tech/login

@@ -10,7 +10,7 @@ on:
       target_url:
         description: 'Base URL of the target environment (staging)'
         required: true
-        default: 'https://staging.datrix.tech'
+        default: 'https://staging.trajectory.tech'
       script:
         description: 'Which k6 script to run'
         required: true

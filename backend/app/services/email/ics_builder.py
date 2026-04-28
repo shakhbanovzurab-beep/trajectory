@@ -55,7 +55,7 @@ def _render(
     payload: IcsRequest, *, method: str, status: str,
 ) -> MessageAttachment:
     cal = Calendar()
-    cal.add("prodid", "-//Datrix//Integrations//RU")
+    cal.add("prodid", "-//Trajectory//Integrations//RU")
     cal.add("version", "2.0")
     cal.add("method", method)
 
@@ -89,7 +89,7 @@ def _content_type_for(method: str) -> str:
 def _attach_principals(event: Event, payload: IcsRequest) -> None:
     if payload.organizer_email:
         organizer = vCalAddress(f"mailto:{payload.organizer_email}")
-        organizer.params["cn"] = vText("Datrix")
+        organizer.params["cn"] = vText("Trajectory")
         event.add("organizer", organizer)
     for email in payload.attendees:
         attendee = vCalAddress(f"mailto:{email}")

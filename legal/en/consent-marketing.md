@@ -9,7 +9,7 @@ version: "2026-04-21"
 
 **Version of April 21, 2026**
 
-In accordance with Article 18 of Federal Law No. 38-FZ of the Russian Federation, dated 13 March 2006, "On Advertising", the User grants **Individual Entrepreneur Shakhbanov Zurab Mukhtarovich** (INN `[INN]`, OGRNIP `[OGRNIP]`, address: `[ADDRESS]`, email: info@datrix.tech; the "Operator") consent to receive informational and marketing communications on the terms set out below.
+In accordance with Article 18 of Federal Law No. 38-FZ of the Russian Federation, dated 13 March 2006, "On Advertising", the User grants **Individual Entrepreneur Shakhbanov Zurab Mukhtarovich** (INN `[INN]`, OGRNIP `[OGRNIP]`, address: `[ADDRESS]`, email: info@trajectory.tech; the "Operator") consent to receive informational and marketing communications on the terms set out below.
 
 ## 1. Channels
 
@@ -52,7 +52,7 @@ The User may decline marketing communications at any time by:
 
 - clicking the "Unsubscribe" link in any received email;
 - changing notification settings in the profile ("Settings" section);
-- sending a request to **info@datrix.tech**.
+- sending a request to **info@trajectory.tech**.
 
 Upon receiving the withdrawal, the Operator stops sending marketing messages within a reasonable technical period not exceeding seven (7) calendar days.
 

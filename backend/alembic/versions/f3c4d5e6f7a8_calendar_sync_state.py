@@ -5,7 +5,7 @@ Revises: f2b3c4d5e6f7
 
 Adds the sync-engine substrate (Phase 3):
     calendar_sync_state         — per-integration sync bookmarks
-    external_event_mapping      — Datrix ↔ external event join
+    external_event_mapping      — Trajectory ↔ external event join
     calendar_watch_channels     — active push subscriptions
     calendar_sync_notifications — idempotency dedup for inbound webhooks
 
@@ -89,7 +89,7 @@ def _create_external_event_mapping() -> None:
         "external_event_mapping",
         sa.Column("id", sa.dialects.postgresql.UUID(as_uuid=False), primary_key=True),
         sa.Column("integration_id", sa.Integer(), nullable=False),
-        sa.Column("datrix_event_id", sa.Integer(), nullable=False),
+        sa.Column("trajectory_event_id", sa.Integer(), nullable=False),
         sa.Column("external_event_id", sa.String(255), nullable=False),
         sa.Column("external_etag", sa.String(255), nullable=True),
         sa.Column("external_ical_uid", sa.String(500), nullable=True),
@@ -109,7 +109,7 @@ def _create_external_event_mapping() -> None:
             nullable=False,
         ),
         sa.ForeignKeyConstraint(
-            ["datrix_event_id"], ["calendar_events.id"], ondelete="CASCADE",
+            ["trajectory_event_id"], ["calendar_events.id"], ondelete="CASCADE",
         ),
         sa.UniqueConstraint(
             "integration_id",
@@ -118,7 +118,7 @@ def _create_external_event_mapping() -> None:
         ),
     )
     op.create_index(
-        "ix_external_event_mapping_datrix", "external_event_mapping", ["datrix_event_id"],
+        "ix_external_event_mapping_trajectory", "external_event_mapping", ["trajectory_event_id"],
     )
     op.create_index(
         "ix_external_event_mapping_integration",

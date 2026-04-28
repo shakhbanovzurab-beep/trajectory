@@ -10,7 +10,7 @@ updated: 2026-04-16
 
 # Shop Quick-Buy Flow Refactoring
 
-The Datrix shop quick-buy flow was refactored on 2026-04-16 to eliminate the `QuickBuyModal` component. PVZ (pickup point) selection and recipient information entry were moved from a standalone modal onto the `ShopOrderDetail.tsx` page, shown inline only for orders with `payment_status === 'pending'`. This aligns delivery info collection with the order lifecycle rather than the product page.
+The Trajectory shop quick-buy flow was refactored on 2026-04-16 to eliminate the `QuickBuyModal` component. PVZ (pickup point) selection and recipient information entry were moved from a standalone modal onto the `ShopOrderDetail.tsx` page, shown inline only for orders with `payment_status === 'pending'`. This aligns delivery info collection with the order lifecycle rather than the product page.
 
 ## Key Points
 

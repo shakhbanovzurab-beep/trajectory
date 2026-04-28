@@ -1,10 +1,10 @@
 #!/bin/bash
-# Initializes Let's Encrypt certificates for datrix.tech
+# Initializes Let's Encrypt certificates for subspecieaeternitatis.ru
 # Run this ONCE before starting docker-compose
 
 set -e
 
-DOMAIN="datrix.tech"
+DOMAIN="subspecieaeternitatis.ru"
 EMAIL="info@shakhbanov.org"
 STAGING=0  # Set to 1 for testing to avoid rate limits
 

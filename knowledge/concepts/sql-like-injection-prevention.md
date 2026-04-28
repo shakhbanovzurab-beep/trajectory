@@ -10,7 +10,7 @@ updated: 2026-04-16
 
 # SQL LIKE Injection Prevention
 
-SQL `LIKE` and `ILIKE` operators treat `%` and `_` as wildcards. User input passed directly into `LIKE` clauses without escaping these characters allows attackers to craft search queries that return all rows (`%`) or match unintended patterns. The Datrix security audit on 2026-04-16 introduced an `escape_like()` helper function applied to all 30+ `ilike` calls across 14 backend files.
+SQL `LIKE` and `ILIKE` operators treat `%` and `_` as wildcards. User input passed directly into `LIKE` clauses without escaping these characters allows attackers to craft search queries that return all rows (`%`) or match unintended patterns. The Trajectory security audit on 2026-04-16 introduced an `escape_like()` helper function applied to all 30+ `ilike` calls across 14 backend files.
 
 ## Key Points
 
@@ -26,13 +26,13 @@ Standard SQL injection prevention uses parameterized queries (or ORM query build
 
 For example, the query `SELECT * FROM users WHERE name ILIKE '%' || $1 || '%'` with a parameterized value of `%` would produce an effective pattern matching every row. Similarly, `_` as input matches any single character, and combining these with other characters allows pattern-based data extraction. While not as severe as arbitrary SQL injection (the attacker cannot execute arbitrary statements), LIKE injection can cause data leakage (returning rows the user should not see via overly broad matches) and denial of service (complex patterns on large tables can be expensive to evaluate).
 
-The `escape_like()` helper performs three replacements in order: first `\` to `\\` (escape the escape character), then `%` to `\%`, then `_` to `\_`. The order matters — escaping `\` first prevents double-escaping. The escaped string is then safe to use as a `LIKE` operand because the database will treat `%` and `_` as literal characters rather than wildcards. In Datrix, this helper was applied uniformly to all `ilike` calls in the codebase — search endpoints, autocomplete, admin filtering, and any other feature that allows user-controlled text to appear in a `LIKE` clause.
+The `escape_like()` helper performs three replacements in order: first `\` to `\\` (escape the escape character), then `%` to `\%`, then `_` to `\_`. The order matters — escaping `\` first prevents double-escaping. The escaped string is then safe to use as a `LIKE` operand because the database will treat `%` and `_` as literal characters rather than wildcards. In Trajectory, this helper was applied uniformly to all `ilike` calls in the codebase — search endpoints, autocomplete, admin filtering, and any other feature that allows user-controlled text to appear in a `LIKE` clause.
 
 The 14 files modified span the full backend API surface: admin endpoints, vacancy search, candidate filtering, shop product search, channel search, and notification filtering. The systematic application across all files was important — a single unescaped `ilike` call would leave that specific feature vulnerable even if all others were fixed.
 
 ## Related Concepts
 
-- [[concepts/datrix-security-audit]] - LIKE injection prevention was one of the medium-severity fixes in the security audit
+- [[concepts/trajectory-security-audit]] - LIKE injection prevention was one of the medium-severity fixes in the security audit
 - [[concepts/sandbox-hardening]] - Another input validation pattern from the same audit, operating at the Python execution layer
 - [[concepts/sql-filter-pushdown]] - Related SQL optimization pattern; both involve modifying how queries handle user-facing data
 

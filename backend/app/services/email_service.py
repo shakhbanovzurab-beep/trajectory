@@ -33,7 +33,7 @@ _WRAPPER_START = (
     "<td style='vertical-align:middle;padding-right:14px'>{logo}</td>"
     "<td style='vertical-align:middle'>"
     "<div style='font-size:22px;font-weight:700;"
-    "color:#111111;letter-spacing:-0.5px'>Datrix</div>"
+    "color:#111111;letter-spacing:-0.5px'>Trajectory</div>"
     "<div style='font-size:12px;color:#555555;"
     "margin-top:2px'>Платформа карьерного роста</div>"
     "</td></tr></table></td></tr>"
@@ -45,7 +45,7 @@ _WRAPPER_END = (
     "<tr><td style='padding:20px 40px;background:#ffffff;"
     "border-top:2px solid #111111'>"
     "<p style='margin:0;font-size:12px;color:#555555;text-align:center'>"
-    "© 2026 Datrix · Это автоматическое письмо, не отвечайте на него"
+    "© 2026 Trajectory · Это автоматическое письмо, не отвечайте на него"
     "</p></td></tr>"
     "</table></td></tr></table></body></html>"
 )
@@ -68,14 +68,14 @@ _INFO_ROW = (
 )
 
 _BTN = (
-    "<a href='https://datrix.tech/dashboard'"
+    "<a href='https://trajectory.tech/dashboard'"
     " style='display:inline-block;background:#111111;color:#ffffff;"
     "font-size:14px;font-weight:600;padding:12px 28px;border-radius:8px;"
     "text-decoration:none;letter-spacing:0.2px'>Перейти на платформу</a>"
 )
 
 _RENEW_BTN = (
-    "<a href='https://datrix.tech/upgrade'"
+    "<a href='https://trajectory.tech/upgrade'"
     " style='display:inline-block;background:#111111;color:#ffffff;"
     "font-size:14px;font-weight:600;padding:12px 28px;border-radius:8px;"
     "text-decoration:none;letter-spacing:0.2px'>Продлить подписку</a>"
@@ -118,7 +118,7 @@ def _build_activation_email(name: str, plan: str, start: datetime, end: datetime
         f"<p style='margin:0 0 8px;font-size:20px;font-weight:600;color:#111111'>"
         f"Добро пожаловать в Pro!</p>"
         f"<p style='margin:0 0 28px;font-size:14px;color:#555555;line-height:1.6'>"
-        f"Привет, {name}! Ваша подписка Datrix Pro активирована. "
+        f"Привет, {name}! Ваша подписка Trajectory Pro активирована. "
         f"Теперь вам доступны тренажёр собеседований, сообщества, "
         f"безлимитный AI-чат и все эксклюзивные функции платформы.</p>"
         + _INFO_BOX.format(rows=rows)
@@ -128,7 +128,7 @@ def _build_activation_email(name: str, plan: str, start: datetime, end: datetime
         )
         + _BTN
     )
-    header = _WRAPPER_START.format(title="Datrix Pro активирован", logo=_LOGO_IMG)
+    header = _WRAPPER_START.format(title="Trajectory Pro активирован", logo=_LOGO_IMG)
     return header + body + _WRAPPER_END
 
 
@@ -138,7 +138,7 @@ def _build_expiry_reminder_email(name: str, end: datetime, days_left: int) -> st
         f"<p style='margin:0 0 8px;font-size:20px;font-weight:600;color:#111111'>"
         f"Ваша подписка заканчивается через {days_left} дн.</p>"
         f"<p style='margin:0 0 28px;font-size:14px;color:#555555;line-height:1.6'>"
-        f"Привет, {name}! Напоминаем, что ваша подписка Datrix Pro истекает совсем скоро. "
+        f"Привет, {name}! Напоминаем, что ваша подписка Trajectory Pro истекает совсем скоро. "
         f"После окончания подписки доступ к Pro-функциям будет ограничен.</p>"
         + _INFO_BOX.format(rows=rows)
         + (
@@ -148,7 +148,7 @@ def _build_expiry_reminder_email(name: str, end: datetime, days_left: int) -> st
         )
         + _RENEW_BTN
     )
-    header = _WRAPPER_START.format(title="Подписка Datrix Pro истекает", logo=_LOGO_IMG)
+    header = _WRAPPER_START.format(title="Подписка Trajectory Pro истекает", logo=_LOGO_IMG)
     return header + body + _WRAPPER_END
 
 
@@ -159,7 +159,7 @@ def send_subscription_activated(
     start: datetime,
     end: datetime,
 ) -> bool:
-    subject = "Datrix Pro — подписка активирована"
+    subject = "Trajectory Pro — подписка активирована"
     html = _build_activation_email(name, plan, start, end)
     return _send(to_email, subject, html)
 
@@ -183,12 +183,12 @@ def _build_reset_password_email(name: str, reset_url: str) -> str:
         "<p style='margin:0;font-size:11px;color:#bbbbbb;word-break:break-all'>"
         f"{reset_url}</p>"
     )
-    header = _WRAPPER_START.format(title="Сброс пароля — Datrix", logo=_LOGO_IMG)
+    header = _WRAPPER_START.format(title="Сброс пароля — Trajectory", logo=_LOGO_IMG)
     return header + body + _WRAPPER_END
 
 
 def send_password_reset(to_email: str, name: str, reset_url: str) -> bool:
-    subject = "Datrix — сброс пароля"
+    subject = "Trajectory — сброс пароля"
     html = _build_reset_password_email(name, reset_url)
     return _send(to_email, subject, html)
 
@@ -199,6 +199,6 @@ def send_subscription_expiry_reminder(
     end: datetime,
     days_left: int,
 ) -> bool:
-    subject = f"Datrix Pro — подписка истекает через {days_left} дн."
+    subject = f"Trajectory Pro — подписка истекает через {days_left} дн."
     html = _build_expiry_reminder_email(name, end, days_left)
     return _send(to_email, subject, html)

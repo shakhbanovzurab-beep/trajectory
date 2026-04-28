@@ -466,16 +466,16 @@ def _format_meeting_time(event) -> str | None:
 
 def _build_og_html(title: str, description: str, room_id: str) -> str:
     from html import escape
-    url = f"https://datrix.tech/meeting/{room_id}"
+    url = f"https://trajectory.tech/meeting/{room_id}"
     return (
         f'<!DOCTYPE html><html><head><meta charset="utf-8">'
         f'<meta property="og:type" content="website">'
         f'<meta property="og:url" content="{escape(url)}">'
         f'<meta property="og:title" content="{escape(title)}">'
         f'<meta property="og:description" content="{escape(description)}">'
-        f'<meta property="og:image" content="https://datrix.tech/og-image.svg">'
+        f'<meta property="og:image" content="https://trajectory.tech/og-image.svg">'
         f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-        f'<meta property="og:site_name" content="Datrix"><meta property="og:locale" content="ru_RU">'
+        f'<meta property="og:site_name" content="Trajectory"><meta property="og:locale" content="ru_RU">'
         f'<meta name="twitter:card" content="summary_large_image">'
         f'<meta name="twitter:title" content="{escape(title)}">'
         f'<meta name="twitter:description" content="{escape(description)}">'
@@ -517,7 +517,7 @@ async def meeting_og(room_id: str, db: AsyncSession = Depends(get_db)):
         lines.append(f"Соискатель: {candidate_name}")
     lines.append("Ссылка на встречу активна 6 часов" if room.is_active else "Встреча завершена")
 
-    return HTMLResponse(_build_og_html("Видеовстреча — Datrix", "\n".join(lines), room_id))
+    return HTMLResponse(_build_og_html("Видеовстреча — Trajectory", "\n".join(lines), room_id))
 
 
 @router.post("/meetings/{room_id}/end")
@@ -624,17 +624,17 @@ async def export_ical(
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
-        "PRODID:-//Datrix//Calendar//RU",
+        "PRODID:-//Trajectory//Calendar//RU",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
-        "X-WR-CALNAME:Datrix Calendar",
+        "X-WR-CALNAME:Trajectory Calendar",
         "X-WR-TIMEZONE:UTC",
     ]
     for ev in events:
-        uid = hashlib.md5(f"datrix-event-{ev.id}".encode(), usedforsecurity=False).hexdigest()
+        uid = hashlib.md5(f"trajectory-event-{ev.id}".encode(), usedforsecurity=False).hexdigest()
         lines += [
             "BEGIN:VEVENT",
-            f"UID:{uid}@datrix",
+            f"UID:{uid}@trajectory",
             f"DTSTART:{ev.start_at.strftime('%Y%m%dT%H%M%SZ')}",
             f"DTEND:{ev.end_at.strftime('%Y%m%dT%H%M%SZ')}",
             f"SUMMARY:{_ical_escape(ev.title)}",
@@ -652,7 +652,7 @@ async def export_ical(
     return PlainTextResponse(
         "\r\n".join(line for line in lines if line),
         media_type="text/calendar; charset=utf-8",
-        headers={"Content-Disposition": "attachment; filename=datrix-calendar.ics"},
+        headers={"Content-Disposition": "attachment; filename=trajectory-calendar.ics"},
     )
 
 
@@ -845,7 +845,7 @@ async def test_webhook(
     payload = {
         "event": "test.ping",
         "timestamp": datetime.utcnow().isoformat(),
-        "data": {"message": "Webhook test from Datrix"},
+        "data": {"message": "Webhook test from Trajectory"},
     }
     try:
         async with httpx.AsyncClient(timeout=10) as client:
@@ -853,7 +853,7 @@ async def test_webhook(
                 webhook.url,
                 json=payload,
                 headers={
-                    "X-Datrix-Signature": hashlib.sha256((webhook.secret + payload["timestamp"]).encode()).hexdigest(),
+                    "X-Trajectory-Signature": hashlib.sha256((webhook.secret + payload["timestamp"]).encode()).hexdigest(),
                     "Content-Type": "application/json",
                 },
             )
@@ -892,7 +892,7 @@ async def fire_webhooks(db: AsyncSession, user_id: str, event_type: str, data: d
                     wh.url,
                     json=payload,
                     headers={
-                        "X-Datrix-Signature": hashlib.sha256((wh.secret + ts).encode()).hexdigest(),
+                        "X-Trajectory-Signature": hashlib.sha256((wh.secret + ts).encode()).hexdigest(),
                         "Content-Type": "application/json",
                     },
                 )

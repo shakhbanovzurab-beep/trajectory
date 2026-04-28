@@ -10,7 +10,7 @@ updated: 2026-04-14
 
 # Cross-Panel State Invalidation
 
-When an administrative action in one panel (e.g., the admin dashboard) changes state that affects another panel's UI (e.g., the candidate-side channel view), the affected panel must detect and reflect the change. In Datrix, assigning a user as channel admin via the admin panel did not update the candidate-side `isChannelAdmin` check because it was fetched once on channel load and never re-fetched, making the livestream start button invisible despite correct backend state.
+When an administrative action in one panel (e.g., the admin dashboard) changes state that affects another panel's UI (e.g., the candidate-side channel view), the affected panel must detect and reflect the change. In Trajectory, assigning a user as channel admin via the admin panel did not update the candidate-side `isChannelAdmin` check because it was fetched once on channel load and never re-fetched, making the livestream start button invisible despite correct backend state.
 
 ## Key Points
 
@@ -22,7 +22,7 @@ When an administrative action in one panel (e.g., the admin dashboard) changes s
 
 ## Details
 
-The Datrix architecture has two separate frontend applications that interact with the same backend state: the admin panel (`AdminChannels.tsx`) and the candidate-side channel view (`Channels.tsx`). When an admin assigns a user as a channel admin through the admin panel, that change is persisted to the `channel_admins` database table immediately. However, the candidate-side `Channels.tsx` had already fetched the `isChannelAdmin` status when the channel was loaded, and had no mechanism to detect that the status had changed. The user saw no "Live-efir" option in the three-dot menu because the component was rendering based on stale state.
+The Trajectory architecture has two separate frontend applications that interact with the same backend state: the admin panel (`AdminChannels.tsx`) and the candidate-side channel view (`Channels.tsx`). When an admin assigns a user as a channel admin through the admin panel, that change is persisted to the `channel_admins` database table immediately. However, the candidate-side `Channels.tsx` had already fetched the `isChannelAdmin` status when the channel was loaded, and had no mechanism to detect that the status had changed. The user saw no "Live-efir" option in the three-dot menu because the component was rendering based on stale state.
 
 The debugging process demonstrated an important methodology: when a feature appears non-functional, the entire data flow must be verified layer by layer. In this case, the backend was confirmed correct first (direct API call returned the expected result), which narrowed the problem to the frontend. The frontend was fetching the status correctly on initial load, but never again — the cached value became stale as soon as an admin action changed the underlying state. Three alternative re-fetch strategies were considered: (1) WebSocket events broadcasting admin changes, (2) periodic polling, (3) re-fetch on interaction. Option (3) was chosen — re-fetching `isChannelAdmin` when the user opens the three-dot menu — because it requires no additional infrastructure (no WebSocket event type, no polling interval), executes at exactly the moment the user needs the information, and is a single lightweight GET request.
 

@@ -30,11 +30,10 @@ reclassify_status: dict = {
 
 async def run_reclassify() -> None:
     """Re-classify all active vacancies: heuristic pass then AI pass."""
-    # Wait for parsers to finish to avoid deadlocks
+    # Wait for parser to finish to avoid deadlocks
     from app.parser.parser import parser_status
-    from app.parser.dsj_parser import dsj_parser_status
     for _ in range(120):  # wait up to 10 minutes
-        if parser_status["status"] != "running" and dsj_parser_status["status"] != "running":
+        if parser_status["status"] != "running":
             break
         await asyncio.sleep(5)
 

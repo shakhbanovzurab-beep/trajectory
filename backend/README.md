@@ -1,6 +1,6 @@
-# Datrix Backend
+# Trajectory Backend
 
-FastAPI backend for the Datrix platform.
+FastAPI backend for the Trajectory platform.
 
 ## Setup
 

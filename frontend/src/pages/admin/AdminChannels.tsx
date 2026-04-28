@@ -32,7 +32,7 @@ import { VideoNoteRecorder } from '@/src/components/channels/VideoNoteRecorder'
 import { LiveStreamBar, LiveStreamPanel } from '@/src/components/channels/livestream'
 import type { LiveStreamSession } from '@/src/lib/api'
 
-const DATRIX_BOT_ID = 'datrix-official'
+const TRAJECTORY_BOT_ID = 'trajectory-official'
 
 const DIRECTION_ICONS: Record<string, typeof Brain> = {
   announcements: Megaphone, data_science: Brain, ml_engineering: Rocket,
@@ -128,7 +128,7 @@ function AdminChannelList({
     <div className="flex flex-col h-full">
       <div className="h-14 px-4 border-b flex flex-col justify-center shrink-0">
         <h2 className="font-bold text-sm leading-tight">Сообщество</h2>
-        <p className="text-xs text-muted-foreground">Отвечай от имени Datrix</p>
+        <p className="text-xs text-muted-foreground">Отвечай от имени Trajectory</p>
       </div>
       <div className="flex-1 overflow-y-auto">
         {channels.map((ch) => {
@@ -190,7 +190,7 @@ function AdminCtxMenu({
 
   const cx = Math.min(x, window.innerWidth - 200)
   const cy = Math.min(y, window.innerHeight - 280)
-  const isBot = msg.sender_id === DATRIX_BOT_ID
+  const isBot = msg.sender_id === TRAJECTORY_BOT_ID
 
   return (
     <div ref={ref} style={{ position: 'fixed', left: Math.max(8, cx), top: Math.max(8, cy), zIndex: 50 }}
@@ -293,7 +293,7 @@ function AdminMsgBubble({
   onBanRequest: (msg: ChannelMessageData) => void
   onMediaOpen?: (media: { url: string; type: 'image' | 'video'; name?: string }) => void
 }) {
-  const isOwn = msg.sender_id === DATRIX_BOT_ID || msg.is_mine
+  const isOwn = msg.sender_id === TRAJECTORY_BOT_ID || msg.is_mine
   const [bs, setBs] = useState({
     hovered: false, showReactions: false, showPicker: false,
     showTranscription: false, ctxMenu: null as { x: number; y: number } | null,
@@ -897,7 +897,7 @@ function AdminChatArea({
             {channel.name}
             {channel.admin_only && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
           </h3>
-          <p className="text-[11px] text-primary font-medium">Отвечаете от имени Datrix</p>
+          <p className="text-[11px] text-primary font-medium">Отвечаете от имени Trajectory</p>
         </div>
         <button onClick={() => set({ showAdminPanel: true })} title="Админы канала"
           className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors shrink-0 text-muted-foreground">
@@ -1174,7 +1174,7 @@ function AdminChatArea({
                   ref={taRef} value={text}
                   onChange={e => { set({ text: e.target.value }); setTimeout(autoResize, 0) }}
                   onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}
-                  placeholder="Написать от имени Datrix..."
+                  placeholder="Написать от имени Trajectory..."
                   rows={1}
                   className="w-full resize-none bg-muted rounded-xl pl-4 pr-10 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 overflow-y-auto"
                   style={{ minHeight: '38px' }}
@@ -1314,7 +1314,7 @@ export default function AdminChannels() {
     const tempId = optimisticIdRef.current--
     const optimistic: ChannelMessageData = {
       id: tempId, channel_id: activeChannel.id,
-      sender_id: 'datrix-official', sender_name: 'Datrix', sender_avatar: null,
+      sender_id: 'trajectory-official', sender_name: 'Trajectory', sender_avatar: null,
       text, message_type: 'text',
       file_url: null, file_name: null, file_size: null, file_content_type: null,
       duration: null, waveform_data: null, thumbnail_url: null,

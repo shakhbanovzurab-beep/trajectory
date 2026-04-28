@@ -68,13 +68,13 @@ class CalendarSyncState(Base):
 
 
 class ExternalEventMapping(Base):
-    """Join between Datrix events and external provider events."""
+    """Join between Trajectory events and external provider events."""
 
     __tablename__ = "external_event_mapping"
 
     id = Column(UUID(as_uuid=False), primary_key=True, default=_uuid)
     integration_id = Column(Integer, nullable=False, index=True)
-    datrix_event_id = Column(
+    trajectory_event_id = Column(
         Integer,
         ForeignKey("calendar_events.id", ondelete="CASCADE"),
         nullable=False,

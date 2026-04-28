@@ -153,7 +153,7 @@ def _milestone_notification(total: int, now: datetime) -> dict | None:
                 "id": _make_id("milestone", str(m)),
                 "type": "milestone",
                 "title": "База вакансий растёт",
-                "description": f"Уже {total:,} вакансий в базе Datrix",
+                "description": f"Уже {total:,} вакансий в базе Trajectory",
                 "time": now.isoformat(),
             }
     return None

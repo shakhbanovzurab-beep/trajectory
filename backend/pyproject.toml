@@ -1,5 +1,5 @@
 [project]
-name = "datrix-backend"
+name = "trajectory-backend"
 version = "1.0.0"
 requires-python = ">=3.12"
 
@@ -46,7 +46,7 @@ asyncio_default_test_loop_scope = "session"
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = [
-  "integration: requires a real PostgreSQL and Redis (set DATRIX_TEST_DATABASE_URL)",
+  "integration: requires a real PostgreSQL and Redis (set TRAJECTORY_TEST_DATABASE_URL)",
   "security: security boundary and OWASP regression checks",
   "contract: OpenAPI / schema drift checks",
 ]

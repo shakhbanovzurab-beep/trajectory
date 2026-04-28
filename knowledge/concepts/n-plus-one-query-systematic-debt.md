@@ -11,11 +11,11 @@ updated: 2026-04-17
 
 # N+1 Query Systematic Debt
 
-Prior to 2026-04-17, the Datrix codebase contained zero uses of SQLAlchemy's `selectinload` (or any eager loading strategy), meaning every relationship traversal triggered a lazy-load query. The first fix was applied to `get_user_orders`, and remaining hot paths (messages, employer queries) are identified as pending work requiring 2-3 days of effort.
+Prior to 2026-04-17, the Trajectory codebase contained zero uses of SQLAlchemy's `selectinload` (or any eager loading strategy), meaning every relationship traversal triggered a lazy-load query. The first fix was applied to `get_user_orders`, and remaining hot paths (messages, employer queries) are identified as pending work requiring 2-3 days of effort.
 
 ## Key Points
 
-- 0 `selectinload` calls existed in the entire Datrix codebase before the 2026-04-17 fix — every ORM relationship was lazy-loaded by default
+- 0 `selectinload` calls existed in the entire Trajectory codebase before the 2026-04-17 fix — every ORM relationship was lazy-loaded by default
 - The first fix applied `selectinload` to `get_user_orders` in the shop module, eliminating N+1 queries when loading orders with their related items
 - Remaining hot paths identified for N+1 fixes: message loading (reactions, attachments) and employer queries
 - This is systematic performance debt, not an isolated bug — the pattern affects every endpoint that traverses ORM relationships
@@ -25,7 +25,7 @@ Prior to 2026-04-17, the Datrix codebase contained zero uses of SQLAlchemy's `se
 
 SQLAlchemy's default relationship loading strategy is "lazy loading" — when a query fetches a list of parent objects and code subsequently accesses a relationship attribute on each parent, SQLAlchemy issues a separate SELECT query per parent to fetch the related objects. For a list of N parents, this produces N+1 total queries (1 for the parents, N for the children). This pattern is invisible in small datasets and development environments but becomes a serious performance bottleneck at scale.
 
-The Datrix codebase had never adopted eager loading strategies, meaning the N+1 pattern was present on every endpoint that returned objects with relationships. The `get_user_orders` endpoint was chosen as the first fix because shop orders have multiple relationships (order items, payment records, delivery info) that are always needed when displaying an order — making it a clear candidate for `selectinload`. The fix adds `selectinload(Order.items)` (and similar for other relationships) to the query options, causing SQLAlchemy to fetch all related items in a single additional query using `SELECT ... WHERE parent_id IN (...)` rather than one query per parent.
+The Trajectory codebase had never adopted eager loading strategies, meaning the N+1 pattern was present on every endpoint that returned objects with relationships. The `get_user_orders` endpoint was chosen as the first fix because shop orders have multiple relationships (order items, payment records, delivery info) that are always needed when displaying an order — making it a clear candidate for `selectinload`. The fix adds `selectinload(Order.items)` (and similar for other relationships) to the query options, causing SQLAlchemy to fetch all related items in a single additional query using `SELECT ... WHERE parent_id IN (...)` rather than one query per parent.
 
 The remaining hot paths follow the same pattern. Message loading in `channels.py` fetches messages and then separately fetches reactions — this was already identified in [[concepts/sql-reaction-query-optimization]] as the Phase 4 JOIN optimization. Employer queries in the job module traverse company → vacancies → applicants relationships that are all lazy-loaded. Each of these requires auditing the endpoint to determine which relationships are consistently accessed and adding the appropriate eager loading strategy (`selectinload` for collections, `joinedload` for single-value relationships).
 

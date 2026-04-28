@@ -12,7 +12,7 @@ from app.services.push_service import send_push_to_user
 
 logger = logging.getLogger(__name__)
 
-_FRONTEND_URL = "https://datrix.tech"
+_FRONTEND_URL = "https://trajectory.tech"
 
 
 # ── Email wrapper (same visual language as auth/subscription emails) ──
@@ -32,7 +32,7 @@ _WRAPPER_START = (
     "<tr><td style='background:#ffffff;padding:28px 40px;"
     "border-bottom:2px solid #111111'>"
     "<div style='font-size:22px;font-weight:700;color:#111111;"
-    "letter-spacing:-0.5px'>Datrix Shop</div>"
+    "letter-spacing:-0.5px'>Trajectory Shop</div>"
     "<div style='font-size:12px;color:#555555;margin-top:2px'>"
     "Магазин для Pro-подписчиков</div>"
     "</td></tr>"
@@ -44,7 +44,7 @@ _WRAPPER_END = (
     "<tr><td style='padding:20px 40px;background:#ffffff;"
     "border-top:2px solid #111111'>"
     "<p style='margin:0;font-size:12px;color:#555555;text-align:center'>"
-    "© 2026 Datrix · Это автоматическое письмо, не отвечайте на него"
+    "© 2026 Trajectory · Это автоматическое письмо, не отвечайте на него"
     "</p></td></tr>"
     "</table></td></tr></table></body></html>"
 )

@@ -24,6 +24,6 @@ test('home page renders with title', async ({page}) => {
   });
 
   await page.goto('/');
-  await expect(page).toHaveTitle(/Datrix/i);
+  await expect(page).toHaveTitle(/Trajectory/i);
   expect(realErrors, realErrors.join('\n')).toHaveLength(0);
 });

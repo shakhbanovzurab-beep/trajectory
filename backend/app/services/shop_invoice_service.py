@@ -33,7 +33,7 @@ class _PDF(FPDF):
         self.set_text_color(*_GREY)
         self.cell(
             0, 6,
-            f"Datrix · {datetime.utcnow():%Y-%m-%d}  ·  стр. {self.page_no()}",
+            f"Trajectory · {datetime.utcnow():%Y-%m-%d}  ·  стр. {self.page_no()}",
             align="C",
         )
 
@@ -51,7 +51,7 @@ def _make_pdf() -> _PDF:
 def _draw_header(pdf: _PDF, order: dict) -> None:
     pdf.set_font(_FONT, "B", 22)
     pdf.set_text_color(*_DARK)
-    pdf.cell(0, 10, "Datrix Shop", ln=True)
+    pdf.cell(0, 10, "Trajectory Shop", ln=True)
     pdf.set_font(_FONT, "", 10)
     pdf.set_text_color(*_GREY)
     pdf.cell(0, 5, "Магазин для Pro-подписчиков", ln=True)
@@ -77,9 +77,9 @@ def _draw_parties(pdf: _PDF, order: dict) -> None:
     pdf.cell(0, 6, "Покупатель", ln=True)
     pdf.set_font(_FONT, "", 10)
     pdf.set_text_color(*_GREY)
-    pdf.cell(90, 5, "Datrix Platform", ln=0)
+    pdf.cell(90, 5, "Trajectory Platform", ln=0)
     pdf.cell(0, 5, order.get("customer_name", "—"), ln=True)
-    pdf.cell(90, 5, "https://datrix.tech", ln=0)
+    pdf.cell(90, 5, "https://trajectory.tech", ln=0)
     pdf.cell(0, 5, order.get("customer_email", "—"), ln=True)
     pdf.ln(6)
 

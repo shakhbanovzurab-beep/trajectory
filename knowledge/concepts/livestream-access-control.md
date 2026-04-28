@@ -10,7 +10,7 @@ updated: 2026-04-14
 
 # Livestream Access Control
 
-The Datrix livestream feature originally gated the "Start stream" action behind the global `is_admin` flag, but no UI existed to assign this flag. This was resolved by implementing a per-channel admin system — a `channel_admins` table with CRUD endpoints and a `_is_channel_admin()` helper that checks global admin OR channel-specific admin status.
+The Trajectory livestream feature originally gated the "Start stream" action behind the global `is_admin` flag, but no UI existed to assign this flag. This was resolved by implementing a per-channel admin system — a `channel_admins` table with CRUD endpoints and a `_is_channel_admin()` helper that checks global admin OR channel-specific admin status.
 
 ## Key Points
 
@@ -23,7 +23,7 @@ The Datrix livestream feature originally gated the "Start stream" action behind 
 
 ## Details
 
-The access control problem highlighted a broader pattern in the Datrix architecture: the client-side chat (`Channels.tsx`) had capabilities that assumed admin infrastructure existed, but the admin panel (`AdminChannels.tsx`) had not kept pace with feature development. The global `is_admin` flag existed in the channel membership model but lacked a management interface.
+The access control problem highlighted a broader pattern in the Trajectory architecture: the client-side chat (`Channels.tsx`) had capabilities that assumed admin infrastructure existed, but the admin panel (`AdminChannels.tsx`) had not kept pace with feature development. The global `is_admin` flag existed in the channel membership model but lacked a management interface.
 
 Several alternative approaches were considered during Session (09:37). The simplest would be to make the channel creator automatically the admin. A more flexible approach would introduce roles (owner, moderator, member) with granular permissions. The chosen solution in Session (14:05) was a middle ground: a dedicated `channel_admins` table with `(channel_id, user_id)` unique constraint, allowing per-channel admin assignment without a full RBAC system. The `_is_channel_admin()` helper in `channel_features.py` preserves backward compatibility by accepting both global admins and channel-specific admins via OR logic.
 

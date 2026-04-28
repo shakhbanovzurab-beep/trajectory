@@ -229,7 +229,7 @@ _LOGO_SVG_DATA = (
 _LOGO_IMG = (
     '<img src="data:image/svg+xml;base64,'
     + base64.b64encode(_LOGO_SVG_DATA.encode()).decode()
-    + '" width="48" height="48" alt="Datrix"'
+    + '" width="48" height="48" alt="Trajectory"'
     ' style="display:block;border:0;border-radius:8px">'
 )
 
@@ -237,7 +237,7 @@ _EMAIL_TEMPLATE = (
     "<!DOCTYPE html><html lang='ru'><head>"
     "<meta charset='utf-8'>"
     "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-    "<title>Datrix — код подтверждения</title></head>"
+    "<title>Trajectory — код подтверждения</title></head>"
     "<body style='margin:0;padding:0;background:#f0f0f0;"
     "font-family:Inter,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif'>"
     "<table width='100%' cellpadding='0' cellspacing='0'"
@@ -251,7 +251,7 @@ _EMAIL_TEMPLATE = (
     "<td style='vertical-align:middle;padding-right:14px'>{logo}</td>"
     "<td style='vertical-align:middle'>"
     "<div style='font-size:22px;font-weight:700;"
-    "color:#111111;letter-spacing:-0.5px'>Datrix</div>"
+    "color:#111111;letter-spacing:-0.5px'>Trajectory</div>"
     "<div style='font-size:12px;color:#555555;"
     "margin-top:2px'>Платформа карьерного роста</div>"
     "</td></tr></table></td></tr>"
@@ -273,12 +273,12 @@ _EMAIL_TEMPLATE = (
     "</div>"
     "<p style='margin:0;font-size:13px;color:#777777;line-height:1.6'>"
     "Код действителен <strong style='color:#111111'>10 минут</strong>. "
-    "Если вы не регистрировались на Datrix — просто проигнорируйте это письмо."
+    "Если вы не регистрировались на Trajectory — просто проигнорируйте это письмо."
     "</p></td></tr>"
     "<tr><td style='padding:20px 40px;background:#ffffff;"
     "border-top:2px solid #111111'>"
     "<p style='margin:0;font-size:12px;color:#555555;text-align:center'>"
-    "© 2026 Datrix · Это автоматическое письмо, не отвечайте на него"
+    "© 2026 Trajectory · Это автоматическое письмо, не отвечайте на него"
     "</p></td></tr>"
     "</table></td></tr></table></body></html>"
 )
@@ -297,7 +297,7 @@ def send_verification_email(to_email: str, code: str) -> bool:
         msg = MIMEMultipart()
         msg["From"] = settings.smtp_from or settings.smtp_user
         msg["To"] = to_email
-        msg["Subject"] = "Datrix — Код подтверждения"
+        msg["Subject"] = "Trajectory — Код подтверждения"
 
         body = _build_verification_email(code)
         msg.attach(MIMEText(body, "html", "utf-8"))
@@ -668,7 +668,7 @@ async def hh_exchange_code(code: str) -> tuple[dict, str]:
     """Exchange HH authorization code for user info. Returns (user_info, hh_access_token)."""
     logger.info("HH OAuth: exchanging code (len=%d)", len(code))
     try:
-        hh_headers = {"User-Agent": "Datrix/1.0 (datrix.tech)"}
+        hh_headers = {"User-Agent": "Trajectory/1.0 (trajectory.tech)"}
         async with httpx.AsyncClient(timeout=15.0, headers=hh_headers) as client:
             token_resp = await client.post(
                 "https://api.hh.ru/token",
@@ -717,8 +717,8 @@ async def hh_get_resumes(hh_access_token: str, resumes_url: str = "https://api.h
                 resumes_url,
                 headers={
                     "Authorization": f"Bearer {hh_access_token}",
-                    "User-Agent": "Datrix/1.0 (datrix.tech)",
-                    "HH-User-Agent": "Datrix/1.0 (info@shakhbanov.org)",
+                    "User-Agent": "Trajectory/1.0 (trajectory.tech)",
+                    "HH-User-Agent": "Trajectory/1.0 (info@shakhbanov.org)",
                 },
             )
             logger.info("HH resumes response: url=%s status=%s", resumes_url, resp.status_code)

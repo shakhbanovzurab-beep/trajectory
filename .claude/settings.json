@@ -16,7 +16,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.file_path // .tool_response.filePath // empty' | { read -r f; if echo \"$f\" | grep -q '/backend/'; then cd /root/datrix/backend && python-doctor; elif echo \"$f\" | grep -q '/frontend/'; then cd /root/datrix/frontend && npx react-doctor; fi; } 2>/dev/null || true",
+            "command": "jq -r '.tool_input.file_path // .tool_response.filePath // empty' | { read -r f; if echo \"$f\" | grep -q '/backend/'; then cd /root/trajectory/backend && python-doctor; elif echo \"$f\" | grep -q '/frontend/'; then cd /root/trajectory/frontend && npx react-doctor; fi; } 2>/dev/null || true",
             "timeout": 120,
             "statusMessage": "Running code health check..."
           }
@@ -29,7 +29,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"$HOME/.local/bin:$PATH\" && cd /root/datrix && uv run python hooks/session-start.py",
+            "command": "export PATH=\"$HOME/.local/bin:$PATH\" && cd /root/trajectory && uv run python hooks/session-start.py",
             "timeout": 15000,
             "statusMessage": "Loading knowledge base..."
           }
@@ -42,7 +42,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"$HOME/.local/bin:$PATH\" && cd /root/datrix && uv run python hooks/pre-compact.py",
+            "command": "export PATH=\"$HOME/.local/bin:$PATH\" && cd /root/trajectory && uv run python hooks/pre-compact.py",
             "timeout": 10000,
             "statusMessage": "Capturing conversation context..."
           }
@@ -55,7 +55,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "export PATH=\"$HOME/.local/bin:$PATH\" && cd /root/datrix && uv run python hooks/session-end.py",
+            "command": "export PATH=\"$HOME/.local/bin:$PATH\" && cd /root/trajectory && uv run python hooks/session-end.py",
             "timeout": 10000,
             "statusMessage": "Extracting session memories..."
           }

@@ -22,7 +22,7 @@ On 2026-04-24, three consecutive OAuth callback failures exposed a cascading cha
 
 ## Details
 
-The Datrix deployment uses Docker Compose with multiple containers (web server, scheduler, arq-worker, database, Redis, etc.). When new code is deployed that introduces database schema changes, the Alembic migrations must be explicitly run — they are not auto-applied on container startup. This is a deliberate choice (auto-migration in production is risky), but it means that deploying code that references new tables without first running migrations causes runtime errors when those tables are first accessed.
+The Trajectory deployment uses Docker Compose with multiple containers (web server, scheduler, arq-worker, database, Redis, etc.). When new code is deployed that introduces database schema changes, the Alembic migrations must be explicitly run — they are not auto-applied on container startup. This is a deliberate choice (auto-migration in production is risky), but it means that deploying code that references new tables without first running migrations causes runtime errors when those tables are first accessed.
 
 The first callback failure occurred because the `oauth_accounts` table (created by an Alembic migration in the integrations branch) did not exist in the production database. The OAuth callback handler attempted to INSERT a token record and received a database error. After running `alembic upgrade head` manually, the table was created and the callback progressed further — only to fail at the token encryption step.
 
@@ -37,7 +37,7 @@ The three-failure chain illustrates a general deployment anti-pattern: features 
 - [[concepts/oauth-token-encryption]] - The Fernet encryption system that required KMS_KEK_B64
 - [[concepts/lms-git-task-github-migration]] - The git-task migration that triggered the OAuth callback flow
 - [[concepts/integrations-foundation]] - The 5-phase integrations system that introduced the oauth_accounts table and KMS infrastructure
-- [[concepts/datrix-security-audit]] - Fail-fast pattern on missing secrets (established for JWT_SECRET) not applied to KMS_KEK_B64
+- [[concepts/trajectory-security-audit]] - Fail-fast pattern on missing secrets (established for JWT_SECRET) not applied to KMS_KEK_B64
 
 ## Sources
 

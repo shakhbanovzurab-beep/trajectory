@@ -59,9 +59,8 @@ export default function VacancyDetailsModal({ vacancy, onClose, onApplyTracked }
 
   const isEmployerVacancy = (detail?.source || vacancy.source) === 'employer'
   const isManualVacancy = (detail?.source || vacancy.source) === 'manual'
-  const isDsjVacancy = (detail?.source || vacancy.source) === 'dsj'
   const hrContact = vacancy.hr_contact_url || detail?.hr_contact_url
-  const useEnglish = language === 'en' && isDsjVacancy
+  const useEnglish = false
 
   const isFav = favoriteIds.includes(vacancy.id)
   const handleToggleFav = () => {
@@ -132,11 +131,6 @@ export default function VacancyDetailsModal({ vacancy, onClose, onApplyTracked }
             {isManualVacancy && (
               <Badge className="bg-purple-500/10 text-purple-600 border-purple-200">
                 {ru ? 'Из Telegram' : 'From Telegram'}
-              </Badge>
-            )}
-            {isDsjVacancy && (
-              <Badge className="bg-emerald-500/10 text-emerald-600 border-emerald-200">
-                {ru ? 'Зарубежная вакансия' : 'International vacancy'}
               </Badge>
             )}
           </div>

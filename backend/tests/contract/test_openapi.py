@@ -1,6 +1,6 @@
 """OpenAPI contract checks.
 
-Datrix's frontend trusts /openapi.json — mismatches silently break the
+Trajectory's frontend trusts /openapi.json — mismatches silently break the
 client. These tests assert the schema itself is well-formed, covers all
 registered routers, and responds correctly on the public read-only
 endpoints.

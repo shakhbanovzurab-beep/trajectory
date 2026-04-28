@@ -3,8 +3,8 @@
 // in prod → ~300ms CPU per hit), so this also surfaces bcrypt cost
 // changes.
 //
-// Prereq: run backend/scripts/seed_e2e.py so e2e-free@datrix.test exists.
-// Run: k6 run --env API_BASE_URL=https://staging.datrix.tech auth_login.js
+// Prereq: run backend/scripts/seed_e2e.py so e2e-free@trajectory.test exists.
+// Run: k6 run --env API_BASE_URL=https://staging.subspecieaeternitatis.ru auth_login.js
 
 import http from 'k6/http';
 import {check} from 'k6';
@@ -28,7 +28,7 @@ export const options = {
 };
 
 const BASE = __ENV.API_BASE_URL || 'http://127.0.0.1:8000';
-const EMAIL = __ENV.E2E_EMAIL || 'e2e-free@datrix.test';
+const EMAIL = __ENV.E2E_EMAIL || 'e2e-free@trajectory.test';
 const PASSWORD = __ENV.E2E_PASSWORD || 'E2eSeed12345!';
 
 export default function () {

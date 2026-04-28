@@ -11,9 +11,7 @@ import {
   Mail,
   MessageSquare,
   MessageCircle,
-  Mic,
-  ShoppingBag,
-  GraduationCap,
+  FolderOpen,
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import Logo from './Logo'
@@ -25,7 +23,7 @@ import SidebarBadge from './SidebarBadge'
 export default function Sidebar() {
   const location = useLocation()
   const { sidebarOpen, setSidebarOpen, language } = useAppStore()
-  const { unreadInvitations, unreadMessages, unreadChannels, totalUnreadDMs, unreadShop, channelMentions } = useWsNotifStore()
+  const { unreadInvitations, unreadMessages, unreadChannels, totalUnreadDMs, channelMentions } = useWsNotifStore()
   const totalUnreadChannels = Object.values(unreadChannels).reduce((a, b) => a + b, 0)
   const totalMentions = Object.values(channelMentions).reduce((a, b) => a + b, 0)
 
@@ -36,19 +34,16 @@ export default function Sidebar() {
     { icon: Heart, label: language === 'ru' ? 'Избранное' : 'Favorites', path: '/favorites' },
     { icon: Sparkles, label: language === 'ru' ? 'Рекомендации' : 'Recommendations', path: '/recommendations' },
     { icon: Bot, label: language === 'ru' ? 'Ассистент' : 'Assistant', path: '/chat' },
-    { icon: GraduationCap, label: language === 'ru' ? 'Обучение' : 'Learn', path: '/learn' },
-    { icon: Mic, label: language === 'ru' ? 'Тренажёр' : 'Interview', path: '/interview' },
+    { icon: FolderOpen, label: language === 'ru' ? 'Портфолио' : 'Portfolio', path: '/portfolio' },
     { icon: MessageCircle, label: language === 'ru' ? 'Сообщения' : 'Messages', path: '/messages', badge: 'dm' as const },
     { icon: MessageSquare, label: language === 'ru' ? 'Сообщество' : 'Community', path: '/channels', badge: 'channels' as const },
     { icon: Mail, label: language === 'ru' ? 'Приглашения' : 'Invitations', path: '/invitations', badge: 'invitations' as const },
-    { icon: ShoppingBag, label: language === 'ru' ? 'Магазин' : 'Shop', path: '/shop', badge: 'shop' as const },
   ]
 
-  const badgeCount = (kind?: 'dm' | 'channels' | 'invitations' | 'shop'): number => {
+  const badgeCount = (kind?: 'dm' | 'channels' | 'invitations'): number => {
     if (kind === 'dm') return totalUnreadDMs
     if (kind === 'channels') return totalUnreadChannels
     if (kind === 'invitations') return unreadInvitations + unreadMessages
-    if (kind === 'shop') return unreadShop
     return 0
   }
 
@@ -71,11 +66,9 @@ export default function Sidebar() {
             ? location.pathname.startsWith('/channels')
             : item.path === '/messages'
               ? location.pathname.startsWith('/messages')
-              : item.path === '/interview'
-                ? location.pathname.startsWith('/interview')
-                : item.path === '/learn'
-                  ? location.pathname.startsWith('/learn')
-                  : location.pathname === item.path
+              : item.path === '/portfolio'
+                ? location.pathname.startsWith('/portfolio')
+                : location.pathname === item.path
           return (
             <Link
               key={item.path}

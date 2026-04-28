@@ -1,13 +1,13 @@
-# Azure AD (Microsoft Entra) — Datrix app
+# Azure AD (Microsoft Entra) — Trajectory app
 
 ## 1. App registration
 
 Portal → **Entra ID → App registrations → New registration**.
 
-- Name: `Datrix`
+- Name: `Trajectory`
 - Supported account types: **Accounts in any organizational directory and
   personal Microsoft accounts** (endpoint `common`).
-- Redirect URI (Web): `https://datrix.tech/api/integrations/oauth/microsoft/callback`
+- Redirect URI (Web): `https://trajectory.tech/api/integrations/oauth/microsoft/callback`
 
 ## 2. Certificates & secrets
 - **New client secret** → expiry 24 months. Record the value immediately —
@@ -29,7 +29,7 @@ usage, each user consents individually.
 MICROSOFT_OAUTH_CLIENT_ID=...
 MICROSOFT_OAUTH_CLIENT_SECRET=...
 MICROSOFT_OAUTH_TENANT=common
-MICROSOFT_OAUTH_REDIRECT_URI=https://datrix.tech/api/integrations/oauth/microsoft/callback
+MICROSOFT_OAUTH_REDIRECT_URI=https://trajectory.tech/api/integrations/oauth/microsoft/callback
 ```
 
 ## 5. Teams OnlineMeetings caveat
@@ -40,10 +40,10 @@ back to a Teams join link embedded in a Calendar event. To unlock, an org
 admin runs (PowerShell, Teams module):
 
 ```powershell
-New-CsApplicationAccessPolicy -Identity Datrix-Bot \
-  -AppIds "<DATRIX_APP_ID>" \
-  -Description "Allow Datrix to create meetings"
-Grant-CsApplicationAccessPolicy -PolicyName Datrix-Bot -Global
+New-CsApplicationAccessPolicy -Identity Trajectory-Bot \
+  -AppIds "<TRAJECTORY_APP_ID>" \
+  -Description "Allow Trajectory to create meetings"
+Grant-CsApplicationAccessPolicy -PolicyName Trajectory-Bot -Global
 ```
 
 ## 6. Subscription lifetime

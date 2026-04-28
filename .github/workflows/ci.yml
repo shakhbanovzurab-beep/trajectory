@@ -49,7 +49,7 @@ jobs:
         image: pgvector/pgvector:pg16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: datrix_test
+          POSTGRES_DB: trajectory_test
         ports: ['5432:5432']
         options: >-
           --health-cmd pg_isready --health-interval 5s
@@ -61,9 +61,9 @@ jobs:
           --health-cmd "redis-cli ping" --health-interval 5s
           --health-timeout 5s --health-retries 10
     env:
-      DATRIX_TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/datrix_test
-      DATRIX_TEST_REDIS_URL: redis://localhost:6379/0
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/datrix_test
+      TRAJECTORY_TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/trajectory_test
+      TRAJECTORY_TEST_REDIS_URL: redis://localhost:6379/0
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/trajectory_test
       REDIS_URL: redis://localhost:6379/0
       DATABASE_SSL: 'off'
       JWT_SECRET_KEY: ci-test-secret-not-for-prod
@@ -154,7 +154,7 @@ jobs:
         image: pgvector/pgvector:pg16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: datrix_test
+          POSTGRES_DB: trajectory_test
         ports: ['5432:5432']
         options: >-
           --health-cmd pg_isready --health-interval 5s
@@ -166,9 +166,9 @@ jobs:
           --health-cmd "redis-cli ping" --health-interval 5s
           --health-timeout 5s --health-retries 10
     env:
-      DATRIX_TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/datrix_test
-      DATRIX_TEST_REDIS_URL: redis://localhost:6379/0
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/datrix_test
+      TRAJECTORY_TEST_DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/trajectory_test
+      TRAJECTORY_TEST_REDIS_URL: redis://localhost:6379/0
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/trajectory_test
       REDIS_URL: redis://localhost:6379/0
       DATABASE_SSL: 'off'
       JWT_SECRET_KEY: ci-contract-secret
@@ -196,7 +196,7 @@ jobs:
         image: pgvector/pgvector:pg16
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: datrix_test
+          POSTGRES_DB: trajectory_test
         ports: ['5432:5432']
         options: >-
           --health-cmd pg_isready --health-interval 5s
@@ -208,7 +208,7 @@ jobs:
           --health-cmd "redis-cli ping" --health-interval 5s
           --health-timeout 5s --health-retries 10
     env:
-      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/datrix_test
+      DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/trajectory_test
       REDIS_URL: redis://localhost:6379/0
       JWT_SECRET_KEY: ci-test-secret-not-for-prod
       ACCESS_TOKEN_EXPIRE_MINUTES: '60'

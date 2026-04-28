@@ -70,7 +70,7 @@ class ChatDatabase extends Dexie {
   meta!: Table<CacheMeta, string>
 
   constructor() {
-    super('datrix-chat')
+    super('trajectory-chat')
     this.version(1).stores({
       channels: 'id, slug',
       conversations: 'id, userId',

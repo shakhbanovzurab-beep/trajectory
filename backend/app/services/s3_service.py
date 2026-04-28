@@ -219,6 +219,27 @@ class S3Bucket:
         logger.info("Uploaded employer file: %s", key)
         return key
 
+    def upload_student_portfolio_file(
+        self,
+        student_id: str,
+        file_id: str,
+        filename: str,
+        content: bytes,
+        content_type: str,
+    ) -> str:
+        """Upload student portfolio file and return its S3 key."""
+        safe = quote(filename, safe=".-_")
+        key = f"stu-{student_id[:8]}/{file_id}/{safe}"
+        self._client.put_object(
+            Bucket=self._cfg.bucket,
+            Key=key,
+            Body=content,
+            ContentType=content_type,
+            ContentDisposition=f'attachment; filename="{quote(filename)}"',
+        )
+        logger.info("Uploaded student portfolio file: %s", key)
+        return key
+
     def delete_files(self, keys: list[str]) -> None:
         """Batch-delete keys from this bucket."""
         if not keys:

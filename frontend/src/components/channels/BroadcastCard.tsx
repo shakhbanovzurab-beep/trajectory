@@ -19,7 +19,7 @@ export function decodeBroadcast(text: string): BroadcastCardData | null {
   }
 }
 
-export const OPEN_BROADCAST_EVENT = 'datrix:open-broadcast'
+export const OPEN_BROADCAST_EVENT = 'trajectory:open-broadcast'
 
 interface Props {
   data: BroadcastCardData

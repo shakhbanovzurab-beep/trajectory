@@ -2,7 +2,7 @@
 
 ## Today's state (honest)
 
-Datrix has two schema authorities running side by side:
+Trajectory has two schema authorities running side by side:
 
 1. `backend/app/db_init.py` — 885 lines of `CREATE TABLE IF NOT EXISTS`
    statements, invoked at FastAPI startup. This is what actually

@@ -10,7 +10,7 @@ updated: 2026-04-24
 
 # GitHub OAuth Provider
 
-A GitHub OAuth 2.0 provider (`GitHubOAuthProvider`) was added to the Datrix integrations framework on 2026-04-24, following the existing provider pattern (Google, Microsoft, Yandex). The provider enables students to link their GitHub accounts for LMS git-task steps, where the platform creates repositories in the student's own GitHub profile.
+A GitHub OAuth 2.0 provider (`GitHubOAuthProvider`) was added to the Trajectory integrations framework on 2026-04-24, following the existing provider pattern (Google, Microsoft, Yandex). The provider enables students to link their GitHub accounts for LMS git-task steps, where the platform creates repositories in the student's own GitHub profile.
 
 ## Key Points
 
@@ -32,7 +32,7 @@ The `GitHubOAuthProvider` in `backend/app/services/oauth/github_provider.py` fol
 
 **Non-standard revocation.** While most OAuth providers accept a POST to a revocation endpoint, GitHub requires a DELETE request to `/applications/{client_id}/grant` with HTTP basic authentication (client_id:client_secret) and the access token in the JSON body.
 
-Configuration is managed via three new settings in `config.py`: `github_oauth_client_id`, `github_oauth_client_secret`, and `github_oauth_redirect_uri` (defaulting to `https://datrix.tech/api/integrations/oauth/github/callback`). The provider is registered in `oauth_service.py`'s `_PROVIDERS` dict and enabled in `integrations_oauth.py`'s `_ALLOWED_PROVIDERS` frozenset.
+Configuration is managed via three new settings in `config.py`: `github_oauth_client_id`, `github_oauth_client_secret`, and `github_oauth_redirect_uri` (defaulting to `https://trajectory.tech/api/integrations/oauth/github/callback`). The provider is registered in `oauth_service.py`'s `_PROVIDERS` dict and enabled in `integrations_oauth.py`'s `_ALLOWED_PROVIDERS` frozenset.
 
 The `_NullCloser` utility class wraps an injected `httpx.AsyncClient` so that `async with` blocks don't close a shared client — useful for testing and dependency injection.
 
@@ -46,7 +46,7 @@ OAuth tokens obtained through the GitHub provider are encrypted at rest using Fe
 - [[concepts/oauth-token-encryption]] - Fernet encryption of stored OAuth tokens with KMS_KEK_B64
 - [[concepts/deployment-env-propagation]] - Three-failure deployment chain from missing migration, key, and env propagation
 - [[concepts/integrations-foundation]] - The 5-phase integrations system that generalized this provider pattern
-- [[concepts/datrix-security-audit]] - OAuth token handling follows security patterns from the audit; secrets stored in env vars, not hardcoded
+- [[concepts/trajectory-security-audit]] - OAuth token handling follows security patterns from the audit; secrets stored in env vars, not hardcoded
 - [[concepts/websocket-auth-patterns]] - Another authentication integration; both address token management and provider-specific quirks
 
 ## Sources

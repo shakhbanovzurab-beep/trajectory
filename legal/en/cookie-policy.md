@@ -11,7 +11,7 @@ version: "2026-04-21"
 
 ## 1. General Provisions
 
-This Cookie Policy (the "Policy") describes how Datrix (the "Platform", "we", "us") uses cookies and similar technologies when you visit the website datrix.tech (the "Site").
+This Cookie Policy (the "Policy") describes how Trajectory (the "Platform", "we", "us") uses cookies and similar technologies when you visit the website trajectory.tech (the "Site").
 
 By continuing to use the Site, you consent to the use of cookies in accordance with this Policy. If you do not agree, you may disable cookies in your browser settings, although this may limit the Site's functionality.
 
@@ -61,8 +61,8 @@ Information collected via cookies is processed in accordance with applicable dat
 
 ## 8. Changes to the Policy
 
-We reserve the right to update this Policy. The current version is always available at https://datrix.tech/legal/cookies.
+We reserve the right to update this Policy. The current version is always available at https://trajectory.tech/legal/cookies.
 
 ## 9. Contacts
 
-For any cookie-related enquiries, please contact **info@datrix.tech**.
+For any cookie-related enquiries, please contact **info@trajectory.tech**.

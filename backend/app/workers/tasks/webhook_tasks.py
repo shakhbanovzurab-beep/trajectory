@@ -75,8 +75,8 @@ async def _post_webhook(hook: OutboundWebhook, body: bytes) -> httpx.Response:
     signature = _sign(secret, timestamp, body)
     headers = {
         "Content-Type": "application/json",
-        "X-Datrix-Timestamp": timestamp,
-        "X-Datrix-Signature": signature,
+        "X-Trajectory-Timestamp": timestamp,
+        "X-Trajectory-Signature": signature,
     }
     if hook.headers:
         headers.update(hook.headers)

@@ -17,11 +17,18 @@ depends_on = None
 
 
 def upgrade() -> None:
-    op.add_column(
-        "meeting_rooms",
-        sa.Column("e2ee_secret", sa.String(64), nullable=True),
+    # meeting_rooms is created by db_init (CALENDAR_DDL), not alembic.
+    # Skip if the table doesn't exist yet on a fresh DB.
+    bind = op.get_bind()
+    has_table = bind.execute(
+        sa.text("SELECT to_regclass('public.meeting_rooms')")
+    ).scalar()
+    if has_table is None:
+        return
+    op.execute(
+        "ALTER TABLE meeting_rooms ADD COLUMN IF NOT EXISTS e2ee_secret VARCHAR(64)"
     )
 
 
 def downgrade() -> None:
-    op.drop_column("meeting_rooms", "e2ee_secret")
+    op.execute("ALTER TABLE meeting_rooms DROP COLUMN IF EXISTS e2ee_secret")

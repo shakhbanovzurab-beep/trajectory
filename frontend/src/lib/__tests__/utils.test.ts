@@ -13,9 +13,9 @@ describe('safeRedirect', () => {
       writable: true,
       configurable: true,
       value: {
-        origin: 'https://datrix.tech',
+        origin: 'https://trajectory.tech',
         get href() {
-          return 'https://datrix.tech/start';
+          return 'https://trajectory.tech/start';
         },
         set href(v: string) {
           hrefSet = v;
@@ -67,9 +67,9 @@ describe('safeRedirect', () => {
 describe('safeOpenInNewTab', () => {
   it('opens trusted URL with noopener', () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
-    safeOpenInNewTab('https://datrix.tech/help');
+    safeOpenInNewTab('https://trajectory.tech/help');
     expect(open).toHaveBeenCalledWith(
-      'https://datrix.tech/help',
+      'https://trajectory.tech/help',
       '_blank',
       'noopener,noreferrer',
     );

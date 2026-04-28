@@ -1,4 +1,4 @@
-"""Admin email sender — custom emails with Datrix branding."""
+"""Admin email sender — custom emails with Trajectory branding."""
 
 import asyncio
 import logging
@@ -32,7 +32,7 @@ class PreviewEmailRequest(BaseModel):
 
 
 def _build_admin_email(subject: str, body_html: str) -> str:
-    """Wrap admin content in the standard Datrix email template."""
+    """Wrap admin content in the standard Trajectory email template."""
     header = _WRAPPER_START.format(title=subject, logo=_LOGO_IMG)
     return header + body_html + _WRAPPER_END
 
@@ -44,7 +44,7 @@ _EXCLUDED_EMAILS = {
     "bot-code@system.local",
     "bot-video@system.local",
     "bot-rag@system.local",
-    "bot@datrix.tech",
+    "bot@trajectory.tech",
     "admin-import@system.local",
 }
 

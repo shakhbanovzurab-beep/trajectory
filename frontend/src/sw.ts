@@ -95,13 +95,13 @@ self.addEventListener('push', (event: PushEvent) => {
     payload = { body: event.data.text() }
   }
 
-  const title = payload.title ?? 'Datrix'
+  const title = payload.title ?? 'Trajectory'
   const options: NotificationOptions = {
     body: payload.body ?? '',
     icon: '/favicon.svg',
     badge: '/favicon.svg',
     data: { url: payload.url ?? '/' },
-    tag: 'datrix-push',
+    tag: 'trajectory-push',
     requireInteraction: false,
   }
 
