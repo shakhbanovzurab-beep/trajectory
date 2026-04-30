@@ -69,6 +69,19 @@ def _percent_bucket(key: str, user_id: str) -> int:
     return digest[0] * 100 // 256  # 0..99
 
 
+def is_flag_enabled_sync(key: str) -> bool:
+    """Synchronous check from in-memory cache only. Returns False if not cached.
+
+    Safe to call from non-async scoring hot-path. Relies on the async
+    ``is_enabled`` having been called recently to populate the cache.
+    """
+    import time as _time
+    cached = _cache.get(key)
+    if cached and cached[0] > _time.time():
+        return cached[1].enabled_percent >= 100
+    return False
+
+
 def invalidate_cache(key: str | None = None) -> None:
     """Drop the in-memory cache entry (or the whole cache when key is None)."""
     if key is None:

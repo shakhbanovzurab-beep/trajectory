@@ -49,6 +49,7 @@ from app.api.admin_compliance import router as admin_compliance_router
 from app.api.onboarding_construction import router as onboarding_construction_router
 from app.api.outcome import router as outcome_router
 from app.api.employer_construction_vacancies import router as employer_construction_vacancies_router
+from app.api.ml_admin import router as ml_admin_router
 from app.api.side_jobs import router as side_jobs_router
 from app.api.side_job_cards import router as side_job_cards_router
 from app.api.side_job_handshake import router as side_job_handshake_router
@@ -103,6 +104,7 @@ api_router.include_router(admin_compliance_router)
 api_router.include_router(onboarding_construction_router)
 api_router.include_router(outcome_router)
 api_router.include_router(employer_construction_vacancies_router)
+api_router.include_router(ml_admin_router)
 api_router.include_router(side_jobs_router)
 api_router.include_router(side_job_cards_router)
 api_router.include_router(side_job_handshake_router)

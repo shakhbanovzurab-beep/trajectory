@@ -669,13 +669,19 @@ def _score_vacancy(
     target_dirs: list[str], user_exp: str, user_salary: str | None,
     behav: _BehaviorData,
     construction_profile: dict | None = None,
+    interaction_count: int = 0,
 ) -> tuple[Vacancy, int, str]:
     """Compute score and explanation for a single vacancy.
 
-    Dispatches to the construction scorer when the vacancy has
-    construction-domain fields populated; otherwise falls back to the
-    original DS-oriented 8-signal heuristic.
+    Dispatch order:
+    1. ML ranker — if feature flag + model loaded + user has ≥3 interactions
+    2. Construction heuristic — if vacancy has construction fields + profile
+    3. DS-legacy heuristic — fallback
     """
+    ml_score = _try_ml_score(v, dist, construction_profile, behav, interaction_count)
+    if ml_score is not None:
+        return (v, ml_score, "ML-ранкер")
+
     # Construction-domain path
     if (v.position_type or v.required_tools) and construction_profile:
         return _score_vacancy_construction(
@@ -686,6 +692,56 @@ def _score_vacancy(
         v, dist, user_skills, resume_lower,
         target_dirs, user_exp, user_salary, behav,
     )
+
+
+def _try_ml_score(
+    v: Vacancy,
+    dist: float,
+    construction_profile: dict | None,
+    behav: _BehaviorData,
+    interaction_count: int,
+) -> int | None:
+    """Return ML score (0-99) or None if ML is unavailable/cold-start."""
+    from app.ml import model_registry, inference as ml_inference
+    from app.services.feature_flags import is_flag_enabled_sync
+
+    if not is_flag_enabled_sync("ml_ranker_enabled"):
+        return None
+    if not model_registry.has_active("ranker_v1"):
+        return None
+    if interaction_count < 3:
+        return None
+
+    profile = construction_profile or {}
+    vacancy_dict = _vacancy_to_feature_dict(v)
+    behav_sc = _behavioral_score(
+        v.id, v.direction, behav.positive, behav.negative, behav.pos_dirs,
+    )
+    score_raw = ml_inference.score_single(dist, vacancy_dict, profile, behav_sc)
+    if score_raw is None:
+        return None
+    return min(int((score_raw + 5.0) * 10), 99)
+
+
+def _vacancy_to_feature_dict(v: Vacancy) -> dict:
+    """Convert Vacancy ORM object to the dict format expected by feature_builder."""
+    from datetime import datetime, timezone
+    days_ago = None
+    if v.published_at:
+        now = datetime.now(timezone.utc)
+        pub = v.published_at.replace(tzinfo=timezone.utc) if not v.published_at.tzinfo else v.published_at
+        days_ago = max((now - pub).days, 0)
+    return {
+        "direction": v.direction,
+        "position_type": getattr(v, "position_type", None),
+        "required_tools": getattr(v, "required_tools", None) or [],
+        "required_normatives": getattr(v, "required_normatives", None) or [],
+        "documentation_section": getattr(v, "documentation_section", None) or [],
+        "work_format": getattr(v, "work_format", None) or [],
+        "salary_from": v.salary_from,
+        "salary_to": v.salary_to,
+        "published_days_ago": days_ago,
+    }
 
 
 def _score_vacancy_ds_legacy(

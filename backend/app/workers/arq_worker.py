@@ -34,6 +34,7 @@ from app.workers.tasks.side_job_tasks import (
     side_job_deadline_24h_reminder,
     side_job_deadline_overdue,
 )
+from app.workers.tasks.ml_training_tasks import ml_weekly_training
 from app.workers.tasks.webhook_tasks import deliver_webhook_job
 
 logger = logging.getLogger(__name__)
@@ -65,11 +66,13 @@ class WorkerSettings:
         cascade_cancel_job,
         side_job_deadline_24h_reminder,
         side_job_deadline_overdue,
+        ml_weekly_training,
     ]
     cron_jobs = [
         cron(refresh_oauth_tokens_cron, minute=None, second=0, run_at_startup=False),
         cron(side_job_deadline_24h_reminder, minute={0, 15, 30, 45}, second=0),
         cron(side_job_deadline_overdue, minute=0, second=0),
+        cron(ml_weekly_training, weekday=6, hour=3, minute=0, second=0),
     ]
     on_startup = startup
     on_shutdown = shutdown
