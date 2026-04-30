@@ -38,6 +38,13 @@ async def track_interaction(
     )
     db.add(interaction)
     await db.commit()
+
+    # Outcome capture for apply action (Phase 1)
+    if req.action == "apply":
+        from app.services.outcome_capture_service import record_outcome
+        await record_outcome(db, user.id, req.vacancy_id, "applied", "student")
+        await db.commit()
+
     return {"ok": True}
 
 

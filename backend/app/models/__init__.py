@@ -10,6 +10,7 @@ from app.models.growth_hypothesis import GrowthHypothesis
 from app.models.telegram_ingest import TelegramIngest
 from app.models.construction_student_profile import ConstructionStudentProfile
 from app.models.construction_employer_profile import ConstructionEmployerProfile
+from app.models.vacancy_outcome import VacancyOutcome
 from app.models.lms import (
     LMSCertificate,
     LMSCohort,
@@ -41,6 +42,7 @@ __all__ = [
     "TelegramIngest",
     "ConstructionStudentProfile",
     "ConstructionEmployerProfile",
+    "VacancyOutcome",
     "LMSCourse",
     "LMSModule",
     "LMSLesson",

@@ -40,6 +40,7 @@ const AdminHypotheses = lazy(() => import('@/src/pages/admin/AdminHypotheses'))
 const AdminEmail = lazy(() => import('@/src/pages/admin/AdminEmail'))
 const EmployerDashboard = lazy(() => import('@/src/pages/employer/EmployerDashboard'))
 const EmployerVacancies = lazy(() => import('@/src/pages/employer/EmployerVacancies'))
+const ConstructionVacancyForm = lazy(() => import('@/src/pages/employer/ConstructionVacancyForm'))
 const EmployerVacancyForm = lazy(() => import('@/src/pages/employer/EmployerVacancyForm'))
 const EmployerCandidates = lazy(() => import('@/src/pages/employer/EmployerCandidates'))
 const EmployerCandidatePortfolio = lazy(() => import('@/src/pages/employer/EmployerCandidatePortfolio'))
@@ -195,6 +196,7 @@ export default function App() {
             <Route path="/employer" element={<EmployerDashboard />} />
             <Route path="/employer/vacancies" element={<EmployerVacancies />} />
             <Route path="/employer/vacancies/new" element={<EmployerVacancyForm />} />
+            <Route path="/employer/construction-vacancies/new" element={<ConstructionVacancyForm />} />
             <Route path="/employer/vacancies/:id/edit" element={<EmployerVacancyForm />} />
             <Route path="/employer/candidates" element={<EmployerCandidates />} />
             <Route path="/employer/candidates/:studentId/portfolio" element={<EmployerCandidatePortfolio />} />

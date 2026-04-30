@@ -1,7 +1,7 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import String, Integer, Text, Boolean, DateTime, JSON, ForeignKey, Index
+from sqlalchemy import String, Integer, SmallInteger, Text, Boolean, Date, DateTime, JSON, ForeignKey, Index
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -52,6 +52,24 @@ class Vacancy(Base):
         String(16), nullable=False, default="approved"
     )
     expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Construction-domain extensions (Phase 1). All nullable; existing DS rows
+    # remain valid. The recommendation service switches signal set based on
+    # whether `position_type` or `required_tools` is populated.
+    position_type: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    target_courses: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    documentation_section: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    object_types: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    work_format: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    duration_weeks: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    hours_per_week: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
+    start_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    end_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    required_tools: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    required_normatives: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    required_ai: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    required_soft_skills: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    selection_stages: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    compensation: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, nullable=False, default=datetime.utcnow, onupdate=datetime.utcnow

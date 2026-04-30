@@ -368,6 +368,46 @@ async def delete_invitation(
     return {"ok": True}
 
 
+# ── Outcome status updates (Phase 1) ────────────────────────────────
+
+
+class _OutcomeStatusBody(BaseModel):
+    event: str = Field(
+        ..., pattern=r"^(hired|rejected_by_employer|offer_sent|interview_scheduled|interview_completed)$",
+    )
+
+
+@router.post("/invitations/{invitation_id}/outcome")
+async def record_invitation_outcome(
+    invitation_id: int,
+    data: _OutcomeStatusBody,
+    user: User = Depends(get_employer_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Employer records a lifecycle outcome event for a candidate.
+
+    Allowed events: ``hired``, ``rejected_by_employer``, ``offer_sent``,
+    ``interview_scheduled``, ``interview_completed``.
+    """
+    result = await db.execute(
+        select(InterviewInvitation).where(
+            InterviewInvitation.id == invitation_id,
+            InterviewInvitation.employer_id == user.id,
+        )
+    )
+    invitation = result.scalar_one_or_none()
+    if not invitation:
+        raise HTTPException(status_code=404, detail="Invitation not found")
+
+    from app.services.outcome_capture_service import record_outcome
+    await record_outcome(
+        db, invitation.candidate_id, invitation.vacancy_id,
+        data.event, "employer",
+    )
+    await db.commit()
+    return {"ok": True, "event": data.event}
+
+
 # ── Messages ─────────────────────────────────────────────────────
 
 

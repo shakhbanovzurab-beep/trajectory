@@ -105,9 +105,13 @@ async def accept_invitation(
 
     from app.services import event_tracking_service as _evt
     from app.api.ws import notify_invitation_update
+    from app.services.outcome_capture_service import record_outcome
     invitation.status = "accepted"
     await db.commit()
     asyncio.create_task(_evt.track("apply", user_id=user.id, event_data={"invitation_id": invitation_id}))
+    # Outcome capture (Phase 1)
+    await record_outcome(db, user.id, invitation.vacancy_id, "invited", "employer")
+    await db.commit()
     await notify_invitation_update(invitation.id, "accepted", invitation.employer_id, invitation.candidate_id)
     return {"status": "accepted"}
 
@@ -133,7 +137,10 @@ async def decline_invitation(
     invitation.status = "declined"
     await db.commit()
     from app.api.ws import notify_invitation_update
-
+    from app.services.outcome_capture_service import record_outcome
+    # Outcome capture (Phase 1)
+    await record_outcome(db, user.id, invitation.vacancy_id, "withdrawn_by_candidate", "student")
+    await db.commit()
     await notify_invitation_update(invitation.id, "declined", invitation.employer_id, invitation.candidate_id)
     return {"status": "declined"}
 

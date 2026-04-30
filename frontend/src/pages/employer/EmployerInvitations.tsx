@@ -19,6 +19,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { employerApi, EmployerInvitation, ChatMessage } from '@/src/lib/employerApi'
+import OutcomeButtons from '@/src/components/employer/OutcomeButtons'
 import { useWs, wsSend, setActiveChatInvitation, WsMessage, useWsNotifStore } from '@/src/lib/useWebSocket'
 import { useAppStore } from '@/src/lib/store'
 import { format } from 'date-fns'
@@ -297,7 +298,7 @@ export default function EmployerInvitations() {
               {inv.message}
             </p>
           )}
-          <div className="flex items-center gap-2 mt-3">
+          <div className="flex items-center gap-2 mt-3 flex-wrap">
             {isReceived && isPending && (
               <>
                 <Button size="sm" onClick={() => handleAccept(inv.id)} disabled={actionLoading === inv.id}>
@@ -307,6 +308,12 @@ export default function EmployerInvitations() {
                   <XCircle className="w-4 h-4 mr-1" /> {t.decline}
                 </Button>
               </>
+            )}
+            {!isReceived && inv.status === 'accepted' && inv.candidate_id && inv.vacancy_id && (
+              <OutcomeButtons
+                vacancyId={inv.vacancy_id}
+                candidateId={inv.candidate_id}
+              />
             )}
             {canChat && (
               <Button size="sm" variant="ghost" onClick={() => openChat(inv)}>

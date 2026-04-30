@@ -1,4 +1,9 @@
-"""Vacancy recommendation via pgvector semantic search + multi-signal re-ranking."""
+"""Vacancy recommendation via pgvector semantic search + multi-signal re-ranking.
+
+The scorer dispatches to construction-domain signals when a vacancy has
+``position_type`` or ``required_tools`` populated (Phase 1). Otherwise it
+falls back to the original DS-oriented 8-signal heuristic.
+"""
 
 import io
 import logging
@@ -17,6 +22,16 @@ from app.models.interview_invitation import InterviewInvitation
 from app.schemas.vacancy import VacancySchema
 from app.services.embedding_service import embed_text
 from app.services.cache_service import cache_get, cache_set
+from app.services.recommendation.construction_signals import (
+    tool_overlap_score,
+    normative_overlap_score,
+    documentation_section_match,
+    course_match,
+    work_format_match,
+    object_type_overlap,
+    direction_match,
+    compute_construction_score,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -152,14 +167,14 @@ def _compute_score(
     return min(int(raw * 100), 99)
 
 
-# ── Explanation builder ──────────────────────────────────────
+# ── Explanation builders ─────────────────────────────────────
 
 
 def _build_explanation(
     matched_skills: list[str], dir_match: bool,
     exp_score: float, sal_score: float, vacancy: Vacancy,
 ) -> str:
-    """Build a concise, argumentative explanation."""
+    """Build a concise, argumentative explanation (DS-legacy path)."""
     reasons = []
 
     if matched_skills:
@@ -174,6 +189,49 @@ def _build_explanation(
 
     if sal_score >= 0.8 and _vacancy_salary_mid(vacancy):
         reasons.append("зарплата в рамках ваших ожиданий")
+
+    if not reasons:
+        reasons.append("тематика вакансии совпадает с вашим профилем")
+
+    reasons[0] = reasons[0][0].upper() + reasons[0][1:]
+    return "; ".join(reasons)
+
+
+def _build_construction_explanation(
+    tool_sc: float,
+    doc_sc: float,
+    norm_sc: float,
+    dir_sc: float,
+    course_sc: float,
+    obj_sc: float,
+    vacancy: Vacancy,
+    matched_tool_count: int = 0,
+    total_tool_count: int = 0,
+) -> str:
+    """Explanation with construction-specific highlights."""
+    reasons = []
+
+    if tool_sc >= 0.6 and total_tool_count > 0:
+        reasons.append(f"у вас {matched_tool_count}/{total_tool_count} нужных инструментов")
+    elif tool_sc == 0.0 and total_tool_count > 0:
+        reasons.append("не хватает обязательного инструмента")
+
+    if doc_sc >= 1.0:
+        sections = vacancy.documentation_section or []
+        if sections:
+            reasons.append(f"совпадение по разделам ({', '.join(sections[:2])})")
+
+    if dir_sc >= 1.0:
+        reasons.append(f"роль совпадает с вашей целью ({vacancy.direction})")
+
+    if course_sc >= 1.0:
+        reasons.append("ваш курс подходит")
+
+    if norm_sc >= 0.5:
+        reasons.append("знание нормативных документов совпадает")
+
+    if obj_sc >= 0.5:
+        reasons.append("тип объекта совпадает с вашими интересами")
 
     if not reasons:
         reasons.append("тематика вакансии совпадает с вашим профилем")
@@ -456,7 +514,13 @@ async def _compute_recommendations(
             if v.id not in behav.hidden and v.direction not in behav.blocked_dirs
         ]
 
-    scored = _rank_matches(matches, user_skills, resume_lower, target_dirs, user_exp, user_salary, behav)
+    # Load construction profile for domain-aware scoring (Phase 1).
+    construction_profile = await _load_construction_profile(db, user_id)
+
+    scored = _rank_matches(
+        matches, user_skills, resume_lower, target_dirs,
+        user_exp, user_salary, behav, construction_profile,
+    )
     start = (page - 1) * limit
     page_items = scored[start: start + limit]
     return [_vacancy_to_rec(v, sc, ex) for v, sc, ex in page_items]
@@ -491,11 +555,51 @@ async def _load_behavior(
     return data
 
 
+async def _load_construction_profile(
+    db: AsyncSession, user_id: str | None,
+) -> dict | None:
+    """Load construction student profile as a flat dict for the scorer.
+
+    Returns ``None`` when the user has no construction profile (DS-only user).
+    """
+    if not user_id:
+        return None
+
+    from app.models.construction_student_profile import ConstructionStudentProfile
+    from app.models.user import User
+
+    result = await db.execute(
+        select(ConstructionStudentProfile).where(
+            ConstructionStudentProfile.user_id == user_id,
+        )
+    )
+    profile = result.scalar_one_or_none()
+    if not profile:
+        return None
+
+    # Also fetch the user's course (stored on users table, Phase 0 column).
+    user_r = await db.execute(
+        select(User.course).where(User.id == user_id)
+    )
+    user_course = user_r.scalar_one_or_none()
+
+    return {
+        "tool_levels": profile.tool_levels or {},
+        "normative_docs": profile.normative_docs or [],
+        "documentation_sections": profile.documentation_sections or [],
+        "object_types": profile.object_types or [],
+        "target_roles": profile.target_roles or [],
+        "work_format": profile.work_format or [],
+        "course": user_course,
+    }
+
+
 def _rank_matches(
     matches: list[tuple[Vacancy, float]],
     user_skills: set[str], resume_lower: str,
     target_dirs: list[str], user_exp: str, user_salary: str | None,
     behav: _BehaviorData,
+    construction_profile: dict | None = None,
 ) -> list[tuple[Vacancy, int, str]]:
     """Re-rank with composite scoring + MMR diversity."""
     scored = []
@@ -503,6 +607,7 @@ def _rank_matches(
         signals = _score_vacancy(
             v, dist, user_skills, resume_lower,
             target_dirs, user_exp, user_salary, behav,
+            construction_profile,
         )
         scored.append(signals)
 
@@ -563,8 +668,33 @@ def _score_vacancy(
     user_skills: set[str], resume_lower: str,
     target_dirs: list[str], user_exp: str, user_salary: str | None,
     behav: _BehaviorData,
+    construction_profile: dict | None = None,
 ) -> tuple[Vacancy, int, str]:
-    """Compute score and explanation for a single vacancy."""
+    """Compute score and explanation for a single vacancy.
+
+    Dispatches to the construction scorer when the vacancy has
+    construction-domain fields populated; otherwise falls back to the
+    original DS-oriented 8-signal heuristic.
+    """
+    # Construction-domain path
+    if (v.position_type or v.required_tools) and construction_profile:
+        return _score_vacancy_construction(
+            v, dist, behav, construction_profile,
+        )
+    # DS-legacy path
+    return _score_vacancy_ds_legacy(
+        v, dist, user_skills, resume_lower,
+        target_dirs, user_exp, user_salary, behav,
+    )
+
+
+def _score_vacancy_ds_legacy(
+    v: Vacancy, dist: float,
+    user_skills: set[str], resume_lower: str,
+    target_dirs: list[str], user_exp: str, user_salary: str | None,
+    behav: _BehaviorData,
+) -> tuple[Vacancy, int, str]:
+    """Original DS-domain 8-signal scorer (kept as baseline/fallback)."""
     matched_skills, skill_ratio = _skill_overlap(v.key_skills or [], user_skills, resume_lower)
     dir_ok = v.direction in target_dirs if target_dirs else False
     exp_sc = _experience_match(v.experience, user_exp)
@@ -575,4 +705,70 @@ def _score_vacancy(
 
     score = _compute_score(dist, skill_ratio, dir_ok, exp_sc, sal_sc, fresh, behav_sc, emp_sc)
     expl = _build_explanation(matched_skills, dir_ok, exp_sc, sal_sc, v)
+    return (v, score, expl)
+
+
+def _score_vacancy_construction(
+    v: Vacancy, dist: float,
+    behav: _BehaviorData,
+    profile: dict,
+) -> tuple[Vacancy, int, str]:
+    """Construction-domain scorer using 9 signals.
+
+    ``profile`` keys: tool_levels, normative_docs, documentation_sections,
+    object_types, target_roles, course, work_format.
+    """
+    user_tools: dict[str, int] = profile.get("tool_levels", {})
+    user_norms: list[str] = profile.get("normative_docs", [])
+    user_sections: list[str] = profile.get("documentation_sections", [])
+    user_objects: list[str] = profile.get("object_types", [])
+    user_roles: list[str] = profile.get("target_roles", [])
+    user_course: int | None = profile.get("course")
+    user_formats: list[str] = profile.get("work_format", [])
+
+    tool_sc = tool_overlap_score(user_tools, v.required_tools)
+    # Hard filter — must tools not met
+    if tool_sc == 0.0 and v.required_tools:
+        any_must = any(r.get("must") for r in v.required_tools)
+        if any_must:
+            return (v, 0, "не хватает обязательного инструмента")
+
+    norm_sc = normative_overlap_score(user_norms, v.required_normatives)
+    doc_sc = documentation_section_match(user_sections, v.documentation_section)
+    course_sc = course_match(v.target_courses, user_course)
+    fmt_sc = work_format_match(user_formats, v.work_format)
+    obj_sc = object_type_overlap(user_objects, v.object_types)
+    dir_sc = direction_match(user_roles, v.direction)
+    sal_sc = _salary_match(v, None)  # no salary expectation in construction profile yet
+    fresh_sc = _freshness_score(v.published_at)
+    behav_sc = _behavioral_score(
+        v.id, v.direction, behav.positive, behav.negative, behav.pos_dirs,
+    )
+
+    # Hard filter — incompatible work format
+    if fmt_sc == 0.0 and v.work_format and user_formats:
+        return (v, 0, "формат работы не совпадает")
+
+    # Semantic boost from embedding distance
+    semantic = max(0.0, 1.0 - dist)
+    sem_norm = min(max((semantic - 0.75) / 0.20, 0.0), 1.0)
+
+    score = compute_construction_score(
+        tool_sc, doc_sc, norm_sc, dir_sc, course_sc,
+        obj_sc, sal_sc, fresh_sc, behav_sc,
+        semantic_boost=sem_norm,
+    )
+
+    # Count matched tools for explanation
+    matched_tool_count = 0
+    total_tool_count = len(v.required_tools or [])
+    for req in (v.required_tools or []):
+        slug = req.get("tool_slug", "")
+        if user_tools.get(slug, 0) >= req.get("min_level", 1):
+            matched_tool_count += 1
+
+    expl = _build_construction_explanation(
+        tool_sc, doc_sc, norm_sc, dir_sc, course_sc, obj_sc,
+        v, matched_tool_count, total_tool_count,
+    )
     return (v, score, expl)

@@ -10,6 +10,9 @@ from __future__ import annotations
 import logging
 import re
 
+from app.services import direction_classifier_core as _core
+from app.services import direction_classifier_construction as _construction
+
 logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
@@ -301,33 +304,8 @@ def _score_direction(
     desc_lower: str,
     skills_lower: list[str],
 ) -> float:
-    """Compute heuristic score for a single direction."""
-    rules = _RULES[direction]
-    score = 0.0
-
-    # Check exclusions: if title contains an exclusion keyword, penalize
-    for ex in rules.get("exclude_title", []):
-        if ex in title_lower:
-            score -= 5.0
-
-    # Title phrase matches (high weight)
-    for phrase in rules["title_phrases"]:
-        if phrase in title_lower:
-            score += 4.0
-
-    # Description keyword matches
-    for kw in rules["desc_keywords"]:
-        if kw in desc_lower:
-            score += 1.0
-
-    # Skill matches (from key_skills array)
-    for sk in rules["skills"]:
-        if sk in skills_lower:
-            score += 2.5
-        elif sk in desc_lower:
-            score += 0.5
-
-    return score
+    """Legacy DS scorer — delegates to the neutral core."""
+    return _core.score_direction(_RULES, direction, title_lower, desc_lower, skills_lower)
 
 
 def _heuristic_classify(
@@ -336,35 +314,27 @@ def _heuristic_classify(
     key_skills: list[str],
     hint: str | None = None,
 ) -> tuple[str, float, bool]:
-    """Return (direction, score, is_confident).
+    """DS heuristic classification."""
+    return _core.heuristic_classify(
+        _RULES, _CHECK_ORDER, "Data Scientist",
+        title, description, key_skills, hint, VALID_DIRECTIONS,
+    )
 
-    is_confident=True means the heuristic is certain enough,
-    False means DeepSeek should be consulted.
-    """
-    title_lower = title.lower()
-    desc_lower = description.lower() if description else ""
-    skills_lower = [s.lower() for s in key_skills]
 
-    scores: dict[str, float] = {}
-    for direction in _CHECK_ORDER:
-        scores[direction] = _score_direction(
-            direction, title_lower, desc_lower, skills_lower,
-        )
-
-    ranked = sorted(scores.items(), key=lambda x: x[1], reverse=True)
-    best_dir, best_score = ranked[0]
-    second_score = ranked[1][1] if len(ranked) > 1 else 0.0
-
-    # Confidence rules
-    if best_score <= 0:
-        # Nothing matched — use hint or defer to AI
-        if hint and hint in VALID_DIRECTIONS:
-            return hint, 0.0, False
-        return "Data Scientist", 0.0, False
-
-    margin = best_score - second_score
-    is_confident = best_score >= 4.0 and margin >= 2.0
-    return best_dir, best_score, is_confident
+def _heuristic_classify_construction(
+    title: str,
+    description: str,
+    key_skills: list[str],
+    hint: str | None = None,
+) -> tuple[str, float, bool]:
+    """Construction heuristic classification."""
+    return _core.heuristic_classify(
+        _construction.get_rules(),
+        _construction.get_check_order(),
+        "Инженер-проектировщик",
+        title, description, key_skills, hint,
+        _construction.VALID_DIRECTIONS_CONSTRUCTION,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -533,20 +503,32 @@ async def _classify_batch_deepseek(
 # Public API
 # ---------------------------------------------------------------------------
 
+def _is_construction_hint(hint: str | None) -> bool:
+    if not hint:
+        return False
+    return hint in _construction.VALID_DIRECTIONS_CONSTRUCTION
+
+
 def classify_direction(
     title: str,
     description: str,
     key_skills: list[str],
     hint: str | None = None,
 ) -> str:
-    """Synchronous heuristic-only classification (used during parsing).
+    """Synchronous heuristic classification (used during parsing).
 
-    Construction-domain mode: when a hint is provided by the parser query map,
-    trust it directly and skip the DS-tuned heuristic to avoid misclassifying
-    construction roles as Data Scientist.
+    Domain selection: if hint matches a construction direction, trust it
+    directly (parser sets construction hints); otherwise try construction
+    rules first, fall back to DS rules. Existing DS rows in the DB keep
+    their direction string regardless.
     """
-    if hint:
-        return hint
+    if _is_construction_hint(hint):
+        return hint  # type: ignore[return-value]
+    cdir, cscore, cconf = _heuristic_classify_construction(
+        title, description, key_skills, hint,
+    )
+    if cconf:
+        return cdir
     direction, _score, _confident = _heuristic_classify(
         title, description, key_skills, hint,
     )
@@ -560,6 +542,14 @@ async def classify_direction_ai(
     hint: str | None = None,
 ) -> str:
     """Async classification: heuristic first, DeepSeek fallback if unsure."""
+    if _is_construction_hint(hint):
+        return hint  # type: ignore[return-value]
+    cdir, cscore, cconf = _heuristic_classify_construction(
+        title, description, key_skills, hint,
+    )
+    if cconf:
+        return cdir
+
     direction, score, confident = _heuristic_classify(
         title, description, key_skills, hint,
     )

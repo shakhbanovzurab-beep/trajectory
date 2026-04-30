@@ -64,7 +64,11 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
 
 
 def vacancy_text(vacancy) -> str:
-    """Build a searchable text from vacancy fields."""
+    """Build a searchable text from vacancy fields.
+
+    Delegates to the construction text builder when construction-domain
+    fields are present (Phase 1).
+    """
     parts = [vacancy.title or ""]
     if vacancy.company:
         parts.append(vacancy.company)
@@ -75,7 +79,46 @@ def vacancy_text(vacancy) -> str:
     if vacancy.description:
         desc = _strip_html(vacancy.description)[:1500]
         parts.append(desc)
+
+    # Append construction-domain context when available.
+    construction_extra = _construction_vacancy_text(vacancy)
+    if construction_extra:
+        parts.append(construction_extra)
+
     return " | ".join(p for p in parts if p)
+
+
+def _construction_vacancy_text(vacancy) -> str:
+    """Extra text from construction-domain vacancy fields (≤30 lines).
+
+    Adds documentation sections, top-5 required tools, and top-3
+    normative docs so the embedding carries domain-specific signal.
+    """
+    fragments: list[str] = []
+
+    if getattr(vacancy, "documentation_section", None):
+        sections = vacancy.documentation_section
+        if isinstance(sections, list):
+            fragments.append("разделы: " + ", ".join(sections[:5]))
+
+    if getattr(vacancy, "required_tools", None):
+        tools = vacancy.required_tools
+        if isinstance(tools, list):
+            slugs = [t.get("tool_slug", "") for t in tools[:5] if isinstance(t, dict)]
+            if slugs:
+                fragments.append("инструменты: " + ", ".join(slugs))
+
+    if getattr(vacancy, "required_normatives", None):
+        norms = vacancy.required_normatives
+        if isinstance(norms, list):
+            fragments.append("нормативы: " + ", ".join(norms[:3]))
+
+    if getattr(vacancy, "object_types", None):
+        obj = vacancy.object_types
+        if isinstance(obj, list):
+            fragments.append("объекты: " + ", ".join(obj[:3]))
+
+    return " | ".join(fragments)
 
 
 def embed_vacancy(vacancy) -> list[float]:
@@ -87,7 +130,10 @@ def embed_vacancy(vacancy) -> list[float]:
 
 
 def user_text(user) -> str:
-    """Build a searchable text from user profile + resume."""
+    """Build a searchable text from user profile + resume.
+
+    Enriched with construction-profile data when available.
+    """
     parts = []
     onb = user.onboarding or {}
     if user.job_title:
@@ -99,7 +145,56 @@ def user_text(user) -> str:
         parts.append(", ".join(skills[:15]))
     if user.resume_text:
         parts.append(user.resume_text[:2000])
+
+    # Append construction profile context.
+    construction_extra = _construction_user_text(user)
+    if construction_extra:
+        parts.append(construction_extra)
+
     return " | ".join(p for p in parts if p)
+
+
+def _construction_user_text(user) -> str:
+    """Extra text from a user's construction student profile.
+
+    Reads the ``construction_student_profile`` relationship via a
+    lazy attribute access pattern.  If the profile model isn't loaded
+    on ``user``, we try a dict-style fallback that works during
+    embedding backfill (where the profile may be pre-loaded as a dict).
+    """
+    # Try to access a pre-loaded construction profile dict.
+    profile = getattr(user, "_construction_profile_cache", None)
+    if profile is None:
+        return ""
+
+    fragments: list[str] = []
+
+    roles = profile.get("target_roles", [])
+    if roles:
+        from app.catalogues.construction.roles import SLUG_TO_ROLE
+        labels = [SLUG_TO_ROLE[s].label_ru for s in roles if s in SLUG_TO_ROLE]
+        if labels:
+            fragments.append("роли: " + ", ".join(labels[:4]))
+
+    tools = profile.get("tool_levels", {})
+    if tools:
+        # top-5 tools with level >= 3
+        top = sorted(
+            ((slug, lvl) for slug, lvl in tools.items() if lvl >= 3),
+            key=lambda x: x[1], reverse=True,
+        )[:5]
+        if top:
+            fragments.append("инструменты: " + ", ".join(s for s, _ in top))
+
+    skills = profile.get("specialized_skills", [])
+    if skills:
+        fragments.append("навыки: " + ", ".join(skills[:5]))
+
+    norms = profile.get("normative_docs", [])
+    if norms:
+        fragments.append("нормативы: " + ", ".join(norms[:3]))
+
+    return " | ".join(fragments)
 
 
 def embed_user(user) -> list[float]:
