@@ -1,4 +1,4 @@
-import api from './api'
+import { api } from './api'
 
 export type SideJobStatus =
   | 'DRAFT' | 'PUBLISHED' | 'ASSIGNED' | 'IN_PROGRESS'
