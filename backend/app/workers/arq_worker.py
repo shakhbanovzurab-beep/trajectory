@@ -30,6 +30,10 @@ from app.workers.tasks.interview_tasks import (
 )
 from app.workers.tasks.notification_tasks import deliver_notification_job
 from app.workers.tasks.oauth_tasks import refresh_oauth_tokens_cron
+from app.workers.tasks.side_job_tasks import (
+    side_job_deadline_24h_reminder,
+    side_job_deadline_overdue,
+)
 from app.workers.tasks.webhook_tasks import deliver_webhook_job
 
 logger = logging.getLogger(__name__)
@@ -59,9 +63,13 @@ class WorkerSettings:
         deliver_webhook_job,
         send_reminder_job,
         cascade_cancel_job,
+        side_job_deadline_24h_reminder,
+        side_job_deadline_overdue,
     ]
     cron_jobs = [
         cron(refresh_oauth_tokens_cron, minute=None, second=0, run_at_startup=False),
+        cron(side_job_deadline_24h_reminder, minute={0, 15, 30, 45}, second=0),
+        cron(side_job_deadline_overdue, minute=0, second=0),
     ]
     on_startup = startup
     on_shutdown = shutdown

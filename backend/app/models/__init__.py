@@ -11,6 +11,8 @@ from app.models.telegram_ingest import TelegramIngest
 from app.models.construction_student_profile import ConstructionStudentProfile
 from app.models.construction_employer_profile import ConstructionEmployerProfile
 from app.models.vacancy_outcome import VacancyOutcome
+from app.models.side_job import SideJob, SideJobInvitation, SideJobHandshake, SideJobRating
+from app.models.side_job_card import SideJobCard, SideJobCardFile, SideJobCardComment, SideJobCardLog
 from app.models.lms import (
     LMSCertificate,
     LMSCohort,
@@ -43,6 +45,14 @@ __all__ = [
     "ConstructionStudentProfile",
     "ConstructionEmployerProfile",
     "VacancyOutcome",
+    "SideJob",
+    "SideJobInvitation",
+    "SideJobHandshake",
+    "SideJobRating",
+    "SideJobCard",
+    "SideJobCardFile",
+    "SideJobCardComment",
+    "SideJobCardLog",
     "LMSCourse",
     "LMSModule",
     "LMSLesson",

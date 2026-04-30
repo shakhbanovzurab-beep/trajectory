@@ -41,6 +41,10 @@ const AdminEmail = lazy(() => import('@/src/pages/admin/AdminEmail'))
 const EmployerDashboard = lazy(() => import('@/src/pages/employer/EmployerDashboard'))
 const EmployerVacancies = lazy(() => import('@/src/pages/employer/EmployerVacancies'))
 const ConstructionVacancyForm = lazy(() => import('@/src/pages/employer/ConstructionVacancyForm'))
+const EmployerSideJobs = lazy(() => import('@/src/pages/employer/EmployerSideJobs'))
+const EmployerSideJobForm = lazy(() => import('@/src/pages/employer/EmployerSideJobForm'))
+const SideJobDetail = lazy(() => import('@/src/pages/side-jobs/SideJobDetail'))
+const StudentSideJobs = lazy(() => import('@/src/pages/side-jobs/StudentSideJobs'))
 const EmployerVacancyForm = lazy(() => import('@/src/pages/employer/EmployerVacancyForm'))
 const EmployerCandidates = lazy(() => import('@/src/pages/employer/EmployerCandidates'))
 const EmployerCandidatePortfolio = lazy(() => import('@/src/pages/employer/EmployerCandidatePortfolio'))
@@ -209,6 +213,9 @@ export default function App() {
             <Route path="/employer/files" element={<EmployerFiles />} />
             <Route path="/employer/profile" element={<EmployerProfile />} />
             <Route path="/employer/settings" element={<EmployerSettings />} />
+            <Route path="/employer/side-jobs" element={<EmployerSideJobs />} />
+            <Route path="/employer/side-jobs/new" element={<EmployerSideJobForm />} />
+            <Route path="/employer/side-jobs/:id" element={<SideJobDetail />} />
           </Route>
 
           {/* Meeting room — anyone (including guests without account) */}
@@ -235,6 +242,8 @@ export default function App() {
             <Route path="/upgrade" element={<Upgrade />} />
             <Route path="/payment/result" element={<PaymentResult />} />
             <Route path="/portfolio" element={<StudentPortfolio />} />
+            <Route path="/side-jobs" element={<StudentSideJobs />} />
+            <Route path="/side-jobs/:id" element={<SideJobDetail />} />
           </Route>
         </Routes>
       </Suspense>
