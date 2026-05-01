@@ -59,17 +59,21 @@ export default function SideJobDetail() {
     if (!id) return
     Promise.all([
       sideJobApi.get(id),
-      sideJobApi.getHandshakes(id),
-      sideJobApi.listCards(id),
+      sideJobApi.getHandshakes(id).catch(() => [] as SideJobHandshake[]),
+      sideJobApi.listCards(id).catch(() => [] as KanbanCard[]),
       sideJobApi.myInvitation(id),
     ]).then(([job, handshakes, cards, invitation]) => dispatch({ type: 'loaded', job, handshakes, cards, invitation }))
       .catch(() => toast.error('Ошибка загрузки'))
   }, [id])
 
-  const reloadJob = async () => {
+  const reloadAll = async () => {
     if (!id) return
-    const job = await sideJobApi.get(id)
-    dispatch({ type: 'job_reloaded', job })
+    const [job, handshakes, cards] = await Promise.all([
+      sideJobApi.get(id),
+      sideJobApi.getHandshakes(id).catch(() => [] as SideJobHandshake[]),
+      sideJobApi.listCards(id).catch(() => [] as KanbanCard[]),
+    ])
+    dispatch({ type: 'loaded', job, handshakes, cards, invitation: null })
   }
 
   if (state.loading || !state.job || !id) {
@@ -107,10 +111,7 @@ export default function SideJobDetail() {
       {invitation?.status === 'pending' && !isEmployer && (
         <InvitationBanner
           jobId={id}
-          onAccepted={async () => {
-            dispatch({ type: 'invitation_cleared' })
-            await reloadJob()
-          }}
+          onAccepted={reloadAll}
           onDeclined={() => navigate('/side-jobs')}
         />
       )}
