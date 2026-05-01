@@ -1,4 +1,4 @@
-import { useReducer, useState } from 'react'
+import { useReducer, useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import Wizard from '@/src/components/onboarding/Wizard'
@@ -64,14 +64,18 @@ const STEPS = [
 export default function ConstructionStudentOnboarding() {
   const navigate = useNavigate()
   const { user } = useAppStore()
-  const [state, dispatch] = useReducer(reducer, undefined, () => ({
-    ...INITIAL,
-    s1: {
-      ...STEP1_INITIAL,
-      full_name: user?.name ?? '',
-      email: user?.email ?? '',
-    },
-  }))
+  const [state, dispatch] = useReducer(reducer, INITIAL)
+
+  // user arrives async (App.tsx fetches /me after mount) — fill once when ready
+  const appliedUserId = useRef<string | null>(null)
+  useEffect(() => {
+    if (!user || appliedUserId.current === user.id) return
+    appliedUserId.current = user.id
+    dispatch({
+      type: 's1',
+      payload: { ...STEP1_INITIAL, full_name: user.name, email: user.email },
+    })
+  }, [user])
   const [step, setStep] = useState(0)
   const [loading, setLoading] = useState(false)
 
