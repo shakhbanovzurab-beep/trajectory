@@ -26,7 +26,7 @@ class StudentStep1Contacts(BaseModel):
 
 class StudentStep2Education(BaseModel):
     university: str = Field(min_length=2, max_length=200)
-    course: int = Field(ge=1, le=6)
+    course: int = Field(ge=1, le=7)
     direction_program: str = Field(max_length=40)
     gpa: float | None = Field(default=None, ge=0, le=5)
 

@@ -21,12 +21,12 @@ export function step2IsValid(s: Step2State): boolean {
 }
 
 const COURSES = [
-  { slug: '1', label: '1 курс' },
   { slug: '2', label: '2 курс' },
   { slug: '3', label: '3 курс' },
   { slug: '4', label: '4 курс' },
-  { slug: '5', label: '5 курс' },
-  { slug: '6', label: 'Магистратура' },
+  { slug: '5', label: 'Выпускник' },
+  { slug: '6', label: '1 курс магистратуры' },
+  { slug: '7', label: '2 курс магистратуры' },
 ] as const
 
 interface Props {
