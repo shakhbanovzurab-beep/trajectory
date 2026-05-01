@@ -25,8 +25,8 @@ const COURSES = [
   { slug: '3', label: '3 курс' },
   { slug: '4', label: '4 курс' },
   { slug: '5', label: 'Выпускник' },
-  { slug: '6', label: '1 курс магистратуры' },
-  { slug: '7', label: '2 курс магистратуры' },
+  { slug: '6', label: '1 курс Магистратуры' },
+  { slug: '7', label: '2 курс Магистратуры' },
 ] as const
 
 interface Props {
