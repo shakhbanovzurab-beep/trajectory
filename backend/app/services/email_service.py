@@ -196,6 +196,29 @@ def send_subscription_expiry_reminder(
     return _send(to_email, subject, html)
 
 
+def send_side_job_invitation(
+    to_email: str, student_name: str, employer_name: str, job_title: str, job_id: str
+) -> bool:
+    subject = f"Предложение о подработке: {job_title}"
+    job_url = f"https://trajectory.tech/side-jobs/{job_id}"
+    body = (
+        "<p style='margin:0 0 8px;font-size:20px;font-weight:600;color:#111111'>"
+        "Вам предложена подработка</p>"
+        "<p style='margin:0 0 20px;font-size:14px;color:#555555;line-height:1.6'>"
+        f"Привет, {student_name}!<br>Работодатель <strong>{employer_name}</strong> "
+        f"предлагает вам подработку: <strong>{job_title}</strong>.</p>"
+        "<div style='text-align:center;margin-bottom:24px'>"
+        f"<a href='{job_url}' style='display:inline-block;background:#111111;"
+        "color:#ffffff;font-size:14px;font-weight:600;padding:12px 32px;"
+        "border-radius:8px;text-decoration:none'>Посмотреть предложение</a>"
+        "</div>"
+        "<p style='margin:0;font-size:12px;color:#999999'>"
+        "Примите или отклоните предложение на странице подработки.</p>"
+    )
+    header = _WRAPPER_START.format(title="Подработка — Траектория", logo=_LOGO_IMG)
+    return _send(to_email, subject, header + body + _WRAPPER_END)
+
+
 def send_otp_code(to_email: str, name: str, otp: str, job_title: str) -> bool:
     subject = f"Код подписания НЭП: {otp} — Траектория"
     body = (

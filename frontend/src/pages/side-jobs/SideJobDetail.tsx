@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/src/components/ui/button'
 import { Plus } from 'lucide-react'
 import { toast } from 'sonner'
@@ -7,10 +7,12 @@ import {
   sideJobApi,
   SideJob,
   SideJobHandshake,
+  SideJobInvitation,
   KanbanCard,
 } from '@/src/lib/sideJobApi'
 import Kanban from '@/src/components/side-jobs/Kanban'
 import HandshakeBanner from '@/src/components/side-jobs/HandshakeBanner'
+import InvitationBanner from '@/src/components/side-jobs/InvitationBanner'
 import RatingDialog from '@/src/components/side-jobs/RatingDialog'
 import { useAppStore } from '@/src/lib/store'
 
@@ -18,18 +20,23 @@ interface State {
   job: SideJob | null
   handshakes: SideJobHandshake[]
   cards: KanbanCard[]
+  invitation: SideJobInvitation | null
   loading: boolean
 }
 
 type Action =
-  | { type: 'loaded'; job: SideJob; handshakes: SideJobHandshake[]; cards: KanbanCard[] }
+  | { type: 'loaded'; job: SideJob; handshakes: SideJobHandshake[]; cards: KanbanCard[]; invitation: SideJobInvitation | null }
+  | { type: 'job_reloaded'; job: SideJob }
+  | { type: 'invitation_cleared' }
   | { type: 'handshake'; hs: SideJobHandshake }
   | { type: 'card_updated'; card: KanbanCard }
   | { type: 'card_added'; card: KanbanCard }
 
 function reducer(s: State, a: Action): State {
   switch (a.type) {
-    case 'loaded': return { ...s, job: a.job, handshakes: a.handshakes, cards: a.cards, loading: false }
+    case 'loaded': return { ...s, job: a.job, handshakes: a.handshakes, cards: a.cards, invitation: a.invitation, loading: false }
+    case 'job_reloaded': return { ...s, job: a.job }
+    case 'invitation_cleared': return { ...s, invitation: null }
     case 'handshake': return { ...s, handshakes: [...s.handshakes.filter(h => h.party !== a.hs.party), a.hs] }
     case 'card_updated': return { ...s, cards: s.cards.map(c => c.id === a.card.id ? a.card : c) }
     case 'card_added': return { ...s, cards: [...s.cards, a.card] }
@@ -37,10 +44,11 @@ function reducer(s: State, a: Action): State {
   }
 }
 
-const INITIAL: State = { job: null, handshakes: [], cards: [], loading: true }
+const INITIAL: State = { job: null, handshakes: [], cards: [], invitation: null, loading: true }
 
 export default function SideJobDetail() {
   const { id } = useParams<{ id: string }>()
+  const navigate = useNavigate()
   const user = useAppStore(s => s.user)
   const [state, dispatch] = useReducer(reducer, INITIAL)
   const [showRating, setShowRating] = useState(false)
@@ -53,15 +61,22 @@ export default function SideJobDetail() {
       sideJobApi.get(id),
       sideJobApi.getHandshakes(id),
       sideJobApi.listCards(id),
-    ]).then(([job, handshakes, cards]) => dispatch({ type: 'loaded', job, handshakes, cards }))
+      sideJobApi.myInvitation(id),
+    ]).then(([job, handshakes, cards, invitation]) => dispatch({ type: 'loaded', job, handshakes, cards, invitation }))
       .catch(() => toast.error('Ошибка загрузки'))
   }, [id])
+
+  const reloadJob = async () => {
+    if (!id) return
+    const job = await sideJobApi.get(id)
+    dispatch({ type: 'job_reloaded', job })
+  }
 
   if (state.loading || !state.job || !id) {
     return <p className="p-6 text-sm text-muted-foreground">Загрузка…</p>
   }
 
-  const { job, handshakes, cards } = state
+  const { job, handshakes, cards, invitation } = state
   const isEmployer = job.employer_id === user?.id
   const party = isEmployer ? 'employer' : 'student'
   const bothSigned = handshakes.length >= 2
@@ -88,6 +103,17 @@ export default function SideJobDetail() {
         <h1 className="text-xl font-bold">{job.title}</h1>
         <p className="text-sm text-muted-foreground">{job.description}</p>
       </div>
+
+      {invitation?.status === 'pending' && !isEmployer && (
+        <InvitationBanner
+          jobId={id}
+          onAccepted={async () => {
+            dispatch({ type: 'invitation_cleared' })
+            await reloadJob()
+          }}
+          onDeclined={() => navigate('/side-jobs')}
+        />
+      )}
 
       <HandshakeBanner
         jobId={id}

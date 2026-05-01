@@ -145,9 +145,25 @@ async def get_job_or_404(db: AsyncSession, job_id: str) -> SideJob:
     return job
 
 
-def assert_participant(job: SideJob, user_id: str, is_admin: bool = False) -> None:
-    """Raise 403 if user is not employer, participant, or admin."""
-    if is_admin or job.employer_id == user_id:
+async def has_pending_invite(db: AsyncSession, job_id: str, user_id: str) -> bool:
+    row = (await db.execute(
+        select(SideJobInvitation).where(
+            SideJobInvitation.side_job_id == job_id,
+            SideJobInvitation.student_id == user_id,
+            SideJobInvitation.status == "pending",
+        )
+    )).scalar_one_or_none()
+    return row is not None
+
+
+def assert_participant(
+    job: SideJob,
+    user_id: str,
+    is_admin: bool = False,
+    invited: bool = False,
+) -> None:
+    """Raise 403 if user is not employer, participant, invitee, or admin."""
+    if is_admin or job.employer_id == user_id or invited:
         return
     if job.addressing_mode == "open" and job.status == "PUBLISHED":
         return

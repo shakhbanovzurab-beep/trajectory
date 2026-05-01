@@ -52,7 +52,7 @@ export interface SideJob {
   updated_at: string
 }
 
-interface SideJobInvitation {
+export interface SideJobInvitation {
   id: number
   side_job_id: string
   student_id: string
