@@ -4,11 +4,11 @@ import { Button } from '@/src/components/ui/button'
 import { Input } from '@/src/components/ui/input'
 import { toast } from 'sonner'
 import { sideJobApi } from '@/src/lib/sideJobApi'
+import StudentPicker, { StudentHit } from '@/src/components/side-jobs/StudentPicker'
 
 interface FormState {
   title: string
   description: string
-  student_id: string
   deadline: string
   amount: string
   note: string
@@ -16,39 +16,37 @@ interface FormState {
 
 type Action = { field: keyof FormState; value: string }
 
-const INITIAL: FormState = {
-  title: '',
-  description: '',
-  student_id: '',
-  deadline: '',
-  amount: '',
-  note: '',
-}
+const INITIAL: FormState = { title: '', description: '', deadline: '', amount: '', note: '' }
 
 function reducer(s: FormState, a: Action): FormState {
   return { ...s, [a.field]: a.value }
 }
 
-function isValid(s: FormState): boolean {
-  return s.title.trim().length >= 2 && s.description.trim().length >= 10 && s.student_id.trim().length > 0
+function isValid(s: FormState, mode: 'named' | 'open', student: StudentHit | null): boolean {
+  if (s.title.trim().length < 2 || s.description.trim().length < 10) return false
+  return mode === 'open' || student !== null
 }
 
 export default function EmployerSideJobForm() {
   const [state, dispatch] = useReducer(reducer, INITIAL)
+  const [mode, setMode] = useState<'named' | 'open'>('named')
+  const [student, setStudent] = useState<StudentHit | null>(null)
   const [loading, setLoading] = useState(false)
   const navigate = useNavigate()
 
   const set = (field: keyof FormState) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     dispatch({ field, value: e.target.value })
 
+  const switchMode = (m: 'named' | 'open') => { setMode(m); setStudent(null) }
+
   const submit = async () => {
-    if (!isValid(state)) return toast.error('Заполните обязательные поля')
+    if (!isValid(state, mode, student)) return toast.error('Заполните обязательные поля')
     setLoading(true)
     try {
       const job = await sideJobApi.create({
         title: state.title,
         description: state.description,
-        student_id: state.student_id,
+        student_id: mode === 'named' ? student?.id : null,
         deadline: state.deadline || null,
         compensation: {
           amount: state.amount ? Number(state.amount) : null,
@@ -83,8 +81,17 @@ export default function EmployerSideJobForm() {
         />
       </Field>
 
-      <Field label="ID студента *">
-        <Input value={state.student_id} onChange={set('student_id')} placeholder="UUID студента" />
+      <Field label="Кому адресована подработка *">
+        <div className="flex gap-2">
+          <ModeBtn active={mode === 'named'} onClick={() => switchMode('named')}>Конкретному студенту</ModeBtn>
+          <ModeBtn active={mode === 'open'} onClick={() => switchMode('open')}>Всем студентам</ModeBtn>
+        </div>
+        {mode === 'named' && <StudentPicker selected={student} onSelect={setStudent} />}
+        {mode === 'open' && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Предложение увидят все студенты. После публикации любой может откликнуться.
+          </p>
+        )}
       </Field>
 
       <Field label="Дедлайн">
@@ -99,10 +106,24 @@ export default function EmployerSideJobForm() {
         <Input value={state.note} onChange={set('note')} placeholder="После сдачи, по договору…" />
       </Field>
 
-      <Button onClick={submit} disabled={loading || !isValid(state)}>
-        Создать и отправить приглашение
+      <Button onClick={submit} disabled={loading || !isValid(state, mode, student)}>
+        {mode === 'named' ? 'Создать и отправить приглашение' : 'Создать подработку'}
       </Button>
     </div>
+  )
+}
+
+function ModeBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex-1 py-2 rounded-lg border-2 text-sm font-medium transition-colors ${
+        active ? 'border-primary bg-primary/5' : 'border-transparent bg-muted/50 hover:bg-muted'
+      }`}
+    >
+      {children}
+    </button>
   )
 }
 

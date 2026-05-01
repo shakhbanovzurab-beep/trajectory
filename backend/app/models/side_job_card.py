@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from sqlalchemy import String, Text, Integer, JSON, DateTime, ForeignKey, Index
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -15,7 +16,7 @@ class SideJobCard(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     side_job_id: Mapped[str] = mapped_column(
-        String, ForeignKey("side_jobs.id", ondelete="CASCADE"), nullable=False
+        UUID(as_uuid=False), ForeignKey("side_jobs.id", ondelete="CASCADE"), nullable=False
     )
     column_name: Mapped[str] = mapped_column(String(20), nullable=False, default="todo")
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=1024)

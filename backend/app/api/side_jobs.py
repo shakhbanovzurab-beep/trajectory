@@ -26,14 +26,19 @@ async def list_jobs(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> list[SideJob]:
+    open_published = (SideJob.addressing_mode == "open") & (SideJob.status == "PUBLISHED")
     stmt = select(SideJob)
     if role == "employer":
         stmt = stmt.where(SideJob.employer_id == user.id)
     elif role == "student":
-        stmt = stmt.where(SideJob.assigned_student_id == user.id)
+        stmt = stmt.where(
+            (SideJob.assigned_student_id == user.id) | open_published
+        )
     else:
         stmt = stmt.where(
-            (SideJob.employer_id == user.id) | (SideJob.assigned_student_id == user.id)
+            (SideJob.employer_id == user.id)
+            | (SideJob.assigned_student_id == user.id)
+            | open_published
         )
     rows = await db.execute(stmt.order_by(SideJob.created_at.desc()))
     return list(rows.scalars())

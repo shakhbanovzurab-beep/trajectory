@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from sqlalchemy import String, Text, JSON, DateTime, ForeignKey, Index
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -15,7 +16,7 @@ class SideJob(Base):
         Index("ix_side_jobs_status", "status"),
     )
 
-    id: Mapped[str] = mapped_column(String, primary_key=True)
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True)
     employer_id: Mapped[str] = mapped_column(
         String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )
@@ -47,7 +48,7 @@ class SideJobInvitation(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     side_job_id: Mapped[str] = mapped_column(
-        String, ForeignKey("side_jobs.id", ondelete="CASCADE"), nullable=False
+        UUID(as_uuid=False), ForeignKey("side_jobs.id", ondelete="CASCADE"), nullable=False
     )
     student_id: Mapped[str] = mapped_column(
         String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
@@ -72,7 +73,7 @@ class SideJobHandshake(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     side_job_id: Mapped[str] = mapped_column(
-        String, ForeignKey("side_jobs.id", ondelete="CASCADE"), nullable=False
+        UUID(as_uuid=False), ForeignKey("side_jobs.id", ondelete="CASCADE"), nullable=False
     )
     party: Mapped[str] = mapped_column(String(20), nullable=False)
     accepted_at: Mapped[datetime] = mapped_column(
@@ -92,7 +93,7 @@ class SideJobRating(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     side_job_id: Mapped[str] = mapped_column(
-        String, ForeignKey("side_jobs.id", ondelete="CASCADE"), nullable=False
+        UUID(as_uuid=False), ForeignKey("side_jobs.id", ondelete="CASCADE"), nullable=False
     )
     rater_id: Mapped[str] = mapped_column(
         String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False

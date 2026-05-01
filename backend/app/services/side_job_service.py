@@ -36,12 +36,13 @@ async def create_side_job(
     employer_id: str,
     data: SideJobCreate,
 ) -> SideJob:
+    mode = "named" if data.student_id else "open"
     job = SideJob(
         id=str(uuid.uuid4()),
         employer_id=employer_id,
         title=data.title,
         description=data.description,
-        addressing_mode="named",
+        addressing_mode=mode,
         documentation_section=data.documentation_section,
         tool_requirements=[r.model_dump() for r in data.tool_requirements],
         deadline=data.deadline,
@@ -49,12 +50,12 @@ async def create_side_job(
         status="DRAFT",
     )
     db.add(job)
-    invitation = SideJobInvitation(
-        side_job_id=job.id,
-        student_id=data.student_id,
-        status="pending",
-    )
-    db.add(invitation)
+    if data.student_id:
+        db.add(SideJobInvitation(
+            side_job_id=job.id,
+            student_id=data.student_id,
+            status="pending",
+        ))
     return job
 
 
@@ -145,11 +146,14 @@ async def get_job_or_404(db: AsyncSession, job_id: str) -> SideJob:
 
 
 def assert_participant(job: SideJob, user_id: str, is_admin: bool = False) -> None:
-    """Raise 403 if user is not employer, assigned student, or admin."""
-    is_employer = job.employer_id == user_id
-    is_student = job.assigned_student_id == user_id
-    if not (is_employer or is_student or is_admin):
-        raise HTTPException(403, "Access denied")
+    """Raise 403 if user is not employer, participant, or admin."""
+    if is_admin or job.employer_id == user_id:
+        return
+    if job.addressing_mode == "open" and job.status == "PUBLISHED":
+        return
+    if job.assigned_student_id == user_id:
+        return
+    raise HTTPException(403, "Access denied")
 
 
 def assert_employer(job: SideJob, user_id: str, is_admin: bool = False) -> None:

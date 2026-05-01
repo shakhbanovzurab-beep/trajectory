@@ -21,7 +21,7 @@ class CompensationInfo(BaseModel):
 class SideJobCreate(BaseModel):
     title: str = Field(min_length=2, max_length=200)
     description: str = Field(min_length=10, max_length=5000)
-    student_id: str
+    student_id: str | None = None
     documentation_section: str | None = None
     tool_requirements: list[ToolRequirement] = []
     deadline: datetime | None = None
