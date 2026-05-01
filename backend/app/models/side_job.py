@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime
 from sqlalchemy import String, Text, JSON, DateTime, ForeignKey, Index
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import UUID, INET
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -79,7 +79,7 @@ class SideJobHandshake(Base):
     accepted_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=datetime.utcnow
     )
-    ip: Mapped[str | None] = mapped_column(String(45), nullable=True)
+    ip: Mapped[str | None] = mapped_column(INET, nullable=True)
     terms_version: Mapped[str] = mapped_column(String(32), nullable=False, default="1.0")
     terms_hash: Mapped[str] = mapped_column(String(64), nullable=False, default="")
 
