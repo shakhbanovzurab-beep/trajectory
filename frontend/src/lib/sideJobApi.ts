@@ -11,6 +11,7 @@ async function fetchSJ<T>(url: string, init?: RequestInit): Promise<T> {
     const err = await response.json().catch(() => ({ detail: 'Request failed' }))
     throw new Error(err.detail || `Error ${response.status}`)
   }
+  if (response.status === 204) return undefined as T
   return response.json()
 }
 

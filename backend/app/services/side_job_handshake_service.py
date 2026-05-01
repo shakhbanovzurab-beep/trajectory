@@ -28,7 +28,9 @@ def _otp_key(job_id: str, user_id: str) -> str:
 async def request_otp(job: SideJob, user: User) -> None:
     otp = sig.generate_otp()
     await cache_set(_otp_key(job.id, user.id), otp, ttl=_OTP_TTL)
-    send_otp_code(user.email, user.name, otp, job.title)
+    sent = send_otp_code(user.email, user.name, otp, job.title)
+    if not sent:
+        logger.warning("SMTP not configured — OTP for %s job=%s: %s", user.email, job.id, otp)
 
 
 async def _find_existing(
