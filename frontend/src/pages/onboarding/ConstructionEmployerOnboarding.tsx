@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import Wizard from '@/src/components/onboarding/Wizard'
 import { constructionApi } from '@/src/lib/constructionApi'
+import { useAppStore } from '@/src/lib/store'
+import { api } from '@/src/lib/api'
 
 import EmployerStep1Identity, {
   EMP1_INITIAL, emp1IsValid, EmployerStep1State,
@@ -20,10 +22,14 @@ type Action =
   | { type: 's1'; payload: EmployerStep1State }
   | { type: 's2'; payload: EmployerStep2State }
 
-const INITIAL: State = { s1: EMP1_INITIAL, s2: EMP2_INITIAL }
-
 function reducer(state: State, action: Action): State {
   return { ...state, [action.type]: action.payload }
+}
+
+function initState(): State {
+  const inn = localStorage.getItem('reg_inn') || ''
+  if (inn) localStorage.removeItem('reg_inn')
+  return { s1: { ...EMP1_INITIAL, inn }, s2: EMP2_INITIAL }
 }
 
 const STEPS = [
@@ -33,7 +39,8 @@ const STEPS = [
 
 export default function ConstructionEmployerOnboarding() {
   const navigate = useNavigate()
-  const [state, dispatch] = useReducer(reducer, INITIAL)
+  const { setUser } = useAppStore()
+  const [state, dispatch] = useReducer(reducer, undefined, initState)
   const [step, setStep] = useState(0)
   const [loading, setLoading] = useState(false)
 
@@ -48,7 +55,9 @@ export default function ConstructionEmployerOnboarding() {
       } else {
         await constructionApi.saveEmployerStep2(state.s2)
         toast.success('Профиль работодателя готов!')
-        navigate('/employer/dashboard')
+        const updatedUser = await api.getMe()
+        setUser(updatedUser)
+        navigate('/employer')
       }
     } catch (e) {
       toast.error(`Ошибка сохранения: ${e instanceof Error ? e.message : 'неизвестная'}`)

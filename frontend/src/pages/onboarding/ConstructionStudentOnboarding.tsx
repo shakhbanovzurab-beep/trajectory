@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import Wizard from '@/src/components/onboarding/Wizard'
 import { constructionApi } from '@/src/lib/constructionApi'
 import { useAppStore } from '@/src/lib/store'
+import { api } from '@/src/lib/api'
 
 import Step1Contacts, { STEP1_INITIAL, step1IsValid, Step1State } from './student/Step1Contacts'
 import Step2Education, { STEP2_INITIAL, step2IsValid, Step2State } from './student/Step2Education'
@@ -11,7 +12,6 @@ import Step3CareerGoals, { STEP3_INITIAL, step3IsValid, Step3State } from './stu
 import Step4ToolMatrix, { STEP4_INITIAL, step4IsValid, Step4State } from './student/Step4ToolMatrix'
 import Step5SpecializedSkills, { STEP5_INITIAL, step5IsValid, Step5State } from './student/Step5SpecializedSkills'
 import Step7Conditions, { STEP7_INITIAL, step7IsValid, Step7State } from './student/Step7Conditions'
-import Step8Notifications, { STEP8_INITIAL, step8IsValid, Step8State } from './student/Step8Notifications'
 
 interface State {
   s1: Step1State
@@ -20,7 +20,6 @@ interface State {
   s4: Step4State
   s5: Step5State
   s7: Step7State
-  s8: Step8State
 }
 
 type Action =
@@ -30,7 +29,6 @@ type Action =
   | { type: 's4'; payload: Step4State }
   | { type: 's5'; payload: Step5State }
   | { type: 's7'; payload: Step7State }
-  | { type: 's8'; payload: Step8State }
 
 const INITIAL: State = {
   s1: STEP1_INITIAL,
@@ -39,7 +37,6 @@ const INITIAL: State = {
   s4: STEP4_INITIAL,
   s5: STEP5_INITIAL,
   s7: STEP7_INITIAL,
-  s8: STEP8_INITIAL,
 }
 
 function reducer(state: State, action: Action): State {
@@ -53,12 +50,11 @@ const STEPS = [
   { key: 'tools', title: 'Программное обеспечение' },
   { key: 'skills', title: 'Профессиональные навыки' },
   { key: 'conditions', title: 'Условия работы' },
-  { key: 'notifications', title: 'Уведомления' },
 ]
 
 export default function ConstructionStudentOnboarding() {
   const navigate = useNavigate()
-  const { user } = useAppStore()
+  const { user, setUser } = useAppStore()
   const [state, dispatch] = useReducer(reducer, INITIAL)
 
   const appliedUserId = useRef<string | null>(null)
@@ -84,6 +80,8 @@ export default function ConstructionStudentOnboarding() {
         setStep(prev => prev + 1)
       } else {
         toast.success('Профиль заполнен!')
+        const updatedUser = await api.getMe()
+        setUser(updatedUser)
         navigate('/dashboard')
       }
     } catch (e) {
@@ -122,7 +120,6 @@ function StepBody({ step, state, dispatch }: StepBodyProps) {
     case 3: return <Step4ToolMatrix value={state.s4} onChange={p => dispatch({ type: 's4', payload: p })} />
     case 4: return <Step5SpecializedSkills value={state.s5} onChange={p => dispatch({ type: 's5', payload: p })} />
     case 5: return <Step7Conditions value={state.s7} course={state.s2.course} onChange={p => dispatch({ type: 's7', payload: p })} />
-    case 6: return <Step8Notifications value={state.s8} onChange={p => dispatch({ type: 's8', payload: p })} />
     default: return null
   }
 }
@@ -135,21 +132,19 @@ function stepIsValid(step: number, s: State): boolean {
     case 3: return step4IsValid(s.s4)
     case 4: return step5IsValid(s.s5)
     case 5: return step7IsValid(s.s7)
-    case 6: return step8IsValid(s.s8)
     default: return false
   }
 }
 
 async function saveStep(step: number, s: State): Promise<void> {
-  const api = constructionApi
+  const a = constructionApi
   switch (step) {
-    case 0: { await api.saveStudentStep1(toApiStep1(s.s1)); return }
-    case 1: { await api.saveStudentStep2(toApiStep2(s.s2)); return }
-    case 2: { await api.saveStudentStep3(s.s3); return }
-    case 3: { await api.saveStudentStep4(s.s4); return }
-    case 4: { await api.saveStudentStep5(s.s5); return }
-    case 5: { await api.saveStudentStep7(toApiStep7(s.s7)); return }
-    case 6: { await api.saveStudentStep8(s.s8); return }
+    case 0: { await a.saveStudentStep1(toApiStep1(s.s1)); return }
+    case 1: { await a.saveStudentStep2(toApiStep2(s.s2)); return }
+    case 2: { await a.saveStudentStep3(s.s3); return }
+    case 3: { await a.saveStudentStep4(s.s4); return }
+    case 4: { await a.saveStudentStep5(s.s5); return }
+    case 5: { await a.saveStudentStep7(toApiStep7(s.s7)); return }
   }
 }
 

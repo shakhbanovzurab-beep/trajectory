@@ -151,7 +151,7 @@ export default function App() {
   const defaultRedirect = token && user?.is_admin
     ? '/admin'
     : token && user?.is_employer
-      ? '/employer'
+      ? (user.onboarding ? '/employer' : '/onboarding')
       : token && user && !user.onboarding
         ? '/onboarding'
         : '/dashboard'

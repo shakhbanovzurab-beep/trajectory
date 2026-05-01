@@ -125,7 +125,12 @@ async def student_step7(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> Any:
-    return await _save_student(db, user.id, payload, svc.apply_student_step7, "step7")
+    profile = await svc.get_or_create_student(db, user.id)
+    svc.apply_student_step7(profile, payload.model_dump())
+    svc.mark_step_complete(profile, "step7")
+    user.onboarding = {**(user.onboarding or {}), "completed": True, "domain": "construction"}
+    await db.commit()
+    return _student_out(profile)
 
 
 @router.post("/student/step8", response_model=StudentProfileOut)

@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Card, CardContent } from '@/src/components/ui/card'
 import { Button } from '@/src/components/ui/button'
 import { Input } from '@/src/components/ui/input'
-import { Mail, Lock, User, ArrowLeft, Sun, Moon, Briefcase, Search, AtSign, CheckCircle, XCircle, Loader2, Eye, EyeOff } from 'lucide-react'
+import { Mail, Lock, User, ArrowLeft, Sun, Moon, Briefcase, Search, AtSign, CheckCircle, XCircle, Loader2, Eye, EyeOff, Building2 } from 'lucide-react'
 import { cn } from '@/src/lib/utils'
 import { toast } from 'sonner'
 import { api } from '@/src/lib/api'
@@ -145,12 +145,12 @@ export default function Login() {
   const { setAuth, theme, setTheme } = useAppStore()
   const [st, setSt] = useState({
     isRegister: searchParams.get('register') === 'true', step: 'auth' as Step, loading: false,
-    email: '', password: '', name: '', username: '', role: 'applicant' as Role,
+    email: '', password: '', name: '', username: '', role: 'applicant' as Role, inn: '',
     code: ['', '', '', '', '', ''], resendTimer: 0,
     lang: ((localStorage.getItem('trajectory-lang') as Lang) || 'ru') as Lang,
     acceptLegal: false, acceptMarketing: false, showPassword: false,
   })
-  const { isRegister, step, loading, email, password, name, username, role, code, resendTimer, lang, acceptLegal, acceptMarketing, showPassword } = st
+  const { isRegister, step, loading, email, password, name, username, role, inn, code, resendTimer, lang, acceptLegal, acceptMarketing, showPassword } = st
   useSeoMeta({
     title: lang === 'en' ? 'Sign in to Trajectory — Data Science Analytics' : 'Войти в Trajectory — Аналитика рынка Data Science',
     description: lang === 'en'
@@ -166,6 +166,7 @@ export default function Login() {
   const setName = (v: string) => setSt(s => ({ ...s, name: v }))
   const setUsername = (v: string) => setSt(s => ({ ...s, username: v }))
   const setRole = (v: Role) => setSt(s => ({ ...s, role: v }))
+  const setInn = (v: string) => setSt(s => ({ ...s, inn: v }))
   const setCode = (v: string[] | ((p: string[]) => string[])) => setSt(s => ({ ...s, code: typeof v === 'function' ? v(s.code) : v }))
   const setResendTimer = (v: number | ((p: number) => number)) => setSt(s => ({ ...s, resendTimer: typeof v === 'function' ? v(s.resendTimer) : v }))
   const setLang = (v: Lang) => setSt(s => ({ ...s, lang: v }))
@@ -254,7 +255,7 @@ export default function Login() {
         if (user.is_admin) {
           navigate('/admin')
         } else if (user.is_employer) {
-          navigate('/employer')
+          navigate(user.onboarding ? '/employer' : '/onboarding')
         } else {
           navigate(user.onboarding ? '/dashboard' : '/onboarding')
         }
@@ -314,8 +315,11 @@ export default function Login() {
       const user = await api.getMe()
       setAuth(tokenData.access_token, user, tokenData.refresh_token)
       toast.success(t.emailConfirmed)
+      if (user.is_employer && inn.trim()) {
+        localStorage.setItem('reg_inn', inn.trim())
+      }
       // Use location.replace to avoid React Router <Navigate> race condition
-      window.location.replace(user.is_employer ? '/employer/company' : '/onboarding')
+      window.location.replace(user.is_employer ? '/onboarding' : '/onboarding')
     } catch (err: any) {
       toast.error(err.message || t.wrongCode)
     } finally {
@@ -384,7 +388,7 @@ export default function Login() {
         const user = await api.getMe()
         setAuth(tokenData.access_token, user, tokenData.refresh_token)
         if (user.is_admin) navigate('/admin')
-        else if (user.is_employer) navigate('/employer')
+        else if (user.is_employer) navigate(user.onboarding ? '/employer' : '/onboarding')
         else navigate(user.onboarding ? '/dashboard' : '/onboarding')
       } catch (err: any) {
         toast.error(err.message || t.error)
@@ -607,6 +611,18 @@ export default function Login() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="pl-9"
+                  />
+                </div>
+              )}
+              {isRegister && role === 'employer' && (
+                <div className="relative">
+                  <Building2 className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    placeholder={lang === 'ru' ? 'ИНН компании' : 'Company TIN (INN)'}
+                    value={inn}
+                    onChange={e => setInn(e.target.value.replace(/\D/g, '').slice(0, 12))}
+                    className="pl-9"
+                    inputMode="numeric"
                   />
                 </div>
               )}
