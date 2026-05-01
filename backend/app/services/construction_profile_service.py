@@ -176,7 +176,7 @@ def apply_employer_step2(p: ConstructionEmployerProfile, payload: dict) -> None:
 def attach_dadata(p: ConstructionEmployerProfile, dadata: dict | None) -> None:
     if dadata:
         p.dadata_response = dadata
-        p.verified_at = datetime.now(timezone.utc)
+        p.verified_at = datetime.utcnow()
 
 
 # ─── Completion tracking ────────────────────────────────────────────
