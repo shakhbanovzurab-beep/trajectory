@@ -24,11 +24,14 @@ interface Props {
 
 export default function Onboarding({ isRetake, onComplete }: Props = {}) {
   const { user } = useAppStore()
+
+  if (!user) return <Loading />
+
   const domain = (user as unknown as { onboarding_domain?: string } | null)?.onboarding_domain
 
   return (
     <Suspense fallback={<Loading />}>
-      {pickFlow(domain, !!user?.is_employer, isRetake, onComplete)}
+      {pickFlow(domain, !!user.is_employer, isRetake, onComplete)}
     </Suspense>
   )
 }

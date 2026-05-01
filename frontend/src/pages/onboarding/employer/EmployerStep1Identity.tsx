@@ -4,6 +4,7 @@ import MultiSelectGrid from '@/src/components/onboarding/MultiSelectGrid'
 import SelectableGrid from '@/src/components/onboarding/SelectableGrid'
 import { Search } from 'lucide-react'
 import { Button } from '@/src/components/ui/button'
+import { toast } from 'sonner'
 import { constructionApi, INNSuggestion } from '@/src/lib/constructionApi'
 
 export interface EmployerStep1State {
@@ -90,6 +91,8 @@ export default function EmployerStep1Identity({ value, onChange }: Props) {
         ogrn: found.ogrn || '',
         legal_address: found.legal_address || '',
       })
+    } else {
+      toast.info('Данные по ИНН не найдены. Заполните форму вручную.')
     }
   }
 

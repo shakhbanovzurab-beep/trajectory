@@ -59,12 +59,12 @@ export default function Step2Education({ value, onChange }: Props) {
           columns={2}
         />
       </Field>
-      <Field label="Средний балл (за последний семестр)">
+      <Field label="Средний балл (за последний семестр, 0–100)">
         <Input
           type="number"
           step="0.1"
           min="0"
-          max="5"
+          max="100"
           value={value.gpa}
           onChange={e => set('gpa', e.target.value)}
         />
