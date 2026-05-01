@@ -46,7 +46,7 @@ export default function EmployerSidebar() {
           <div className="relative inline-flex items-end min-w-0">
             <Logo className="h-6 shrink-0" />
             <span className="text-[11px] text-muted-foreground whitespace-nowrap leading-none absolute -top-1.5 right-0 translate-x-full ml-0.5">
-              {ru ? 'Панель работодателя' : 'Employer Panel'}
+              {ru ? 'Работодатель' : 'Employer'}
             </span>
           </div>
         ) : (
