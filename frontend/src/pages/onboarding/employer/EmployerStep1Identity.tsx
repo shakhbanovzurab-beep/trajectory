@@ -72,7 +72,24 @@ interface Props {
 
 export default function EmployerStep1Identity({ value, onChange }: Props) {
   const [suggestions, setSuggestions] = useState<INNSuggestion[]>([])
+  const valueRef = useRef(value)
+  const onChangeRef = useRef(onChange)
   const autoFetched = useRef(false)
+
+  useEffect(() => {
+    valueRef.current = value
+    onChangeRef.current = onChange
+  })
+
+  const applyInnResult = (inn: string, found: { legal_name: string; ogrn?: string | null; legal_address?: string | null }) => {
+    onChangeRef.current({
+      ...valueRef.current,
+      inn,
+      legal_name: found.legal_name,
+      ogrn: found.ogrn || '',
+      legal_address: found.legal_address || '',
+    })
+  }
 
   useEffect(() => {
     if (autoFetched.current || value.legal_name) return
@@ -80,18 +97,15 @@ export default function EmployerStep1Identity({ value, onChange }: Props) {
     if (digits.length !== 10 && digits.length !== 12) return
     autoFetched.current = true
     constructionApi.innLookup(digits)
-      .then(found => {
-        if (!found) return
-        onChange({ ...value, legal_name: found.legal_name, ogrn: found.ogrn || '', legal_address: found.legal_address || '' })
-      })
+      .then(found => { if (found) applyInnResult(digits, found) })
       .catch(() => undefined)
-  })
+  }, []) // mount-only; uses refs for latest value
 
   const set = <K extends keyof EmployerStep1State>(key: K, v: EmployerStep1State[K]) =>
     onChange({ ...value, [key]: v })
 
   const onInnQuery = async (q: string) => {
-    set('inn', q)
+    onChange({ ...valueRef.current, inn: q })
     const digits = q.trim()
     if (digits.length < 3) {
       setSuggestions([])
@@ -101,13 +115,7 @@ export default function EmployerStep1Identity({ value, onChange }: Props) {
       setSuggestions([])
       const found = await constructionApi.innLookup(digits)
       if (found) {
-        onChange({
-          ...value,
-          inn: q,
-          legal_name: found.legal_name,
-          ogrn: found.ogrn || '',
-          legal_address: found.legal_address || '',
-        })
+        applyInnResult(q, found)
       } else {
         toast.info('Данные по ИНН не найдены. Заполните форму вручную.')
       }
@@ -118,13 +126,7 @@ export default function EmployerStep1Identity({ value, onChange }: Props) {
   }
 
   const pickSuggestion = (s: INNSuggestion) => {
-    onChange({
-      ...value,
-      inn: s.inn,
-      legal_name: s.legal_name,
-      ogrn: s.ogrn || '',
-      legal_address: s.legal_address || '',
-    })
+    applyInnResult(s.inn, s)
     setSuggestions([])
   }
 
