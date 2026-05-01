@@ -129,10 +129,11 @@ async def respond_invitation(
     job = (await db.execute(
         select(SideJob).where(SideJob.id == job_id)
     )).scalar_one_or_none()
-    if job and accept and job.status == "PUBLISHED":
-        job.status = "ASSIGNED"
+    if job and accept:
         job.assigned_student_id = student_id
         job.updated_at = datetime.now(timezone.utc)
+        if job.status == "PUBLISHED":
+            job.status = "ASSIGNED"
     return inv
 
 
@@ -151,6 +152,17 @@ async def has_pending_invite(db: AsyncSession, job_id: str, user_id: str) -> boo
             SideJobInvitation.side_job_id == job_id,
             SideJobInvitation.student_id == user_id,
             SideJobInvitation.status == "pending",
+        )
+    )).scalar_one_or_none()
+    return row is not None
+
+
+async def has_active_invite(db: AsyncSession, job_id: str, user_id: str) -> bool:
+    row = (await db.execute(
+        select(SideJobInvitation).where(
+            SideJobInvitation.side_job_id == job_id,
+            SideJobInvitation.student_id == user_id,
+            SideJobInvitation.status.in_(["pending", "accepted"]),
         )
     )).scalar_one_or_none()
     return row is not None

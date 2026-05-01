@@ -96,7 +96,7 @@ async def get_job(
     db: AsyncSession = Depends(get_db),
 ) -> SideJob:
     job = await svc.get_job_or_404(db, job_id)
-    invited = await svc.has_pending_invite(db, job_id, user.id)
+    invited = await svc.has_active_invite(db, job_id, user.id)
     svc.assert_participant(job, user.id, getattr(user, "is_admin", False), invited=invited)
     return job
 
