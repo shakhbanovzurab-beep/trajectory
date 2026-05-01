@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import Wizard from '@/src/components/onboarding/Wizard'
 import { constructionApi } from '@/src/lib/constructionApi'
+import { employerApi } from '@/src/lib/employerApi'
 import { useAppStore } from '@/src/lib/store'
 import { api } from '@/src/lib/api'
 
@@ -54,6 +55,7 @@ export default function ConstructionEmployerOnboarding() {
         setStep(1)
       } else {
         await constructionApi.saveEmployerStep2(state.s2)
+        await employerApi.createCompanyProfile(toCompanyProfile(state.s1)).catch(() => undefined)
         toast.success('Профиль работодателя готов!')
         const updatedUser = await api.getMe()
         setUser(updatedUser)
@@ -90,6 +92,42 @@ export default function ConstructionEmployerOnboarding() {
       )}
     </Wizard>
   )
+}
+
+const SIZE_LABELS: Record<string, string> = {
+  lt15: 'до 15',
+  b16_100: '16–100',
+  b101_500: '101–500',
+  gt500: '500+',
+}
+
+const TYPE_LABELS: Record<string, string> = {
+  design_org: 'Проектная организация',
+  gen_design: 'Генпроектная',
+  gen_contractor: 'Генподрядчик',
+  developer: 'Девелопер',
+  builder: 'Застройщик',
+  construction_control: 'Стройконтроль',
+  geodesy: 'Геодезическая',
+  cadastre: 'Кадастровая',
+  bim_bureau: 'BIM-бюро',
+  arch_studio: 'Архитектурная мастерская',
+  engineering: 'Инжиниринг (ОВиК / ВК / ЭО)',
+  materials: 'Производитель материалов',
+  software_vendor: 'Поставщик ПО',
+  infrastructure: 'Инфраструктура',
+  other: 'Другое',
+}
+
+function toCompanyProfile(s: EmployerStep1State) {
+  return {
+    company_name: s.brand_name.trim() || s.legal_name,
+    description: s.description || null,
+    website: s.website || null,
+    industry: s.company_type.map(slug => TYPE_LABELS[slug] ?? slug).join(', ') || null,
+    employee_count: s.company_size ? (SIZE_LABELS[s.company_size] ?? s.company_size) : null,
+    city: s.cities[0] || null,
+  }
 }
 
 function toApiStep1(s: EmployerStep1State) {
