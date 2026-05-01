@@ -169,4 +169,12 @@ export const sideJobApi = {
 
   getLog: (jobId: string, cardId: number) =>
     fetchSJ<CardLogEntry[]>(`/side-jobs/${jobId}/cards/${cardId}/log`),
+
+  remove: (id: string) =>
+    fetchSJ<void>(`/side-jobs/${id}`, { method: 'DELETE' }),
+
+  bulkAction: (ids: string[], action: 'cancel' | 'publish' | 'delete') =>
+    fetchSJ<{ processed: number; errors: string[] }>('/side-jobs/bulk', {
+      method: 'POST', ...body({ ids, action }),
+    }),
 }

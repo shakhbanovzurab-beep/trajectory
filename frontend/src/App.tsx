@@ -43,6 +43,7 @@ const EmployerVacancies = lazy(() => import('@/src/pages/employer/EmployerVacanc
 const ConstructionVacancyForm = lazy(() => import('@/src/pages/employer/ConstructionVacancyForm'))
 const EmployerSideJobs = lazy(() => import('@/src/pages/employer/EmployerSideJobs'))
 const EmployerSideJobForm = lazy(() => import('@/src/pages/employer/EmployerSideJobForm'))
+const EmployerSideJobEdit = lazy(() => import('@/src/pages/employer/EmployerSideJobEdit'))
 const SideJobDetail = lazy(() => import('@/src/pages/side-jobs/SideJobDetail'))
 const StudentSideJobs = lazy(() => import('@/src/pages/side-jobs/StudentSideJobs'))
 const EmployerVacancyForm = lazy(() => import('@/src/pages/employer/EmployerVacancyForm'))
@@ -215,6 +216,7 @@ export default function App() {
             <Route path="/employer/settings" element={<EmployerSettings />} />
             <Route path="/employer/side-jobs" element={<EmployerSideJobs />} />
             <Route path="/employer/side-jobs/new" element={<EmployerSideJobForm />} />
+            <Route path="/employer/side-jobs/:id/edit" element={<EmployerSideJobEdit />} />
             <Route path="/employer/side-jobs/:id" element={<SideJobDetail />} />
           </Route>
 
