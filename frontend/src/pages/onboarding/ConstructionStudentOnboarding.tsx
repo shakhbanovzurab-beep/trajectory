@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import Wizard from '@/src/components/onboarding/Wizard'
 import { constructionApi } from '@/src/lib/constructionApi'
+import { useAppStore } from '@/src/lib/store'
 
 import Step1Contacts, { STEP1_INITIAL, step1IsValid, Step1State } from './student/Step1Contacts'
 import Step2Education, { STEP2_INITIAL, step2IsValid, Step2State } from './student/Step2Education'
@@ -62,7 +63,15 @@ const STEPS = [
 
 export default function ConstructionStudentOnboarding() {
   const navigate = useNavigate()
-  const [state, dispatch] = useReducer(reducer, INITIAL)
+  const { user } = useAppStore()
+  const [state, dispatch] = useReducer(reducer, undefined, () => ({
+    ...INITIAL,
+    s1: {
+      ...STEP1_INITIAL,
+      full_name: user?.name ?? '',
+      email: user?.email ?? '',
+    },
+  }))
   const [step, setStep] = useState(0)
   const [loading, setLoading] = useState(false)
 
