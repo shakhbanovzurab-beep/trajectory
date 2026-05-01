@@ -15,7 +15,7 @@
 | [[concepts/livekit-livestream-channels]] | LiveKit-based live streaming for channels with pub-sub architecture; access control resolved via channel admins, modal overlay | daily/2026-04-14.md | 2026-04-14 |
 | [[concepts/livestream-access-control]] | Livestream access control resolved via per-channel admin system; stale cache bug fixed with re-fetch on menu open | daily/2026-04-14.md | 2026-04-14 |
 | [[concepts/admin-panel-feature-parity]] | AdminChannels.tsx missing polls, location, media viewer, livestream, voice/video recording vs Channels.tsx | daily/2026-04-14.md | 2026-04-14 |
-| [[concepts/react-doctor-lint-patterns]] | useState from prop, 5+ useState, label without input, flatmap-filter, mutation invalidation — react-doctor warnings and fixes | daily/2026-04-14.md, daily/2026-04-15.md, daily/2026-04-16.md | 2026-04-16 |
+| [[concepts/react-doctor-lint-patterns]] | useState from prop, 5+ useState, orphaned files, flatmap-filter, mutation invalidation — react-doctor warnings and fixes | daily/2026-04-14.md, daily/2026-04-15.md, daily/2026-04-16.md, daily/2026-05-01.md | 2026-05-01 |
 | [[connections/admin-parity-and-access-control]] | Feature parity and access control gaps are co-dependent — admin panel must support both features and their prerequisites | daily/2026-04-14.md | 2026-04-14 |
 | [[concepts/shop-parser-architecture]] | Multi-site book parser with 5 publishers (Piter, DMK, BHV, Alpina, Eksmo), SSE streaming, and table view | daily/2026-04-14.md | 2026-04-14 |
 | [[concepts/pydantic-422-error-handling]] | Pydantic 422 detail is an array of objects, not a string; frontend must parse detail[0].msg | daily/2026-04-14.md | 2026-04-14 |
@@ -61,3 +61,8 @@
 | [[concepts/integrations-foundation]] | 5-phase bigtech-grade integrations: OAuth, Calendar Sync, Conferencing, Notifications, Compliance; 147 files, arq-worker | daily/2026-04-24.md | 2026-04-24 |
 | [[concepts/deployment-env-propagation]] | Three-failure deployment chain: missing migration → missing encryption key → env var not propagated to Docker container | daily/2026-04-24.md | 2026-04-24 |
 | [[connections/integrations-and-oauth-providers]] | GitHub OAuth provider pattern generalized into 5-phase enterprise integrations framework | daily/2026-04-24.md | 2026-04-24 |
+| [[concepts/onboarding-form-prefill-pattern]] | useEffect + appliedUserId ref for one-time form prefill from async user data without overwriting edits | daily/2026-05-01.md | 2026-05-01 |
+| [[concepts/pydantic-type-coercion]] | Pydantic v2 does not coerce `""` to float; dual-layer defense: frontend isNaN→null + backend field_validator mode=before | daily/2026-05-01.md | 2026-05-01 |
+| [[concepts/trajectory-onboarding-flow]] | 6-step student onboarding; flash fixed, INN autofill via DaData, GPA 0–100; pending post-completion redirect | daily/2026-05-01.md | 2026-05-01 |
+| [[concepts/dadata-inn-lookup]] | DaData API for INN-based employer company autofill; FNS unreachable; triggers automatically on input | daily/2026-05-01.md | 2026-05-01 |
+| [[concepts/auth-loading-state-pattern]] | Render `<Loading />` while `user === null` to prevent routing flash before auth state resolves | daily/2026-05-01.md | 2026-05-01 |

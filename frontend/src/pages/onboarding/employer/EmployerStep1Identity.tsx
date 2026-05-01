@@ -1,9 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Input } from '@/src/components/ui/input'
 import MultiSelectGrid from '@/src/components/onboarding/MultiSelectGrid'
 import SelectableGrid from '@/src/components/onboarding/SelectableGrid'
-import { Search } from 'lucide-react'
-import { Button } from '@/src/components/ui/button'
 import { toast } from 'sonner'
 import { constructionApi, INNSuggestion } from '@/src/lib/constructionApi'
 
@@ -74,35 +72,48 @@ interface Props {
 
 export default function EmployerStep1Identity({ value, onChange }: Props) {
   const [suggestions, setSuggestions] = useState<INNSuggestion[]>([])
-  const [searching, setSearching] = useState(false)
+  const autoFetched = useRef(false)
+
+  useEffect(() => {
+    if (autoFetched.current || value.legal_name) return
+    const digits = value.inn.trim()
+    if (digits.length !== 10 && digits.length !== 12) return
+    autoFetched.current = true
+    constructionApi.innLookup(digits)
+      .then(found => {
+        if (!found) return
+        onChange({ ...value, legal_name: found.legal_name, ogrn: found.ogrn || '', legal_address: found.legal_address || '' })
+      })
+      .catch(() => undefined)
+  })
 
   const set = <K extends keyof EmployerStep1State>(key: K, v: EmployerStep1State[K]) =>
     onChange({ ...value, [key]: v })
 
-  const lookupInn = async () => {
-    if (value.inn.trim().length < 10) return
-    setSearching(true)
-    const found = await constructionApi.innLookup(value.inn.trim())
-    setSearching(false)
-    if (found) {
-      onChange({
-        ...value,
-        legal_name: found.legal_name,
-        ogrn: found.ogrn || '',
-        legal_address: found.legal_address || '',
-      })
-    } else {
-      toast.info('Данные по ИНН не найдены. Заполните форму вручную.')
-    }
-  }
-
   const onInnQuery = async (q: string) => {
     set('inn', q)
-    if (q.trim().length < 3) {
+    const digits = q.trim()
+    if (digits.length < 3) {
       setSuggestions([])
       return
     }
-    const results = await constructionApi.innSuggest(q)
+    if (digits.length === 10 || digits.length === 12) {
+      setSuggestions([])
+      const found = await constructionApi.innLookup(digits)
+      if (found) {
+        onChange({
+          ...value,
+          inn: q,
+          legal_name: found.legal_name,
+          ogrn: found.ogrn || '',
+          legal_address: found.legal_address || '',
+        })
+      } else {
+        toast.info('Данные по ИНН не найдены. Заполните форму вручную.')
+      }
+      return
+    }
+    const results = await constructionApi.innSuggest(digits)
     setSuggestions(results)
   }
 
@@ -120,16 +131,11 @@ export default function EmployerStep1Identity({ value, onChange }: Props) {
   return (
     <div className="space-y-4">
       <Field label="ИНН *">
-        <div className="flex gap-2">
-          <Input
-            value={value.inn}
-            onChange={e => onInnQuery(e.target.value)}
-            placeholder="10 или 12 цифр"
-          />
-          <Button variant="outline" onClick={lookupInn} disabled={searching || value.inn.length < 10}>
-            <Search className="w-4 h-4" />
-          </Button>
-        </div>
+        <Input
+          value={value.inn}
+          onChange={e => onInnQuery(e.target.value)}
+          placeholder="10 или 12 цифр"
+        />
         {suggestions.length > 0 && (
           <div className="mt-1 border rounded-md bg-background shadow-sm max-h-60 overflow-auto">
             {suggestions.map(s => (

@@ -32,7 +32,9 @@ In the Trajectory shop parser case, the user attempted to parse 143 URLs but the
 
 - [[concepts/shop-parser-architecture]] - The parser service where this validation error was encountered
 - [[concepts/bulk-operation-scalability]] - The large batch size that triggered the validation limit
+- [[concepts/pydantic-type-coercion]] - A distinct 422 cause: Pydantic v2 does not coerce `""` to `float`; requires `field_validator(mode="before")` on the backend and `isNaN` guard on the frontend
 
 ## Sources
 
 - [[daily/2026-04-14.md]] - Session (10:41): 422 errors from Pydantic when parsing 143 URLs; toast showed no text because detail is an array of objects, not a string
+- [[daily/2026-05-01.md]] - Session (04:22): 422 on GPA field — different cause (empty string not coerced to float); see [[concepts/pydantic-type-coercion]]

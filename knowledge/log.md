@@ -1,5 +1,11 @@
 # Build Log
 
+## [2026-05-01T04:22:16+00:00] compile | 2026-04-30.md
+- Source: daily/2026-04-30.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Log contained no compilable knowledge — all four sessions were memory flush errors (FLUSH_ERROR: Command failed with exit code 1); no substantive conversations, decisions, or lessons present
+
 ## [2026-04-30T16:59:50+00:00] compile | 2026-04-28.md
 - Source: daily/2026-04-28.md
 - Articles created: (none)
@@ -191,6 +197,21 @@
 - Articles created: (none)
 - Articles updated: (none)
 - Note: All knowledge from this daily log was already compiled across 6 prior passes (see log entries [2026-04-24T06:54:19] through [2026-04-24T22:20:32]). Three sessions covered: Session (~15:00) by lms-git-task-github-migration, github-oauth-provider, git-task-and-sandbox-elimination connection, plus lms-step-component-architecture update. Session (22:20 — git deployment) by oauth-token-encryption, deployment-env-propagation, plus updates to lms-git-task-github-migration and github-oauth-provider. Session (22:20 — integrations) by integrations-foundation, integrations-and-oauth-providers connection. No new concepts to extract.
+
+## [2026-05-01T04:22:00+00:00] compile | 2026-05-01.md
+- Source: daily/2026-05-01.md
+- Articles created: [[concepts/onboarding-form-prefill-pattern]], [[concepts/pydantic-type-coercion]], [[concepts/trajectory-onboarding-flow]]
+- Articles updated: [[concepts/pydantic-422-error-handling]] (added cross-link to pydantic-type-coercion)
+
+## [2026-05-01T05:00:00+00:00] compile | 2026-05-01.md (incremental)
+- Source: daily/2026-05-01.md (Session 05:00 — employer routing, notifications step deletion, debugging lesson)
+- Articles created: (none)
+- Articles updated: [[concepts/trajectory-onboarding-flow]] (step count 7→6 after Step8Notifications.tsx deleted; employer routing `!user.onboarding`→`/onboarding` fixed; FastAPI HTTPException debugging lesson; Recharts warnings noted as pending), [[concepts/react-doctor-lint-patterns]] (added orphaned/unused file warning rule; confirmed by Step8Notifications.tsx deletion restoring 100/100)
+
+## [2026-05-01T08:59:00+00:00] compile | 2026-05-01.md (incremental)
+- Source: daily/2026-05-01.md (Session 08:59 — 4 bug fixes: onboarding flash, INN autofill, employer step1, GPA scale)
+- Articles created: [[concepts/dadata-inn-lookup]], [[concepts/auth-loading-state-pattern]]
+- Articles updated: [[concepts/trajectory-onboarding-flow]] (flash fix via Loading guard, INN/DaData autofill, GPA scale 0–5→0–100, pg_advisory_lock note, Session 08:59 section added), [[concepts/pydantic-type-coercion]] (added GPA scale 0–5 vs 0–100 as concurrent schema bug), [[concepts/deployment-env-propagation]] (added pg_advisory_lock pitfall Key Point + pg_advisory_lock section in Details; added 2026-05-01 source)
 
 ## [2026-04-28T09:39:44+00:00] compile | 2026-04-28.md
 - Source: daily/2026-04-28.md

@@ -6,8 +6,9 @@ sources:
   - "daily/2026-04-14.md"
   - "daily/2026-04-15.md"
   - "daily/2026-04-16.md"
+  - "daily/2026-05-01.md"
 created: 2026-04-14
-updated: 2026-04-16
+updated: 2026-05-01
 ---
 
 # react-doctor Lint Patterns
@@ -24,6 +25,7 @@ Specific react-doctor warnings encountered during Trajectory development and the
 - `js-flatmap-filter` warns when `.filter().map()` or similar chains can be replaced by `.flatMap()` — 5 instances fixed across the codebase on 2026-04-15
 - `query-mutation-missing-invalidation` warns when a `useMutation` does not invalidate related queries — 17 instances fixed across ~13 files on 2026-04-15
 - The `--no-dead-code` flag bypasses the dead code check entirely; required as a workaround for `TypeError: issues.files is not iterable` bug in react-doctor
+- **Orphaned/unused component files** trigger a warning — after removing a feature or flow step, the component file must also be deleted; leaving it in the codebase causes a react-doctor score drop
 - These patterns are enforced as part of the project's 100/100 score requirement
 
 ## Details
@@ -42,6 +44,8 @@ The `query-mutation-missing-invalidation` rule is one of the most impactful reac
 
 The dead code detection crash is a known intermittent issue in react-doctor's analysis pass (`TypeError: issues.files is not iterable`). It does not indicate a problem with the project code. As of 2026-04-15, the workaround is to run react-doctor with the `--no-dead-code` flag, which bypasses the dead code check entirely. This is a band-aid — the underlying bug should be monitored for an upstream fix.
 
+Orphaned component files are flagged as warnings by react-doctor's unused-file check. When a feature is removed or a multi-step flow is shortened (e.g., deleting an onboarding step), the component file for that step must be deleted as well. Leaving `Step8Notifications.tsx` in the codebase after the notifications step was removed from the onboarding flow caused a react-doctor score drop; deleting the file restored 100/100. The rule of thumb: every code-change that removes a user-visible feature should also remove its backing component file.
+
 ## Related Concepts
 
 - [[concepts/admin-panel-feature-parity]] - Admin panel porting work will need to maintain react-doctor 100/100 score
@@ -57,3 +61,4 @@ The dead code detection crash is a known intermittent issue in react-doctor's an
 - [[daily/2026-04-14.md]] - Session (14:05): 3 setState calls in useEffect consolidated into single useReducer-style state object for channel admin feature
 - [[daily/2026-04-15.md]] - Session (12:31): 22 warnings fixed (5 js-flatmap-filter + 17 query-mutation-missing-invalidation); --no-dead-code flag used as workaround for TypeError bug
 - [[daily/2026-04-16.md]] - Session (16:37): 5+ useState in ShopOrderDetail.tsx triggered useReducer refactor after adding PVZ/recipient state for quick-buy flow
+- [[daily/2026-05-01.md]] - Session (05:00): Step8Notifications.tsx orphaned after onboarding flow reduction — deleting the unused file restored react-doctor 100/100; confirmed orphaned files are flagged as warnings
