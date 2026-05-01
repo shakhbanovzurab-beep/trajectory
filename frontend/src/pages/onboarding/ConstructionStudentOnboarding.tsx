@@ -165,11 +165,13 @@ function toApiStep1(s: Step1State) {
 }
 
 function toApiStep2(s: Step2State) {
+  const gpaVal = s.gpa.trim()
+  const gpa = gpaVal !== '' && !isNaN(Number(gpaVal)) ? Number(gpaVal) : null
   return {
     university: s.university,
     course: s.course,
     direction_program: s.direction_program,
-    gpa: s.gpa ? Number(s.gpa) : null,
+    gpa,
   }
 }
 

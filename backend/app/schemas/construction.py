@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 # ─── Student steps ─────────────────────────────────────────────────
@@ -29,6 +29,11 @@ class StudentStep2Education(BaseModel):
     course: int = Field(ge=1, le=7)
     direction_program: str = Field(max_length=40)
     gpa: float | None = Field(default=None, ge=0, le=5)
+
+    @field_validator("gpa", mode="before")
+    @classmethod
+    def _coerce_gpa(cls, v: object) -> object:
+        return None if v == "" else v
 
 
 class StudentStep3CareerGoals(BaseModel):
