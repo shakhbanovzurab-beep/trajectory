@@ -1,4 +1,22 @@
-import { api } from './api'
+function getAuthHeaders(): HeadersInit {
+  const token = localStorage.getItem('auth_token')
+  return token
+    ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }
+    : { 'Content-Type': 'application/json' }
+}
+
+async function fetchSJ<T>(url: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(`/api${url}`, { headers: getAuthHeaders(), ...init })
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({ detail: 'Request failed' }))
+    throw new Error(err.detail || `Error ${response.status}`)
+  }
+  return response.json()
+}
+
+function body(data: object): RequestInit {
+  return { body: JSON.stringify(data) }
+}
 
 export type SideJobStatus =
   | 'DRAFT' | 'PUBLISHED' | 'ASSIGNED' | 'IN_PROGRESS'
@@ -90,68 +108,65 @@ export interface CardLogEntry {
 
 export const sideJobApi = {
   list: (role = 'all') =>
-    api.get<SideJob[]>(`/side-jobs?role=${role}`).then(r => r.data),
+    fetchSJ<SideJob[]>(`/side-jobs?role=${role}`),
 
   get: (id: string) =>
-    api.get<SideJob>(`/side-jobs/${id}`).then(r => r.data),
+    fetchSJ<SideJob>(`/side-jobs/${id}`),
 
   create: (data: object) =>
-    api.post<SideJob>('/side-jobs', data).then(r => r.data),
+    fetchSJ<SideJob>('/side-jobs', { method: 'POST', ...body(data) }),
 
   update: (id: string, data: object) =>
-    api.patch<SideJob>(`/side-jobs/${id}`, data).then(r => r.data),
+    fetchSJ<SideJob>(`/side-jobs/${id}`, { method: 'PATCH', ...body(data) }),
 
   transition: (id: string, new_status: string) =>
-    api.post<SideJob>(`/side-jobs/${id}/transition`, { new_status }).then(r => r.data),
+    fetchSJ<SideJob>(`/side-jobs/${id}/transition`, { method: 'POST', ...body({ new_status }) }),
 
   myInvitation: (id: string) =>
-    api.get<SideJobInvitation | null>(`/side-jobs/${id}/invitations/mine`).then(r => r.data),
+    fetchSJ<SideJobInvitation | null>(`/side-jobs/${id}/invitations/mine`),
 
   respondInvitation: (id: string, accept: boolean) =>
-    api.post<SideJobInvitation>(
-      `/side-jobs/${id}/invitations/respond?accept=${accept}`
-    ).then(r => r.data),
+    fetchSJ<SideJobInvitation>(`/side-jobs/${id}/invitations/respond?accept=${accept}`, { method: 'POST' }),
 
   handshake: (id: string) =>
-    api.post<SideJobHandshake>(`/side-jobs/${id}/handshake`).then(r => r.data),
+    fetchSJ<SideJobHandshake>(`/side-jobs/${id}/handshake`, { method: 'POST' }),
 
   getHandshakes: (id: string) =>
-    api.get<SideJobHandshake[]>(`/side-jobs/${id}/handshakes`).then(r => r.data),
+    fetchSJ<SideJobHandshake[]>(`/side-jobs/${id}/handshakes`),
 
   submitRating: (id: string, data: { ratee_id: string; score: number; comment?: string }) =>
-    api.post<SideJobRating>(`/side-jobs/${id}/ratings`, data).then(r => r.data),
+    fetchSJ<SideJobRating>(`/side-jobs/${id}/ratings`, { method: 'POST', ...body(data) }),
 
   getRatings: (id: string) =>
-    api.get<SideJobRating[]>(`/side-jobs/${id}/ratings`).then(r => r.data),
+    fetchSJ<SideJobRating[]>(`/side-jobs/${id}/ratings`),
 
-  // Cards
   listCards: (jobId: string) =>
-    api.get<KanbanCard[]>(`/side-jobs/${jobId}/cards`).then(r => r.data),
+    fetchSJ<KanbanCard[]>(`/side-jobs/${jobId}/cards`),
 
   createCard: (jobId: string, data: object) =>
-    api.post<KanbanCard>(`/side-jobs/${jobId}/cards`, data).then(r => r.data),
+    fetchSJ<KanbanCard>(`/side-jobs/${jobId}/cards`, { method: 'POST', ...body(data) }),
 
   updateCard: (jobId: string, cardId: number, data: object) =>
-    api.patch<KanbanCard>(`/side-jobs/${jobId}/cards/${cardId}`, data).then(r => r.data),
+    fetchSJ<KanbanCard>(`/side-jobs/${jobId}/cards/${cardId}`, { method: 'PATCH', ...body(data) }),
 
   deleteCard: (jobId: string, cardId: number) =>
-    api.delete(`/side-jobs/${jobId}/cards/${cardId}`),
+    fetchSJ<void>(`/side-jobs/${jobId}/cards/${cardId}`, { method: 'DELETE' }),
 
   reorderCard: (jobId: string, data: object) =>
-    api.post<KanbanCard>(`/side-jobs/${jobId}/cards/reorder`, data).then(r => r.data),
+    fetchSJ<KanbanCard>(`/side-jobs/${jobId}/cards/reorder`, { method: 'POST', ...body(data) }),
 
   addFile: (jobId: string, cardId: number, data: { url: string; name: string }) =>
-    api.post(`/side-jobs/${jobId}/cards/${cardId}/files`, data).then(r => r.data),
+    fetchSJ<unknown>(`/side-jobs/${jobId}/cards/${cardId}/files`, { method: 'POST', ...body(data) }),
 
   getFiles: (jobId: string, cardId: number) =>
-    api.get(`/side-jobs/${jobId}/cards/${cardId}/files`).then(r => r.data),
+    fetchSJ<unknown>(`/side-jobs/${jobId}/cards/${cardId}/files`),
 
   addComment: (jobId: string, cardId: number, text: string) =>
-    api.post(`/side-jobs/${jobId}/cards/${cardId}/comments`, { text }).then(r => r.data),
+    fetchSJ<unknown>(`/side-jobs/${jobId}/cards/${cardId}/comments`, { method: 'POST', ...body({ text }) }),
 
   getComments: (jobId: string, cardId: number) =>
-    api.get(`/side-jobs/${jobId}/cards/${cardId}/comments`).then(r => r.data),
+    fetchSJ<unknown>(`/side-jobs/${jobId}/cards/${cardId}/comments`),
 
   getLog: (jobId: string, cardId: number) =>
-    api.get<CardLogEntry[]>(`/side-jobs/${jobId}/cards/${cardId}/log`).then(r => r.data),
+    fetchSJ<CardLogEntry[]>(`/side-jobs/${jobId}/cards/${cardId}/log`),
 }
