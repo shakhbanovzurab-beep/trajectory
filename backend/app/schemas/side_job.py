@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class ToolRequirement(BaseModel):
@@ -81,8 +81,18 @@ class HandshakeOut(BaseModel):
     ip: str | None
     terms_version: str
 
+    @field_validator('ip', mode='before')
+    @classmethod
+    def coerce_ip(cls, v: object) -> str | None:
+        return str(v) if v is not None else None
+
     class Config:
         from_attributes = True
+
+
+class BulkActionRequest(BaseModel):
+    ids: list[str]
+    action: str = Field(pattern="^(cancel|publish|delete)$")
 
 
 class RatingCreate(BaseModel):
