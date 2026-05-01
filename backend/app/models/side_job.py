@@ -82,6 +82,10 @@ class SideJobHandshake(Base):
     ip: Mapped[str | None] = mapped_column(INET, nullable=True)
     terms_version: Mapped[str] = mapped_column(String(32), nullable=False, default="1.0")
     terms_hash: Mapped[str] = mapped_column(String(64), nullable=False, default="")
+    document_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    platform_signature: Mapped[str | None] = mapped_column(Text, nullable=True)
+    signer_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    signer_email: Mapped[str | None] = mapped_column(String(200), nullable=True)
 
 
 class SideJobRating(Base):

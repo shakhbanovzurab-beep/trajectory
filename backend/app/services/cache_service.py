@@ -120,6 +120,17 @@ async def cache_incr(key: str, ttl: int = 600) -> int:
     return 1
 
 
+async def cache_delete(key: str) -> None:
+    """Delete a single cache entry by exact key."""
+    if _redis:
+        try:
+            await _redis.delete(key)
+            return
+        except Exception as exc:
+            logger.debug("Redis cache_delete failed for key=%s", key, exc_info=exc)
+    _memory_cache.pop(key, None)
+
+
 def _matches_pattern(key: str, pattern: str) -> bool:
     """Simple glob: only supports trailing '*'."""
     if pattern.endswith("*"):

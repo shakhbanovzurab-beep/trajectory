@@ -73,6 +73,10 @@ class InvitationOut(BaseModel):
         from_attributes = True
 
 
+class HandshakeSignRequest(BaseModel):
+    otp_code: str = Field(pattern=r"^\d{6}$")
+
+
 class HandshakeOut(BaseModel):
     id: int
     side_job_id: str
@@ -80,6 +84,10 @@ class HandshakeOut(BaseModel):
     accepted_at: datetime
     ip: str | None
     terms_version: str
+    document_hash: str | None = None
+    platform_signature: str | None = None
+    signer_name: str | None = None
+    signer_email: str | None = None
 
     @field_validator('ip', mode='before')
     @classmethod

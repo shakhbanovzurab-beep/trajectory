@@ -94,6 +94,8 @@ export default function SideJobDetail() {
         party={party}
         handshakes={handshakes}
         onSigned={hs => dispatch({ type: 'handshake', hs })}
+        job={job}
+        userEmail={user?.email ?? ''}
       />
 
       {!bothSigned && (

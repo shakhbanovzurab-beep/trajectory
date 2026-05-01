@@ -68,6 +68,10 @@ export interface SideJobHandshake {
   accepted_at: string
   ip: string | null
   terms_version: string
+  document_hash: string | null
+  platform_signature: string | null
+  signer_name: string | null
+  signer_email: string | null
 }
 
 interface SideJobRating {
@@ -128,8 +132,11 @@ export const sideJobApi = {
   respondInvitation: (id: string, accept: boolean) =>
     fetchSJ<SideJobInvitation>(`/side-jobs/${id}/invitations/respond?accept=${accept}`, { method: 'POST' }),
 
-  handshake: (id: string) =>
-    fetchSJ<SideJobHandshake>(`/side-jobs/${id}/handshake`, { method: 'POST' }),
+  requestOtp: (id: string) =>
+    fetchSJ<void>(`/side-jobs/${id}/handshake/otp`, { method: 'POST' }),
+
+  handshake: (id: string, otp_code: string) =>
+    fetchSJ<SideJobHandshake>(`/side-jobs/${id}/handshake`, { method: 'POST', ...body({ otp_code }) }),
 
   getHandshakes: (id: string) =>
     fetchSJ<SideJobHandshake[]>(`/side-jobs/${id}/handshakes`),

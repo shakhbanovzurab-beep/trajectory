@@ -194,3 +194,26 @@ def send_subscription_expiry_reminder(
     subject = f"Pro-подписка истекает через {days_left} дн. — Траектория"
     html = _build_expiry_reminder_email(name, end, days_left)
     return _send(to_email, subject, html)
+
+
+def send_otp_code(to_email: str, name: str, otp: str, job_title: str) -> bool:
+    subject = f"Код подписания НЭП: {otp} — Траектория"
+    body = (
+        "<p style='margin:0 0 8px;font-size:20px;font-weight:600;color:#111111'>"
+        "Код подтверждения НЭП</p>"
+        "<p style='margin:0 0 20px;font-size:14px;color:#555555;line-height:1.6'>"
+        f"Привет, {name}! Вы запросили подписание соглашения по подработке "
+        f"«{job_title}».</p>"
+        "<div style='border:2px solid #111111;border-radius:12px;padding:24px;"
+        "text-align:center;margin-bottom:24px'>"
+        "<p style='margin:0 0 8px;font-size:13px;color:#555555'>Ваш код</p>"
+        f"<p style='margin:0;font-size:36px;font-weight:700;letter-spacing:8px;"
+        f"color:#111111'>{otp}</p>"
+        "<p style='margin:8px 0 0;font-size:12px;color:#999999'>Действует 10 минут</p>"
+        "</div>"
+        "<p style='margin:0;font-size:12px;color:#999999;line-height:1.6'>"
+        "Если вы не запрашивали этот код — проигнорируйте письмо. "
+        "Никому не сообщайте код.</p>"
+    )
+    header = _WRAPPER_START.format(title="Код НЭП — Траектория", logo=_LOGO_IMG)
+    return _send(to_email, subject, header + body + _WRAPPER_END)

@@ -1,50 +1,106 @@
-"""Digital handshake — idempotent IP-timestamped acceptance of terms."""
+"""НЭП handshake service — OTP request, document signing, verification."""
 
 from __future__ import annotations
 
-import hashlib
+import logging
 from datetime import datetime, timezone
 
+from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.side_job import SideJob, SideJobHandshake
+from app.models.user import User
+from app.services import digital_signature_service as sig
+from app.services.digital_signature_service import SigningContext
+from app.services.cache_service import cache_delete, cache_get, cache_set
+from app.services.email_service import send_otp_code
 
-TERMS_VERSION = "1.0"
-TERMS_TEXT = (
-    "Стороны договорились о выполнении подработки на условиях, "
-    "указанных в задании. Это электронное подтверждение фиксирует "
-    "согласие с условиями по адресу указанного IP."
-)
-TERMS_HASH = hashlib.sha256(TERMS_TEXT.encode()).hexdigest()
+logger = logging.getLogger(__name__)
+
+_OTP_TTL = 600
 
 
-async def accept(
-    db: AsyncSession,
-    job: SideJob,
-    party: str,
-    ip: str | None,
-) -> SideJobHandshake:
-    """Record handshake. Idempotent: if already done, return existing row."""
-    existing = (await db.execute(
+def _otp_key(job_id: str, user_id: str) -> str:
+    return f"handshake_otp:{job_id}:{user_id}"
+
+
+async def request_otp(job: SideJob, user: User) -> None:
+    otp = sig.generate_otp()
+    await cache_set(_otp_key(job.id, user.id), otp, ttl=_OTP_TTL)
+    send_otp_code(user.email, user.name, otp, job.title)
+
+
+async def _find_existing(
+    db: AsyncSession, job_id: str, party: str
+) -> SideJobHandshake | None:
+    return (await db.execute(
         select(SideJobHandshake).where(
-            SideJobHandshake.side_job_id == job.id,
+            SideJobHandshake.side_job_id == job_id,
             SideJobHandshake.party == party,
         )
     )).scalar_one_or_none()
-    if existing:
-        return existing
 
-    hs = SideJobHandshake(
+
+def _assemble(
+    job: SideJob,
+    employer: User | None,
+    student: User | None,
+    party: str,
+    signer: User,
+    ip: str | None,
+) -> SideJobHandshake:
+    now = datetime.now(timezone.utc)
+    ctx = SigningContext(
+        job_id=job.id,
+        job_title=job.title,
+        job_description=job.description,
+        employer_id=job.employer_id,
+        employer_name=employer.name if employer else "",
+        employer_email=employer.email if employer else "",
+        student_id=job.assigned_student_id,
+        student_name=student.name if student else "",
+        student_email=student.email if student else "",
+    )
+    doc = sig.build_document(ctx, party, ip, now.isoformat())
+    doc_hash = sig.hash_document(doc)
+    return SideJobHandshake(
         side_job_id=job.id,
         party=party,
-        accepted_at=datetime.now(timezone.utc),
+        accepted_at=now,
         ip=ip,
-        terms_version=TERMS_VERSION,
-        terms_hash=TERMS_HASH,
+        terms_version=sig.TERMS_VERSION,
+        terms_hash=doc_hash,
+        document_hash=doc_hash,
+        platform_signature=sig.sign_hash(doc_hash),
+        signer_name=signer.name,
+        signer_email=signer.email,
     )
+
+
+async def sign(
+    db: AsyncSession,
+    job: SideJob,
+    party: str,
+    user: User,
+    otp_code: str,
+    ip: str | None,
+) -> SideJobHandshake:
+    stored = await cache_get(_otp_key(job.id, user.id))
+    if stored is None or stored != otp_code:
+        raise HTTPException(400, "Неверный или просроченный код подтверждения")
+
+    existing = await _find_existing(db, job.id, party)
+    if existing:
+        await cache_delete(_otp_key(job.id, user.id))
+        return existing
+
+    employer = await db.get(User, job.employer_id)
+    student = await db.get(User, job.assigned_student_id) if job.assigned_student_id else None
+    hs = _assemble(job, employer, student, party, user, ip)
     db.add(hs)
     await db.flush()
+    await cache_delete(_otp_key(job.id, user.id))
     return hs
 
 
