@@ -13,7 +13,7 @@ interface Props {
   onUpdated: (card: KanbanCard) => void
 }
 
-interface State {
+interface ModalState {
   title: string
   description: string
   saving: boolean
@@ -23,16 +23,16 @@ interface State {
   log: CardLogEntry[]
 }
 
-type Action =
-  | { type: 'set'; field: keyof State; value: string | boolean | CardLogEntry[] }
+type ModalAction =
+  | { type: 'set'; field: keyof ModalState; value: string | boolean | CardLogEntry[] }
   | { type: 'logLoaded'; log: CardLogEntry[] }
 
-function reducer(s: State, a: Action): State {
+function reducer(s: ModalState, a: ModalAction): ModalState {
   if (a.type === 'logLoaded') return { ...s, log: a.log }
   return { ...s, [a.field]: a.value }
 }
 
-function initState(card: KanbanCard): State {
+function initState(card: KanbanCard): ModalState {
   return {
     title: card.title,
     description: card.description ?? '',
@@ -44,10 +44,12 @@ function initState(card: KanbanCard): State {
   }
 }
 
-export default function CardModal({ jobId, card, onClose, onUpdated }: Props) {
+function useCardModal(jobId: string, card: KanbanCard, onUpdated: (c: KanbanCard) => void) {
   const [s, dispatch] = useReducer(reducer, card, initState)
-  const set = (field: keyof State) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    dispatch({ type: 'set', field, value: e.target.value })
+
+  const set = (field: keyof ModalState) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      dispatch({ type: 'set', field, value: e.target.value })
 
   useEffect(() => {
     sideJobApi.getLog(jobId, card.id).then(log => dispatch({ type: 'logLoaded', log })).catch(() => null)
@@ -88,6 +90,12 @@ export default function CardModal({ jobId, card, onClose, onUpdated }: Props) {
       toast.error('Ошибка')
     }
   }
+
+  return { s, set, save, addComment, addFile }
+}
+
+export default function CardModal({ jobId, card, onClose, onUpdated }: Props) {
+  const { s, set, save, addComment, addFile } = useCardModal(jobId, card, onUpdated)
 
   return (
     <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">

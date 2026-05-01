@@ -33,7 +33,7 @@ export interface SideJob {
   updated_at: string
 }
 
-export interface SideJobInvitation {
+interface SideJobInvitation {
   id: number
   side_job_id: string
   student_id: string
@@ -52,7 +52,7 @@ export interface SideJobHandshake {
   terms_version: string
 }
 
-export interface SideJobRating {
+interface SideJobRating {
   id: number
   side_job_id: string
   rater_id: string

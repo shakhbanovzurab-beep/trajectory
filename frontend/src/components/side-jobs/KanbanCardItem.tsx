@@ -25,8 +25,11 @@ export default function KanbanCardItem({ card, onOpen }: Props) {
     <div
       ref={setNodeRef}
       style={style}
+      role="button"
+      tabIndex={0}
       className="bg-background rounded-lg border p-3 shadow-sm cursor-pointer hover:border-primary/40 transition-colors"
       onClick={() => onOpen(card)}
+      onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && onOpen(card)}
     >
       <div className="flex items-start gap-2">
         <button

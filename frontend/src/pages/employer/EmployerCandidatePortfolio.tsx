@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useReducer, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, FolderOpen, Folder, FileText, Download, Eye, HardDrive } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
@@ -27,6 +27,33 @@ interface Crumb {
   name: string
 }
 
+interface PortfolioState {
+  files: FileItem[]
+  stats: Stats | null
+  crumbs: Crumb[]
+  loading: boolean
+  error: string | null
+}
+
+type PortfolioAction =
+  | { type: 'loadStart' }
+  | { type: 'loadDone'; files: FileItem[] }
+  | { type: 'loadError'; error: string }
+  | { type: 'statsLoaded'; stats: Stats }
+  | { type: 'pushCrumb'; crumb: Crumb }
+  | { type: 'sliceCrumbs'; to: number }
+
+function portfolioReducer(s: PortfolioState, a: PortfolioAction): PortfolioState {
+  switch (a.type) {
+    case 'loadStart': return { ...s, loading: true, error: null }
+    case 'loadDone': return { ...s, loading: false, files: a.files }
+    case 'loadError': return { ...s, loading: false, error: a.error, files: [] }
+    case 'statsLoaded': return { ...s, stats: a.stats }
+    case 'pushCrumb': return { ...s, crumbs: [...s.crumbs, a.crumb] }
+    case 'sliceCrumbs': return { ...s, crumbs: s.crumbs.slice(0, a.to + 1) }
+  }
+}
+
 function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`
@@ -41,41 +68,38 @@ export default function EmployerCandidatePortfolio() {
   const ru = language === 'ru'
   const headers = token ? { Authorization: `Bearer ${token}` } : {}
 
-  const [files, setFiles] = useState<FileItem[]>([])
-  const [stats, setStats] = useState<Stats | null>(null)
-  const [crumbs, setCrumbs] = useState<Crumb[]>([{ id: null, name: ru ? 'Портфолио' : 'Portfolio' }])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [state, dispatch] = useReducer(portfolioReducer, {
+    files: [],
+    stats: null,
+    crumbs: [{ id: null, name: ru ? 'Портфолио' : 'Portfolio' }],
+    loading: true,
+    error: null,
+  })
+  const { files, stats, crumbs, loading, error } = state
 
   const currentId = crumbs[crumbs.length - 1].id
 
   const load = useCallback(async () => {
     if (!studentId) return
-    setLoading(true)
-    setError(null)
-    try {
-      const qs = currentId ? `?parent_id=${currentId}` : ''
-      const res = await fetch(`/api/student/portfolio/by-student/${studentId}/list${qs}`, { headers })
-      if (res.status === 403) {
-        setError(ru ? 'Студент не дал согласие на просмотр портфолио' : 'Student has not consented to portfolio visibility')
-        setFiles([])
-        return
-      }
-      if (!res.ok) {
-        setError(ru ? 'Не удалось загрузить файлы' : 'Failed to load files')
-        return
-      }
-      setFiles(await res.json())
-    } finally {
-      setLoading(false)
+    dispatch({ type: 'loadStart' })
+    const qs = currentId ? `?parent_id=${currentId}` : ''
+    const res = await fetch(`/api/student/portfolio/by-student/${studentId}/list${qs}`, { headers })
+    if (res.status === 403) {
+      dispatch({ type: 'loadError', error: ru ? 'Студент не дал согласие на просмотр портфолио' : 'Student has not consented to portfolio visibility' })
+      return
     }
+    if (!res.ok) {
+      dispatch({ type: 'loadError', error: ru ? 'Не удалось загрузить файлы' : 'Failed to load files' })
+      return
+    }
+    dispatch({ type: 'loadDone', files: await res.json() })
   }, [studentId, currentId, ru, token])
 
   const loadStats = useCallback(async () => {
     if (!studentId) return
     try {
       const res = await fetch(`/api/student/portfolio/by-student/${studentId}/storage-stats`, { headers })
-      if (res.ok) setStats(await res.json())
+      if (res.ok) dispatch({ type: 'statsLoaded', stats: await res.json() })
     } catch { /* ignore */ }
   }, [studentId, token])
 
@@ -83,11 +107,11 @@ export default function EmployerCandidatePortfolio() {
 
   const openItem = (file: FileItem) => {
     if (file.is_folder) {
-      setCrumbs([...crumbs, { id: file.id, name: file.name }])
+      dispatch({ type: 'pushCrumb', crumb: { id: file.id, name: file.name } })
     }
   }
 
-  const navCrumb = (idx: number) => setCrumbs(crumbs.slice(0, idx + 1))
+  const navCrumb = (idx: number) => dispatch({ type: 'sliceCrumbs', to: idx })
 
   const downloadFile = async (file: FileItem) => {
     try {
@@ -150,7 +174,7 @@ export default function EmployerCandidatePortfolio() {
 
       <div className="flex items-center gap-1 text-sm">
         {crumbs.map((c, i) => (
-          <span key={i} className="flex items-center gap-1">
+          <span key={c.id ?? c.name} className="flex items-center gap-1">
             {i > 0 && <span className="text-muted-foreground">/</span>}
             <button
               className={`hover:underline ${i === crumbs.length - 1 ? 'font-medium' : 'text-muted-foreground'}`}
