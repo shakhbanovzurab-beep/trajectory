@@ -14,6 +14,11 @@ from app.models.vacancy_outcome import VacancyOutcome
 from app.models.ml_model import MLModel, MLTrainingRun
 from app.models.side_job import SideJob, SideJobInvitation, SideJobHandshake, SideJobRating
 from app.models.side_job_card import SideJobCard, SideJobCardFile, SideJobCardComment, SideJobCardLog
+from app.models.side_job_assignment import SideJobAssignee, SideJobApplication
+from app.models.side_job_submission import SideJobSubmission, SideJobAttachment
+from app.models.side_job_dispute import SideJobDispute, SideJobConversation
+from app.models.wallet import WalletAccount, EscrowTransaction
+from app.models.notification import Notification, AuditLogEntry
 from app.models.lms import (
     LMSCertificate,
     LMSCohort,
@@ -56,6 +61,16 @@ __all__ = [
     "SideJobCardFile",
     "SideJobCardComment",
     "SideJobCardLog",
+    "SideJobAssignee",
+    "SideJobApplication",
+    "SideJobSubmission",
+    "SideJobAttachment",
+    "SideJobDispute",
+    "SideJobConversation",
+    "WalletAccount",
+    "EscrowTransaction",
+    "Notification",
+    "AuditLogEntry",
     "LMSCourse",
     "LMSModule",
     "LMSLesson",

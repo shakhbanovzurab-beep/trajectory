@@ -12,7 +12,6 @@ import {
   MessageSquare,
   MessageCircle,
   FolderOpen,
-  Hammer,
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import Logo from './Logo'
@@ -39,7 +38,6 @@ export default function Sidebar() {
     { icon: MessageCircle, label: language === 'ru' ? 'Сообщения' : 'Messages', path: '/messages', badge: 'dm' as const },
     { icon: MessageSquare, label: language === 'ru' ? 'Сообщество' : 'Community', path: '/channels', badge: 'channels' as const },
     { icon: Mail, label: language === 'ru' ? 'Приглашения' : 'Invitations', path: '/invitations', badge: 'invitations' as const },
-    { icon: Hammer, label: language === 'ru' ? 'Подработки' : 'Side Jobs', path: '/side-jobs' },
   ]
 
   const badgeCount = (kind?: 'dm' | 'channels' | 'invitations'): number => {

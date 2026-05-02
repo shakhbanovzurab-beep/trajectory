@@ -1,27 +1,35 @@
-"""Side-jobs CRUD, lifecycle transitions, invitations and ratings."""
+"""Side-jobs CRUD + lifecycle transitions + invitations + ratings (v2)."""
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.models.side_job import SideJob, SideJobInvitation
+from app.models.side_job_assignment import SideJobAssignee
 from app.models.user import User
-from app.services.auth_service import get_current_user
-from app.services import side_job_service as svc
-from app.services import side_job_rating_service as rating_svc
-from app.services.email_service import send_side_job_invitation
 from app.schemas.side_job import (
-    SideJobCreate, SideJobUpdate, SideJobOut, TransitionRequest,
-    InvitationOut, RatingCreate, RatingOut, BulkActionRequest,
+    BulkActionRequest,
+    InvitationOut,
+    RatingCreate,
+    RatingOut,
+    SideJobCreate,
+    SideJobOut,
+    SideJobUpdate,
+    TransitionRequest,
 )
+from app.services import side_job_rating_service as rating_svc
+from app.services import side_job_service as svc
+from app.services.auth_service import get_current_user
+from app.services.email_service import send_side_job_invitation
+from app.utils.rate_limit import limiter
 
 router = APIRouter(prefix="/side-jobs", tags=["side-jobs"])
 
 
-def _pending_inv_sq(user_id: str):
+def _pending_inv_subquery(user_id: str):
     return (
         select(SideJobInvitation.side_job_id)
         .where(
@@ -32,20 +40,62 @@ def _pending_inv_sq(user_id: str):
     )
 
 
-async def _notify_named_invite(db: AsyncSession, job: SideJob, employer: User) -> None:
-    if job.addressing_mode != "named":
-        return
-    inv = (await db.execute(
-        select(SideJobInvitation).where(
-            SideJobInvitation.side_job_id == job.id,
-            SideJobInvitation.status == "pending",
+def _active_assignee_subquery(user_id: str):
+    return (
+        select(SideJobAssignee.side_job_id)
+        .where(
+            SideJobAssignee.student_id == user_id,
+            SideJobAssignee.left_at.is_(None),
         )
-    )).scalar_one_or_none()
+        .scalar_subquery()
+    )
+
+
+async def _notify_named_invite(db: AsyncSession, job: SideJob, employer: User) -> None:
+    if job.mode != "named":
+        return
+    inv = (
+        await db.execute(
+            select(SideJobInvitation).where(
+                SideJobInvitation.side_job_id == job.id,
+                SideJobInvitation.status == "pending",
+            )
+        )
+    ).scalar_one_or_none()
     if not inv:
         return
     student = await db.get(User, inv.student_id)
     if student:
-        send_side_job_invitation(student.email, student.name, employer.name, job.title, job.id)
+        send_side_job_invitation(
+            student.email, student.name, employer.name, job.title, job.id
+        )
+
+
+def _open_visible_clause():
+    return SideJob.mode.in_(["open", "broadcast"]) & SideJob.status.in_(["PUBLISHED", "MATCHING"])
+
+
+def _build_student_filter(user_id: str):
+    invited = _pending_inv_subquery(user_id)
+    assignee = _active_assignee_subquery(user_id)
+    return (
+        (SideJob.assigned_student_id == user_id)
+        | _open_visible_clause()
+        | SideJob.id.in_(invited)
+        | SideJob.id.in_(assignee)
+    )
+
+
+def _build_all_filter(user_id: str):
+    invited = _pending_inv_subquery(user_id)
+    assignee = _active_assignee_subquery(user_id)
+    return (
+        (SideJob.employer_id == user_id)
+        | (SideJob.assigned_student_id == user_id)
+        | _open_visible_clause()
+        | SideJob.id.in_(invited)
+        | SideJob.id.in_(assignee)
+    )
 
 
 @router.get("", response_model=list[SideJobOut])
@@ -54,31 +104,21 @@ async def list_jobs(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> list[SideJob]:
-    open_published = (SideJob.addressing_mode == "open") & (SideJob.status == "PUBLISHED")
     stmt = select(SideJob)
     if role == "employer":
         stmt = stmt.where(SideJob.employer_id == user.id)
     elif role == "student":
-        invited = _pending_inv_sq(user.id)
-        stmt = stmt.where(
-            (SideJob.assigned_student_id == user.id)
-            | open_published
-            | SideJob.id.in_(invited)
-        )
+        stmt = stmt.where(_build_student_filter(user.id))
     else:
-        invited = _pending_inv_sq(user.id)
-        stmt = stmt.where(
-            (SideJob.employer_id == user.id)
-            | (SideJob.assigned_student_id == user.id)
-            | open_published
-            | SideJob.id.in_(invited)
-        )
+        stmt = stmt.where(_build_all_filter(user.id))
     rows = await db.execute(stmt.order_by(SideJob.created_at.desc()))
     return list(rows.scalars())
 
 
 @router.post("", response_model=SideJobOut, status_code=201)
+@limiter.limit("30/hour")
 async def create_job(
+    request: Request,
     body: SideJobCreate,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -97,7 +137,10 @@ async def get_job(
 ) -> SideJob:
     job = await svc.get_job_or_404(db, job_id)
     invited = await svc.has_active_invite(db, job_id, user.id)
-    svc.assert_participant(job, user.id, getattr(user, "is_admin", False), invited=invited)
+    assignee = await svc.is_assignee(db, job_id, user.id)
+    svc.assert_participant(
+        job, user.id, getattr(user, "is_admin", False), invited=invited, assignee=assignee
+    )
     return job
 
 
@@ -124,8 +167,12 @@ async def do_transition(
     db: AsyncSession = Depends(get_db),
 ) -> SideJob:
     job = await svc.get_job_or_404(db, job_id)
-    svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
-    await svc.transition(db, job, body.new_status, user.id)
+    invited = await svc.has_active_invite(db, job_id, user.id)
+    assignee = await svc.is_assignee(db, job_id, user.id)
+    svc.assert_participant(
+        job, user.id, getattr(user, "is_admin", False), invited=invited, assignee=assignee
+    )
+    await svc.transition(db, job, body.new_status)
     await db.commit()
     await db.refresh(job)
     if body.new_status == "PUBLISHED":
@@ -142,9 +189,27 @@ async def delete_job(
     job = await svc.get_job_or_404(db, job_id)
     svc.assert_employer(job, user.id, getattr(user, "is_admin", False))
     if job.status != "DRAFT":
-        raise HTTPException(400, "Only DRAFT jobs can be deleted")
+        raise HTTPException(400, "Удалять можно только черновик")
     await db.delete(job)
     await db.commit()
+
+
+async def _bulk_one(
+    db: AsyncSession, job_id: str, action: str, user: User
+) -> tuple[bool, str | None, SideJob | None]:
+    try:
+        job = await svc.get_job_or_404(db, job_id)
+        svc.assert_employer(job, user.id, getattr(user, "is_admin", False))
+        if action == "delete":
+            if job.status != "DRAFT":
+                return False, f"{job_id}: только DRAFT можно удалить", None
+            await db.delete(job)
+            return True, None, None
+        new_status = "CANCELLED" if action == "cancel" else "PUBLISHED"
+        await svc.transition(db, job, new_status)
+        return True, None, (job if action == "publish" else None)
+    except HTTPException as exc:
+        return False, f"{job_id}: {exc.detail}", None
 
 
 @router.post("/bulk", response_model=dict)
@@ -153,27 +218,17 @@ async def bulk_action(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    processed, errors = 0, []
-    published_jobs: list[SideJob] = []
-    for job_id in body.ids:
-        try:
-            job = await svc.get_job_or_404(db, job_id)
-            svc.assert_employer(job, user.id)
-            if body.action == "delete":
-                if job.status != "DRAFT":
-                    errors.append(f"{job_id}: only DRAFT can be deleted")
-                    continue
-                await db.delete(job)
-            elif body.action in ("cancel", "publish"):
-                new_status = "CANCELLED" if body.action == "cancel" else "PUBLISHED"
-                await svc.transition(db, job, new_status, user.id)
-                if body.action == "publish":
-                    published_jobs.append(job)
+    processed, errors, published = 0, [], []
+    for jid in body.ids:
+        ok, err, pub = await _bulk_one(db, jid, body.action, user)
+        if ok:
             processed += 1
-        except HTTPException as exc:
-            errors.append(f"{job_id}: {exc.detail}")
+            if pub is not None:
+                published.append(pub)
+        elif err:
+            errors.append(err)
     await db.commit()
-    for j in published_jobs:
+    for j in published:
         await _notify_named_invite(db, j, user)
     return {"processed": processed, "errors": errors}
 
@@ -211,13 +266,14 @@ async def my_invitation(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> SideJobInvitation | None:
-    row = (await db.execute(
-        select(SideJobInvitation).where(
-            SideJobInvitation.side_job_id == job_id,
-            SideJobInvitation.student_id == user.id,
+    return (
+        await db.execute(
+            select(SideJobInvitation).where(
+                SideJobInvitation.side_job_id == job_id,
+                SideJobInvitation.student_id == user.id,
+            )
         )
-    )).scalar_one_or_none()
-    return row
+    ).scalar_one_or_none()
 
 
 @router.post("/{job_id}/ratings", response_model=RatingOut, status_code=201)
@@ -229,7 +285,7 @@ async def rate_job(
 ) -> object:
     job = await svc.get_job_or_404(db, job_id)
     if body.ratee_id == user.id:
-        raise HTTPException(400, "Cannot rate yourself")
+        raise HTTPException(400, "Нельзя оценивать самого себя")
     rating = await rating_svc.submit_rating(db, job, user.id, body)
     await db.commit()
     await db.refresh(rating)
@@ -243,5 +299,9 @@ async def get_job_ratings(
     db: AsyncSession = Depends(get_db),
 ) -> list[object]:
     job = await svc.get_job_or_404(db, job_id)
-    svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    invited = await svc.has_active_invite(db, job_id, user.id)
+    assignee = await svc.is_assignee(db, job_id, user.id)
+    svc.assert_participant(
+        job, user.id, getattr(user, "is_admin", False), invited=invited, assignee=assignee
+    )
     return await rating_svc.get_ratings(db, job_id)

@@ -9,6 +9,7 @@ from app.api.parser import router as parser_router
 from app.api.auth import router as auth_router
 from app.api.chat import router as chat_router
 from app.api.notifications import router as notifications_router
+from app.api.inbox import router as inbox_router
 from app.api.admin import router as admin_router
 from app.api.admin_reviews import router as admin_reviews_router
 from app.api.skill_gap import router as skill_gap_router
@@ -53,6 +54,12 @@ from app.api.ml_admin import router as ml_admin_router
 from app.api.side_jobs import router as side_jobs_router
 from app.api.side_job_cards import router as side_job_cards_router
 from app.api.side_job_handshake import router as side_job_handshake_router
+from app.api.side_job_applications import router as side_job_applications_router
+from app.api.side_job_assignees import router as side_job_assignees_router
+from app.api.side_job_submissions import router as side_job_submissions_router
+from app.api.side_job_disputes import router as side_job_disputes_router
+from app.api.admin_side_jobs import router as admin_side_jobs_router
+from app.api.wallet import router as wallet_router
 
 api_router = APIRouter()
 
@@ -67,6 +74,7 @@ api_router.include_router(recommendations_router)
 api_router.include_router(parser_router)
 api_router.include_router(chat_router)
 api_router.include_router(notifications_router)
+api_router.include_router(inbox_router)
 api_router.include_router(admin_router)
 api_router.include_router(admin_reviews_router)
 api_router.include_router(skill_gap_router)
@@ -108,3 +116,9 @@ api_router.include_router(ml_admin_router)
 api_router.include_router(side_jobs_router)
 api_router.include_router(side_job_cards_router)
 api_router.include_router(side_job_handshake_router)
+api_router.include_router(side_job_applications_router)
+api_router.include_router(side_job_assignees_router)
+api_router.include_router(side_job_submissions_router)
+api_router.include_router(side_job_disputes_router)
+api_router.include_router(admin_side_jobs_router)
+api_router.include_router(wallet_router)
