@@ -23,9 +23,11 @@ import BudgetCard from '@/src/components/side-jobs/BudgetCard'
 import SubmissionsPanel from '@/src/components/side-jobs/SubmissionsPanel'
 import ApplicationsPanel from '@/src/components/side-jobs/ApplicationsPanel'
 import AssigneesPanel from '@/src/components/side-jobs/AssigneesPanel'
+import SideJobChat from '@/src/components/side-jobs/SideJobChat'
+import EscrowPanel from '@/src/components/side-jobs/EscrowPanel'
 import { useAppStore } from '@/src/lib/store'
 
-type Tab = 'overview' | 'submissions' | 'applications' | 'assignees' | 'cards'
+type Tab = 'overview' | 'submissions' | 'applications' | 'assignees' | 'chat' | 'cards'
 
 interface State {
   job: SideJob | null
@@ -60,6 +62,7 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'submissions', label: 'Работы' },
   { key: 'applications', label: 'Заявки' },
   { key: 'assignees', label: 'Участники' },
+  { key: 'chat', label: 'Чат' },
   { key: 'cards', label: 'Канбан' },
 ]
 
@@ -314,6 +317,16 @@ export default function SideJobDetail() {
             <AssigneesPanel job={job} isEmployer={isEmployer} />
           )}
 
+          {tab === 'chat' && (
+            bothSigned
+              ? <SideJobChat jobId={id} selfId={user?.id} />
+              : (
+                <p className="text-sm text-muted-foreground rounded-lg border border-dashed p-6 text-center">
+                  Чат откроется после подписания НЭП обеими сторонами.
+                </p>
+              )
+          )}
+
           {tab === 'cards' && (
             bothSigned
               ? <Kanban jobId={id} cards={cards} onReorder={handleReorder} onCardUpdated={c => dispatch({ type: 'card_updated', card: c })} />
@@ -327,6 +340,7 @@ export default function SideJobDetail() {
 
         <aside className="space-y-3">
           <BudgetCard job={job} />
+          <EscrowPanel job={job} isEmployer={isEmployer} />
           <Pulse
             job={job}
             isEmployer={isEmployer}

@@ -235,6 +235,34 @@ interface WalletInfo {
   hold_balance: string
 }
 
+export interface SideJobChatInfo {
+  channel_id: number
+  channel_slug: string
+  channel_name: string
+  admin_added_at: string | null
+}
+
+interface UploadResult {
+  s3_key: string
+  filename: string
+  mime: string
+  size_bytes: number
+  sha256: string
+}
+
+export interface InboxItem {
+  id: number
+  user_id: string
+  kind: string
+  title: string
+  body: string | null
+  link_url: string | null
+  payload: Record<string, unknown>
+  is_read: boolean
+  created_at: string
+  read_at: string | null
+}
+
 interface EscrowTransaction {
   id: number
   side_job_id: string
@@ -397,5 +425,34 @@ export const sideJobApi = {
 
   myWallets: () =>
     fetchSJ<WalletInfo[]>('/wallet'),
+
+  getChat: (jobId: string) =>
+    fetchSJ<SideJobChatInfo>(`/side-jobs/${jobId}/chat`),
+
+  uploadFile: async (jobId: string, file: File): Promise<UploadResult> => {
+    const fd = new FormData()
+    fd.append('file', file)
+    const token = localStorage.getItem('auth_token')
+    const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {}
+    const r = await fetch(`/api/side-jobs/${jobId}/uploads`, {
+      method: 'POST', headers, body: fd,
+    })
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({ detail: 'Upload failed' }))
+      throw new Error(e.detail || 'Upload failed')
+    }
+    return r.json()
+  },
+}
+
+export const inboxApi = {
+  list: (onlyUnread = false) =>
+    fetchSJ<InboxItem[]>(`/inbox?only_unread=${onlyUnread}`),
+  unreadCount: () =>
+    fetchSJ<{ count: number }>('/inbox/unread-count'),
+  markRead: (id: number) =>
+    fetchSJ<InboxItem>(`/inbox/${id}/read`, { method: 'POST' }),
+  markAllRead: () =>
+    fetchSJ<{ marked: number }>('/inbox/read-all', { method: 'POST' }),
 }
 
