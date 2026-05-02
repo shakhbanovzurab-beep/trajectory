@@ -219,6 +219,47 @@ def send_side_job_invitation(
     return _send(to_email, subject, header + body + _WRAPPER_END)
 
 
+_SIDE_JOB_EVENT_SUBJECTS: dict[str, str] = {
+    "submission_received": "Поступила работа по подработке",
+    "submission_accepted": "Ваша работа принята",
+    "revision_requested": "Запрошены правки по работе",
+    "winner_announced": "Объявлен победитель конкурса",
+    "escrow_held": "Бюджет подработки заблокирован",
+    "payout_done": "Выплата по подработке проведена",
+    "dispute_opened": "Открыт спор по подработке",
+    "dispute_resolved": "Спор по подработке разрешён",
+    "status_change": "Статус подработки обновлён",
+}
+
+
+def send_side_job_event(
+    to_email: str,
+    name: str,
+    kind: str,
+    job_title: str,
+    job_id: str,
+    note: str | None = None,
+) -> bool:
+    subject = _SIDE_JOB_EVENT_SUBJECTS.get(kind, "Уведомление по подработке")
+    job_url = f"https://trajectory.tech/side-jobs/{job_id}"
+    body = (
+        "<p style='margin:0 0 8px;font-size:20px;font-weight:600;color:#111111'>"
+        f"{subject}</p>"
+        "<p style='margin:0 0 20px;font-size:14px;color:#555555;line-height:1.6'>"
+        f"Привет, {name}!<br>Подработка: <strong>{job_title}</strong>.</p>"
+        + (
+            f"<p style='margin:0 0 20px;font-size:14px;color:#555555'>{note}</p>"
+            if note else ""
+        )
+        + "<div style='text-align:center;margin-bottom:24px'>"
+        f"<a href='{job_url}' style='display:inline-block;background:#111111;"
+        "color:#ffffff;font-size:14px;font-weight:600;padding:12px 32px;"
+        "border-radius:8px;text-decoration:none'>Открыть подработку</a></div>"
+    )
+    header = _WRAPPER_START.format(title=f"{subject} — Траектория", logo=_LOGO_IMG)
+    return _send(to_email, subject, header + body + _WRAPPER_END)
+
+
 def send_otp_code(to_email: str, name: str, otp: str, job_title: str) -> bool:
     subject = f"Код подписания НЭП: {otp} — Траектория"
     body = (

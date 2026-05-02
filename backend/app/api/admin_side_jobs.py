@@ -111,6 +111,8 @@ async def admin_resolve_dispute(
     db: AsyncSession = Depends(get_db),
 ) -> SideJobDispute:
     _require_admin(user)
+    dispute_pre = await disp_svc.get_or_404(db, dispute_id)
+    job = await job_svc.get_job_or_404(db, dispute_pre.side_job_id)
     dispute = await disp_svc.resolve(
         db,
         dispute_id=dispute_id,
@@ -118,8 +120,8 @@ async def admin_resolve_dispute(
         outcome=body.resolution_outcome,
         resolution_text=body.resolution_text,
         refund_amount=body.refund_amount,
+        job=job,
     )
-    job = await job_svc.get_job_or_404(db, dispute.side_job_id)
     await _apply_resolution_outcome(db, job, body.resolution_outcome, body.refund_amount)
     if not state.is_terminal(job.status):
         job.status = "RESOLVED"

@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.side_job import SideJob
 from app.models.side_job_dispute import SideJobDispute
-from app.services import side_job_state as state
+from app.services import side_job_events, side_job_state as state
 
 
 async def file_dispute(
@@ -39,6 +39,17 @@ async def file_dispute(
     if job.status not in ("DISPUTED", "ARBITRATION"):
         job.status = "DISPUTED"
         job.updated_at = datetime.now(timezone.utc)
+    other_party = job.assigned_student_id if initiator_id == job.employer_id else job.employer_id
+    audience = [u for u in (other_party,) if u]
+    if audience:
+        await side_job_events.emit(
+            db,
+            job=job,
+            kind="dispute_opened",
+            user_ids=audience,
+            title=f"Открыт спор · {job.title[:60]}",
+            body=description[:200],
+        )
     return dispute
 
 
@@ -83,6 +94,7 @@ async def resolve(
     outcome: str,
     resolution_text: str,
     refund_amount: Decimal | None,
+    job: SideJob | None = None,
 ) -> SideJobDispute:
     dispute = await get_or_404(db, dispute_id)
     if dispute.status == "resolved":
@@ -93,6 +105,16 @@ async def resolve(
     dispute.status = "resolved"
     dispute.resolved_at = datetime.now(timezone.utc)
     _validate_refund_for_outcome(outcome, refund_amount)
+    if job is not None:
+        await side_job_events.emit(
+            db,
+            job=job,
+            kind="dispute_resolved",
+            user_ids=side_job_events.participants(job),
+            title=f"Спор разрешён · {job.title[:60]}",
+            body=f"Решение: {outcome}",
+            note=resolution_text,
+        )
     return dispute
 
 

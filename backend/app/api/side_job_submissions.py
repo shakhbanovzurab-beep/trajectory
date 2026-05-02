@@ -168,7 +168,7 @@ async def award_submission(
     job = await job_svc.get_job_or_404(db, job_id)
     job_svc.assert_employer(job, user.id, getattr(user, "is_admin", False))
     sub = await sub_svc.get_or_404(db, sub_id)
-    await sub_svc.award(db, submission=sub, amount=body.award_amount)
+    await sub_svc.award(db, job=job, submission=sub, amount=body.award_amount)
     await db.commit()
     await db.refresh(sub)
     return sub
@@ -187,7 +187,7 @@ async def revision_request(
     job = await job_svc.get_job_or_404(db, job_id)
     job_svc.assert_employer(job, user.id, getattr(user, "is_admin", False))
     sub = await sub_svc.get_or_404(db, sub_id)
-    await sub_svc.request_revision(db, submission=sub, note=body.note)
+    await sub_svc.request_revision(db, job=job, submission=sub, note=body.note)
     await db.commit()
     await db.refresh(sub)
     return sub

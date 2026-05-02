@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.side_job import SideJob
 from app.models.side_job_submission import SideJobAttachment, SideJobSubmission
 from app.schemas.side_job import SubmissionAttachmentIn
-from app.services import side_job_state as state
+from app.services import side_job_events, side_job_state as state
 from app.services import side_job_templates as templates
 
 
@@ -122,7 +122,7 @@ async def finalize(
         attachments=[a.model_dump() for a in attachments],
         summary=summary,
     )
-    return await _create_with_attachments(
+    submission = await _create_with_attachments(
         db,
         job=job,
         student_id=student_id,
@@ -133,6 +133,15 @@ async def finalize(
         ip=ip,
         fingerprint=fingerprint,
     )
+    await side_job_events.emit(
+        db,
+        job=job,
+        kind="submission_received",
+        user_ids=[job.employer_id],
+        title=f"Сдана работа · {job.title[:60]}",
+        body=summary,
+    )
+    return submission
 
 
 async def list_for_job(
@@ -173,6 +182,7 @@ async def score(db: AsyncSession, *, submission: SideJobSubmission, value: int) 
 async def award(
     db: AsyncSession,
     *,
+    job: SideJob,
     submission: SideJobSubmission,
     amount: Decimal,
 ) -> None:
@@ -181,14 +191,31 @@ async def award(
     submission.is_winner = True
     submission.award_amount = amount
     submission.awarded_at = datetime.now(timezone.utc)
+    await side_job_events.emit(
+        db,
+        job=job,
+        kind="winner_announced",
+        user_ids=[submission.student_id],
+        title=f"Победитель конкурса · {job.title[:60]}",
+        body=f"Награда: {amount} {job.currency}",
+    )
 
 
 async def request_revision(
     db: AsyncSession,
     *,
+    job: SideJob,
     submission: SideJobSubmission,
     note: str,
 ) -> None:
     if not submission.is_final:
         raise HTTPException(400, "Можно запросить правки только по финальной сдаче")
     submission.revision_note = note
+    await side_job_events.emit(
+        db,
+        job=job,
+        kind="revision_requested",
+        user_ids=[submission.student_id],
+        title=f"Запрошены правки · {job.title[:60]}",
+        body=note,
+    )

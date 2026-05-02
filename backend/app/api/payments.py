@@ -20,6 +20,7 @@ from app.services.auth_service import get_current_user
 from app.services.cache_service import cache_get, cache_set
 from app.services.email_service import send_subscription_activated
 from app.services.pricing_service import get_pricing
+from app.services import escrow_service
 from app.services.payment_service import (
     build_init_payload,
     get_api_url,
@@ -146,40 +147,49 @@ async def init_payment(
     return {"payment_url": data["PaymentURL"], "order_id": order_id}
 
 
-@router.post("/webhook", response_class=PlainTextResponse)
-async def payment_webhook(
-    request: Request,
-    db: AsyncSession = Depends(get_db),
-) -> str:
-    """T-Bank webhook — activates Pro subscription on CONFIRMED payment."""
-    params: dict = await request.json()
-
-    if not verify_notification(dict(params)):
-        raise HTTPException(status_code=400, detail="Invalid signature")
-
+async def _handle_subscription_webhook(db: AsyncSession, params: dict, order_id: str) -> str:
     if params.get("Status") != "CONFIRMED":
         return "OK"
-
-    order_id = params.get("OrderId", "")
     order_data = await cache_get(f"order:{order_id}")
     if not order_data or not isinstance(order_data, dict):
         logger.warning("Unknown order_id in webhook: %s", order_id)
         return "OK"
-
     user_id = order_data["user_id"]
     row = await db.execute(
-        text("SELECT subscription_plan FROM users WHERE id = :id"),
-        {"id": user_id},
+        text("SELECT subscription_plan FROM users WHERE id = :id"), {"id": user_id},
     )
     user_row = row.fetchone()
     if user_row and user_row.subscription_plan == "pro":
         logger.info("Webhook duplicate for user %s — already pro, skipping", user_id)
         return "OK"
-
     await _activate_subscription(db, user_id, order_data.get("plan", "pro"))
-    logger.info(
-        "Subscription activated for user %s (plan=%s)",
-        user_id,
-        order_data.get("plan"),
-    )
+    logger.info("Subscription activated for user %s (plan=%s)", user_id, order_data.get("plan"))
     return "OK"
+
+
+async def _handle_side_job_webhook(db: AsyncSession, params: dict) -> str:
+    """Side-job escrow webhook: AUTHORIZED → mark hold succeeded."""
+    status = params.get("Status")
+    payment_id = str(params.get("PaymentId") or "")
+    if not payment_id:
+        return "OK"
+    if status == "AUTHORIZED":
+        await escrow_service.mark_authorized(db, t_bank_payment_id=payment_id)
+        await db.commit()
+    logger.info("Side-job escrow webhook: status=%s payment_id=%s", status, payment_id)
+    return "OK"
+
+
+@router.post("/webhook", response_class=PlainTextResponse)
+async def payment_webhook(
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> str:
+    """T-Bank webhook — branches on OrderId prefix: 'sj:' → side-job escrow, else subscription."""
+    params: dict = await request.json()
+    if not verify_notification(dict(params)):
+        raise HTTPException(status_code=400, detail="Invalid signature")
+    order_id = str(params.get("OrderId", ""))
+    if order_id.startswith("sj:"):
+        return await _handle_side_job_webhook(db, params)
+    return await _handle_subscription_webhook(db, params, order_id)

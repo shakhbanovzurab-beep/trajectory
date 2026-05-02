@@ -58,6 +58,8 @@ from app.api.side_job_applications import router as side_job_applications_router
 from app.api.side_job_assignees import router as side_job_assignees_router
 from app.api.side_job_submissions import router as side_job_submissions_router
 from app.api.side_job_disputes import router as side_job_disputes_router
+from app.api.side_job_chat import router as side_job_chat_router
+from app.api.side_job_uploads import router as side_job_uploads_router
 from app.api.admin_side_jobs import router as admin_side_jobs_router
 from app.api.wallet import router as wallet_router
 
@@ -120,5 +122,7 @@ api_router.include_router(side_job_applications_router)
 api_router.include_router(side_job_assignees_router)
 api_router.include_router(side_job_submissions_router)
 api_router.include_router(side_job_disputes_router)
+api_router.include_router(side_job_chat_router)
+api_router.include_router(side_job_uploads_router)
 api_router.include_router(admin_side_jobs_router)
 api_router.include_router(wallet_router)
