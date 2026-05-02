@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from 'react'
-import { useParams, useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/src/components/ui/button'
 import { Input } from '@/src/components/ui/input'
 import { Label } from '@/src/components/ui/label'
@@ -10,20 +10,23 @@ type State = {
   title: string
   description: string
   deadline: string
+  total_budget: string
+  note: string
   loading: boolean
   saving: boolean
   error: string
 }
 
+type Field = 'title' | 'description' | 'deadline' | 'total_budget' | 'note'
 type Action =
-  | { type: 'loaded'; title: string; description: string; deadline: string }
-  | { type: 'set'; field: 'title' | 'description' | 'deadline'; value: string }
+  | { type: 'loaded'; data: Pick<State, 'title' | 'description' | 'deadline' | 'total_budget' | 'note'> }
+  | { type: 'set'; field: Field; value: string }
   | { type: 'saving' }
   | { type: 'error'; msg: string }
 
 function reducer(s: State, a: Action): State {
   switch (a.type) {
-    case 'loaded': return { ...s, title: a.title, description: a.description, deadline: a.deadline, loading: false }
+    case 'loaded': return { ...s, ...a.data, loading: false }
     case 'set': return { ...s, [a.field]: a.value }
     case 'saving': return { ...s, saving: true, error: '' }
     case 'error': return { ...s, saving: false, error: a.msg }
@@ -31,20 +34,27 @@ function reducer(s: State, a: Action): State {
   }
 }
 
+const INITIAL: State = {
+  title: '', description: '', deadline: '', total_budget: '', note: '',
+  loading: true, saving: false, error: '',
+}
+
 export default function EmployerSideJobEdit() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
-  const [state, dispatch] = useReducer(reducer, {
-    title: '', description: '', deadline: '', loading: true, saving: false, error: '',
-  })
+  const [state, dispatch] = useReducer(reducer, INITIAL)
 
   useEffect(() => {
     if (!id) return
     sideJobApi.get(id).then(job => dispatch({
       type: 'loaded',
-      title: job.title,
-      description: job.description,
-      deadline: job.deadline ? job.deadline.substring(0, 10) : '',
+      data: {
+        title: job.title,
+        description: job.description,
+        deadline: job.deadline ? job.deadline.substring(0, 10) : '',
+        total_budget: job.total_budget ?? (job.compensation.amount?.toString() ?? ''),
+        note: job.compensation?.note ?? '',
+      },
     }))
   }, [id])
 
@@ -53,10 +63,13 @@ export default function EmployerSideJobEdit() {
     if (!id) return
     dispatch({ type: 'saving' })
     try {
+      const amount = state.total_budget ? Number(state.total_budget) : null
       await sideJobApi.update(id, {
         title: state.title.trim(),
         description: state.description.trim(),
         deadline: state.deadline || null,
+        total_budget: amount,
+        compensation: { amount, currency: 'RUB', note: state.note || null },
       })
       navigate(`/employer/side-jobs/${id}`)
     } catch (err) {
@@ -94,13 +107,33 @@ export default function EmployerSideJobEdit() {
           />
         </div>
 
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="deadline">Дедлайн</Label>
+            <Input
+              id="deadline"
+              type="date"
+              value={state.deadline}
+              onChange={e => dispatch({ type: 'set', field: 'deadline', value: e.target.value })}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="total_budget">Бюджет, ₽</Label>
+            <Input
+              id="total_budget"
+              type="number"
+              value={state.total_budget}
+              onChange={e => dispatch({ type: 'set', field: 'total_budget', value: e.target.value })}
+            />
+          </div>
+        </div>
+
         <div className="space-y-1.5">
-          <Label htmlFor="deadline">Дедлайн (необязательно)</Label>
+          <Label htmlFor="note">Комментарий к оплате</Label>
           <Input
-            id="deadline"
-            type="date"
-            value={state.deadline}
-            onChange={e => dispatch({ type: 'set', field: 'deadline', value: e.target.value })}
+            id="note"
+            value={state.note}
+            onChange={e => dispatch({ type: 'set', field: 'note', value: e.target.value })}
           />
         </div>
 

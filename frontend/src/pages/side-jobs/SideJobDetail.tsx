@@ -1,7 +1,7 @@
-import { useEffect, useReducer, useState } from 'react'
+import { useEffect, useReducer, useState, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/src/components/ui/button'
-import { Plus } from 'lucide-react'
+import { Calendar, Pencil, ShieldAlert, User, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   sideJobApi,
@@ -9,12 +9,23 @@ import {
   SideJobHandshake,
   SideJobInvitation,
   KanbanCard,
+  SideJobStatus,
 } from '@/src/lib/sideJobApi'
 import Kanban from '@/src/components/side-jobs/Kanban'
 import HandshakeBanner from '@/src/components/side-jobs/HandshakeBanner'
 import InvitationBanner from '@/src/components/side-jobs/InvitationBanner'
 import RatingDialog from '@/src/components/side-jobs/RatingDialog'
+import StatusPill from '@/src/components/side-jobs/StatusPill'
+import TimelineStepper from '@/src/components/side-jobs/TimelineStepper'
+import TemplateBadge from '@/src/components/side-jobs/TemplateBadge'
+import ModeBadge from '@/src/components/side-jobs/ModeBadge'
+import BudgetCard from '@/src/components/side-jobs/BudgetCard'
+import SubmissionsPanel from '@/src/components/side-jobs/SubmissionsPanel'
+import ApplicationsPanel from '@/src/components/side-jobs/ApplicationsPanel'
+import AssigneesPanel from '@/src/components/side-jobs/AssigneesPanel'
 import { useAppStore } from '@/src/lib/store'
+
+type Tab = 'overview' | 'submissions' | 'applications' | 'assignees' | 'cards'
 
 interface State {
   job: SideJob | null
@@ -26,17 +37,15 @@ interface State {
 
 type Action =
   | { type: 'loaded'; job: SideJob; handshakes: SideJobHandshake[]; cards: KanbanCard[]; invitation: SideJobInvitation | null }
-  | { type: 'job_reloaded'; job: SideJob }
-  | { type: 'invitation_cleared' }
+  | { type: 'job'; job: SideJob }
   | { type: 'handshake'; hs: SideJobHandshake }
   | { type: 'card_updated'; card: KanbanCard }
   | { type: 'card_added'; card: KanbanCard }
 
 function reducer(s: State, a: Action): State {
   switch (a.type) {
-    case 'loaded': return { ...s, job: a.job, handshakes: a.handshakes, cards: a.cards, invitation: a.invitation, loading: false }
-    case 'job_reloaded': return { ...s, job: a.job }
-    case 'invitation_cleared': return { ...s, invitation: null }
+    case 'loaded': return { ...a, loading: false }
+    case 'job': return { ...s, job: a.job }
     case 'handshake': return { ...s, handshakes: [...s.handshakes.filter(h => h.party !== a.hs.party), a.hs] }
     case 'card_updated': return { ...s, cards: s.cards.map(c => c.id === a.card.id ? a.card : c) }
     case 'card_added': return { ...s, cards: [...s.cards, a.card] }
@@ -46,35 +55,154 @@ function reducer(s: State, a: Action): State {
 
 const INITIAL: State = { job: null, handshakes: [], cards: [], invitation: null, loading: true }
 
+const TABS: { key: Tab; label: string }[] = [
+  { key: 'overview', label: 'Обзор' },
+  { key: 'submissions', label: 'Работы' },
+  { key: 'applications', label: 'Заявки' },
+  { key: 'assignees', label: 'Участники' },
+  { key: 'cards', label: 'Канбан' },
+]
+
+const PRIMARY_NEXT: Record<SideJobStatus, { label: string; next: SideJobStatus } | null> = {
+  DRAFT: { label: 'Опубликовать', next: 'PUBLISHED' },
+  PUBLISHED: { label: 'Начать подбор', next: 'MATCHING' },
+  MATCHING: { label: 'Запустить выполнение', next: 'IN_PROGRESS' },
+  IN_PROGRESS: { label: 'Перевести на проверку', next: 'SUBMITTED' },
+  SUBMITTED: { label: 'Открыть проверку', next: 'REVIEW' },
+  REVIEW: { label: 'Принять', next: 'ACCEPTED' },
+  REVISION: { label: 'Вернуть в работу', next: 'IN_PROGRESS' },
+  ACCEPTED: { label: 'Закрыть', next: 'CLOSED' },
+  PAID: { label: 'Закрыть', next: 'CLOSED' },
+  DISPUTED: null,
+  ARBITRATION: null,
+  RESOLVED: { label: 'Закрыть', next: 'CLOSED' },
+  CLOSED: null,
+  CANCELLED: null,
+}
+
+interface PulseProps {
+  job: SideJob
+  isEmployer: boolean
+  bothSigned: boolean
+  onTransition: (next: SideJobStatus) => Promise<void>
+  onCancel: () => Promise<void>
+  onDispute: () => void
+}
+
+function Pulse({ job, isEmployer, bothSigned, onTransition, onCancel, onDispute }: PulseProps) {
+  const primary = PRIMARY_NEXT[job.status]
+  const canCancel = !['CLOSED', 'CANCELLED', 'PAID', 'RESOLVED'].includes(job.status)
+  const canDispute = ['IN_PROGRESS', 'SUBMITTED', 'REVIEW', 'REVISION', 'ACCEPTED'].includes(job.status)
+  return (
+    <div className="rounded-lg border bg-card p-4 space-y-3">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <Calendar className="w-3.5 h-3.5" />
+        {job.deadline ? `Дедлайн ${new Date(job.deadline).toLocaleString('ru')}` : 'Без дедлайна'}
+      </div>
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        {job.assignment_kind === 'group' ? <Users className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
+        {job.assignment_kind === 'group' ? 'Групповая задача' : 'Индивидуальная задача'}
+      </div>
+      <div className="space-y-1.5 pt-2 border-t">
+        {primary && bothSigned && isEmployer && (
+          <Button size="sm" className="w-full" onClick={() => onTransition(primary.next)}>
+            {primary.label}
+          </Button>
+        )}
+        {canDispute && (
+          <Button size="sm" variant="outline" className="w-full" onClick={onDispute}>
+            <ShieldAlert className="w-3.5 h-3.5 mr-1" />Открыть спор
+          </Button>
+        )}
+        {canCancel && isEmployer && (
+          <Button size="sm" variant="ghost" className="w-full" onClick={onCancel}>
+            Отменить задачу
+          </Button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+interface DisputeFormProps {
+  jobId: string
+  onClose: () => void
+  onCreated: () => void
+}
+
+function DisputeForm({ jobId, onClose, onCreated }: DisputeFormProps) {
+  const [desc, setDesc] = useState('')
+  const [busy, setBusy] = useState(false)
+  const submit = async () => {
+    if (desc.trim().length < 10) return toast.error('Опишите проблему (10+ символов)')
+    setBusy(true)
+    try {
+      await sideJobApi.fileDispute(jobId, { category: 'other', description: desc.trim() })
+      toast.success('Спор открыт')
+      onCreated()
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Ошибка') }
+    finally { setBusy(false) }
+  }
+  return (
+    <div className="rounded-lg border p-3 space-y-2 bg-red-50/40 border-red-200">
+      <p className="text-sm font-medium">Открыть спор</p>
+      <textarea
+        value={desc}
+        onChange={e => setDesc(e.target.value)}
+        rows={4}
+        className="w-full rounded-md border border-input bg-background p-2 text-sm"
+        placeholder="Опишите проблему: что не так, чего ждёте от другой стороны"
+      />
+      <div className="flex gap-2">
+        <Button size="sm" variant="destructive" onClick={submit} disabled={busy}>
+          Открыть спор
+        </Button>
+        <Button size="sm" variant="ghost" onClick={onClose}>Отмена</Button>
+      </div>
+    </div>
+  )
+}
+
+interface OverviewProps {
+  job: SideJob
+}
+
+function Overview({ job }: OverviewProps) {
+  return (
+    <div className="space-y-3">
+      <p className="whitespace-pre-wrap text-sm">{job.description}</p>
+      {job.compensation?.note && (
+        <p className="text-sm text-muted-foreground italic">К оплате: {job.compensation.note}</p>
+      )}
+    </div>
+  )
+}
+
 export default function SideJobDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const user = useAppStore(s => s.user)
   const [state, dispatch] = useReducer(reducer, INITIAL)
+  const [tab, setTab] = useState<Tab>('overview')
   const [showRating, setShowRating] = useState(false)
-  const [addingCard, setAddingCard] = useState(false)
-  const [newCardTitle, setNewCardTitle] = useState('')
+  const [showDispute, setShowDispute] = useState(false)
 
-  useEffect(() => {
+  const load = useCallback(async () => {
     if (!id) return
-    Promise.all([
-      sideJobApi.get(id),
-      sideJobApi.getHandshakes(id).catch(() => [] as SideJobHandshake[]),
-      sideJobApi.listCards(id).catch(() => [] as KanbanCard[]),
-      sideJobApi.myInvitation(id),
-    ]).then(([job, handshakes, cards, invitation]) => dispatch({ type: 'loaded', job, handshakes, cards, invitation }))
-      .catch(() => toast.error('Ошибка загрузки'))
+    try {
+      const [job, handshakes, cards, invitation] = await Promise.all([
+        sideJobApi.get(id),
+        sideJobApi.getHandshakes(id).catch(() => [] as SideJobHandshake[]),
+        sideJobApi.listCards(id).catch(() => [] as KanbanCard[]),
+        sideJobApi.myInvitation(id).catch(() => null),
+      ])
+      dispatch({ type: 'loaded', job, handshakes, cards, invitation })
+    } catch {
+      toast.error('Ошибка загрузки')
+    }
   }, [id])
 
-  const reloadAll = async () => {
-    if (!id) return
-    const [job, handshakes, cards] = await Promise.all([
-      sideJobApi.get(id),
-      sideJobApi.getHandshakes(id).catch(() => [] as SideJobHandshake[]),
-      sideJobApi.listCards(id).catch(() => [] as KanbanCard[]),
-    ])
-    dispatch({ type: 'loaded', job, handshakes, cards, invitation: null })
-  }
+  useEffect(() => { load() }, [load])
 
   if (state.loading || !state.job || !id) {
     return <p className="p-6 text-sm text-muted-foreground">Загрузка…</p>
@@ -84,34 +212,58 @@ export default function SideJobDetail() {
   const isEmployer = job.employer_id === user?.id
   const party = isEmployer ? 'employer' : 'student'
   const bothSigned = handshakes.length >= 2
-  const canRate = (job.status === 'ACCEPTED' || job.status === 'CLOSED')
+  const canRate = ['ACCEPTED', 'PAID', 'CLOSED', 'RESOLVED'].includes(job.status)
+  const canSubmit = ['IN_PROGRESS', 'SUBMITTED', 'REVIEW', 'REVISION'].includes(job.status)
 
-  const handleReorder = async (cardId: number, column: 'todo' | 'in_progress' | 'done', beforeId?: number, afterId?: number) => {
-    const updated = await sideJobApi.reorderCard(id, { card_id: cardId, column_name: column, before_id: beforeId, after_id: afterId })
-    dispatch({ type: 'card_updated', card: updated })
+  const transition = async (next: SideJobStatus) => {
+    try {
+      const updated = await sideJobApi.transition(id, next)
+      dispatch({ type: 'job', job: updated })
+      toast.success(`Статус: ${updated.status}`)
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Ошибка') }
   }
 
-  const addCard = async () => {
-    if (!newCardTitle.trim()) return
-    const card = await sideJobApi.createCard(id, { title: newCardTitle, column_name: 'todo' })
-    dispatch({ type: 'card_added', card })
-    setNewCardTitle('')
-    setAddingCard(false)
+  const cancel = async () => {
+    if (!confirm('Точно отменить задачу?')) return
+    await transition('CANCELLED')
+  }
+
+  const handleReorder = async (
+    cardId: number, column: 'todo' | 'in_progress' | 'done', beforeId?: number, afterId?: number,
+  ) => {
+    const updated = await sideJobApi.reorderCard(id, {
+      card_id: cardId, column_name: column, before_id: beforeId, after_id: afterId,
+    })
+    dispatch({ type: 'card_updated', card: updated })
   }
 
   const rateeId = isEmployer ? (job.assigned_student_id ?? '') : job.employer_id
 
   return (
-    <div className="max-w-5xl mx-auto p-6 space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-xl font-bold">{job.title}</h1>
-        <p className="text-sm text-muted-foreground">{job.description}</p>
+    <div className="max-w-5xl mx-auto p-6 space-y-5">
+      <div className="space-y-2">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-bold">{job.title}</h1>
+            <div className="flex flex-wrap items-center gap-1.5 mt-1">
+              <StatusPill status={job.status} size="md" />
+              <TemplateBadge template={job.template} />
+              <ModeBadge mode={job.mode} />
+            </div>
+          </div>
+          {isEmployer && job.status === 'DRAFT' && (
+            <Button size="sm" variant="outline" onClick={() => navigate(`/employer/side-jobs/${id}/edit`)}>
+              <Pencil className="w-3.5 h-3.5 mr-1" />Редактировать
+            </Button>
+          )}
+        </div>
+        <TimelineStepper status={job.status} />
       </div>
 
       {invitation?.status === 'pending' && !isEmployer && (
         <InvitationBanner
           jobId={id}
-          onAccepted={reloadAll}
+          onAccepted={load}
           onDeclined={() => navigate('/side-jobs')}
         />
       )}
@@ -125,44 +277,66 @@ export default function SideJobDetail() {
         userEmail={user?.email ?? ''}
       />
 
-      {!bothSigned && (
-        <div className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
-          Канбан-доска откроется после того, как обе стороны подпишут соглашение
-        </div>
+      {showDispute && (
+        <DisputeForm jobId={id} onClose={() => setShowDispute(false)} onCreated={() => { setShowDispute(false); load() }} />
       )}
 
-      {bothSigned && (
-        <>
-          <div className="flex items-center justify-between">
-            <p className="text-sm font-medium">Задачи</p>
-            <Button size="sm" variant="outline" onClick={() => setAddingCard(v => !v)}>
-              <Plus className="w-4 h-4 mr-1" />Добавить карточку
-            </Button>
+      <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-1 border-b">
+            {TABS.map(t => (
+              <button
+                key={t.key}
+                type="button"
+                onClick={() => setTab(t.key)}
+                className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
+                  tab === t.key ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {t.label}
+              </button>
+            ))}
           </div>
 
-          {addingCard && (
-            <div className="flex gap-2">
-              <input
-                className="flex-1 px-3 py-1.5 rounded border border-input bg-background text-sm"
-                placeholder="Название карточки…"
-                value={newCardTitle}
-                onChange={e => setNewCardTitle(e.target.value)}
-                onKeyDown={e => e.key === 'Enter' && addCard()}
-                autoFocus
-              />
-              <Button size="sm" onClick={addCard}>Добавить</Button>
-              <Button size="sm" variant="ghost" onClick={() => setAddingCard(false)}>Отмена</Button>
-            </div>
+          {tab === 'overview' && <Overview job={job} />}
+
+          {tab === 'submissions' && (
+            <SubmissionsPanel job={job} isEmployer={isEmployer} canSubmit={canSubmit && bothSigned} />
           )}
 
-          <Kanban
-            jobId={id}
-            cards={cards}
-            onReorder={handleReorder}
-            onCardUpdated={card => dispatch({ type: 'card_updated', card })}
+          {tab === 'applications' && (
+            isEmployer
+              ? <ApplicationsPanel job={job} isEmployer={true} />
+              : <ApplicationsPanel job={job} isEmployer={false} />
+          )}
+
+          {tab === 'assignees' && (
+            <AssigneesPanel job={job} isEmployer={isEmployer} />
+          )}
+
+          {tab === 'cards' && (
+            bothSigned
+              ? <Kanban jobId={id} cards={cards} onReorder={handleReorder} onCardUpdated={c => dispatch({ type: 'card_updated', card: c })} />
+              : (
+                <p className="text-sm text-muted-foreground rounded-lg border border-dashed p-6 text-center">
+                  Канбан-доска откроется после подписания НЭП обеими сторонами.
+                </p>
+              )
+          )}
+        </div>
+
+        <aside className="space-y-3">
+          <BudgetCard job={job} />
+          <Pulse
+            job={job}
+            isEmployer={isEmployer}
+            bothSigned={bothSigned}
+            onTransition={transition}
+            onCancel={cancel}
+            onDispute={() => setShowDispute(true)}
           />
-        </>
-      )}
+        </aside>
+      </div>
 
       {canRate && !showRating && (
         <Button variant="outline" onClick={() => setShowRating(true)}>Оставить оценку</Button>

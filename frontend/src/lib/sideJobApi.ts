@@ -20,9 +20,16 @@ function body(data: object): RequestInit {
 }
 
 export type SideJobStatus =
-  | 'DRAFT' | 'PUBLISHED' | 'ASSIGNED' | 'IN_PROGRESS'
-  | 'IN_REVIEW' | 'ON_HOLD' | 'ACCEPTED' | 'CLOSED'
-  | 'DECLINED' | 'CANCELLED' | 'DISPUTED' | 'ESCALATED'
+  | 'DRAFT' | 'PUBLISHED' | 'MATCHING' | 'IN_PROGRESS'
+  | 'SUBMITTED' | 'REVIEW' | 'REVISION'
+  | 'ACCEPTED' | 'PAID' | 'CLOSED'
+  | 'CANCELLED' | 'DISPUTED' | 'ARBITRATION' | 'RESOLVED'
+
+export type SideJobTemplate = 'drawing' | 'calculation' | 'fieldwork' | 'photo_report' | 'general'
+export type SideJobMode = 'named' | 'open' | 'broadcast'
+export type AssignmentKind = 'individual' | 'group'
+export type SelectionMode = 'first_come' | 'manual_pick' | 'contest'
+export type PaymentRule = 'single_winner' | 'split_top_n' | 'equal_all_accepted'
 
 export interface ToolRequirement {
   tool_slug: string
@@ -36,17 +43,37 @@ export interface CompensationInfo {
   note: string | null
 }
 
+export interface SubmissionRequirements {
+  min_files: number
+  min_photos: number
+  require_geo: boolean
+  require_exif: boolean
+  require_summary: boolean
+  allowed_kinds: string[]
+  allowed_mime: string[]
+}
+
 export interface SideJob {
   id: string
   employer_id: string
   title: string
   description: string
-  addressing_mode: string
+  template: SideJobTemplate
+  mode: SideJobMode
+  assignment_kind: AssignmentKind
+  selection_mode: SelectionMode
+  payment_rule: PaymentRule
+  winner_count: number
+  total_budget: string | null
+  currency: string
   documentation_section: string | null
   tool_requirements: ToolRequirement[]
+  submission_requirements: Partial<SubmissionRequirements>
   deadline: string | null
   compensation: CompensationInfo
   status: SideJobStatus
+  risk_score: number
+  terms_version: string
   assigned_student_id: string | null
   created_at: string
   updated_at: string
@@ -85,6 +112,78 @@ interface SideJobRating {
   created_at: string
 }
 
+export interface SideJobApplication {
+  id: number
+  side_job_id: string
+  student_id: string
+  cover_note: string | null
+  status: 'pending' | 'accepted' | 'rejected' | 'withdrawn'
+  applied_at: string
+  reviewed_at: string | null
+}
+
+export interface SideJobAssignee {
+  id: number
+  side_job_id: string
+  student_id: string
+  role: string | null
+  share_pct: string | null
+  joined_at: string
+  left_at: string | null
+}
+
+export interface SideJobAttachment {
+  id: number
+  submission_id: number | null
+  side_job_id: string
+  s3_key: string
+  filename: string
+  kind: 'drawing' | 'calculation' | 'photo' | 'document' | 'geo' | 'other'
+  mime: string
+  size_bytes: number
+  sha256: string | null
+  exif: Record<string, unknown> | null
+  geo: Record<string, unknown> | null
+  uploaded_by: string
+  created_at: string
+}
+
+export interface SideJobSubmission {
+  id: number
+  side_job_id: string
+  student_id: string
+  version: number
+  summary: string | null
+  time_spent_minutes: number | null
+  is_final: boolean
+  submitted_at: string | null
+  score: number | null
+  is_winner: boolean
+  award_amount: string | null
+  awarded_at: string | null
+  revision_note: string | null
+  created_at: string
+}
+
+type DisputeCategory = 'quality' | 'deadline' | 'scope' | 'payment' | 'behaviour' | 'other'
+type DisputeOutcome =
+  | 'refund_full' | 'refund_partial' | 'pay_in_full' | 'split' | 'reassign' | 'no_action'
+
+interface SideJobDispute {
+  id: number
+  side_job_id: string
+  initiator_id: string
+  category: DisputeCategory
+  description: string
+  evidence_attachments: number[]
+  status: 'open' | 'in_review' | 'resolved'
+  assigned_admin_id: string | null
+  resolution_outcome: DisputeOutcome | null
+  resolution_text: string | null
+  created_at: string
+  resolved_at: string | null
+}
+
 export interface KanbanCard {
   id: number
   side_job_id: string
@@ -111,6 +210,44 @@ export interface CardLogEntry {
   created_at: string
 }
 
+export interface SubmissionAttachmentInput {
+  s3_key: string
+  filename: string
+  kind: SideJobAttachment['kind']
+  mime: string
+  size_bytes: number
+  sha256?: string | null
+  exif?: Record<string, unknown> | null
+  geo?: Record<string, unknown> | null
+}
+
+interface SubmissionInput {
+  summary?: string | null
+  time_spent_minutes?: number | null
+  attachments: SubmissionAttachmentInput[]
+}
+
+interface WalletInfo {
+  user_id: string
+  kind: string
+  currency: string
+  balance: string
+  hold_balance: string
+}
+
+interface EscrowTransaction {
+  id: number
+  side_job_id: string
+  op_type: 'hold' | 'capture' | 'refund' | 'payout'
+  amount: string
+  currency: string
+  from_user_id: string | null
+  to_user_id: string | null
+  status: 'pending' | 'succeeded' | 'failed'
+  t_bank_payment_id: string | null
+  created_at: string
+}
+
 export const sideJobApi = {
   list: (role = 'all') =>
     fetchSJ<SideJob[]>(`/side-jobs?role=${role}`),
@@ -124,14 +261,25 @@ export const sideJobApi = {
   update: (id: string, data: object) =>
     fetchSJ<SideJob>(`/side-jobs/${id}`, { method: 'PATCH', ...body(data) }),
 
-  transition: (id: string, new_status: string) =>
+  transition: (id: string, new_status: SideJobStatus) =>
     fetchSJ<SideJob>(`/side-jobs/${id}/transition`, { method: 'POST', ...body({ new_status }) }),
+
+  remove: (id: string) =>
+    fetchSJ<void>(`/side-jobs/${id}`, { method: 'DELETE' }),
+
+  bulkAction: (ids: string[], action: 'cancel' | 'publish' | 'delete') =>
+    fetchSJ<{ processed: number; errors: string[] }>('/side-jobs/bulk', {
+      method: 'POST', ...body({ ids, action }),
+    }),
 
   myInvitation: (id: string) =>
     fetchSJ<SideJobInvitation | null>(`/side-jobs/${id}/invitations/mine`),
 
   respondInvitation: (id: string, accept: boolean) =>
     fetchSJ<SideJobInvitation>(`/side-jobs/${id}/invitations/respond?accept=${accept}`, { method: 'POST' }),
+
+  listInvitations: (id: string) =>
+    fetchSJ<SideJobInvitation[]>(`/side-jobs/${id}/invitations`),
 
   requestOtp: (id: string) =>
     fetchSJ<void>(`/side-jobs/${id}/handshake/otp`, { method: 'POST' }),
@@ -147,6 +295,72 @@ export const sideJobApi = {
 
   getRatings: (id: string) =>
     fetchSJ<SideJobRating[]>(`/side-jobs/${id}/ratings`),
+
+  apply: (id: string, cover_note?: string | null) =>
+    fetchSJ<SideJobApplication>(`/side-jobs/${id}/applications`, {
+      method: 'POST', ...body({ cover_note: cover_note ?? null }),
+    }),
+
+  listApplications: (id: string) =>
+    fetchSJ<SideJobApplication[]>(`/side-jobs/${id}/applications`),
+
+  myApplication: (id: string) =>
+    fetchSJ<SideJobApplication | null>(`/side-jobs/${id}/applications/mine`),
+
+  withdrawApplication: (id: string) =>
+    fetchSJ<SideJobApplication>(`/side-jobs/${id}/applications/mine`, { method: 'DELETE' }),
+
+  reviewApplication: (id: string, appId: number, action: 'accept' | 'reject') =>
+    fetchSJ<SideJobApplication>(`/side-jobs/${id}/applications/${appId}/review`, {
+      method: 'POST', ...body({ action }),
+    }),
+
+  listAssignees: (id: string) =>
+    fetchSJ<SideJobAssignee[]>(`/side-jobs/${id}/assignees`),
+
+  addAssignee: (id: string, data: { student_id: string; role?: string | null; share_pct?: number | null }) =>
+    fetchSJ<SideJobAssignee>(`/side-jobs/${id}/assignees`, { method: 'POST', ...body(data) }),
+
+  updateAssignee: (id: string, studentId: string, data: { role?: string | null; share_pct?: number | null }) =>
+    fetchSJ<SideJobAssignee>(`/side-jobs/${id}/assignees/${studentId}`, { method: 'PATCH', ...body(data) }),
+
+  removeAssignee: (id: string, studentId: string) =>
+    fetchSJ<void>(`/side-jobs/${id}/assignees/${studentId}`, { method: 'DELETE' }),
+
+  saveDraft: (id: string, data: SubmissionInput) =>
+    fetchSJ<SideJobSubmission>(`/side-jobs/${id}/submissions/draft`, { method: 'POST', ...body(data) }),
+
+  finalize: (id: string, data: SubmissionInput) =>
+    fetchSJ<SideJobSubmission>(`/side-jobs/${id}/submissions/finalize`, { method: 'POST', ...body(data) }),
+
+  listSubmissions: (id: string) =>
+    fetchSJ<SideJobSubmission[]>(`/side-jobs/${id}/submissions`),
+
+  submissionAttachments: (id: string, subId: number) =>
+    fetchSJ<SideJobAttachment[]>(`/side-jobs/${id}/submissions/${subId}/attachments`),
+
+  scoreSubmission: (id: string, subId: number, score: number) =>
+    fetchSJ<SideJobSubmission>(`/side-jobs/${id}/submissions/${subId}/score`, {
+      method: 'POST', ...body({ score }),
+    }),
+
+  awardSubmission: (id: string, subId: number, award_amount: number) =>
+    fetchSJ<SideJobSubmission>(`/side-jobs/${id}/submissions/${subId}/award`, {
+      method: 'POST', ...body({ award_amount }),
+    }),
+
+  requestRevision: (id: string, subId: number, note: string) =>
+    fetchSJ<SideJobSubmission>(`/side-jobs/${id}/submissions/${subId}/revision-request`, {
+      method: 'POST', ...body({ note }),
+    }),
+
+  fileDispute: (id: string, data: { category: DisputeCategory; description: string; evidence_attachments?: number[] }) =>
+    fetchSJ<SideJobDispute>(`/side-jobs/${id}/disputes`, {
+      method: 'POST', ...body({ evidence_attachments: [], ...data }),
+    }),
+
+  listDisputes: (id: string) =>
+    fetchSJ<SideJobDispute[]>(`/side-jobs/${id}/disputes`),
 
   listCards: (jobId: string) =>
     fetchSJ<KanbanCard[]>(`/side-jobs/${jobId}/cards`),
@@ -178,11 +392,10 @@ export const sideJobApi = {
   getLog: (jobId: string, cardId: number) =>
     fetchSJ<CardLogEntry[]>(`/side-jobs/${jobId}/cards/${cardId}/log`),
 
-  remove: (id: string) =>
-    fetchSJ<void>(`/side-jobs/${id}`, { method: 'DELETE' }),
+  jobTransactions: (jobId: string) =>
+    fetchSJ<EscrowTransaction[]>(`/wallet/jobs/${jobId}/transactions`),
 
-  bulkAction: (ids: string[], action: 'cancel' | 'publish' | 'delete') =>
-    fetchSJ<{ processed: number; errors: string[] }>('/side-jobs/bulk', {
-      method: 'POST', ...body({ ids, action }),
-    }),
+  myWallets: () =>
+    fetchSJ<WalletInfo[]>('/wallet'),
 }
+

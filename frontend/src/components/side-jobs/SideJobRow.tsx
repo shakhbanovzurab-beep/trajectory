@@ -1,20 +1,11 @@
 import { Link } from 'react-router-dom'
-import { Pencil, Trash2, SendHorizonal } from 'lucide-react'
+import { Pencil, SendHorizonal, Trash2, Users } from 'lucide-react'
 import { SideJob } from '@/src/lib/sideJobApi'
+import StatusPill, { STATUS_LABELS } from './StatusPill'
+import TemplateBadge from './TemplateBadge'
+import ModeBadge from './ModeBadge'
 
-export const STATUS_LABELS: Record<string, string> = {
-  DRAFT: 'Черновик', PUBLISHED: 'Опубликована', ASSIGNED: 'Назначена',
-  IN_PROGRESS: 'В работе', IN_REVIEW: 'На проверке', ON_HOLD: 'Пауза',
-  ACCEPTED: 'Принята', CLOSED: 'Завершена', CANCELLED: 'Отменена',
-  DECLINED: 'Отклонена', DISPUTED: 'Спор', ESCALATED: 'Эскалация',
-}
-
-const STATUS_COLOR: Record<string, string> = {
-  DRAFT: 'text-muted-foreground', PUBLISHED: 'text-blue-600',
-  ASSIGNED: 'text-yellow-600', IN_PROGRESS: 'text-primary',
-  ACCEPTED: 'text-green-600', CLOSED: 'text-green-700',
-  CANCELLED: 'text-destructive',
-}
+export { STATUS_LABELS }
 
 interface Props {
   job: SideJob
@@ -24,7 +15,13 @@ interface Props {
   onPublish: (id: string) => void
 }
 
+function formatDeadline(deadline: string | null): string | null {
+  if (!deadline) return null
+  return new Date(deadline).toLocaleDateString('ru')
+}
+
 export default function SideJobRow({ job, checked, onCheck, onDelete, onPublish }: Props) {
+  const deadline = formatDeadline(job.deadline)
   return (
     <div className="border rounded-lg p-4 flex items-start gap-3 hover:border-primary/40 transition-colors">
       <input
@@ -33,18 +30,23 @@ export default function SideJobRow({ job, checked, onCheck, onDelete, onPublish 
         onChange={e => onCheck(job.id, e.target.checked)}
         className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer"
       />
-      <Link to={`/employer/side-jobs/${job.id}`} className="flex-1 min-w-0">
+      <Link to={`/employer/side-jobs/${job.id}`} className="flex-1 min-w-0 space-y-1.5">
         <div className="flex items-start justify-between gap-2">
           <p className="font-medium text-sm truncate">{job.title}</p>
-          <span className={`text-xs font-medium shrink-0 ${STATUS_COLOR[job.status] ?? 'text-muted-foreground'}`}>
-            {STATUS_LABELS[job.status] ?? job.status}
-          </span>
+          <StatusPill status={job.status} />
         </div>
-        {job.deadline && (
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Дедлайн: {new Date(job.deadline).toLocaleDateString('ru')}
-          </p>
-        )}
+        <div className="flex flex-wrap items-center gap-1.5">
+          <TemplateBadge template={job.template} />
+          <ModeBadge mode={job.mode} />
+          {job.assignment_kind === 'group' && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
+              <Users className="w-3 h-3" />Группа
+            </span>
+          )}
+          {deadline && (
+            <span className="text-[11px] text-muted-foreground">До {deadline}</span>
+          )}
+        </div>
       </Link>
       <div className="flex items-center gap-1 shrink-0">
         {job.status === 'DRAFT' && (
