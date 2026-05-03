@@ -2,15 +2,18 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
+from app.models.notification import AuditLogEntry
 from app.models.side_job import SideJob
 from app.models.side_job_dispute import SideJobDispute
+from app.models.wallet import EscrowTransaction
 from app.models.user import User
 from app.schemas.side_job import (
     AdminForceState,
@@ -140,6 +143,93 @@ async def admin_resolve_dispute(
     await db.commit()
     await db.refresh(dispute)
     return dispute
+
+
+@router.get("/audit", response_model=list[dict])
+async def admin_audit_log(
+    job_id: str | None = Query(None),
+    actor_id: str | None = Query(None),
+    action: str | None = Query(None),
+    limit: int = Query(100, ge=1, le=500),
+    offset: int = Query(0, ge=0),
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> list[dict]:
+    _require_admin(user)
+    stmt = select(AuditLogEntry).order_by(AuditLogEntry.created_at.desc())
+    if job_id:
+        stmt = stmt.where(AuditLogEntry.side_job_id == job_id)
+    if actor_id:
+        stmt = stmt.where(AuditLogEntry.actor_id == actor_id)
+    if action:
+        stmt = stmt.where(AuditLogEntry.action == action)
+    rows = await db.execute(stmt.limit(limit).offset(offset))
+    return [
+        {
+            "id": e.id,
+            "actor_id": e.actor_id,
+            "actor_role": e.actor_role,
+            "side_job_id": e.side_job_id,
+            "action": e.action,
+            "before": e.before,
+            "after": e.after,
+            "ip": str(e.ip) if e.ip else None,
+            "created_at": e.created_at.isoformat(),
+        }
+        for e in rows.scalars()
+    ]
+
+
+def _avg_resolution_minutes(disputes: list[SideJobDispute]) -> float | None:
+    deltas = [
+        (d.resolved_at - d.created_at).total_seconds() / 60
+        for d in disputes
+        if d.resolved_at and d.created_at
+    ]
+    if not deltas:
+        return None
+    return round(sum(deltas) / len(deltas), 1)
+
+
+@router.get("/dashboard", response_model=dict)
+async def admin_dashboard(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, object]:
+    _require_admin(user)
+    open_q = await db.execute(
+        select(func.count()).select_from(SideJobDispute).where(
+            SideJobDispute.status.in_(["open", "in_review"])
+        )
+    )
+    arb_q = await db.execute(
+        select(func.count()).select_from(SideJob).where(SideJob.status == "ARBITRATION")
+    )
+    cutoff = datetime.now(timezone.utc) - timedelta(days=30)
+    resolved_q = await db.execute(
+        select(SideJobDispute).where(
+            SideJobDispute.status == "resolved",
+            SideJobDispute.resolved_at >= cutoff,
+        )
+    )
+    resolved = list(resolved_q.scalars())
+    refund_q = await db.execute(
+        select(func.coalesce(func.sum(EscrowTransaction.amount), 0)).where(
+            EscrowTransaction.op_type == "refund",
+            EscrowTransaction.status == "succeeded",
+            EscrowTransaction.created_at >= cutoff,
+        )
+    )
+    risky_q = await db.execute(
+        select(func.count()).select_from(SideJob).where(SideJob.risk_score >= 50)
+    )
+    return {
+        "open_disputes": int(open_q.scalar_one() or 0),
+        "in_arbitration": int(arb_q.scalar_one() or 0),
+        "avg_resolution_minutes_30d": _avg_resolution_minutes(resolved),
+        "refund_volume_30d": float(refund_q.scalar_one() or 0),
+        "risky_jobs": int(risky_q.scalar_one() or 0),
+    }
 
 
 @router.post("/{job_id}/force-state", response_model=SideJobOut)

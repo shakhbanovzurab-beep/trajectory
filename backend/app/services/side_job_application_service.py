@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.side_job import SideJob
 from app.models.side_job_assignment import SideJobApplication
+from app.services import side_job_antifraud
 
 
 def _assert_open_state(job: SideJob) -> None:
@@ -51,6 +52,8 @@ async def apply(
         device_fingerprint=fingerprint,
     )
     db.add(app)
+    await db.flush()
+    await side_job_antifraud.recompute(db, job)
     return app
 
 

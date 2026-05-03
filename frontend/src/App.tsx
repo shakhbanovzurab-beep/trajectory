@@ -38,6 +38,9 @@ const AdminMetrics = lazy(() => import('@/src/pages/admin/AdminMetrics'))
 const AdminAiAnalyst = lazy(() => import('@/src/pages/admin/AdminAiAnalyst'))
 const AdminHypotheses = lazy(() => import('@/src/pages/admin/AdminHypotheses'))
 const AdminEmail = lazy(() => import('@/src/pages/admin/AdminEmail'))
+const AdminSideJobs = lazy(() => import('@/src/pages/admin/AdminSideJobs'))
+const AdminSideJobDetail = lazy(() => import('@/src/pages/admin/AdminSideJobDetail'))
+const AdminAuditLog = lazy(() => import('@/src/pages/admin/AdminAuditLog'))
 const EmployerDashboard = lazy(() => import('@/src/pages/employer/EmployerDashboard'))
 const EmployerVacancies = lazy(() => import('@/src/pages/employer/EmployerVacancies'))
 const ConstructionVacancyForm = lazy(() => import('@/src/pages/employer/ConstructionVacancyForm'))
@@ -194,6 +197,9 @@ export default function App() {
             <Route path="/admin/ai-analyst" element={<AdminAiAnalyst />} />
             <Route path="/admin/hypotheses" element={<AdminHypotheses />} />
             <Route path="/admin/email" element={<AdminEmail />} />
+            <Route path="/admin/side-jobs" element={<AdminSideJobs />} />
+            <Route path="/admin/side-jobs/audit" element={<AdminAuditLog />} />
+            <Route path="/admin/side-jobs/:id" element={<AdminSideJobDetail />} />
           </Route>
 
           {/* Employer routes */}

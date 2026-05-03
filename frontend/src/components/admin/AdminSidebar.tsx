@@ -18,6 +18,7 @@ import {
   Bot,
   Lightbulb,
   Mail,
+  Hammer,
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import { cn } from '@/src/lib/utils'
@@ -30,6 +31,7 @@ const menuItems = [
   { icon: Briefcase, label: 'Вакансии', path: '/admin/vacancies' },
   { icon: MessageSquare, label: 'Сообщество', path: '/admin/channels' },
   { icon: Star, label: 'Отзывы', path: '/admin/reviews' },
+  { icon: Hammer, label: 'Подработки', path: '/admin/side-jobs' },
   { icon: BarChart3, label: 'Аналитика', path: '/admin/analytics' },
   { icon: TrendingUp, label: 'Метрики', path: '/admin/metrics' },
   { icon: Bot, label: 'AI-аналитик', path: '/admin/ai-analyst' },

@@ -62,6 +62,7 @@ from app.api.side_job_chat import router as side_job_chat_router
 from app.api.side_job_uploads import router as side_job_uploads_router
 from app.api.admin_side_jobs import router as admin_side_jobs_router
 from app.api.wallet import router as wallet_router
+from app.api.reputation import router as reputation_router
 
 api_router = APIRouter()
 
@@ -126,3 +127,4 @@ api_router.include_router(side_job_chat_router)
 api_router.include_router(side_job_uploads_router)
 api_router.include_router(admin_side_jobs_router)
 api_router.include_router(wallet_router)
+api_router.include_router(reputation_router)

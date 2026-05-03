@@ -25,6 +25,7 @@ import ApplicationsPanel from '@/src/components/side-jobs/ApplicationsPanel'
 import AssigneesPanel from '@/src/components/side-jobs/AssigneesPanel'
 import SideJobChat from '@/src/components/side-jobs/SideJobChat'
 import EscrowPanel from '@/src/components/side-jobs/EscrowPanel'
+import ReputationBadge from '@/src/components/side-jobs/ReputationBadge'
 import { useAppStore } from '@/src/lib/store'
 
 type Tab = 'overview' | 'submissions' | 'applications' | 'assignees' | 'chat' | 'cards'
@@ -340,6 +341,14 @@ export default function SideJobDetail() {
 
         <aside className="space-y-3">
           <BudgetCard job={job} />
+          {rateeId && (
+            <div className="space-y-1">
+              <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                {isEmployer ? 'Студент' : 'Работодатель'}
+              </p>
+              <ReputationBadge userId={rateeId} variant="full" />
+            </div>
+          )}
           <EscrowPanel job={job} isEmployer={isEmployer} />
           <Pulse
             job={job}
