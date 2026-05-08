@@ -19,6 +19,7 @@ import {
   Lightbulb,
   Mail,
   Hammer,
+  GraduationCap,
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import { cn } from '@/src/lib/utils'
@@ -32,6 +33,7 @@ const menuItems = [
   { icon: MessageSquare, label: 'Сообщество', path: '/admin/channels' },
   { icon: Star, label: 'Отзывы', path: '/admin/reviews' },
   { icon: Hammer, label: 'Подработки', path: '/admin/side-jobs' },
+  { icon: GraduationCap, label: 'Стажировка', path: '/admin/internships' },
   { icon: BarChart3, label: 'Аналитика', path: '/admin/analytics' },
   { icon: TrendingUp, label: 'Метрики', path: '/admin/metrics' },
   { icon: Bot, label: 'AI-аналитик', path: '/admin/ai-analyst' },

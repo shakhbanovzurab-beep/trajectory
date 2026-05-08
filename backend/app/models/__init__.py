@@ -19,6 +19,15 @@ from app.models.side_job_submission import SideJobSubmission, SideJobAttachment
 from app.models.side_job_dispute import SideJobDispute, SideJobConversation
 from app.models.wallet import WalletAccount, EscrowTransaction
 from app.models.notification import Notification, AuditLogEntry
+from app.models.internship import (
+    EducationTrajectory,
+    InternshipAgreement,
+    InternshipApplication,
+    InternshipHandshake,
+    InternshipMatchScore,
+    InternshipPeriod,
+    InternshipReview,
+)
 from app.models.lms import (
     LMSCertificate,
     LMSCohort,
@@ -71,6 +80,13 @@ __all__ = [
     "EscrowTransaction",
     "Notification",
     "AuditLogEntry",
+    "InternshipPeriod",
+    "InternshipApplication",
+    "InternshipAgreement",
+    "InternshipHandshake",
+    "InternshipReview",
+    "InternshipMatchScore",
+    "EducationTrajectory",
     "LMSCourse",
     "LMSModule",
     "LMSLesson",

@@ -66,3 +66,7 @@
 | [[concepts/trajectory-onboarding-flow]] | 6-step student onboarding; flash fixed, INN autofill via DaData, GPA 0–100; pending post-completion redirect | daily/2026-05-01.md | 2026-05-01 |
 | [[concepts/dadata-inn-lookup]] | DaData API for INN-based employer company autofill; FNS unreachable; triggers automatically on input | daily/2026-05-01.md | 2026-05-01 |
 | [[concepts/auth-loading-state-pattern]] | Render `<Loading />` while `user === null` to prevent routing flash before auth state resolves | daily/2026-05-01.md | 2026-05-01 |
+| [[concepts/side-jobs-module]] | Подработки module: open-mode, digital handshake, UUID/INET type bugs fixed; НЭП digital signature (ФЗ-63) planned | daily/2026-05-01.md | 2026-05-01 |
+| [[concepts/sqlalchemy-postgresql-type-mapping]] | UUID/INET column type mapping + IPv4Address→str Pydantic coercion for INET; `String` causes silent 500 at runtime | daily/2026-05-01.md | 2026-05-01 |
+| [[concepts/trajectory-api-client-pattern]] | `api` is plain fetch object, not axios; `.get()` fails with "not a function"; use `employerApi.ts` as reference | daily/2026-05-01.md | 2026-05-01 |
+| [[concepts/nep-digital-signature]] | НЭП (ФЗ-63) digital signature for handshakes: RSA-PSS + SHA-256, server keypair per employer, OTP email confirmation; cut off mid-implementation | daily/2026-05-01.md | 2026-05-01 |

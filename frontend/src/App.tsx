@@ -49,6 +49,12 @@ const EmployerSideJobForm = lazy(() => import('@/src/pages/employer/EmployerSide
 const EmployerSideJobEdit = lazy(() => import('@/src/pages/employer/EmployerSideJobEdit'))
 const SideJobDetail = lazy(() => import('@/src/pages/side-jobs/SideJobDetail'))
 const StudentSideJobs = lazy(() => import('@/src/pages/side-jobs/StudentSideJobs'))
+const StudentInternshipsHub = lazy(() => import('@/src/pages/internships/StudentInternshipsHub'))
+const InternshipCompanyDetail = lazy(() => import('@/src/pages/internships/InternshipCompanyDetail'))
+const InternshipStudentDetail = lazy(() => import('@/src/pages/internships/InternshipStudentDetail'))
+const EmployerInternshipsHub = lazy(() => import('@/src/pages/internships/EmployerInternshipsHub'))
+const EducationTrajectoryPage = lazy(() => import('@/src/pages/internships/EducationTrajectoryPage'))
+const AdminInternshipPeriods = lazy(() => import('@/src/pages/admin/AdminInternshipPeriods'))
 const EmployerVacancyForm = lazy(() => import('@/src/pages/employer/EmployerVacancyForm'))
 const EmployerCandidates = lazy(() => import('@/src/pages/employer/EmployerCandidates'))
 const EmployerCandidatePortfolio = lazy(() => import('@/src/pages/employer/EmployerCandidatePortfolio'))
@@ -200,6 +206,7 @@ export default function App() {
             <Route path="/admin/side-jobs" element={<AdminSideJobs />} />
             <Route path="/admin/side-jobs/audit" element={<AdminAuditLog />} />
             <Route path="/admin/side-jobs/:id" element={<AdminSideJobDetail />} />
+            <Route path="/admin/internships" element={<AdminInternshipPeriods />} />
           </Route>
 
           {/* Employer routes */}
@@ -220,6 +227,8 @@ export default function App() {
             <Route path="/employer/files" element={<EmployerFiles />} />
             <Route path="/employer/profile" element={<EmployerProfile />} />
             <Route path="/employer/settings" element={<EmployerSettings />} />
+            <Route path="/employer/internships" element={<EmployerInternshipsHub />} />
+            <Route path="/employer/internships/students/:id" element={<InternshipStudentDetail />} />
             <Route path="/employer/side-jobs" element={<EmployerSideJobs />} />
             <Route path="/employer/side-jobs/new" element={<EmployerSideJobForm />} />
             <Route path="/employer/side-jobs/:id/edit" element={<EmployerSideJobEdit />} />
@@ -252,6 +261,9 @@ export default function App() {
             <Route path="/portfolio" element={<StudentPortfolio />} />
             <Route path="/side-jobs" element={<StudentSideJobs />} />
             <Route path="/side-jobs/:id" element={<SideJobDetail />} />
+            <Route path="/internships" element={<StudentInternshipsHub />} />
+            <Route path="/internships/companies/:id" element={<InternshipCompanyDetail />} />
+            <Route path="/internships/trajectory" element={<EducationTrajectoryPage />} />
           </Route>
         </Routes>
       </Suspense>

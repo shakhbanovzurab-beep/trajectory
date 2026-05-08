@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Sparkles,
   Hammer,
+  GraduationCap,
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import { useWsNotifStore } from '@/src/lib/useWebSocket'
@@ -31,6 +32,7 @@ export default function EmployerSidebar() {
     { icon: Sparkles, label: ru ? 'Рекомендации' : 'Recommendations', path: '/employer/recommendations' },
     { icon: Mail, label: ru ? 'Приглашения' : 'Invitations', path: '/employer/invitations', notifKey: 'invitations' as const },
     { icon: Hammer, label: ru ? 'Подработки' : 'Side Jobs', path: '/employer/side-jobs' },
+    { icon: GraduationCap, label: ru ? 'Стажировка' : 'Internship', path: '/employer/internships' },
     { icon: CalendarDays, label: ru ? 'Календарь' : 'Calendar', path: '/employer/calendar' },
     { icon: Bot, label: ru ? 'Ассистент' : 'Assistant', path: '/employer/ai-chat' },
     { icon: HardDrive, label: ru ? 'Файлы' : 'Files', path: '/employer/files' },

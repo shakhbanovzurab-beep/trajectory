@@ -213,6 +213,24 @@
 - Articles created: [[concepts/dadata-inn-lookup]], [[concepts/auth-loading-state-pattern]]
 - Articles updated: [[concepts/trajectory-onboarding-flow]] (flash fix via Loading guard, INN/DaData autofill, GPA scale 0–5→0–100, pg_advisory_lock note, Session 08:59 section added), [[concepts/pydantic-type-coercion]] (added GPA scale 0–5 vs 0–100 as concurrent schema bug), [[concepts/deployment-env-propagation]] (added pg_advisory_lock pitfall Key Point + pg_advisory_lock section in Details; added 2026-05-01 source)
 
+## [2026-05-01T15:38:00+00:00] compile | 2026-05-01.md (incremental)
+- Source: daily/2026-05-01.md (Session 15:38 — side-jobs module activation)
+- Articles created: [[concepts/side-jobs-module]], [[concepts/sqlalchemy-postgresql-type-mapping]], [[concepts/trajectory-api-client-pattern]]
+- Articles updated: (none)
+- Note: Sessions 04:22, 05:00, and 08:59 were already compiled in prior incremental passes. Session (15:38) covers the side-jobs (Подработки) module — sidebar nav added, two runtime 500s fixed (UUID/INET type mismatches in SQLAlchemy models), `sideJobApi.ts` rewritten from axios-style to native fetch, open-mode design documented.
+
+## [2026-05-01T18:17:00+00:00] compile | 2026-05-01.md (incremental)
+- Source: daily/2026-05-01.md (Session 18:17 — НЭП digital signature architecture + handshake IPv4Address fix)
+- Articles created: [[concepts/nep-digital-signature]]
+- Articles updated: [[concepts/sqlalchemy-postgresql-type-mapping]] (added IPv4Address→str coercion issue for INET columns in Pydantic output schemas; new section + field_validator pattern), [[concepts/side-jobs-module]] (added Session 18:17 content: employer bulk editing UI shipped, handshake 500 fix via IPv4Address coercion, НЭП architecture decision)
+- Note: Sessions 04:22, 05:00, 08:59, and 15:38 were already compiled in prior incremental passes. Session (18:17) covers: (1) employer side-job editing UI shipped, (2) handshake 500 from IPv4Address not coercing to str — fixed with field_validator mode=before, (3) user rejected IP+timestamp approach; НЭП (ФЗ-63) architecture decided: RSA-PSS + SHA-256, server keypair per employer, OTP email confirmation, signature/signed_document/public_key_fingerprint schema additions; implementation cut off mid-stream.
+
+## [2026-05-02T00:00:00+00:00] compile | 2026-05-01.md (re-verification)
+- Source: daily/2026-05-01.md
+- Articles created: (none — all 9 articles created in prior incremental passes)
+- Articles updated: (none — all updates applied in prior incremental passes)
+- Note: Re-verification pass on 2026-05-02. All 6 sessions fully compiled: (04:22) → onboarding-form-prefill-pattern, pydantic-type-coercion, trajectory-onboarding-flow; (05:00) → trajectory-onboarding-flow + react-doctor-lint-patterns; (08:59) → dadata-inn-lookup, auth-loading-state-pattern + deployment-env-propagation/pydantic-type-coercion updates; (15:38) → side-jobs-module, sqlalchemy-postgresql-type-mapping, trajectory-api-client-pattern; (18:17) → nep-digital-signature + sqlalchemy-postgresql-type-mapping/side-jobs-module updates. Index has 72 entries, all current.
+
 ## [2026-04-28T09:39:44+00:00] compile | 2026-04-28.md
 - Source: daily/2026-04-28.md
 - Articles created: (none)
@@ -224,3 +242,9 @@
 - Articles created: (none — all created in prior incremental passes)
 - Articles updated: (none — all updated in prior incremental passes)
 - Note: Full-day compilation complete. All four sessions already compiled incrementally: Session (04:22) → onboarding-form-prefill-pattern, pydantic-type-coercion, trajectory-onboarding-flow; Session (05:00) → trajectory-onboarding-flow + react-doctor-lint-patterns updates; Session (08:59) → dadata-inn-lookup, auth-loading-state-pattern, plus pydantic-type-coercion, trajectory-onboarding-flow, deployment-env-propagation updates. Memory flush at 10:30 was a FLUSH_ERROR with no content. Index has 69 entries, all current.
+
+## [2026-05-01T19:31:29+00:00] compile | 2026-05-01.md (verification)
+- Source: daily/2026-05-01.md
+- Articles created: (none — all 9 articles created in prior incremental passes)
+- Articles updated: (none — all updates applied in prior incremental passes)
+- Note: Full compilation verified complete. All 6 sessions compiled: (04:22) onboarding-form-prefill-pattern, pydantic-type-coercion, trajectory-onboarding-flow; (05:00) trajectory-onboarding-flow + react-doctor-lint-patterns; (08:59) dadata-inn-lookup, auth-loading-state-pattern + deployment-env-propagation update; (15:38) side-jobs-module, sqlalchemy-postgresql-type-mapping, trajectory-api-client-pattern; (18:17) nep-digital-signature + sqlalchemy-postgresql-type-mapping/side-jobs-module updates. Index has 72 entries. All 4 untracked concept files confirmed present on disk.

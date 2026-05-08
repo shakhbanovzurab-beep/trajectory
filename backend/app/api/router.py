@@ -63,6 +63,14 @@ from app.api.side_job_uploads import router as side_job_uploads_router
 from app.api.admin_side_jobs import router as admin_side_jobs_router
 from app.api.wallet import router as wallet_router
 from app.api.reputation import router as reputation_router
+from app.api.internships.admin_periods import router as internship_admin_periods_router
+from app.api.internships.periods import router as internship_periods_router
+from app.api.internships.companies import router as internship_companies_router
+from app.api.internships.students import router as internship_students_router
+from app.api.internships.applications import router as internship_applications_router
+from app.api.internships.agreements import router as internship_agreements_router
+from app.api.internships.reviews import router as internship_reviews_router
+from app.api.internships.trajectory import router as internship_trajectory_router
 
 api_router = APIRouter()
 
@@ -128,3 +136,11 @@ api_router.include_router(side_job_uploads_router)
 api_router.include_router(admin_side_jobs_router)
 api_router.include_router(wallet_router)
 api_router.include_router(reputation_router)
+api_router.include_router(internship_admin_periods_router)
+api_router.include_router(internship_periods_router)
+api_router.include_router(internship_companies_router)
+api_router.include_router(internship_students_router)
+api_router.include_router(internship_applications_router)
+api_router.include_router(internship_agreements_router)
+api_router.include_router(internship_reviews_router)
+api_router.include_router(internship_trajectory_router)

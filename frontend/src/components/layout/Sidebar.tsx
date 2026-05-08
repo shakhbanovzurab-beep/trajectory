@@ -13,6 +13,7 @@ import {
   MessageCircle,
   FolderOpen,
   Hammer,
+  GraduationCap,
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import Logo from './Logo'
@@ -31,6 +32,7 @@ export default function Sidebar() {
   const menuItems = [
     { icon: LayoutDashboard, label: language === 'ru' ? 'Обзор' : 'Overview', path: '/dashboard' },
     { icon: Briefcase, label: language === 'ru' ? 'Вакансии' : 'Vacancies', path: '/vacancies' },
+    { icon: GraduationCap, label: language === 'ru' ? 'Стажировка' : 'Internship', path: '/internships' },
     { icon: BarChart3, label: language === 'ru' ? 'Аналитика' : 'Analytics', path: '/analytics' },
     { icon: Heart, label: language === 'ru' ? 'Избранное' : 'Favorites', path: '/favorites' },
     { icon: Sparkles, label: language === 'ru' ? 'Рекомендации' : 'Recommendations', path: '/recommendations' },

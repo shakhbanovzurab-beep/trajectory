@@ -36,6 +36,7 @@ const moreItems = [
   { icon: Bot, label: 'AI-аналитик', path: '/admin/ai-analyst' },
   { icon: Lightbulb, label: 'Гипотезы', path: '/admin/hypotheses' },
   { icon: Mail, label: 'Email', path: '/admin/email' },
+  { icon: GraduationCap, label: 'Стажировка', path: '/admin/internships' },
   { icon: GraduationCap, label: 'Обучение', path: '/admin/courses' },
   { icon: RefreshCw, label: 'Парсер', path: '/admin/parser' },
   { icon: Settings, label: 'Настройки', path: '/admin/settings' },

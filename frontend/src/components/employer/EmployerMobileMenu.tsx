@@ -10,6 +10,7 @@ import {
   CalendarDays,
   Bot,
   HardDrive,
+  GraduationCap,
   MoreHorizontal,
   X,
   ArrowLeft,
@@ -42,6 +43,7 @@ export default function EmployerMobileMenu() {
     { icon: CalendarDays, label: ru ? 'Календарь' : 'Calendar', path: '/employer/calendar' },
     { icon: Bot, label: ru ? 'Ассистент' : 'Assistant', path: '/employer/ai-chat' },
     { icon: HardDrive, label: ru ? 'Файлы' : 'Files', path: '/employer/files' },
+    { icon: GraduationCap, label: ru ? 'Стажировка' : 'Internship', path: '/employer/internships' },
     { icon: User, label: ru ? 'Профиль' : 'Profile', path: '/employer/profile' },
     { icon: SettingsIcon, label: ru ? 'Настройки' : 'Settings', path: '/employer/settings' },
   ]
