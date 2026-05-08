@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useState, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/src/components/ui/button'
-import { Calendar, Pencil, ShieldAlert, User, Users } from 'lucide-react'
+import { AlertTriangle, Calendar, Pencil, RotateCcw, ShieldAlert, User, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import {
   sideJobApi,
@@ -26,6 +26,7 @@ import AssigneesPanel from '@/src/components/side-jobs/AssigneesPanel'
 import SideJobChat from '@/src/components/side-jobs/SideJobChat'
 import EscrowPanel from '@/src/components/side-jobs/EscrowPanel'
 import ReputationBadge from '@/src/components/side-jobs/ReputationBadge'
+import { isOverdue } from '@/src/lib/sideJobOverdue'
 import { useAppStore } from '@/src/lib/store'
 
 type Tab = 'overview' | 'submissions' | 'applications' | 'assignees' | 'chat' | 'cards'
@@ -97,8 +98,16 @@ function Pulse({ job, isEmployer, bothSigned, onTransition, onCancel, onDispute 
   const primary = PRIMARY_NEXT[job.status]
   const canCancel = !['CLOSED', 'CANCELLED', 'PAID', 'RESOLVED'].includes(job.status)
   const canDispute = ['IN_PROGRESS', 'SUBMITTED', 'REVIEW', 'REVISION', 'ACCEPTED'].includes(job.status)
+  const canSendBack = job.status === 'REVIEW' && isEmployer
+  const overdue = isOverdue(job)
   return (
     <div className="rounded-lg border bg-card p-4 space-y-3">
+      {overdue && (
+        <div className="flex items-start gap-2 rounded-md border border-red-500/40 bg-red-500/10 text-red-500 p-2 text-xs">
+          <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+          <p>Дедлайн просрочен — действия по таймауту согласует администратор.</p>
+        </div>
+      )}
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <Calendar className="w-3.5 h-3.5" />
         {job.deadline ? `Дедлайн ${new Date(job.deadline).toLocaleString('ru')}` : 'Без дедлайна'}
@@ -111,6 +120,11 @@ function Pulse({ job, isEmployer, bothSigned, onTransition, onCancel, onDispute 
         {primary && bothSigned && isEmployer && (
           <Button size="sm" className="w-full" onClick={() => onTransition(primary.next)}>
             {primary.label}
+          </Button>
+        )}
+        {canSendBack && (
+          <Button size="sm" variant="outline" className="w-full" onClick={() => onTransition('REVISION')}>
+            <RotateCcw className="w-3.5 h-3.5 mr-1" />На доработку
           </Button>
         )}
         {canDispute && (

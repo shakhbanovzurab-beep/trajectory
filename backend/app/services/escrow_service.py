@@ -224,6 +224,67 @@ async def refund(
     return txn
 
 
+PLATFORM_FEE_PCT = Decimal("0.02")
+
+
+async def _record_fee(
+    db: AsyncSession, job: SideJob, fee: Decimal,
+) -> EscrowTransaction:
+    version = await _next_version(db, job.id, "fee")
+    txn = EscrowTransaction(
+        side_job_id=job.id,
+        op_type="fee",
+        amount=fee,
+        currency=job.currency,
+        from_user_id=job.employer_id,
+        status="succeeded",
+        idempotency_key=_idempotency_key(job.id, "fee", str(version)),
+    )
+    db.add(txn)
+    return txn
+
+
+def _net_amount(amount: Decimal) -> tuple[Decimal, Decimal]:
+    """Return (student_payout, platform_fee) from a gross amount."""
+    fee = (amount * PLATFORM_FEE_PCT).quantize(Decimal("0.01"))
+    return amount - fee, fee
+
+
+async def settle_with_fee(
+    db: AsyncSession, *, job: SideJob, recipients: list[tuple[str, Decimal]],
+) -> tuple[list[EscrowTransaction], Decimal]:
+    """Capture with a 2% platform fee deducted from each recipient's gross.
+
+    Returns (capture_txns, total_fee). Used when the employer accepts the
+    work — student receives 98%, platform retains 2%.
+    """
+    if not recipients:
+        raise HTTPException(400, "Нет получателей для выплаты")
+    employer_wallet = await wallet_service.get_or_create_wallet(
+        db, user_id=job.employer_id, kind="employer", currency=job.currency,
+    )
+    hold_txn = await _find_succeeded_hold(db, job.id)
+    txns: list[EscrowTransaction] = []
+    total_fee = Decimal("0")
+    for student_id, gross in recipients:
+        _ensure_positive(gross, "Сумма выплаты должна быть положительной")
+        net, fee = _net_amount(gross)
+        txns.append(await _capture_one(db, job, employer_wallet, student_id, net, hold_txn))
+        if fee > 0:
+            await _record_fee(db, job, fee)
+            total_fee += fee
+    paid_to = [s for s, _ in recipients]
+    await side_job_events.emit(
+        db,
+        job=job,
+        kind="payout_done",
+        user_ids=paid_to,
+        title=f"Выплата проведена · {job.title[:60]}",
+        body=f"Получено {sum(net for net, _ in (_net_amount(g) for _, g in recipients))} {job.currency} (платформа {total_fee})",
+    )
+    return txns, total_fee
+
+
 async def list_for_job(db: AsyncSession, job_id: str) -> list[EscrowTransaction]:
     rows = await db.execute(
         select(EscrowTransaction)

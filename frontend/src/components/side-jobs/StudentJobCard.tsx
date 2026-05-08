@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Calendar, Trash2, Users } from 'lucide-react'
+import { AlertTriangle, Calendar, Trash2, Users } from 'lucide-react'
 import { SideJob } from '@/src/lib/sideJobApi'
 import { ARCHIVABLE_STATUSES } from '@/src/lib/sideJobArchive'
+import { isOverdue } from '@/src/lib/sideJobOverdue'
 import StatusPill from './StatusPill'
 import TemplateBadge from './TemplateBadge'
 import ModeBadge from './ModeBadge'
@@ -50,7 +51,14 @@ export default function StudentJobCard({ job, onArchive }: Props) {
     >
       <div className="flex items-start justify-between gap-2">
         <p className="font-medium text-sm leading-snug">{job.title}</p>
-        <StatusPill status={job.status} />
+        <div className="flex items-center gap-1">
+          {isOverdue(job) && (
+            <span className="inline-flex items-center gap-0.5 rounded-full border border-red-500/40 bg-red-500/10 text-red-500 px-2 py-0.5 text-[11px] font-medium">
+              <AlertTriangle className="w-3 h-3" />Просрочено
+            </span>
+          )}
+          <StatusPill status={job.status} />
+        </div>
       </div>
       <p className="text-xs text-muted-foreground line-clamp-2">{job.description}</p>
       <div className="flex flex-wrap items-center gap-1.5">

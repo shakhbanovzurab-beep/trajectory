@@ -133,6 +133,7 @@ async def finalize(
         ip=ip,
         fingerprint=fingerprint,
     )
+    _auto_advance_to_review(job)
     await side_job_events.emit(
         db,
         job=job,
@@ -142,6 +143,18 @@ async def finalize(
         body=summary,
     )
     return submission
+
+
+def _auto_advance_to_review(job: SideJob) -> None:
+    """After student submits the final, push the job through SUBMITTED → REVIEW
+    so the employer immediately sees the «Принять / На доработку» action."""
+    now = datetime.now(timezone.utc)
+    if job.status in {"IN_PROGRESS", "REVISION"}:
+        job.status = "SUBMITTED"
+        job.updated_at = now
+    if job.status == "SUBMITTED":
+        job.status = "REVIEW"
+        job.updated_at = now
 
 
 async def list_for_job(

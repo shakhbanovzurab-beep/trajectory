@@ -155,6 +155,52 @@ async def _ensure_publish_hold(db: AsyncSession, job: SideJob) -> None:
         logger.warning("Auto-hold failed for job %s: %s", job.id, exc)
 
 
+async def _build_payout_recipients(
+    db: AsyncSession, job: SideJob,
+) -> list[tuple[str, Decimal]]:
+    """Distribute total_budget across active assignees by share_pct.
+
+    Individual jobs collapse to a single recipient (the assigned student).
+    Group jobs split by share_pct; missing/zero shares fall back to equal split.
+    """
+    if not job.total_budget:
+        return []
+    rows = await db.execute(
+        select(SideJobAssignee).where(
+            SideJobAssignee.side_job_id == job.id,
+            SideJobAssignee.left_at.is_(None),
+        )
+    )
+    assignees = list(rows.scalars())
+    if not assignees and job.assigned_student_id:
+        return [(job.assigned_student_id, Decimal(job.total_budget))]
+    if not assignees:
+        return []
+    total = Decimal(job.total_budget)
+    weights = [(a.student_id, Decimal(a.share_pct or 0)) for a in assignees]
+    weight_sum = sum(w for _, w in weights)
+    if weight_sum <= 0:
+        equal = (total / len(assignees)).quantize(Decimal("0.01"))
+        return [(sid, equal) for sid, _ in weights]
+    return [
+        (sid, (total * w / weight_sum).quantize(Decimal("0.01")))
+        for sid, w in weights
+    ]
+
+
+async def _settle_on_accept(db: AsyncSession, job: SideJob) -> None:
+    recipients = await _build_payout_recipients(db, job)
+    if not recipients:
+        return
+    try:
+        await escrow_service.settle_with_fee(db, job=job, recipients=recipients)
+    except Exception as exc:
+        logger.warning("Auto-settle failed for job %s: %s", job.id, exc)
+        return
+    job.status = "PAID"
+    job.updated_at = datetime.now(timezone.utc)
+
+
 async def transition(
     db: AsyncSession,
     job: SideJob,
@@ -167,6 +213,8 @@ async def transition(
         await _ensure_publish_hold(db, job)
     if new_status == "IN_PROGRESS":
         await _assign_from_invitation_or_application(db, job)
+    if new_status == "ACCEPTED":
+        await _settle_on_accept(db, job)
     return job
 
 
