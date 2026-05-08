@@ -77,6 +77,13 @@ export interface SideJob {
   assigned_student_id: string | null
   created_at: string
   updated_at: string
+  is_overdue?: boolean
+}
+
+interface AcceptOptions {
+  discount_pct?: number
+  new_deadline?: string | null
+  note?: string | null
 }
 
 export interface SideJobInvitation {
@@ -278,6 +285,9 @@ export const sideJobApi = {
 
   transition: (id: string, new_status: SideJobStatus) =>
     fetchSJ<SideJob>(`/side-jobs/${id}/transition`, { method: 'POST', ...body({ new_status }) }),
+
+  accept: (id: string, opts: AcceptOptions = {}) =>
+    fetchSJ<SideJob>(`/side-jobs/${id}/accept`, { method: 'POST', ...body({ discount_pct: opts.discount_pct ?? 0, new_deadline: opts.new_deadline ?? null, note: opts.note ?? null }) }),
 
   remove: (id: string) =>
     fetchSJ<void>(`/side-jobs/${id}`, { method: 'DELETE' }),

@@ -68,6 +68,9 @@ class SideJobUpdate(BaseModel):
     compensation: CompensationInfo | None = None
 
 
+_OVERDUE_STATUSES = {'IN_PROGRESS', 'SUBMITTED', 'REVIEW', 'REVISION', 'MATCHING'}
+
+
 class SideJobOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -94,10 +97,29 @@ class SideJobOut(BaseModel):
     assigned_student_id: str | None
     created_at: datetime
     updated_at: datetime
+    is_overdue: bool = False
+
+    @field_validator('is_overdue', mode='before')
+    @classmethod
+    def _compute_overdue(cls, v: Any, info) -> bool:
+        data = info.data
+        deadline = data.get('deadline')
+        status = data.get('status')
+        if deadline is None or status not in _OVERDUE_STATUSES:
+            return False
+        from datetime import datetime as _dt, timezone as _tz
+        ref = deadline if deadline.tzinfo else deadline.replace(tzinfo=_tz.utc)
+        return ref < _dt.now(_tz.utc)
 
 
 class TransitionRequest(BaseModel):
     new_status: str
+
+
+class AcceptOptions(BaseModel):
+    discount_pct: float = Field(0, ge=0, le=100)
+    new_deadline: datetime | None = None
+    note: str | None = Field(None, max_length=500)
 
 
 class InvitationOut(BaseModel):

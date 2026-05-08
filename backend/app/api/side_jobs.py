@@ -11,6 +11,7 @@ from app.models.side_job import SideJob, SideJobInvitation
 from app.models.side_job_assignment import SideJobAssignee
 from app.models.user import User
 from app.schemas.side_job import (
+    AcceptOptions,
     BulkActionRequest,
     InvitationOut,
     RatingCreate,
@@ -177,6 +178,24 @@ async def do_transition(
     await db.refresh(job)
     if body.new_status == "PUBLISHED":
         await _notify_named_invite(db, job, user)
+    return job
+
+
+@router.post("/{job_id}/accept", response_model=SideJobOut)
+async def accept_job(
+    job_id: str,
+    body: AcceptOptions,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> SideJob:
+    """Employer accept: settles payout (with optional late-delivery discount)."""
+    job = await svc.get_job_or_404(db, job_id)
+    svc.assert_employer(job, user.id, getattr(user, "is_admin", False))
+    await svc.accept_with_options(
+        db, job, discount_pct=body.discount_pct, new_deadline=body.new_deadline,
+    )
+    await db.commit()
+    await db.refresh(job)
     return job
 
 

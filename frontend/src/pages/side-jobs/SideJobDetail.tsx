@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useState, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/src/components/ui/button'
+import { Input } from '@/src/components/ui/input'
 import { AlertTriangle, Calendar, Pencil, RotateCcw, ShieldAlert, User, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import {
@@ -26,6 +27,7 @@ import AssigneesPanel from '@/src/components/side-jobs/AssigneesPanel'
 import SideJobChat from '@/src/components/side-jobs/SideJobChat'
 import EscrowPanel from '@/src/components/side-jobs/EscrowPanel'
 import ReputationBadge from '@/src/components/side-jobs/ReputationBadge'
+import StudentWalletCard from '@/src/components/side-jobs/StudentWalletCard'
 import { isOverdue } from '@/src/lib/sideJobOverdue'
 import { useAppStore } from '@/src/lib/store'
 
@@ -92,20 +94,67 @@ interface PulseProps {
   onTransition: (next: SideJobStatus) => Promise<void>
   onCancel: () => Promise<void>
   onDispute: () => void
+  onAccept: (discountPct: number) => Promise<void>
 }
 
-function Pulse({ job, isEmployer, bothSigned, onTransition, onCancel, onDispute }: PulseProps) {
+
+function AcceptInline({ overdue, onAccept }: { overdue: boolean; onAccept: (n: number) => Promise<void> }) {
+  const [open, setOpen] = useState(false)
+  const [pct, setPct] = useState(overdue ? 10 : 0)
+  const [busy, setBusy] = useState(false)
+
+  const fire = async (n: number) => {
+    setBusy(true)
+    try { await onAccept(n) } finally { setBusy(false) }
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <Button size="sm" className="w-full" onClick={() => fire(0)} disabled={busy}>
+        Принять и выплатить (комиссия 2%)
+      </Button>
+      {!open ? (
+        <button
+          type="button"
+          className="text-[11px] text-muted-foreground hover:underline w-full text-center"
+          onClick={() => setOpen(true)}
+        >
+          Со скидкой за просрочку →
+        </button>
+      ) : (
+        <div className="space-y-1.5 rounded border bg-muted/30 p-2">
+          <p className="text-[11px] text-muted-foreground">Скидка за просрочку, %</p>
+          <Input
+            type="number" min={0} max={100} value={pct}
+            onChange={e => setPct(Number(e.target.value || 0))}
+          />
+          <Button
+            size="sm" variant="outline" className="w-full"
+            disabled={busy || pct <= 0}
+            onClick={() => fire(pct)}
+          >
+            Принять со скидкой {pct}%
+          </Button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+
+function Pulse({ job, isEmployer, bothSigned, onTransition, onCancel, onDispute, onAccept }: PulseProps) {
   const primary = PRIMARY_NEXT[job.status]
   const canCancel = !['CLOSED', 'CANCELLED', 'PAID', 'RESOLVED'].includes(job.status)
   const canDispute = ['IN_PROGRESS', 'SUBMITTED', 'REVIEW', 'REVISION', 'ACCEPTED'].includes(job.status)
   const canSendBack = job.status === 'REVIEW' && isEmployer
+  const showAccept = job.status === 'REVIEW' && isEmployer
   const overdue = isOverdue(job)
   return (
     <div className="rounded-lg border bg-card p-4 space-y-3">
       {overdue && (
         <div className="flex items-start gap-2 rounded-md border border-red-500/40 bg-red-500/10 text-red-500 p-2 text-xs">
           <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-          <p>Дедлайн просрочен — действия по таймауту согласует администратор.</p>
+          <p>Дедлайн просрочен — можно принять со скидкой как компенсацию за задержку.</p>
         </div>
       )}
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -117,7 +166,10 @@ function Pulse({ job, isEmployer, bothSigned, onTransition, onCancel, onDispute 
         {job.assignment_kind === 'group' ? 'Групповая задача' : 'Индивидуальная задача'}
       </div>
       <div className="space-y-1.5 pt-2 border-t">
-        {primary && bothSigned && isEmployer && (
+        {showAccept && (
+          <AcceptInline overdue={overdue} onAccept={onAccept} />
+        )}
+        {!showAccept && primary && bothSigned && isEmployer && (
           <Button size="sm" className="w-full" onClick={() => onTransition(primary.next)}>
             {primary.label}
           </Button>
@@ -266,6 +318,14 @@ export default function SideJobDetail() {
       const updated = await sideJobApi.transition(id, next)
       dispatch({ type: 'job', job: updated })
       toast.success(`Статус: ${updated.status}`)
+    } catch (e) { toast.error(e instanceof Error ? e.message : 'Ошибка') }
+  }
+
+  const accept = async (discountPct: number) => {
+    try {
+      const updated = await sideJobApi.accept(id, { discount_pct: discountPct })
+      dispatch({ type: 'job', job: updated })
+      toast.success(discountPct > 0 ? `Принято со скидкой ${discountPct}%` : 'Работа принята, выплата проведена')
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Ошибка') }
   }
 
@@ -418,6 +478,7 @@ export default function SideJobDetail() {
               </div>
             )}
             <EscrowPanel job={job} isEmployer={isEmployer} />
+            {!isEmployer && <StudentWalletCard />}
             <Pulse
               job={job}
               isEmployer={isEmployer}
@@ -425,6 +486,7 @@ export default function SideJobDetail() {
               onTransition={transition}
               onCancel={cancel}
               onDispute={() => setShowDispute(true)}
+              onAccept={accept}
             />
           </aside>
         )}

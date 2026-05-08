@@ -14,6 +14,7 @@ from decimal import Decimal
 
 from app.models.side_job import SideJob, SideJobInvitation
 from app.models.side_job_assignment import SideJobApplication, SideJobAssignee
+from app.models.side_job_submission import SideJobSubmission
 from app.models.wallet import EscrowTransaction
 from app.schemas.side_job import SideJobCreate, SideJobUpdate
 from app.services import escrow_service
@@ -155,16 +156,53 @@ async def _ensure_publish_hold(db: AsyncSession, job: SideJob) -> None:
         logger.warning("Auto-hold failed for job %s: %s", job.id, exc)
 
 
+async def _final_submissions_with_score(
+    db: AsyncSession, job_id: str,
+) -> list[SideJobSubmission]:
+    rows = await db.execute(
+        select(SideJobSubmission).where(
+            SideJobSubmission.side_job_id == job_id,
+            SideJobSubmission.is_final.is_(True),
+        )
+    )
+    return [s for s in rows.scalars() if s.score is not None]
+
+
+async def _contest_recipients(
+    db: AsyncSession, job: SideJob, total: Decimal,
+) -> list[tuple[str, Decimal]]:
+    """Pick winners for contest jobs based on submission scores."""
+    finals = await _final_submissions_with_score(db, job.id)
+    if not finals:
+        return []
+    finals.sort(key=lambda s: (s.score or 0), reverse=True)
+    if job.payment_rule == "single_winner":
+        top = finals[0]
+        return [(top.student_id, total)]
+    if job.payment_rule == "split_top_n":
+        top_n = finals[: max(1, job.winner_count)]
+        share = (total / len(top_n)).quantize(Decimal("0.01"))
+        return [(s.student_id, share) for s in top_n]
+    if job.payment_rule == "equal_all_accepted":
+        share = (total / len(finals)).quantize(Decimal("0.01"))
+        return [(s.student_id, share) for s in finals]
+    return [(finals[0].student_id, total)]
+
+
 async def _build_payout_recipients(
     db: AsyncSession, job: SideJob,
 ) -> list[tuple[str, Decimal]]:
-    """Distribute total_budget across active assignees by share_pct.
+    """Distribute total_budget across recipients.
 
-    Individual jobs collapse to a single recipient (the assigned student).
-    Group jobs split by share_pct; missing/zero shares fall back to equal split.
+    - Contest mode → winner(s) by submission score (single / top-N / all).
+    - Group mode → share_pct (equal fallback).
+    - Individual → the assigned student.
     """
     if not job.total_budget:
         return []
+    total = Decimal(job.total_budget)
+    if job.selection_mode == "contest":
+        return await _contest_recipients(db, job, total)
     rows = await db.execute(
         select(SideJobAssignee).where(
             SideJobAssignee.side_job_id == job.id,
@@ -173,10 +211,9 @@ async def _build_payout_recipients(
     )
     assignees = list(rows.scalars())
     if not assignees and job.assigned_student_id:
-        return [(job.assigned_student_id, Decimal(job.total_budget))]
+        return [(job.assigned_student_id, total)]
     if not assignees:
         return []
-    total = Decimal(job.total_budget)
     weights = [(a.student_id, Decimal(a.share_pct or 0)) for a in assignees]
     weight_sum = sum(w for _, w in weights)
     if weight_sum <= 0:
@@ -186,6 +223,42 @@ async def _build_payout_recipients(
         (sid, (total * w / weight_sum).quantize(Decimal("0.01")))
         for sid, w in weights
     ]
+
+
+async def accept_with_options(
+    db: AsyncSession,
+    job: SideJob,
+    *,
+    discount_pct: float,
+    new_deadline: datetime | None,
+) -> SideJob:
+    """Employer-side accept with optional compensation discount and deadline shift.
+
+    `discount_pct` (0..100) reduces total_budget for this payout — used as
+    compensation for late delivery while still rewarding the student.
+    `new_deadline` is informational on top of the natural acceptance flow.
+    """
+    if discount_pct < 0 or discount_pct > 100:
+        raise HTTPException(400, "Скидка должна быть в диапазоне 0–100%")
+    if new_deadline is not None:
+        job.deadline = new_deadline
+    state.assert_transition(job.status, "ACCEPTED")
+    job.status = "ACCEPTED"
+    job.updated_at = datetime.now(timezone.utc)
+    recipients = await _build_payout_recipients(db, job)
+    if discount_pct > 0:
+        factor = Decimal(1) - (Decimal(str(discount_pct)) / Decimal(100))
+        recipients = [
+            (sid, (amt * factor).quantize(Decimal("0.01"))) for sid, amt in recipients
+        ]
+    if recipients:
+        try:
+            await escrow_service.settle_with_fee(db, job=job, recipients=recipients)
+            job.status = "PAID"
+            job.updated_at = datetime.now(timezone.utc)
+        except Exception as exc:
+            logger.warning("Auto-settle failed for job %s: %s", job.id, exc)
+    return job
 
 
 async def _settle_on_accept(db: AsyncSession, job: SideJob) -> None:
