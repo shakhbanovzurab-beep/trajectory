@@ -250,19 +250,6 @@ interface UploadResult {
   sha256: string
 }
 
-export interface InboxItem {
-  id: number
-  user_id: string
-  kind: string
-  title: string
-  body: string | null
-  link_url: string | null
-  payload: Record<string, unknown>
-  is_read: boolean
-  created_at: string
-  read_at: string | null
-}
-
 interface EscrowTransaction {
   id: number
   side_job_id: string
@@ -443,16 +430,5 @@ export const sideJobApi = {
     }
     return r.json()
   },
-}
-
-export const inboxApi = {
-  list: (onlyUnread = false) =>
-    fetchSJ<InboxItem[]>(`/inbox?only_unread=${onlyUnread}`),
-  unreadCount: () =>
-    fetchSJ<{ count: number }>('/inbox/unread-count'),
-  markRead: (id: number) =>
-    fetchSJ<InboxItem>(`/inbox/${id}/read`, { method: 'POST' }),
-  markAllRead: () =>
-    fetchSJ<{ marked: number }>('/inbox/read-all', { method: 'POST' }),
 }
 

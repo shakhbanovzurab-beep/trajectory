@@ -22,7 +22,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/src/components/ui/avatar'
 import { cn, safeOpenInNewTab } from '@/src/lib/utils'
 import Logo from './Logo'
-import InboxBell from '@/src/components/notifications/InboxBell'
 
 const READ_STORAGE_KEY = 'trajectory-read-notifications'
 const DISMISSED_STORAGE_KEY = 'trajectory-dismissed-notifications'
@@ -546,8 +545,6 @@ export default function Navbar() {
         >
           {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
         </Button>
-
-        <InboxBell />
 
         <Popover open={notifOpen} onOpenChange={setNotifOpen}>
           <PopoverTrigger asChild>

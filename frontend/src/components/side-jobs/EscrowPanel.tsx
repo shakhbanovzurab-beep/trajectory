@@ -69,19 +69,15 @@ interface Props {
 
 export default function EscrowPanel({ job, isEmployer }: Props) {
   const [txns, setTxns] = useState<EscrowItem[]>([])
-  const [loading, setLoading] = useState(true)
 
   const reload = useCallback(async () => {
     try {
       const items = await sideJobApi.jobTransactions(job.id)
       setTxns(items as unknown as EscrowItem[])
     } catch { /* ignore */ }
-    setLoading(false)
   }, [job.id])
 
   useEffect(() => { reload() }, [reload])
-
-  if (loading) return <p className="text-sm text-muted-foreground">Загрузка escrow…</p>
 
   return (
     <div className="rounded-lg border bg-card p-4 space-y-2">

@@ -76,7 +76,13 @@ export default function AssigneesPanel({ job, isEmployer }: Props) {
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Ошибка') }
   }
 
-  if (loading) return <p className="text-sm text-muted-foreground">Загрузка участников…</p>
+  if (loading && !list.length) {
+    return (
+      <div className="space-y-2 animate-pulse">
+        <div className="h-12 rounded-lg border bg-muted/30" />
+      </div>
+    )
+  }
 
   return (
     <div className="space-y-3">

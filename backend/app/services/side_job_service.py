@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import uuid
 from datetime import datetime, timezone
 
@@ -9,11 +10,17 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from decimal import Decimal
+
 from app.models.side_job import SideJob, SideJobInvitation
 from app.models.side_job_assignment import SideJobApplication, SideJobAssignee
+from app.models.wallet import EscrowTransaction
 from app.schemas.side_job import SideJobCreate, SideJobUpdate
+from app.services import escrow_service
 from app.services import side_job_state as state
 from app.services import side_job_templates as templates
+
+logger = logging.getLogger(__name__)
 
 
 def _resolve_template_requirements(data: SideJobCreate) -> dict:
@@ -123,6 +130,31 @@ async def _assign_from_invitation_or_application(db: AsyncSession, job: SideJob)
         job.assigned_student_id = app.student_id
 
 
+async def _has_active_hold(db: AsyncSession, job_id: str) -> bool:
+    rows = await db.execute(
+        select(EscrowTransaction).where(
+            EscrowTransaction.side_job_id == job_id,
+            EscrowTransaction.op_type == "hold",
+            EscrowTransaction.status.in_(["pending", "succeeded"]),
+        )
+    )
+    return rows.scalars().first() is not None
+
+
+async def _ensure_publish_hold(db: AsyncSession, job: SideJob) -> None:
+    """When publishing a job with budget — auto-hold the amount via escrow."""
+    if job.total_budget is None or Decimal(job.total_budget) <= 0:
+        return
+    if await _has_active_hold(db, job.id):
+        return
+    try:
+        await escrow_service.hold(
+            db, job=job, employer_id=job.employer_id, amount=Decimal(job.total_budget),
+        )
+    except Exception as exc:
+        logger.warning("Auto-hold failed for job %s: %s", job.id, exc)
+
+
 async def transition(
     db: AsyncSession,
     job: SideJob,
@@ -131,6 +163,8 @@ async def transition(
     state.assert_transition(job.status, new_status)
     job.status = new_status
     job.updated_at = datetime.now(timezone.utc)
+    if new_status == "PUBLISHED":
+        await _ensure_publish_hold(db, job)
     if new_status == "IN_PROGRESS":
         await _assign_from_invitation_or_application(db, job)
     return job
@@ -244,3 +278,11 @@ def assert_participant(
 def assert_employer(job: SideJob, user_id: str, is_admin: bool = False) -> None:
     if job.employer_id != user_id and not is_admin:
         raise HTTPException(403, "Требуется доступ работодателя")
+
+
+async def assert_access(db: AsyncSession, job: SideJob, user) -> None:
+    """Async helper that resolves invited/assignee flags and runs assert_participant."""
+    is_admin = getattr(user, "is_admin", False)
+    invited = await has_active_invite(db, job.id, user.id)
+    assignee = await is_assignee(db, job.id, user.id)
+    assert_participant(job, user.id, is_admin, invited=invited, assignee=assignee)

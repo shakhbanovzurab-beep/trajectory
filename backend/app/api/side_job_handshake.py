@@ -29,7 +29,7 @@ async def request_otp(
     db: AsyncSession = Depends(get_db),
 ) -> None:
     job = await job_svc.get_job_or_404(db, job_id)
-    job_svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    await job_svc.assert_access(db, job, user)
     await hs_svc.request_otp(job, user)
 
 
@@ -42,7 +42,7 @@ async def accept_handshake(
     db: AsyncSession = Depends(get_db),
 ) -> object:
     job = await job_svc.get_job_or_404(db, job_id)
-    job_svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    await job_svc.assert_access(db, job, user)
     party = "employer" if job.employer_id == user.id else "student"
     hs = await hs_svc.sign(db, job, party, user, body.otp_code, _client_ip(request))
     await db.commit()
@@ -57,5 +57,5 @@ async def list_handshakes(
     db: AsyncSession = Depends(get_db),
 ) -> list[object]:
     job = await job_svc.get_job_or_404(db, job_id)
-    job_svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    await job_svc.assert_access(db, job, user)
     return await hs_svc.get_handshakes(db, job_id)

@@ -1,5 +1,5 @@
-import { useReducer } from 'react'
-import { ShieldCheck, FileText, Mail } from 'lucide-react'
+import { useReducer, useState } from 'react'
+import { ShieldCheck, FileText, Mail, ChevronDown } from 'lucide-react'
 import { Button } from '@/src/components/ui/button'
 import { Input } from '@/src/components/ui/input'
 import { toast } from 'sonner'
@@ -35,24 +35,35 @@ function reducer(s: State, a: Action): State {
 interface SignedBadgeProps { hs: SideJobHandshake; otherSigned: boolean }
 
 function SignedBadge({ hs, otherSigned }: SignedBadgeProps) {
+  const [open, setOpen] = useState(false)
+  const date = new Date(hs.accepted_at).toLocaleDateString('ru')
   return (
-    <div className="rounded-lg border border-green-200 bg-green-50 p-4 space-y-1">
-      <div className="flex items-center gap-2 text-green-800">
-        <ShieldCheck className="w-4 h-4" />
-        <span className="text-sm font-medium">
-          НЭП подписана · {new Date(hs.accepted_at).toLocaleDateString('ru')}
-        </span>
+    <div className="rounded-md border border-emerald-500/30 bg-emerald-500/5">
+      <button
+        type="button"
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center gap-2 px-3 py-2 text-left"
+      >
+        <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+        <span className="text-sm font-medium text-emerald-500">НЭП подписана · {date}</span>
         {!otherSigned && (
-          <span className="ml-auto text-xs text-muted-foreground">Ожидаем вторую сторону</span>
+          <span className="text-[11px] text-muted-foreground">Ждём вторую сторону</span>
         )}
-      </div>
-      {hs.document_hash && (
-        <p className="font-mono text-xs text-muted-foreground break-all">
-          SHA-256: {hs.document_hash}
-        </p>
-      )}
-      {hs.signer_name && (
-        <p className="text-xs text-muted-foreground">Подписал(а): {hs.signer_name}</p>
+        <ChevronDown
+          className={`w-3.5 h-3.5 ml-auto text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+      {open && (
+        <div className="px-3 pb-2.5 space-y-0.5 border-t border-emerald-500/20">
+          {hs.signer_name && (
+            <p className="text-[11px] text-muted-foreground pt-2">Подписал(а): {hs.signer_name}</p>
+          )}
+          {hs.document_hash && (
+            <p className="font-mono text-[10px] text-muted-foreground break-all">
+              SHA-256: {hs.document_hash}
+            </p>
+          )}
+        </div>
       )}
     </div>
   )

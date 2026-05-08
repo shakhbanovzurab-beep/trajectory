@@ -4,8 +4,9 @@ import {
   DragEndEvent,
   DragOverlay,
   DragStartEvent,
-  closestCenter,
+  closestCorners,
   PointerSensor,
+  useDroppable,
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
@@ -13,76 +14,204 @@ import {
   SortableContext,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
-import { KanbanCard } from '@/src/lib/sideJobApi'
+import { Plus } from 'lucide-react'
+import { sideJobApi, KanbanCard } from '@/src/lib/sideJobApi'
+import { toast } from 'sonner'
+import { cn } from '@/src/lib/utils'
 import KanbanCardItem from './KanbanCardItem'
 import CardModal from './CardModal'
 
 type Column = 'todo' | 'in_progress' | 'done'
 
-const COLUMNS: { id: Column; label: string }[] = [
-  { id: 'todo', label: 'К выполнению' },
-  { id: 'in_progress', label: 'В работе' },
-  { id: 'done', label: 'Готово' },
+interface ColumnMeta {
+  id: Column
+  label: string
+  accent: string
+  dot: string
+}
+
+const COLUMNS: ColumnMeta[] = [
+  { id: 'todo', label: 'К выполнению', accent: 'border-slate-500/30', dot: 'bg-slate-400' },
+  { id: 'in_progress', label: 'В работе', accent: 'border-blue-500/30', dot: 'bg-blue-500' },
+  { id: 'done', label: 'Готово', accent: 'border-emerald-500/30', dot: 'bg-emerald-500' },
 ]
+
+
+interface ColumnProps {
+  jobId: string
+  meta: ColumnMeta
+  cards: KanbanCard[]
+  activeId: number | null
+  onOpen: (card: KanbanCard) => void
+  onAdded: (card: KanbanCard) => void
+}
+
+function ColumnAddRow({ jobId, column, onAdded }: { jobId: string; column: Column; onAdded: (c: KanbanCard) => void }) {
+  const [adding, setAdding] = useState(false)
+  const [title, setTitle] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  const submit = async () => {
+    if (!title.trim()) return
+    setBusy(true)
+    try {
+      const card = await sideJobApi.createCard(jobId, { title: title.trim(), column_name: column })
+      onAdded(card)
+      setTitle(''); setAdding(false)
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Ошибка')
+    } finally { setBusy(false) }
+  }
+
+  if (!adding) {
+    return (
+      <button
+        type="button"
+        onClick={() => setAdding(true)}
+        className="w-full text-left text-xs text-muted-foreground hover:text-foreground rounded-md px-2 py-1.5 hover:bg-muted/50 transition-colors flex items-center gap-1.5"
+      >
+        <Plus className="w-3 h-3" />Добавить карточку
+      </button>
+    )
+  }
+
+  return (
+    <div className="space-y-1.5">
+      <textarea
+        value={title}
+        onChange={e => setTitle(e.target.value)}
+        onKeyDown={e => {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit() }
+          if (e.key === 'Escape') { setAdding(false); setTitle('') }
+        }}
+        autoFocus
+        rows={2}
+        placeholder="Название карточки…"
+        className="w-full rounded-md border border-input bg-background p-2 text-sm resize-none"
+      />
+      <div className="flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={submit}
+          disabled={busy || !title.trim()}
+          className="rounded-md bg-primary text-primary-foreground text-xs px-2.5 py-1 font-medium disabled:opacity-50"
+        >
+          Добавить
+        </button>
+        <button
+          type="button"
+          onClick={() => { setAdding(false); setTitle('') }}
+          className="text-xs text-muted-foreground hover:text-foreground px-2"
+        >
+          Отмена
+        </button>
+      </div>
+    </div>
+  )
+}
+
+
+function Column({ jobId, meta, cards, activeId, onOpen, onAdded }: ColumnProps) {
+  const { setNodeRef, isOver } = useDroppable({ id: `col:${meta.id}` })
+  return (
+    <div className="flex flex-col w-80 shrink-0">
+      <div className="flex items-center gap-2 px-2 py-2">
+        <span className={cn('w-2 h-2 rounded-full', meta.dot)} />
+        <span className="text-sm font-semibold">{meta.label}</span>
+        <span className="text-xs text-muted-foreground">{cards.length}</span>
+      </div>
+      <div
+        ref={setNodeRef}
+        className={cn(
+          'flex-1 rounded-lg border bg-muted/20 p-2 space-y-2 min-h-[60vh] transition-colors',
+          meta.accent,
+          isOver && activeId !== null ? 'bg-muted/50 border-primary/50' : '',
+        )}
+      >
+        <SortableContext items={cards.map(c => c.id)} strategy={verticalListSortingStrategy}>
+          {cards.map(card => (
+            <KanbanCardItem key={card.id} card={card} onOpen={onOpen} />
+          ))}
+        </SortableContext>
+        {cards.length === 0 && activeId === null && (
+          <p className="text-[11px] text-muted-foreground text-center py-6">Перетащите карточку сюда</p>
+        )}
+        <ColumnAddRow jobId={jobId} column={meta.id} onAdded={onAdded} />
+      </div>
+    </div>
+  )
+}
+
 
 interface Props {
   jobId: string
   cards: KanbanCard[]
   onReorder: (cardId: number, column: Column, beforeId?: number, afterId?: number) => Promise<void>
   onCardUpdated: (card: KanbanCard) => void
+  onCardAdded: (card: KanbanCard) => void
 }
 
-export default function Kanban({ jobId, cards, onReorder, onCardUpdated }: Props) {
+
+function resolveColumn(overId: string | number, cards: KanbanCard[]): Column | null {
+  const raw = String(overId)
+  if (raw.startsWith('col:')) return raw.slice(4) as Column
+  const numeric = Number(raw)
+  const overCard = cards.find(c => c.id === numeric)
+  return overCard ? (overCard.column_name as Column) : null
+}
+
+
+export default function Kanban({ jobId, cards, onReorder, onCardUpdated, onCardAdded }: Props) {
   const [activeId, setActiveId] = useState<number | null>(null)
   const [openCard, setOpenCard] = useState<KanbanCard | null>(null)
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
 
-  const byCol = (col: Column) => cards.filter(c => c.column_name === col).sort((a, b) => a.position - b.position)
+  const byCol = (col: Column) =>
+    cards.filter(c => c.column_name === col).sort((a, b) => a.position - b.position)
 
   const handleDragStart = (e: DragStartEvent) => setActiveId(e.active.id as number)
 
   const handleDragEnd = async (e: DragEndEvent) => {
     setActiveId(null)
     const { active, over } = e
-    if (!over || active.id === over.id) return
-
+    if (!over) return
     const card = cards.find(c => c.id === active.id)
     if (!card) return
+    const targetCol = resolveColumn(over.id, cards)
+    if (!targetCol) return
+    if (active.id === over.id && targetCol === card.column_name) return
 
-    const overCard = cards.find(c => c.id === over.id)
-    const col = (overCard?.column_name ?? card.column_name) as Column
-    const colCards = byCol(col).filter(c => c.id !== card.id)
-    const overIdx = colCards.findIndex(c => c.id === over.id)
-    const beforeId = colCards[overIdx - 1]?.id
-    const afterId = colCards[overIdx]?.id
-    await onReorder(card.id, col, beforeId, afterId)
+    const colCards = byCol(targetCol).filter(c => c.id !== card.id)
+    const overIdNum = Number(over.id)
+    const overIdx = colCards.findIndex(c => c.id === overIdNum)
+    const beforeId = overIdx >= 0 ? colCards[overIdx - 1]?.id : colCards[colCards.length - 1]?.id
+    const afterId = overIdx >= 0 ? colCards[overIdx]?.id : undefined
+    await onReorder(card.id, targetCol, beforeId, afterId)
   }
 
   const activeCard = cards.find(c => c.id === activeId)
 
   return (
     <>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-        <div className="flex gap-4 overflow-x-auto pb-4">
-          {COLUMNS.map(col => {
-            const colCards = byCol(col.id)
-            return (
-              <div key={col.id} className="flex-shrink-0 w-72 space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium">{col.label}</span>
-                  <span className="text-xs text-muted-foreground">{colCards.length}</span>
-                </div>
-                <div className="bg-muted/30 rounded-lg p-2 min-h-[200px] space-y-2">
-                  <SortableContext items={colCards.map(c => c.id)} strategy={verticalListSortingStrategy}>
-                    {colCards.map(card => (
-                      <KanbanCardItem key={card.id} card={card} onOpen={setOpenCard} />
-                    ))}
-                  </SortableContext>
-                </div>
-              </div>
-            )
-          })}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCorners}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+      >
+        <div className="flex gap-4 overflow-x-auto pb-4 -mx-2 px-2">
+          {COLUMNS.map(meta => (
+            <Column
+              key={meta.id}
+              jobId={jobId}
+              meta={meta}
+              cards={byCol(meta.id)}
+              activeId={activeId}
+              onOpen={setOpenCard}
+              onAdded={onCardAdded}
+            />
+          ))}
         </div>
         <DragOverlay>
           {activeCard ? <KanbanCardItem card={activeCard} onOpen={() => null} /> : null}

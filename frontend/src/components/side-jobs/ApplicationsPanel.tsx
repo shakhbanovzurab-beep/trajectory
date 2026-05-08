@@ -100,7 +100,13 @@ export default function ApplicationsPanel(props: Props) {
 
   useEffect(() => { reload() }, [reload])
 
-  if (loading) return <p className="text-sm text-muted-foreground">Загрузка заявок…</p>
+  if (loading && !list.length && !mine) {
+    return (
+      <div className="space-y-2 animate-pulse">
+        <div className="h-16 rounded-lg border bg-muted/30" />
+      </div>
+    )
+  }
 
   if (!isEmployer) {
     if (mine) {

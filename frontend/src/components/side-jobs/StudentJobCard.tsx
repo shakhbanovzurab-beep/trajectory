@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
-import { Calendar, Users } from 'lucide-react'
+import { Calendar, Trash2, Users } from 'lucide-react'
 import { SideJob } from '@/src/lib/sideJobApi'
+import { ARCHIVABLE_STATUSES } from '@/src/lib/sideJobArchive'
 import StatusPill from './StatusPill'
 import TemplateBadge from './TemplateBadge'
 import ModeBadge from './ModeBadge'
 
 interface Props {
   job: SideJob
+  onArchive?: (id: string) => void
 }
 
 function formatBudget(job: SideJob): string {
@@ -27,9 +29,21 @@ function deadlineLabel(deadline: string | null): { text: string; tone: string } 
   return { text, tone: 'text-muted-foreground' }
 }
 
-export default function StudentJobCard({ job }: Props) {
+export default function StudentJobCard({ job, onArchive }: Props) {
   const deadline = deadlineLabel(job.deadline)
+  const canArchive = onArchive && (ARCHIVABLE_STATUSES as readonly string[]).includes(job.status)
   return (
+    <div className="relative">
+    {canArchive && (
+      <button
+        type="button"
+        onClick={e => { e.preventDefault(); e.stopPropagation(); onArchive!(job.id) }}
+        className="absolute top-2 right-2 z-10 p-1.5 rounded text-muted-foreground hover:text-destructive hover:bg-muted/60"
+        title="Удалить из списка"
+      >
+        <Trash2 className="w-3.5 h-3.5" />
+      </button>
+    )}
     <Link
       to={`/side-jobs/${job.id}`}
       className="block rounded-lg border bg-card p-4 hover:border-primary/40 transition-colors space-y-2"
@@ -57,5 +71,6 @@ export default function StudentJobCard({ job }: Props) {
         )}
       </div>
     </Link>
+    </div>
   )
 }

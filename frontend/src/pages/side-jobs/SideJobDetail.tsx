@@ -182,6 +182,35 @@ function Overview({ job }: OverviewProps) {
   )
 }
 
+
+function SideJobSkeleton() {
+  return (
+    <div className="max-w-6xl mx-auto p-6 space-y-5 animate-pulse">
+      <div className="space-y-3">
+        <div className="h-6 w-1/3 rounded bg-muted" />
+        <div className="flex gap-2">
+          <div className="h-5 w-20 rounded-full bg-muted" />
+          <div className="h-5 w-20 rounded-full bg-muted" />
+          <div className="h-5 w-20 rounded-full bg-muted" />
+        </div>
+        <div className="h-2 w-full rounded bg-muted/60" />
+      </div>
+      <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
+        <div className="space-y-3">
+          <div className="h-9 w-full rounded bg-muted/60" />
+          <div className="h-32 rounded-lg border bg-muted/30" />
+          <div className="h-24 rounded-lg border bg-muted/30" />
+        </div>
+        <div className="space-y-3">
+          <div className="h-24 rounded-lg border bg-muted/30" />
+          <div className="h-32 rounded-lg border bg-muted/30" />
+          <div className="h-24 rounded-lg border bg-muted/30" />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function SideJobDetail() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -208,11 +237,10 @@ export default function SideJobDetail() {
 
   useEffect(() => { load() }, [load])
 
-  if (state.loading || !state.job || !id) {
-    return <p className="p-6 text-sm text-muted-foreground">Загрузка…</p>
-  }
-
+  if (!id) return null
   const { job, handshakes, cards, invitation } = state
+  if (!job) return <SideJobSkeleton />
+
   const isEmployer = job.employer_id === user?.id
   const party = isEmployer ? 'employer' : 'student'
   const bothSigned = handshakes.length >= 2
@@ -235,16 +263,30 @@ export default function SideJobDetail() {
   const handleReorder = async (
     cardId: number, column: 'todo' | 'in_progress' | 'done', beforeId?: number, afterId?: number,
   ) => {
-    const updated = await sideJobApi.reorderCard(id, {
-      card_id: cardId, column_name: column, before_id: beforeId, after_id: afterId,
-    })
-    dispatch({ type: 'card_updated', card: updated })
+    const original = state.cards.find(c => c.id === cardId)
+    if (original && original.column_name !== column) {
+      dispatch({ type: 'card_updated', card: { ...original, column_name: column } })
+    }
+    try {
+      const updated = await sideJobApi.reorderCard(id, {
+        card_id: cardId, column_name: column, before_id: beforeId, after_id: afterId,
+      })
+      dispatch({ type: 'card_updated', card: updated })
+      if (column === 'done' && original?.column_name !== 'done' && !isEmployer) {
+        toast.message('Загрузите файлы работы в разделе «Работы»')
+        setTab('submissions')
+      }
+    } catch (e) {
+      if (original) dispatch({ type: 'card_updated', card: original })
+      toast.error(e instanceof Error ? e.message : 'Не удалось переместить')
+    }
   }
 
   const rateeId = isEmployer ? (job.assigned_student_id ?? '') : job.employer_id
+  const isWideTab = tab === 'cards' || tab === 'chat'
 
   return (
-    <div className="max-w-5xl mx-auto p-6 space-y-5">
+    <div className="max-w-6xl mx-auto p-6 space-y-5">
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -285,8 +327,8 @@ export default function SideJobDetail() {
         <DisputeForm jobId={id} onClose={() => setShowDispute(false)} onCreated={() => { setShowDispute(false); load() }} />
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
-        <div className="space-y-4">
+      <div className={`grid gap-5 ${isWideTab ? 'lg:grid-cols-1' : 'lg:grid-cols-[1fr_280px]'}`}>
+        <div className="space-y-4 min-w-0">
           <div className="flex flex-wrap gap-1 border-b">
             {TABS.map(t => (
               <button
@@ -305,7 +347,12 @@ export default function SideJobDetail() {
           {tab === 'overview' && <Overview job={job} />}
 
           {tab === 'submissions' && (
-            <SubmissionsPanel job={job} isEmployer={isEmployer} canSubmit={canSubmit && bothSigned} />
+            <SubmissionsPanel
+              job={job}
+              isEmployer={isEmployer}
+              canSubmit={canSubmit && bothSigned}
+              bothSigned={bothSigned}
+            />
           )}
 
           {tab === 'applications' && (
@@ -330,7 +377,13 @@ export default function SideJobDetail() {
 
           {tab === 'cards' && (
             bothSigned
-              ? <Kanban jobId={id} cards={cards} onReorder={handleReorder} onCardUpdated={c => dispatch({ type: 'card_updated', card: c })} />
+              ? <Kanban
+                  jobId={id}
+                  cards={cards}
+                  onReorder={handleReorder}
+                  onCardUpdated={c => dispatch({ type: 'card_updated', card: c })}
+                  onCardAdded={c => dispatch({ type: 'card_added', card: c })}
+                />
               : (
                 <p className="text-sm text-muted-foreground rounded-lg border border-dashed p-6 text-center">
                   Канбан-доска откроется после подписания НЭП обеими сторонами.
@@ -339,26 +392,28 @@ export default function SideJobDetail() {
           )}
         </div>
 
-        <aside className="space-y-3">
-          <BudgetCard job={job} />
-          {rateeId && (
-            <div className="space-y-1">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                {isEmployer ? 'Студент' : 'Работодатель'}
-              </p>
-              <ReputationBadge userId={rateeId} variant="full" />
-            </div>
-          )}
-          <EscrowPanel job={job} isEmployer={isEmployer} />
-          <Pulse
-            job={job}
-            isEmployer={isEmployer}
-            bothSigned={bothSigned}
-            onTransition={transition}
-            onCancel={cancel}
-            onDispute={() => setShowDispute(true)}
-          />
-        </aside>
+        {!isWideTab && (
+          <aside className="space-y-3">
+            <BudgetCard job={job} />
+            {rateeId && (
+              <div className="space-y-1">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">
+                  {isEmployer ? 'Студент' : 'Работодатель'}
+                </p>
+                <ReputationBadge userId={rateeId} variant="full" />
+              </div>
+            )}
+            <EscrowPanel job={job} isEmployer={isEmployer} />
+            <Pulse
+              job={job}
+              isEmployer={isEmployer}
+              bothSigned={bothSigned}
+              onTransition={transition}
+              onCancel={cancel}
+              onDispute={() => setShowDispute(true)}
+            />
+          </aside>
+        )}
       </div>
 
       {canRate && !showRating && (

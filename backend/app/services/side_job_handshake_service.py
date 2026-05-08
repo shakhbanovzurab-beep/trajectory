@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.side_job import SideJob, SideJobHandshake
+from app.models.side_job_assignment import SideJobAssignee
 from app.models.user import User
 from app.services import digital_signature_service as sig
 from app.services.digital_signature_service import SigningContext
@@ -80,6 +81,40 @@ def _assemble(
     )
 
 
+_AUTO_START_FROM = {"DRAFT", "PUBLISHED", "MATCHING"}
+
+
+async def _ensure_assignee(db: AsyncSession, job: SideJob) -> None:
+    if not job.assigned_student_id:
+        return
+    existing = (await db.execute(
+        select(SideJobAssignee).where(
+            SideJobAssignee.side_job_id == job.id,
+            SideJobAssignee.student_id == job.assigned_student_id,
+            SideJobAssignee.left_at.is_(None),
+        )
+    )).scalar_one_or_none()
+    if existing is None:
+        db.add(SideJobAssignee(side_job_id=job.id, student_id=job.assigned_student_id))
+
+
+async def _auto_start_when_both_signed(db: AsyncSession, job: SideJob) -> None:
+    """If both parties signed, assignee is set, and FSM allows — jump to IN_PROGRESS."""
+    rows = await db.execute(
+        select(SideJobHandshake.party).where(SideJobHandshake.side_job_id == job.id)
+    )
+    parties = {p for p, in rows.all()}
+    if not ({"employer", "student"} <= parties):
+        return
+    if not job.assigned_student_id:
+        return
+    if job.status not in _AUTO_START_FROM:
+        return
+    await _ensure_assignee(db, job)
+    job.status = "IN_PROGRESS"
+    job.updated_at = datetime.now(timezone.utc)
+
+
 async def sign(
     db: AsyncSession,
     job: SideJob,
@@ -103,6 +138,7 @@ async def sign(
     db.add(hs)
     await db.flush()
     await cache_delete(_otp_key(job.id, user.id))
+    await _auto_start_when_both_signed(db, job)
     return hs
 
 

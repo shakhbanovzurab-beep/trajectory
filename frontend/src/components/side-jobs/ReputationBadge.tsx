@@ -55,7 +55,19 @@ export default function ReputationBadge({ userId, variant = 'compact', className
       .finally(() => setLoading(false))
   }, [userId])
 
-  if (loading) return <span className={cn('text-xs text-muted-foreground', className)}>…</span>
+  if (loading && !info) {
+    return (
+      <div className={cn('rounded-lg border bg-card p-3 animate-pulse', className)}>
+        <div className="h-3 w-20 bg-muted rounded mb-2" />
+        <div className="grid grid-cols-2 gap-1.5">
+          <div className="h-5 bg-muted/60 rounded-md" />
+          <div className="h-5 bg-muted/60 rounded-md" />
+          <div className="h-5 bg-muted/60 rounded-md" />
+          <div className="h-5 bg-muted/60 rounded-md" />
+        </div>
+      </div>
+    )
+  }
   if (!info) return null
 
   if (variant === 'compact') {

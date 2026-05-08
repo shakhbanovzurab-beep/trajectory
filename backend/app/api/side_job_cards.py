@@ -25,7 +25,7 @@ async def list_cards(
     db: AsyncSession = Depends(get_db),
 ) -> list[object]:
     job = await job_svc.get_job_or_404(db, job_id)
-    job_svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    await job_svc.assert_access(db, job, user)
     return await card_svc.list_cards(db, job_id)
 
 
@@ -37,7 +37,7 @@ async def create_card(
     db: AsyncSession = Depends(get_db),
 ) -> object:
     job = await job_svc.get_job_or_404(db, job_id)
-    job_svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    await job_svc.assert_access(db, job, user)
     card = await card_svc.create_card(db, job_id, user.id, body)
     await db.commit()
     await db.refresh(card)
@@ -53,7 +53,7 @@ async def update_card(
     db: AsyncSession = Depends(get_db),
 ) -> object:
     job = await job_svc.get_job_or_404(db, job_id)
-    job_svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    await job_svc.assert_access(db, job, user)
     card = await card_svc.get_card_or_404(db, card_id, job_id)
     await card_svc.update_card(db, card, user.id, body)
     await db.commit()
@@ -69,7 +69,7 @@ async def delete_card(
     db: AsyncSession = Depends(get_db),
 ) -> None:
     job = await job_svc.get_job_or_404(db, job_id)
-    job_svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    await job_svc.assert_access(db, job, user)
     card = await card_svc.get_card_or_404(db, card_id, job_id)
     await card_svc.delete_card(db, card)
     await db.commit()
@@ -83,7 +83,7 @@ async def reorder_card(
     db: AsyncSession = Depends(get_db),
 ) -> object:
     job = await job_svc.get_job_or_404(db, job_id)
-    job_svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    await job_svc.assert_access(db, job, user)
     card = await card_svc.reorder_card(db, job_id, user.id, body)
     await db.commit()
     await db.refresh(card)
@@ -99,7 +99,7 @@ async def add_file(
     db: AsyncSession = Depends(get_db),
 ) -> object:
     job = await job_svc.get_job_or_404(db, job_id)
-    job_svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    await job_svc.assert_access(db, job, user)
     card = await card_svc.get_card_or_404(db, card_id, job_id)
     f = await card_svc.add_file(db, card, user.id, body.url, body.name)
     await db.commit()
@@ -115,7 +115,7 @@ async def list_files(
     db: AsyncSession = Depends(get_db),
 ) -> list[object]:
     job = await job_svc.get_job_or_404(db, job_id)
-    job_svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    await job_svc.assert_access(db, job, user)
     return await card_svc.get_card_files(db, card_id)
 
 
@@ -128,7 +128,7 @@ async def add_comment(
     db: AsyncSession = Depends(get_db),
 ) -> object:
     job = await job_svc.get_job_or_404(db, job_id)
-    job_svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    await job_svc.assert_access(db, job, user)
     card = await card_svc.get_card_or_404(db, card_id, job_id)
     c = await card_svc.add_comment(db, card, user.id, body.text)
     await db.commit()
@@ -144,7 +144,7 @@ async def list_comments(
     db: AsyncSession = Depends(get_db),
 ) -> list[object]:
     job = await job_svc.get_job_or_404(db, job_id)
-    job_svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    await job_svc.assert_access(db, job, user)
     return await card_svc.get_card_comments(db, card_id)
 
 
@@ -156,5 +156,5 @@ async def get_log(
     db: AsyncSession = Depends(get_db),
 ) -> list[object]:
     job = await job_svc.get_job_or_404(db, job_id)
-    job_svc.assert_participant(job, user.id, getattr(user, "is_admin", False))
+    await job_svc.assert_access(db, job, user)
     return await card_svc.get_card_log(db, card_id)

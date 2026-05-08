@@ -115,10 +115,18 @@ export default function SideJobChat({ jobId, selfId }: Props) {
     }
   }
 
-  if (!info) return <p className="text-sm text-muted-foreground">Загрузка чата…</p>
+  if (!info) {
+    return (
+      <div className="rounded-lg border flex flex-col h-[480px] animate-pulse">
+        <div className="px-3 py-2 border-b h-9 bg-muted/30" />
+        <div className="flex-1 bg-muted/10" />
+        <div className="p-2 border-t h-12 bg-muted/30" />
+      </div>
+    )
+  }
 
   return (
-    <div className="rounded-lg border flex flex-col h-[480px]">
+    <div className="rounded-lg border flex flex-col h-[600px]">
       <div className="px-3 py-2 border-b text-sm font-medium">{info.channel_name}</div>
       <div className="flex-1 overflow-y-auto p-3 space-y-2 bg-muted/10">
         {messages.length === 0 && (
