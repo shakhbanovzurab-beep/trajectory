@@ -15,7 +15,7 @@ export default defineConfig(({mode}) => {
         srcDir: 'src',
         filename: 'sw.ts',
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
+        includeAssets: ['favicon.svg', 'x-trajectory.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
         manifest: {
           name: 'Trajectory — Аналитика рынка Data Science',
           short_name: 'Trajectory',
@@ -31,6 +31,18 @@ export default defineConfig(({mode}) => {
           categories: ['business', 'productivity', 'education'],
           icons: [
             {
+              src: 'x-trajectory.svg',
+              sizes: 'any',
+              type: 'image/svg+xml',
+              purpose: 'any',
+            },
+            {
+              src: 'x-trajectory.svg',
+              sizes: 'any',
+              type: 'image/svg+xml',
+              purpose: 'maskable',
+            },
+            {
               src: 'pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
@@ -42,12 +54,6 @@ export default defineConfig(({mode}) => {
               type: 'image/png',
               purpose: 'any',
             },
-            {
-              src: 'pwa-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'maskable',
-            },
           ],
           screenshots: [],
           shortcuts: [
@@ -55,25 +61,25 @@ export default defineConfig(({mode}) => {
               name: 'Дашборд',
               short_name: 'Дашборд',
               url: '/dashboard',
-              icons: [{ src: 'favicon.svg', sizes: 'any' }],
+              icons: [{ src: 'x-trajectory.svg', sizes: 'any', type: 'image/svg+xml' }],
             },
             {
               name: 'Вакансии',
               short_name: 'Вакансии',
               url: '/vacancies',
-              icons: [{ src: 'favicon.svg', sizes: 'any' }],
+              icons: [{ src: 'x-trajectory.svg', sizes: 'any', type: 'image/svg+xml' }],
             },
             {
               name: 'Аналитика',
               short_name: 'Аналитика',
               url: '/analytics',
-              icons: [{ src: 'favicon.svg', sizes: 'any' }],
+              icons: [{ src: 'x-trajectory.svg', sizes: 'any', type: 'image/svg+xml' }],
             },
             {
               name: 'AI-чат',
               short_name: 'Чат',
               url: '/chat',
-              icons: [{ src: 'favicon.svg', sizes: 'any' }],
+              icons: [{ src: 'x-trajectory.svg', sizes: 'any', type: 'image/svg+xml' }],
             },
           ],
         },

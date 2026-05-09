@@ -143,12 +143,16 @@ export default function Login() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { setAuth, theme, setTheme } = useAppStore()
-  const [st, setSt] = useState({
-    isRegister: searchParams.get('register') === 'true', step: 'auth' as Step, loading: false,
-    email: '', password: '', name: '', username: '', role: 'applicant' as Role, inn: '',
-    code: ['', '', '', '', '', ''], resendTimer: 0,
-    lang: ((localStorage.getItem('trajectory-lang') as Lang) || 'ru') as Lang,
-    acceptLegal: false, acceptMarketing: false, showPassword: false,
+  const [st, setSt] = useState(() => {
+    const roleParam = searchParams.get('role')
+    const initialRole: Role = roleParam === 'employer' ? 'employer' : 'applicant'
+    return {
+      isRegister: searchParams.get('register') === 'true', step: 'auth' as Step, loading: false,
+      email: '', password: '', name: '', username: '', role: initialRole, inn: '',
+      code: ['', '', '', '', '', ''], resendTimer: 0,
+      lang: ((localStorage.getItem('trajectory-lang') as Lang) || 'ru') as Lang,
+      acceptLegal: false, acceptMarketing: false, showPassword: false,
+    }
   })
   const { isRegister, step, loading, email, password, name, username, role, inn, code, resendTimer, lang, acceptLegal, acceptMarketing, showPassword } = st
   useSeoMeta({
