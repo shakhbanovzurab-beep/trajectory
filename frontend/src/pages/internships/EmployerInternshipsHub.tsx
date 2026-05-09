@@ -22,13 +22,18 @@ import {
   InternshipPeriod,
   StudentCard,
 } from '@/src/lib/internshipsApi'
+import { courseLabel } from '@/src/lib/internshipsLabels'
+import { useTr } from '@/src/lib/internshipsT'
 import PeriodBanner from '@/src/components/internships/PeriodBanner'
 import StudentCardItem from '@/src/components/internships/StudentCard'
 import CardsSkeleton from '@/src/components/internships/CardsSkeleton'
 import RejectReasonDialog from '@/src/components/internships/RejectReasonDialog'
+import ApplicationsList from '@/src/components/internships/ApplicationsList'
 import EmployerAgreementsList from './_EmployerAgreementsList'
 
 type SortKey = 'match' | 'course' | 'name'
+
+const COURSE_OPTIONS: number[] = [2, 3, 4, 6, 7]
 
 interface State {
   period: InternshipPeriod | null
@@ -82,6 +87,7 @@ function reducer(state: State, action: Action): State {
 }
 
 export default function EmployerInternshipsHub() {
+  const t = useTr()
   const [state, dispatch] = useReducer(reducer, INITIAL)
 
   useEffect(() => {
@@ -103,77 +109,81 @@ export default function EmployerInternshipsHub() {
           payload: { period, students, applications, agreements },
         })
       })
-      .catch((e) => toast.error(e instanceof Error ? e.message : 'Ошибка загрузки'))
+      .catch((e) => toast.error(e instanceof Error ? e.message : 'Error'))
       .finally(() => alive && dispatch({ type: 'loading', v: false }))
     return () => {
       alive = false
     }
   }, [state.skill, state.course, state.sort])
 
-  async function inviteStudent(studentId: string) {
+  async function inviteStudent(student: StudentCard) {
     try {
       await internshipsApi.submitApplication({
-        counterparty_id: studentId,
+        counterparty_id: student.user_id,
         direction: 'company_invite',
       })
-      toast.success('Приглашение отправлено')
+      toast.success(t('btn_invited'))
+      const updated = await internshipsApi.listStudents({
+        skill: state.skill || undefined,
+        course: state.course === 'any' ? undefined : Number(state.course),
+        sort: state.sort,
+      })
+      dispatch({ type: 'data', payload: { students: updated } })
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Ошибка')
+      toast.error(e instanceof Error ? e.message : 'Error')
     }
   }
 
   async function accept(id: string) {
     try {
       await internshipsApi.acceptApplication(id)
-      toast.success('Заявка принята — подпишите соглашение')
+      toast.success(t('btn_apply_accepted'))
       location.reload()
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Ошибка')
+      toast.error(e instanceof Error ? e.message : 'Error')
     }
   }
 
   async function reject(reason: string) {
     if (!state.rejectId) return
     await internshipsApi.rejectApplication(state.rejectId, reason)
-    toast.success('Заявка отклонена')
+    toast.success(t('btn_apply_rejected'))
     location.reload()
   }
 
   return (
     <div className="p-6 space-y-6 max-w-5xl mx-auto">
       <div>
-        <h1 className="text-2xl font-bold">Стажёры</h1>
-        <p className="text-sm text-muted-foreground">
-          Принимайте заявки и приглашайте кандидатов. Соглашение фиксируется НЭП.
-        </p>
+        <h1 className="text-2xl font-bold">{t('hub_employer_title')}</h1>
+        <p className="text-sm text-muted-foreground">{t('hub_employer_sub')}</p>
       </div>
       <PeriodBanner period={state.period} />
       <Tabs defaultValue="students">
         <TabsList>
-          <TabsTrigger value="students">Студенты</TabsTrigger>
-          <TabsTrigger value="applications">Заявки</TabsTrigger>
-          <TabsTrigger value="agreements">Стажировки</TabsTrigger>
+          <TabsTrigger value="students">{t('tab_students')}</TabsTrigger>
+          <TabsTrigger value="applications">{t('tab_applications_employer')}</TabsTrigger>
+          <TabsTrigger value="agreements">{t('tab_agreements')}</TabsTrigger>
         </TabsList>
         <TabsContent value="students" className="space-y-3">
           <div className="flex flex-wrap gap-2 items-center">
             <Input
               value={state.skill}
               onChange={(e) => dispatch({ type: 'skill', v: e.target.value })}
-              placeholder="Навык (например, Revit)"
+              placeholder={t('filter_skill')}
               className="max-w-xs"
             />
             <Select
               value={state.course}
               onValueChange={(v) => dispatch({ type: 'course', v })}
             >
-              <SelectTrigger className="w-32">
+              <SelectTrigger className="w-44">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="any">Любой курс</SelectItem>
-                {[1, 2, 3, 4, 5, 6].map((n) => (
+                <SelectItem value="any">{t('filter_any_course')}</SelectItem>
+                {COURSE_OPTIONS.map((n) => (
                   <SelectItem key={n} value={String(n)}>
-                    {n} курс
+                    {courseLabel(n)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -186,84 +196,41 @@ export default function EmployerInternshipsHub() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="match">По релевантности</SelectItem>
-                <SelectItem value="course">По курсу</SelectItem>
-                <SelectItem value="name">По имени</SelectItem>
+                <SelectItem value="match">{t('sort_match')}</SelectItem>
+                <SelectItem value="course">{t('sort_course')}</SelectItem>
+                <SelectItem value="name">{t('sort_name')}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           {state.loading && state.students.length === 0 ? (
             <CardsSkeleton />
           ) : state.students.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Студентов не найдено</p>
+            <p className="text-sm text-muted-foreground">{t('empty_students')}</p>
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
               {state.students.map((s) => (
-                <div key={s.user_id} className="space-y-2">
-                  <StudentCardItem card={s} />
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="w-full"
-                    onClick={() => inviteStudent(s.user_id)}
-                  >
-                    Пригласить на стажировку
-                  </Button>
-                </div>
+                <StudentRow key={s.user_id} card={s} onInvite={inviteStudent} />
               ))}
             </div>
           )}
         </TabsContent>
         <TabsContent value="applications" className="space-y-2">
-          {state.applications.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Заявок нет</p>
-          ) : (
-            <ul className="space-y-2">
-              {state.applications.map((a) => (
-                <li
-                  key={a.id}
-                  className="rounded-lg border p-3 flex flex-wrap items-center justify-between gap-3"
-                >
-                  <div>
-                    <p className="text-sm font-medium">
-                      {a.direction === 'student_apply'
-                        ? 'Заявка студента'
-                        : 'Приглашение'}{' '}
-                      · {a.status}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {new Date(a.applied_at).toLocaleDateString('ru')}
-                    </p>
-                    {a.cover_note && (
-                      <p className="text-xs text-muted-foreground mt-1">
-                        «{a.cover_note}»
-                      </p>
-                    )}
-                  </div>
-                  {a.status === 'pending' && a.direction === 'student_apply' && (
-                    <div className="flex gap-2">
-                      <Button size="sm" onClick={() => accept(a.id)}>
-                        Принять
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => dispatch({ type: 'reject', id: a.id })}
-                      >
-                        Отклонить
-                      </Button>
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
+          <ApplicationsList
+            items={state.applications}
+            viewerRole="employer"
+            onAccept={accept}
+            onReject={(id) => dispatch({ type: 'reject', id })}
+          />
         </TabsContent>
         <TabsContent value="agreements">
-          <EmployerAgreementsList
-            items={state.agreements}
-            onChanged={() => location.reload()}
-          />
+          {state.agreements.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t('empty_agreements')}</p>
+          ) : (
+            <EmployerAgreementsList
+              items={state.agreements}
+              onChanged={() => location.reload()}
+            />
+          )}
         </TabsContent>
       </Tabs>
       <RejectReasonDialog
@@ -271,6 +238,42 @@ export default function EmployerInternshipsHub() {
         onClose={() => dispatch({ type: 'reject', id: null })}
         onSubmit={reject}
       />
+    </div>
+  )
+}
+
+function StudentRow({
+  card,
+  onInvite,
+}: {
+  card: StudentCard
+  onInvite: (card: StudentCard) => void
+}) {
+  const t = useTr()
+  const status = card.invitation_status
+  const isPending = status === 'pending'
+  const isAccepted = status === 'accepted'
+  const isRejected = status === 'rejected' || status === 'withdrawn' || status === 'auto_rejected'
+  const label = isPending
+    ? t('btn_invited')
+    : isAccepted
+    ? t('btn_invite_accepted')
+    : isRejected
+    ? t('btn_invite_rejected')
+    : t('btn_invite')
+  const disabled = isPending || isAccepted
+  return (
+    <div className="space-y-2">
+      <StudentCardItem card={card} />
+      <Button
+        size="sm"
+        variant={status ? 'secondary' : 'outline'}
+        className="w-full"
+        disabled={disabled}
+        onClick={() => onInvite(card)}
+      >
+        {label}
+      </Button>
     </div>
   )
 }

@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { GraduationCap } from 'lucide-react'
+import { CheckCircle2, GraduationCap } from 'lucide-react'
 import { StudentCard as Card } from '@/src/lib/internshipsApi'
-import { labelsOf } from '@/src/lib/internshipsLabels'
+import { courseLabel, labelsOf } from '@/src/lib/internshipsLabels'
+import { useTr } from '@/src/lib/internshipsT'
 import MatchBadge from './MatchBadge'
 
 interface Props {
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export default function StudentCardItem({ card, to }: Props) {
+  const t = useTr()
   const link = to || `/employer/internships/students/${card.user_id}`
   return (
     <Link
@@ -23,12 +25,29 @@ export default function StudentCardItem({ card, to }: Props) {
             <p className="text-xs text-muted-foreground truncate inline-flex items-center gap-1">
               <GraduationCap className="w-3 h-3" />
               {card.university}
-              {card.course && ` · ${card.course} курс`}
+              {card.course != null && ` · ${courseLabel(card.course)}`}
             </p>
           )}
         </div>
         <MatchBadge score={card.match_score} />
       </div>
+      {card.invitation_status === 'pending' && (
+        <div className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-600">
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          {t('btn_invited')}
+        </div>
+      )}
+      {card.invitation_status === 'accepted' && (
+        <div className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-600">
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          {t('btn_invite_accepted')}
+        </div>
+      )}
+      {card.gpa != null && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          {t('sec_gpa')}: <span className="font-medium text-foreground">{card.gpa.toFixed(2)}</span>
+        </p>
+      )}
       {card.target_roles.length > 0 && (
         <div className="mt-3 flex flex-wrap gap-1">
           {labelsOf('role', card.target_roles.slice(0, 4)).map((label) => (
@@ -43,7 +62,7 @@ export default function StudentCardItem({ card, to }: Props) {
       )}
       {card.specialized_skills.length > 0 && (
         <p className="mt-2 text-xs text-muted-foreground line-clamp-1">
-          Навыки: {labelsOf('skill', card.specialized_skills.slice(0, 5)).join(', ')}
+          {t('sec_specialized')}: {labelsOf('skill', card.specialized_skills.slice(0, 5)).join(', ')}
         </p>
       )}
     </Link>

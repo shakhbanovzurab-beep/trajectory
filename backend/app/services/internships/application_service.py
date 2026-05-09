@@ -78,6 +78,7 @@ async def accept(
     _require_actor_is_recipient(app, actor)
     if app.status != "pending":
         raise HTTPException(409, "Заявку нельзя принять в текущем статусе")
+    await _ensure_no_active_block(db, period.id, app.student_id)
     app.status = "accepted"
     app.reviewed_at = datetime.now(timezone.utc)
     agreement = InternshipAgreement(
@@ -190,6 +191,13 @@ def _resolve_pair(actor: User, counterparty_id: str, direction: str) -> tuple[st
     return counterparty_id, actor.id
 
 
+_BLOCKING_STATUSES = (
+    "pending_signatures",
+    "active",
+    "completed",
+)
+
+
 async def _ensure_no_active_block(
     db: AsyncSession, period_id: str, student_id: str,
 ) -> None:
@@ -197,11 +205,13 @@ async def _ensure_no_active_block(
         select(InternshipAgreement).where(
             InternshipAgreement.period_id == period_id,
             InternshipAgreement.student_id == student_id,
-            InternshipAgreement.status.in_(("active", "completed")),
+            InternshipAgreement.status.in_(_BLOCKING_STATUSES),
         ).limit(1)
     )
     if rows.scalar_one_or_none() is not None:
-        raise HTTPException(409, "У студента уже есть стажировка в этом периоде")
+        raise HTTPException(
+            409, "У студента уже есть стажировка в этом периоде",
+        )
 
 
 async def _find_existing(

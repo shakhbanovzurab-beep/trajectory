@@ -25,7 +25,8 @@ import {
 import PeriodBanner from '@/src/components/internships/PeriodBanner'
 import CompanyCardItem from '@/src/components/internships/CompanyCard'
 import CardsSkeleton from '@/src/components/internships/CardsSkeleton'
-import ApplicationStatusList from './_StudentApplicationsList'
+import ApplicationsList from '@/src/components/internships/ApplicationsList'
+import { useTr } from '@/src/lib/internshipsT'
 import StudentAgreementsList from './_StudentAgreementsList'
 
 type SortKey = 'match' | 'rating' | 'name'
@@ -77,7 +78,40 @@ function reducer(state: State, action: Action): State {
 }
 
 export default function StudentInternshipsHub() {
+  const t = useTr()
   const [state, dispatch] = useReducer(reducer, INITIAL)
+
+  async function withdraw(id: string) {
+    try {
+      await internshipsApi.withdrawApplication(id)
+      toast.success(t('btn_withdraw'))
+      location.reload()
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Error')
+    }
+  }
+
+  async function acceptInvite(id: string) {
+    try {
+      await internshipsApi.acceptApplication(id)
+      toast.success(t('btn_invite_accepted'))
+      location.reload()
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Error')
+    }
+  }
+
+  async function rejectInvite(id: string) {
+    const reason = prompt(t('dlg_reject_placeholder'))
+    if (!reason) return
+    try {
+      await internshipsApi.rejectApplication(id, reason)
+      toast.success(t('btn_invite_rejected'))
+      location.reload()
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Error')
+    }
+  }
 
   useEffect(() => {
     let alive = true
@@ -108,24 +142,22 @@ export default function StudentInternshipsHub() {
   return (
     <div className="p-6 space-y-6 max-w-5xl mx-auto">
       <div>
-        <h1 className="text-2xl font-bold">Стажировка</h1>
-        <p className="text-sm text-muted-foreground">
-          Выбирайте компанию и подавайте заявку. Подписание соглашения через НЭП.
-        </p>
+        <h1 className="text-2xl font-bold">{t('hub_student_title')}</h1>
+        <p className="text-sm text-muted-foreground">{t('hub_student_sub')}</p>
       </div>
       <PeriodBanner period={state.period} />
       <Tabs defaultValue="companies">
         <TabsList>
-          <TabsTrigger value="companies">Компании</TabsTrigger>
-          <TabsTrigger value="applications">Мои заявки</TabsTrigger>
-          <TabsTrigger value="agreements">Стажировки</TabsTrigger>
+          <TabsTrigger value="companies">{t('tab_companies')}</TabsTrigger>
+          <TabsTrigger value="applications">{t('tab_applications')}</TabsTrigger>
+          <TabsTrigger value="agreements">{t('tab_agreements')}</TabsTrigger>
         </TabsList>
         <TabsContent value="companies" className="space-y-3">
           <div className="flex flex-wrap gap-2 items-center">
             <Input
               value={state.search}
               onChange={(e) => dispatch({ type: 'search', v: e.target.value })}
-              placeholder="Поиск по названию"
+              placeholder={t('filter_skill')}
               className="max-w-xs"
             />
             <Select
@@ -136,9 +168,9 @@ export default function StudentInternshipsHub() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="match">По релевантности</SelectItem>
-                <SelectItem value="rating">По рейтингу</SelectItem>
-                <SelectItem value="name">По названию</SelectItem>
+                <SelectItem value="match">{t('sort_match')}</SelectItem>
+                <SelectItem value="rating">{t('sort_rating')}</SelectItem>
+                <SelectItem value="name">{t('sort_name')}</SelectItem>
               </SelectContent>
             </Select>
             <Button
@@ -146,13 +178,13 @@ export default function StudentInternshipsHub() {
               variant={state.paidOnly ? 'default' : 'outline'}
               onClick={() => dispatch({ type: 'paid', v: !state.paidOnly })}
             >
-              Только оплачиваемые
+              {t('filter_paid_only')}
             </Button>
           </div>
           {state.loading && filtered.length === 0 ? (
             <CardsSkeleton />
           ) : filtered.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Компаний не найдено</p>
+            <p className="text-sm text-muted-foreground">{t('empty_companies')}</p>
           ) : (
             <div className="grid gap-3 md:grid-cols-2">
               {filtered.map((c) => (
@@ -162,9 +194,12 @@ export default function StudentInternshipsHub() {
           )}
         </TabsContent>
         <TabsContent value="applications">
-          <ApplicationStatusList
+          <ApplicationsList
             items={state.applications}
-            onChanged={() => location.reload()}
+            viewerRole="student"
+            onAccept={acceptInvite}
+            onReject={rejectInvite}
+            onWithdraw={withdraw}
           />
         </TabsContent>
         <TabsContent value="agreements">

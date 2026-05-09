@@ -224,6 +224,33 @@ class InternshipMatchScore(Base):
     )
 
 
+class InternshipMessage(Base):
+    __tablename__ = "internship_messages"
+    __table_args__ = (
+        Index(
+            "ix_internship_messages_agreement",
+            "agreement_id", "created_at",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    agreement_id: Mapped[str] = mapped_column(
+        UUID(as_uuid=False),
+        ForeignKey("internship_agreements.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    author_id: Mapped[str] = mapped_column(
+        String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False,
+    )
+    body: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, default=datetime.utcnow,
+    )
+    read_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True,
+    )
+
+
 class EducationTrajectory(Base):
     __tablename__ = "education_trajectories"
     __table_args__ = (

@@ -58,6 +58,9 @@ export interface InternshipApplication {
   rejection_reason: string | null
   applied_at: string
   reviewed_at: string | null
+  counterparty_id: string | null
+  counterparty_name: string | null
+  counterparty_avatar_url: string | null
 }
 
 export interface InternshipAgreement {
@@ -107,19 +110,26 @@ export interface CompanyCard {
   industry: string | null
   company_size: string | null
   description: string | null
+  logo_url: string | null
   avg_rating: number | null
   review_count: number
   match_score: number | null
   paid_offer: boolean
   payment_amount: string | null
+  application_status: ApplicationStatus | null
 }
 
 export interface CompanyDetail extends CompanyCard {
   ogrn: string | null
+  brand_name: string | null
   legal_address: string | null
   website: string | null
   cities: string[]
   company_type: string[]
+  hr_contact: Record<string, unknown>
+  decision_maker_contact: Record<string, unknown>
+  decision_maker_role: string | null
+  verified_at: string | null
   onboarding: Record<string, unknown> | null
   reviews: InternshipReview[]
 }
@@ -127,6 +137,7 @@ export interface CompanyDetail extends CompanyCard {
 export interface StudentCard {
   user_id: string
   name: string
+  avatar_url: string | null
   university: string | null
   course: number | null
   target_roles: string[]
@@ -134,15 +145,28 @@ export interface StudentCard {
   soft_skills: string[]
   pay_min: number | null
   match_score: number | null
+  invitation_status: ApplicationStatus | null
+  application_status: ApplicationStatus | null
+  gpa: number | null
 }
 
 export interface StudentDetail extends StudentCard {
-  avatar_url: string | null
   documentation_sections: string[]
   object_types: string[]
   tool_levels: Record<string, number>
   languages: string[]
   work_format: string[]
+  normative_docs: string[]
+  ai_tools: string[]
+  practice_goal: string | null
+  continue_after_practice: string | null
+  about_me: string | null
+  weekly_load: string | null
+  pay_expectation: string | null
+  travel_ready: string | null
+  own_laptop: string | null
+  portfolio_refs: Record<string, unknown>[]
+  direction_program: string | null
   onboarding: Record<string, unknown> | null
 }
 
@@ -151,6 +175,15 @@ export interface TrajectoryPayload {
   educational_steps?: { title: string; description?: string; est_hours?: number; resources?: string[] }[]
   skill_gaps?: { name: string; severity?: string }[]
   career_directions?: { title: string; rationale?: string }[]
+}
+
+export interface InternshipMessage {
+  id: number
+  agreement_id: string
+  author_id: string
+  body: string
+  created_at: string
+  read_at: string | null
 }
 
 export interface EducationTrajectory {
@@ -243,6 +276,14 @@ export const internshipsApi = {
     api<InternshipReview>(`/internships/agreements/${agreementId}/review`, {
       method: 'POST',
       ...body(input),
+    }),
+
+  listMessages: (agreementId: string) =>
+    api<InternshipMessage[]>(`/internships/agreements/${agreementId}/messages`),
+  postMessage: (agreementId: string, content: string) =>
+    api<InternshipMessage>(`/internships/agreements/${agreementId}/messages`, {
+      method: 'POST',
+      ...body({ body: content }),
     }),
 
   generateTrajectory: (agreementId: string) =>

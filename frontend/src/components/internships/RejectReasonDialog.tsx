@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/src/components/ui/dialog'
+import { useTr } from '@/src/lib/internshipsT'
 
 interface Props {
   open: boolean
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export default function RejectReasonDialog({ open, onClose, onSubmit }: Props) {
+  const t = useTr()
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -35,23 +37,21 @@ export default function RejectReasonDialog({ open, onClose, onSubmit }: Props) {
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Отклонить заявку</DialogTitle>
+          <DialogTitle>{t('dlg_reject_title')}</DialogTitle>
         </DialogHeader>
-        <p className="text-sm text-muted-foreground">
-          Причина отказа обязательна. Студент увидит её в уведомлении.
-        </p>
+        <p className="text-sm text-muted-foreground">{t('dlg_reject_placeholder')}</p>
         <Textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
-          placeholder="Например, требуется опыт работы с Revit"
+          placeholder={t('dlg_reject_placeholder')}
           rows={4}
         />
         <DialogFooter>
           <Button variant="outline" onClick={onClose} disabled={busy}>
-            Отмена
+            {t('btn_cancel')}
           </Button>
           <Button onClick={submit} disabled={busy || reason.trim().length < 3}>
-            {busy ? 'Отправка…' : 'Отклонить'}
+            {busy ? '…' : t('btn_reject')}
           </Button>
         </DialogFooter>
       </DialogContent>

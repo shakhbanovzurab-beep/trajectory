@@ -25,6 +25,7 @@ from app.models.internship import (
     InternshipApplication,
     InternshipHandshake,
     InternshipMatchScore,
+    InternshipMessage,
     InternshipPeriod,
     InternshipReview,
 )
@@ -86,6 +87,7 @@ __all__ = [
     "InternshipHandshake",
     "InternshipReview",
     "InternshipMatchScore",
+    "InternshipMessage",
     "EducationTrajectory",
     "LMSCourse",
     "LMSModule",

@@ -6,8 +6,10 @@ import {
   InternshipHandshake,
 } from '@/src/lib/internshipsApi'
 import { useAppStore } from '@/src/lib/store'
+import { useTr } from '@/src/lib/internshipsT'
 import InternshipHandshakeBanner from '@/src/components/internships/InternshipHandshakeBanner'
 import ReviewDialog from '@/src/components/internships/ReviewDialog'
+import AgreementChat from '@/src/components/internships/AgreementChat'
 
 interface Props {
   items: InternshipAgreement[]
@@ -15,6 +17,7 @@ interface Props {
 }
 
 export default function EmployerAgreementsList({ items, onChanged }: Props) {
+  const t = useTr()
   const { user } = useAppStore()
   const [handshakes, setHandshakes] = useState<Record<string, InternshipHandshake[]>>({})
   const [reviewFor, setReviewFor] = useState<string | null>(null)
@@ -65,6 +68,16 @@ export default function EmployerAgreementsList({ items, onChanged }: Props) {
               userEmail={user.email}
               onSigned={onChanged}
             />
+          )}
+          {(ag.status === 'active' || ag.status === 'completed') && (
+            <details className="rounded-lg border bg-muted/20">
+              <summary className="cursor-pointer text-sm font-medium px-3 py-2">
+                {t('chat_title')}
+              </summary>
+              <div className="p-2">
+                <AgreementChat agreementId={ag.id} active />
+              </div>
+            </details>
           )}
         </li>
       ))}

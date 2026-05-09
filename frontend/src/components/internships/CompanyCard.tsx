@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Building2, Star, Users } from 'lucide-react'
+import { Building2, Star, Users, CheckCircle2 } from 'lucide-react'
 import { CompanyCard as Card } from '@/src/lib/internshipsApi'
 import { labelOf } from '@/src/lib/internshipsLabels'
+import { useTr } from '@/src/lib/internshipsT'
 import MatchBadge from './MatchBadge'
 
 interface Props {
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export default function CompanyCardItem({ card }: Props) {
+  const t = useTr()
   return (
     <Link
       to={`/internships/companies/${card.user_id}`}
@@ -26,6 +28,18 @@ export default function CompanyCardItem({ card }: Props) {
         </div>
         <MatchBadge score={card.match_score} />
       </div>
+      {card.application_status === 'pending' && (
+        <div className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-600">
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          {t('btn_applied')}
+        </div>
+      )}
+      {card.application_status === 'accepted' && (
+        <div className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-600">
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          {t('btn_apply_accepted')}
+        </div>
+      )}
       <div className="mt-3 flex flex-wrap gap-3 text-xs text-muted-foreground">
         {card.industry && <span>{labelOf('company_type', card.industry)}</span>}
         {card.company_size && (

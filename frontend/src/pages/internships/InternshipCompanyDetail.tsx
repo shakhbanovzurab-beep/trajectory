@@ -6,9 +6,11 @@ import { Button } from '@/src/components/ui/button'
 import { Textarea } from '@/src/components/ui/textarea'
 import { CompanyDetail, internshipsApi } from '@/src/lib/internshipsApi'
 import { labelOf, labelsOf } from '@/src/lib/internshipsLabels'
+import { useTr } from '@/src/lib/internshipsT'
 import MatchBadge from '@/src/components/internships/MatchBadge'
 
-export default function InternshipCompanyDetail() {
+export default function InternshipCompanyDetailPage() {
+  const t = useTr()
   const { id = '' } = useParams<{ id: string }>()
   const [company, setCompany] = useState<CompanyDetail | null>(null)
   const [loading, setLoading] = useState(true)
@@ -20,7 +22,7 @@ export default function InternshipCompanyDetail() {
     internshipsApi
       .getCompany(id)
       .then((c) => alive && setCompany(c))
-      .catch((e) => toast.error(e instanceof Error ? e.message : 'Не удалось загрузить'))
+      .catch((e) => toast.error(e instanceof Error ? e.message : 'Error'))
       .finally(() => alive && setLoading(false))
     return () => {
       alive = false
@@ -36,10 +38,11 @@ export default function InternshipCompanyDetail() {
         direction: 'student_apply',
         cover_note: coverNote.trim() || undefined,
       })
-      toast.success('Заявка отправлена')
+      toast.success(t('btn_applied'))
       setCoverNote('')
+      setCompany({ ...company, application_status: 'pending' })
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Ошибка')
+      toast.error(e instanceof Error ? e.message : 'Error')
     } finally {
       setSubmitting(false)
     }
@@ -51,97 +54,118 @@ export default function InternshipCompanyDetail() {
         <div className="h-8 w-1/2 rounded bg-muted animate-pulse" />
         <div className="h-4 w-1/3 rounded bg-muted animate-pulse" />
         <div className="h-40 rounded-lg border bg-muted/30 animate-pulse" />
-        {!loading && <p className="text-sm text-muted-foreground">Компания не найдена</p>}
+        {!loading && (
+          <p className="text-sm text-muted-foreground">{t('empty_companies')}</p>
+        )}
       </div>
     )
   }
-  const industryLabel = company.industry ? labelOf('company_type', company.industry) : null
-  const sizeLabel = company.company_size ? labelOf('company_size', company.company_size) : null
+
+  const industryLabel = company.industry
+    ? labelOf('company_type', company.industry)
+    : null
+  const sizeLabel = company.company_size
+    ? labelOf('company_size', company.company_size)
+    : null
   const companyTypes = labelsOf('company_type', company.company_type)
+  const status = company.application_status
+  const applyDisabled = submitting || status === 'pending' || status === 'accepted'
+  const applyLabel =
+    status === 'pending'
+      ? t('btn_applied')
+      : status === 'accepted'
+      ? t('btn_apply_accepted')
+      : status === 'rejected' ||
+        status === 'withdrawn' ||
+        status === 'auto_rejected'
+      ? t('btn_apply_rejected')
+      : t('btn_apply')
 
   return (
     <div className="p-6 space-y-6 max-w-3xl mx-auto">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{company.name}</h1>
+          <h1 className="text-2xl font-bold">
+            {company.brand_name || company.name}
+          </h1>
           {company.legal_name && (
             <p className="text-sm text-muted-foreground">{company.legal_name}</p>
           )}
         </div>
         <MatchBadge score={company.match_score} />
       </div>
+
       <section className="rounded-lg border p-4 grid grid-cols-2 gap-4 text-sm">
         {company.inn && (
-          <div>
-            <p className="text-xs text-muted-foreground">ИНН</p>
-            <p>{company.inn}</p>
-          </div>
+          <Field label={t('sec_inn')} value={company.inn} />
         )}
         {company.ogrn && (
-          <div>
-            <p className="text-xs text-muted-foreground">ОГРН</p>
-            <p>{company.ogrn}</p>
-          </div>
+          <Field label={t('sec_ogrn')} value={company.ogrn} />
         )}
         {industryLabel && (
-          <div>
-            <p className="text-xs text-muted-foreground">Профиль</p>
-            <p>{industryLabel}</p>
-          </div>
+          <Field label={t('sec_industry')} value={industryLabel} />
         )}
-        {sizeLabel && (
-          <div>
-            <p className="text-xs text-muted-foreground">Размер</p>
-            <p>{sizeLabel}</p>
-          </div>
-        )}
+        {sizeLabel && <Field label={t('sec_size')} value={sizeLabel} />}
         {companyTypes.length > 1 && (
-          <div className="col-span-2">
-            <p className="text-xs text-muted-foreground mb-1">Виды деятельности</p>
-            <div className="flex flex-wrap gap-1.5">
-              {companyTypes.map((label) => (
-                <span
-                  key={label}
-                  className="text-xs px-2 py-0.5 rounded-full bg-muted text-foreground/80"
-                >
-                  {label}
-                </span>
-              ))}
-            </div>
-          </div>
+          <FieldChips
+            label={t('sec_company_types')}
+            items={companyTypes}
+            colSpan
+          />
         )}
         {company.cities.length > 0 && (
-          <div className="col-span-2">
-            <p className="text-xs text-muted-foreground mb-1">Города</p>
-            <p>{company.cities.join(', ')}</p>
-          </div>
+          <Field
+            label={t('sec_cities')}
+            value={company.cities.join(', ')}
+            colSpan
+          />
         )}
         {company.website && (
           <div className="col-span-2">
-            <p className="text-xs text-muted-foreground">Сайт</p>
-            <a href={company.website} className="text-primary hover:underline">
+            <p className="text-xs text-muted-foreground">{t('sec_website')}</p>
+            <a
+              href={company.website}
+              className="text-primary hover:underline"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               {company.website}
             </a>
           </div>
         )}
         {company.legal_address && (
-          <div className="col-span-2">
-            <p className="text-xs text-muted-foreground">Юр. адрес</p>
-            <p>{company.legal_address}</p>
-          </div>
+          <Field
+            label={t('sec_legal_address')}
+            value={company.legal_address}
+            colSpan
+          />
+        )}
+        {company.decision_maker_role && (
+          <Field
+            label={t('sec_decision_maker')}
+            value={company.decision_maker_role}
+          />
+        )}
+        {company.verified_at && (
+          <Field
+            label={t('sec_verified')}
+            value={new Date(company.verified_at).toLocaleDateString()}
+          />
         )}
       </section>
+
       {company.description && (
         <section>
-          <h2 className="text-sm font-semibold mb-2">О компании</h2>
+          <h2 className="text-sm font-semibold mb-2">{t('sec_about_company')}</h2>
           <p className="text-sm text-muted-foreground whitespace-pre-line">
             {company.description}
           </p>
         </section>
       )}
+
       <section>
         <h2 className="text-sm font-semibold mb-2">
-          Отзывы стажёров{' '}
+          {t('sec_reviews')}{' '}
           {company.avg_rating != null && (
             <span className="ml-2 text-xs text-muted-foreground">
               <Star className="w-3 h-3 inline fill-amber-400 text-amber-400" />{' '}
@@ -150,7 +174,7 @@ export default function InternshipCompanyDetail() {
           )}
         </h2>
         {company.reviews.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Отзывов пока нет</p>
+          <p className="text-sm text-muted-foreground">{t('sec_no_reviews')}</p>
         ) : (
           <ul className="space-y-2">
             {company.reviews.map((r) => (
@@ -167,18 +191,63 @@ export default function InternshipCompanyDetail() {
           </ul>
         )}
       </section>
+
       <section className="rounded-lg border p-4 space-y-2">
-        <h2 className="text-sm font-semibold">Подать заявку</h2>
+        <h2 className="text-sm font-semibold">{t('btn_apply')}</h2>
         <Textarea
           value={coverNote}
           onChange={(e) => setCoverNote(e.target.value)}
-          placeholder="Сопроводительное письмо (необязательно)"
+          placeholder={t('dlg_cover_note')}
           rows={3}
+          disabled={applyDisabled}
         />
-        <Button onClick={apply} disabled={submitting}>
-          {submitting ? 'Отправка…' : 'Отправить заявку'}
+        <Button onClick={apply} disabled={applyDisabled}>
+          {applyLabel}
         </Button>
       </section>
+    </div>
+  )
+}
+
+function Field({
+  label,
+  value,
+  colSpan,
+}: {
+  label: string
+  value: string
+  colSpan?: boolean
+}) {
+  return (
+    <div className={colSpan ? 'col-span-2' : undefined}>
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <p>{value}</p>
+    </div>
+  )
+}
+
+function FieldChips({
+  label,
+  items,
+  colSpan,
+}: {
+  label: string
+  items: string[]
+  colSpan?: boolean
+}) {
+  return (
+    <div className={colSpan ? 'col-span-2' : undefined}>
+      <p className="text-xs text-muted-foreground mb-1">{label}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {items.map((label) => (
+          <span
+            key={label}
+            className="text-xs px-2 py-0.5 rounded-full bg-muted text-foreground/80"
+          >
+            {label}
+          </span>
+        ))}
+      </div>
     </div>
   )
 }

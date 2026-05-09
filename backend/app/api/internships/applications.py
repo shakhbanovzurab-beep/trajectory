@@ -136,7 +136,36 @@ async def list_my_applications(
     db: AsyncSession = Depends(get_db),
 ) -> list[ApplicationOut]:
     apps = await app_svc.list_for_user(db, user=user, period_id=period_id)
-    return [ApplicationOut.model_validate(a) for a in apps]
+    return [await _enrich(db, a, user) for a in apps]
+
+
+async def _enrich(
+    db: AsyncSession, app, viewer: User,
+) -> ApplicationOut:
+    counterparty_id = (
+        app.company_user_id if not viewer.is_employer else app.student_id
+    )
+    counterparty = await db.get(User, counterparty_id) if counterparty_id else None
+    out = ApplicationOut.model_validate(app)
+    out.counterparty_id = counterparty_id
+    out.counterparty_name = await _display_name(db, counterparty)
+    out.counterparty_avatar_url = (
+        counterparty.avatar_url if counterparty else None
+    )
+    return out
+
+
+async def _display_name(db: AsyncSession, user: User | None) -> str | None:
+    if user is None:
+        return None
+    if not user.is_employer:
+        return user.name
+    from app.models.construction_employer_profile import ConstructionEmployerProfile
+
+    profile = await db.get(ConstructionEmployerProfile, user.id)
+    if profile is None:
+        return user.name
+    return profile.brand_name or profile.legal_name or user.name
 
 
 async def _fire_submission_notification(
