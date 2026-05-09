@@ -117,14 +117,14 @@ services:
       - ./certbot/conf:/etc/letsencrypt:ro
     command:
       - -n
-      - --realm=subspecieaeternitatis.ru
+      - --realm=x-trajectory.ru
       - --external-ip=193.233.232.246
       - --relay-ip=193.233.232.246
       - --listening-ip=0.0.0.0
       - --listening-port=3478
       - --tls-listening-port=5349
-      - --cert=/etc/letsencrypt/live/subspecieaeternitatis.ru/fullchain.pem
-      - --pkey=/etc/letsencrypt/live/subspecieaeternitatis.ru/privkey.pem
+      - --cert=/etc/letsencrypt/live/x-trajectory.ru/fullchain.pem
+      - --pkey=/etc/letsencrypt/live/x-trajectory.ru/privkey.pem
       - --min-port=30000
       - --max-port=30500
       - --user=livekit:livekitturn

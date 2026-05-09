@@ -38,36 +38,36 @@ class Settings(BaseSettings):
 
     hh_oauth_client_id: str = ""
     hh_oauth_client_secret: str = ""
-    hh_oauth_redirect_uri: str = "https://subspecieaeternitatis.ru/auth/hh/callback"
+    hh_oauth_redirect_uri: str = "https://x-trajectory.ru/auth/hh/callback"
 
     # Universal OAuth (Phase 2): Google / Microsoft / Yandex
     google_oauth_client_id: str = ""
     google_oauth_client_secret: str = ""
-    google_oauth_redirect_uri: str = "https://subspecieaeternitatis.ru/api/integrations/oauth/google/callback"
+    google_oauth_redirect_uri: str = "https://x-trajectory.ru/api/integrations/oauth/google/callback"
 
     microsoft_oauth_client_id: str = ""
     microsoft_oauth_client_secret: str = ""
     microsoft_oauth_tenant: str = "common"  # "common" | "organizations" | tenant-id
-    microsoft_oauth_redirect_uri: str = "https://subspecieaeternitatis.ru/api/integrations/oauth/microsoft/callback"
+    microsoft_oauth_redirect_uri: str = "https://x-trajectory.ru/api/integrations/oauth/microsoft/callback"
 
     yandex_oauth_client_id: str = ""
     yandex_oauth_client_secret: str = ""
-    yandex_oauth_redirect_uri: str = "https://subspecieaeternitatis.ru/api/integrations/oauth/yandex/callback"
+    yandex_oauth_redirect_uri: str = "https://x-trajectory.ru/api/integrations/oauth/yandex/callback"
 
     github_oauth_client_id: str = ""
     github_oauth_client_secret: str = ""
-    github_oauth_redirect_uri: str = "https://subspecieaeternitatis.ru/api/integrations/oauth/github/callback"
+    github_oauth_redirect_uri: str = "https://x-trajectory.ru/api/integrations/oauth/github/callback"
 
     # Phase 4: conferencing + transactional email
     zoom_client_id: str = ""
     zoom_client_secret: str = ""
-    zoom_redirect_uri: str = "https://subspecieaeternitatis.ru/api/integrations/oauth/zoom/callback"
+    zoom_redirect_uri: str = "https://x-trajectory.ru/api/integrations/oauth/zoom/callback"
 
     mailgun_api_key: str = ""
     mailgun_domain: str = ""
     mailgun_region: str = "eu"  # "eu" or "us"
     mailgun_webhook_signing_key: str = ""
-    default_from_email: str = "noreply@subspecieaeternitatis.ru"
+    default_from_email: str = "noreply@x-trajectory.ru"
 
     telegram_bot_token: str = ""
     telegram_webhook_secret: str = ""
@@ -76,11 +76,11 @@ class Settings(BaseSettings):
 
     livekit_api_key: str = ""
     livekit_api_secret: str = ""
-    livekit_url: str = "wss://subspecieaeternitatis.ru/livekit/"
+    livekit_url: str = "wss://x-trajectory.ru/livekit/"
 
     vapid_public_key: str = ""
     vapid_private_key: str = ""
-    vapid_contact_email: str = "admin@subspecieaeternitatis.ru"
+    vapid_contact_email: str = "admin@x-trajectory.ru"
 
     tbank_terminal_key: str = ""
     tbank_secret_key: str = ""

@@ -21,7 +21,14 @@ const Profile = lazy(() => import('@/src/pages/Profile'))
 const Settings = lazy(() => import('@/src/pages/Settings'))
 const Login = lazy(() => import('@/src/pages/Login'))
 const Chat = lazy(() => import('@/src/pages/Chat'))
-const Landing = lazy(() => import('@/src/pages/Landing'))
+
+// Лендинг отдаётся nginx как статический /landing/index.html на корне сайта.
+// Если SPA внутренней навигацией попадает на «/» (Link to="/", logo-клик и т.п.),
+// делаем полный перезагруз — чтобы nginx показал статический лендинг.
+function StaticLandingRedirect() {
+  useEffect(() => { window.location.replace('/') }, [])
+  return null
+}
 const Onboarding = lazy(() => import('@/src/pages/Onboarding'))
 const SavedSearches = lazy(() => import('@/src/pages/SavedSearches'))
 const Invitations = lazy(() => import('@/src/pages/Invitations'))
@@ -171,7 +178,7 @@ export default function App() {
       <RouteTracker />
       <Suspense fallback={<PageLoader />}>
         <Routes>
-          <Route path="/" element={token ? <Navigate to={defaultRedirect} replace /> : <Landing />} />
+          <Route path="/" element={token ? <Navigate to={defaultRedirect} replace /> : <StaticLandingRedirect />} />
           <Route path="/login" element={token ? <Navigate to={defaultRedirect} replace /> : <Login />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/legal/privacy" element={<LegalPage slug="privacy" />} />

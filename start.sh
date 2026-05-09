@@ -1,14 +1,14 @@
 #!/bin/bash
 # ============================================================================
 # Траектория — скрипт деплоя
-# Домен: subspecieaeternitatis.ru | SSL: Let's Encrypt с автообновлением
+# Домен: x-trajectory.ru | SSL: Let's Encrypt с автообновлением
 # Использование: chmod +x start.sh && sudo ./start.sh
 # ============================================================================
 
 set -e
 
-DOMAIN="subspecieaeternitatis.ru"
-EMAIL="info@shakhbanov.org"
+DOMAIN="x-trajectory.ru"
+EMAIL="info@x-trajectory.ru"
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 RED='\033[0;31m'

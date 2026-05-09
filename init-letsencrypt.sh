@@ -1,11 +1,11 @@
 #!/bin/bash
-# Initializes Let's Encrypt certificates for subspecieaeternitatis.ru
+# Initializes Let's Encrypt certificates for x-trajectory.ru
 # Run this ONCE before starting docker-compose
 
 set -e
 
-DOMAIN="subspecieaeternitatis.ru"
-EMAIL="info@shakhbanov.org"
+DOMAIN="x-trajectory.ru"
+EMAIL="info@x-trajectory.ru"
 STAGING=0  # Set to 1 for testing to avoid rate limits
 
 echo "==> Creating required directories..."
