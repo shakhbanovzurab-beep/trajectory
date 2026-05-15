@@ -9,6 +9,7 @@ import { toast } from 'sonner'
 import { api } from '@/src/lib/api'
 import { useAppStore } from '@/src/lib/store'
 import { useSeoMeta } from '@/src/hooks/useSeoMeta'
+import { SmartCaptcha } from '@/src/components/SmartCaptcha'
 
 type Step = 'auth' | 'verify' | 'forgot'
 type Lang = 'ru' | 'en'
@@ -155,6 +156,9 @@ export default function Login() {
     }
   })
   const { isRegister, step, loading, email, password, name, username, role, inn, code, resendTimer, lang, acceptLegal, acceptMarketing, showPassword } = st
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const [captchaResetTick, setCaptchaResetTick] = useState(0)
+  const resetCaptcha = () => setCaptchaResetTick(n => n + 1)
   useSeoMeta({
     title: lang === 'en' ? 'Sign in to Trajectory — Data Science Analytics' : 'Войти в Trajectory — Аналитика рынка Data Science',
     description: lang === 'en'
@@ -224,6 +228,11 @@ export default function Login() {
     e.preventDefault()
     setLoading(true)
     try {
+      if (!captchaToken) {
+        toast.error(lang === 'ru' ? 'Подтвердите, что вы не робот' : 'Complete the captcha')
+        setLoading(false)
+        return
+      }
       if (isRegister) {
         if (!name.trim()) {
           toast.error(t.enterName)
@@ -240,7 +249,7 @@ export default function Login() {
           setLoading(false)
           return
         }
-        const result = await api.register(email, password, name, role === 'employer', username.trim().toLowerCase() || undefined, acceptMarketing)
+        const result = await api.register(email, password, name, role === 'employer', username.trim().toLowerCase() || undefined, acceptMarketing, captchaToken)
         setStep('verify')
         setResendTimer(60)
         if (result.code) {
@@ -251,7 +260,7 @@ export default function Login() {
           toast.success(t.codeSentEmail)
         }
       } else {
-        const tokenData = await api.login(email, password)
+        const tokenData = await api.login(email, password, captchaToken)
         localStorage.setItem('auth_token', tokenData.access_token)
         if (tokenData.refresh_token) localStorage.setItem('refresh_token', tokenData.refresh_token)
         const user = await api.getMe()
@@ -271,6 +280,7 @@ export default function Login() {
       } else {
         toast.error(err.message || t.error)
       }
+      resetCaptcha()
     } finally {
       setLoading(false)
     }
@@ -757,7 +767,11 @@ export default function Login() {
                   </label>
                 </div>
               )}
-              <Button type="submit" className="w-full" disabled={loading || (isRegister && !acceptLegal)}>
+              <SmartCaptcha
+                onToken={setCaptchaToken}
+                resetSignal={captchaResetTick}
+              />
+              <Button type="submit" className="w-full" disabled={loading || !captchaToken || (isRegister && !acceptLegal)}>
                 {loading ? t.loading : isRegister ? t.register : t.login}
               </Button>
             </form>

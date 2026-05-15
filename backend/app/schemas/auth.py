@@ -23,6 +23,7 @@ class RegisterRequest(BaseModel):
     accept_privacy: bool
     accept_pd_processing: bool
     accept_marketing: bool = False
+    captcha_token: str | None = None
 
     @field_validator("password")
     @classmethod
@@ -40,6 +41,7 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str
     password: str
+    captcha_token: str | None = None
 
 
 class VerifyRequest(BaseModel):

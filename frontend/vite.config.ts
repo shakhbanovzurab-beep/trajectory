@@ -15,7 +15,7 @@ export default defineConfig(({mode}) => {
         srcDir: 'src',
         filename: 'sw.ts',
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg', 'x-trajectory.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
+        includeAssets: ['favicon.svg', 'x-trajectory.svg'],
         manifest: {
           name: 'Trajectory — Аналитика рынка Data Science',
           short_name: 'Trajectory',
@@ -41,18 +41,6 @@ export default defineConfig(({mode}) => {
               sizes: 'any',
               type: 'image/svg+xml',
               purpose: 'maskable',
-            },
-            {
-              src: 'pwa-192x192.png',
-              sizes: '192x192',
-              type: 'image/png',
-              purpose: 'any',
-            },
-            {
-              src: 'pwa-512x512.png',
-              sizes: '512x512',
-              type: 'image/png',
-              purpose: 'any',
             },
           ],
           screenshots: [],

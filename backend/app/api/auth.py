@@ -54,6 +54,7 @@ from app.services.auth_service import (
 )
 from app.services.recommendation_service import extract_text
 from app.services import s3_service
+from app.services.captcha_service import verify_captcha
 from app.utils.rate_limit import limiter
 
 logger = logging.getLogger(__name__)
@@ -119,6 +120,7 @@ async def register(request: Request, req: RegisterRequest, db: AsyncSession = De
     if slug and (not _USERNAME_RE.match(slug) or slug in _RESERVED_USERNAMES):
         raise HTTPException(status_code=400, detail="Некорректный никнейм")
     ua, ip = _client_fingerprint(request)
+    await verify_captcha(req.captcha_token, ip)
     code, _ = await register_user(
         req.email, req.password, req.name, db,
         is_employer=req.is_employer, username=slug or None,
@@ -149,9 +151,10 @@ async def resend_code(request: Request, req: ResendCodeRequest, db: AsyncSession
 @limiter.limit("5/minute")
 async def login(request: Request, req: LoginRequest, db: AsyncSession = Depends(get_db)):
     from app.services import event_tracking_service as _evt
+    ua, ip = _client_fingerprint(request)
+    await verify_captcha(req.captcha_token, ip)
     user = await authenticate_user(req.email, req.password, db)
     token = create_access_token(user.id)
-    ua, ip = _client_fingerprint(request)
     refresh = await issue_refresh_token(user.id, db, user_agent=ua, ip_address=ip)
     asyncio.create_task(_evt.track("login", user_id=user.id))
     return TokenResponse(access_token=token, refresh_token=refresh)

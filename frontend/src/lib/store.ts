@@ -4,6 +4,18 @@ import type { UserProfile } from './api'
 import { clearChatDb } from './chatDbSync'
 import i18n from 'i18next'
 
+const THEME_KEY = 'trajectoria-theme'
+
+function readSharedTheme(): 'light' | 'dark' | null {
+  if (typeof localStorage === 'undefined') return null
+  const v = localStorage.getItem(THEME_KEY)
+  return v === 'light' || v === 'dark' ? v : null
+}
+
+function writeSharedTheme(theme: 'light' | 'dark') {
+  if (typeof localStorage !== 'undefined') localStorage.setItem(THEME_KEY, theme)
+}
+
 interface AppState {
   theme: 'light' | 'dark'
   setTheme: (theme: 'light' | 'dark') => void
@@ -27,8 +39,9 @@ interface AppState {
 export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
-      theme: 'dark',
+      theme: readSharedTheme() ?? 'light',
       setTheme: (theme) => {
+        writeSharedTheme(theme)
         set({ theme })
       },
       language: 'ru',
@@ -80,6 +93,9 @@ export const useAppStore = create<AppState>()(
       }),
       onRehydrateStorage: () => (state) => {
         if (state?.language) i18n.changeLanguage(state.language)
+        const shared = readSharedTheme()
+        if (state && shared && state.theme !== shared) state.theme = shared
+        if (state) writeSharedTheme(state.theme)
       },
     }
   )

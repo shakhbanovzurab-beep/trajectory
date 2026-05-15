@@ -232,7 +232,7 @@ export const api = {
   register: async (
     email: string, password: string, name: string,
     isEmployer: boolean = false, username?: string,
-    acceptMarketing: boolean = false,
+    acceptMarketing: boolean = false, captchaToken?: string,
   ): Promise<{ email: string; message: string; code?: string }> => {
     const response = await fetch('/api/auth/register', {
       method: 'POST',
@@ -244,6 +244,7 @@ export const api = {
         accept_privacy: true,
         accept_pd_processing: true,
         accept_marketing: acceptMarketing,
+        captcha_token: captchaToken || null,
       }),
     });
     if (!response.ok) {
@@ -341,11 +342,11 @@ export const api = {
     return response.json();
   },
 
-  login: async (email: string, password: string): Promise<{ access_token: string; refresh_token?: string }> => {
+  login: async (email: string, password: string, captchaToken?: string): Promise<{ access_token: string; refresh_token?: string }> => {
     const response = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, captcha_token: captchaToken || null }),
     });
     if (!response.ok) {
       const err = await response.json();

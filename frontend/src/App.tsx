@@ -137,15 +137,26 @@ const LegalPage = lazy(() => import('@/src/pages/LegalPage'))
 
 export default function App() {
   const { theme, token, user, setAuth, logout, setFavoriteIds } = useAppStore()
+  const setTheme = useAppStore(s => s.setTheme)
   const reducedMotion = useReducedMotion()
 
   useEffect(() => {
     const root = window.document.documentElement
     root.classList.remove('light', 'dark')
     root.classList.add(theme)
+    root.setAttribute('data-theme', theme)
     root.style.colorScheme = theme
     root.classList.toggle('motion-reduce', reducedMotion)
   }, [theme, reducedMotion])
+
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== 'trajectoria-theme' || !e.newValue) return
+      if (e.newValue === 'light' || e.newValue === 'dark') setTheme(e.newValue)
+    }
+    window.addEventListener('storage', onStorage)
+    return () => window.removeEventListener('storage', onStorage)
+  }, [setTheme])
 
   useEffect(() => { initTracker() }, [])
 

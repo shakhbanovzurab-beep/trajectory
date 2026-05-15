@@ -31,7 +31,7 @@
   --accent:#fff;--active-bg:#fff;--active-fg:#0a0a0a;
   --canvas-invert:0;--logo-invert:1;
 }
-body, nav, section, footer, .btn, .ai-tab, .audience-tab, .flow-step-btn, .feature-icon, .ai-tag, .dash-mockup, .dstu-badge, .cta-card, .match-score-demo, .rag-demo, .why-point, .feature-item, .hero-tag, .nav-cta, .dash-row, .nav-logo {
+body, nav, section, footer, .btn, .ai-tab, .audience-tab, .flow-step-btn, .feature-icon, .ai-tag, .dash-mockup, .cta-card, .match-score-demo, .rag-demo, .why-point, .feature-item, .hero-tag, .nav-cta, .dash-row, .nav-logo {
   transition: background .3s ease, color .3s ease, border-color .3s ease;
 }
 canvas { filter: invert(var(--canvas-invert)); }
@@ -61,7 +61,6 @@ nav{
 [data-theme="dark"] .nav-logo .logo-light{display:none;}
 [data-theme="dark"] .nav-logo .logo-dark{display:block;}
 .invertable{filter:brightness(0) invert(var(--logo-invert));}
-.dstu-x-badge img{filter:brightness(0) invert(calc(1 - var(--logo-invert)));}
 .theme-toggle{
   display:inline-flex;align-items:center;justify-content:center;
   width:34px;height:34px;border-radius:8px;
@@ -296,13 +295,6 @@ nav{
 .why-point h4{font-size:.9rem;font-weight:600;margin-bottom:4px;}
 .why-point p{font-size:.78rem;color:var(--muted);line-height:1.55;}
 
-#dstu{padding:80px 64px;background:var(--bg);border-top:1px solid var(--line);}
-.dstu-inner{max-width:900px;margin:0 auto;text-align:center;}
-.dstu-badges{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:28px;}
-.dstu-badge{border:1px solid var(--line);border-radius:10px;padding:12px 20px;font-weight:700;font-size:.95rem;background:var(--bg2);}
-.dstu-sep{color:var(--muted2);font-size:1.2rem;}
-.dstu-x-badge{background:var(--white);border-radius:10px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;padding:7px;}
-
 #cta{padding:120px 64px;background:var(--bg2);border-top:1px solid var(--line);}
 .cta-inner{max-width:1100px;margin:0 auto;}
 .cta-header{text-align:center;margin-bottom:56px;}
@@ -328,7 +320,7 @@ section{position:relative;}
   #hero{grid-template-columns:1fr;padding:60px 24px 40px;}
   .hero-right{display:none;}
   .hero-left{padding:40px 0 0;}
-  #about,#ai-tech,#audience,#matching,#why,#dstu,#cta{padding:72px 24px;}
+  #about,#ai-tech,#audience,#matching,#why,#cta{padding:72px 24px;}
   .about-inner,.ai-tab-content.active,.audience-content.active,.why-inner,.cta-cards{grid-template-columns:1fr;}
   .about-canvas-wrap,.ai-tab-canvas-wrap,.why-chart-wrap{height:240px;}
   .flow-wrap{flex-direction:column;}
@@ -366,7 +358,7 @@ section{position:relative;}
   <div class="hero-left">
     <div class="hero-tag reveal">
       <span class="hero-tag-dot"></span>
-      Школа АкТ · ДГТУ · x-trajectory.ru
+      x-trajectory.ru
     </div>
     <h1 class="hero-title reveal">
       Строй карьеру<br>по точной<br>Траектории
@@ -443,7 +435,7 @@ section{position:relative;}
       <div class="section-label reveal">О ПЛАТФОРМЕ</div>
       <h2 class="section-title reveal">Цифровая экосистема<br>образования и индустрии</h2>
       <p class="section-sub reveal">
-        «Траектория» — интеллектуальная AI-система, формирующая живую связь между ДГТУ и строительной отраслью. Не просто платформа — новая модель взаимодействия знаний, данных и карьеры.
+        «Траектория» — интеллектуальная AI-система, формирующая живую связь между образованием и строительной отраслью. Не просто платформа — новая модель взаимодействия знаний, данных и карьеры.
       </p>
       <div style="margin-top:28px;display:flex;flex-direction:column;gap:10px;" class="reveal">
         <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg3);border:1px solid var(--line);border-radius:8px;">
@@ -546,7 +538,7 @@ section{position:relative;}
         <div class="ai-tags"><span class="ai-tag">LLM</span><span class="ai-tag">user context</span><span class="ai-tag">adaptive dialog</span></div>
         <div class="chat-demo">
           <div class="chat-msg chat-user">Какие навыки нужны BIM-специалисту?</div>
-          <div class="chat-msg chat-ai">На основе вашего профиля: Revit (приоритет), Python для автоматизации, стандарт IFC. Вот подходящий курс от ДГТУ →</div>
+          <div class="chat-msg chat-ai">На основе вашего профиля: Revit (приоритет), Python для автоматизации, стандарт IFC. Вот подходящий курс →</div>
           <div class="chat-msg chat-user">Покажи компании для стажировки</div>
           <div class="chat-msg chat-ai">Нашёл 3 компании с matching &gt; 85%: ГК ПИК (94%), Группа ЛСР (88%), Эталон (85%) →</div>
         </div>
@@ -589,7 +581,7 @@ section{position:relative;}
     </div>
     <div class="audience-content" id="aud-tab-1">
       <div>
-        <p class="section-sub" style="margin-bottom:0;">Доступ к базе студентов ДГТУ с расширенной фильтрацией и автоматическим AI-матчингом.</p>
+        <p class="section-sub" style="margin-bottom:0;">Доступ к базе студентов с расширенной фильтрацией и автоматическим AI-матчингом.</p>
         <ul class="feature-list">
           <li class="feature-item"><div class="feature-icon">🎯</div><div class="feature-text"><h4>Расширенные фильтры</h4><p>ВУЗ, специализация, навыки, курс, проекты — любые комбинации</p></div></li>
           <li class="feature-item"><div class="feature-icon">🤖</div><div class="feature-text"><h4>Автоматический AI-подбор</h4><p>Система ранжирует кандидатов по релевантности вашей вакансии</p></div></li>
@@ -733,26 +725,6 @@ section{position:relative;}
   </div>
 </section>
 
-<section id="dstu">
-  <div class="dstu-inner">
-    <div class="dstu-badges reveal">
-      <div class="dstu-badge">ДГТУ</div>
-      <div class="dstu-sep">×</div>
-      <div class="dstu-x-badge"><img src="/x-trajectory.svg" alt="" width="28" height="28" class="invertable"></div>
-      <div class="dstu-badge" style="color:var(--white);">Школа АкТ</div>
-    </div>
-    <h2 class="section-title reveal" style="font-size:clamp(1.8rem,3vw,2.6rem);">Среда инновационного образования</h2>
-    <p class="section-sub reveal" style="margin:16px auto 32px;text-align:center;">
-      Школа АкТ ДГТУ — пространство технологического эксперимента, где студенты строительных специальностей становятся инженерами цифровой трансформации. «Траектория» создавалась здесь.
-    </p>
-    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;" class="reveal">
-      <div style="padding:16px 24px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);text-align:center;"><div style="font-size:1.4rem;font-weight:700;margin-bottom:3px;">ДГТУ</div><div style="font-size:.7rem;color:var(--muted2);">Донской государственный<br>технический университет</div></div>
-      <div style="padding:16px 24px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);text-align:center;"><div style="font-size:1.4rem;font-weight:700;margin-bottom:3px;">EdTech</div><div style="font-size:.7rem;color:var(--muted2);">Инновационные<br>образовательные технологии</div></div>
-      <div style="padding:16px 24px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);text-align:center;"><div style="font-size:1.4rem;font-weight:700;margin-bottom:3px;">BIM</div><div style="font-size:.7rem;color:var(--muted2);">Строительные технологии<br>будущего</div></div>
-    </div>
-  </div>
-</section>
-
 <section id="cta">
   <div class="cta-inner">
     <div class="cta-header">
@@ -763,13 +735,13 @@ section{position:relative;}
     <div class="cta-cards">
       <div class="cta-card reveal"><div class="cta-card-tag">ДЛЯ СТУДЕНТОВ</div><h3>Начни строить карьеру</h3><p>Зарегистрируйся, заполни профиль и получи первые рекомендации от AI уже сегодня.</p><a href="/login?register=true&role=applicant" class="btn btn-white">Зарегистрироваться <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
       <div class="cta-card reveal" style="border-color:var(--line);background:var(--bg4);"><div class="cta-card-tag">ДЛЯ КОМПАНИЙ</div><h3>Найди лучших студентов</h3><p>Разместите вакансии и получите доступ к базе студентов с AI-фильтрацией и матчингом.</p><a href="/login?register=true&role=employer" class="btn btn-white">Подключить компанию <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
-      <div class="cta-card reveal"><div class="cta-card-tag">ПАРТНЁРСТВО</div><h3>Подать заявку в Школу АкТ</h3><p>Стать частью инновационной образовательной среды ДГТУ и формировать будущее отрасли.</p><a href="mailto:info@x-trajectory.ru?subject=Партнёрство Школы АкТ" class="btn btn-ghost">Подать заявку <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
+      <div class="cta-card reveal"><div class="cta-card-tag">ПАРТНЁРСТВО</div><h3>Стать партнёром платформы</h3><p>Присоединиться к экосистеме «Траектории» и вместе формировать будущее строительной отрасли.</p><a href="mailto:info@x-trajectory.ru?subject=Партнёрство" class="btn btn-ghost">Подать заявку <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
     </div>
   </div>
 </section>
 
 <footer>
-  <div class="footer-copy">© 2026 Траектория · x-trajectory.ru · Школа АкТ ДГТУ</div>
+  <div class="footer-copy">© 2026 Траектория · x-trajectory.ru</div>
   <div class="footer-links">
     <a href="/legal/privacy">Конфиденциальность</a>
     <a href="/legal/terms">Условия</a>
@@ -983,7 +955,7 @@ function switchFlow(idx){
     line(tbX,tbY+S(28),tbX+tbW,tbY+S(28),C.dim,0.4);
     line(tbX+tbW*0.55,tbY,tbX+tbW*0.55,tbY+tbH,C.dim,0.4);
     txt('ШИФР',tbX+S(8),tbY+S(10),C.text2,7,'left');txt('ТР-КПД-001',tbX+tbW*0.55+S(6),tbY+S(10),C.text,7,'left');
-    txt('ОБЪЕКТ',tbX+S(8),tbY+S(24),C.text2,7,'left');txt('Учебный корпус ДГТУ',tbX+tbW*0.55+S(6),tbY+S(24),C.text,6,'left');
+    txt('ОБЪЕКТ',tbX+S(8),tbY+S(24),C.text2,7,'left');txt('Учебно-лабораторный корпус',tbX+tbW*0.55+S(6),tbY+S(24),C.text,6,'left');
     txt('СТАДИЯ',tbX+S(8),tbY+S(38),C.text2,7,'left');txt('КМД / РД',tbX+tbW*0.55+S(6),tbY+S(38),C.text,7,'left');
     txt('МАСШТАБ',tbX+S(8),tbY+S(52),C.text2,7,'left');txt('1:100 / 1:200',tbX+tbW*0.55+S(6),tbY+S(52),C.text,6,'left');
     txt('ПЛАТФОРМА',tbX+S(8),tbY+S(66),C.text2,7,'left');txt('x-trajectory.ru',tbX+tbW*0.55+S(6),tbY+S(66),C.text,6,'left');

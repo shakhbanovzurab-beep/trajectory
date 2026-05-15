@@ -82,6 +82,9 @@ class Settings(BaseSettings):
     vapid_private_key: str = ""
     vapid_contact_email: str = "admin@x-trajectory.ru"
 
+    # Yandex SmartCaptcha — server-side validation secret
+    yandex_smartcaptcha_secret: str = ""
+
     tbank_terminal_key: str = ""
     tbank_secret_key: str = ""
     tbank_test_mode: bool = False
