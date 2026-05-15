@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
+import { useAppStore } from '@/src/lib/store'
 
 const SCRIPT_URL = 'https://smartcaptcha.yandexcloud.net/captcha.js'
 const SITE_KEY = 'ysc1_KFKuNcWLlqHqL3gc2MbWeQ8HVxkaunyQQeC4fdgld75dbfed'
@@ -41,11 +42,14 @@ interface Props {
   resetSignal?: number
 }
 
-// Yandex SmartCaptcha renders inside a cross-origin iframe, so the slider
-// chevron and corner pixels can't be restyled from the parent page. The
-// vendor's `theme: 'dark'` variant paints a white slider handle with a white
-// chevron (invisible). We pin the widget to `light` in every site theme.
+// Yandex SmartCaptcha renders inside a cross-origin iframe, so we cannot
+// restyle it. The vendor's `theme: 'dark'` paints a white slider handle with
+// a white chevron (invisible). We pin the widget to `light` and, in dark
+// mode, invert the wrapper with a CSS filter — the white card turns the
+// same near-black as the page background (seamless), and the dark slider
+// handle with white chevron flips into a white handle with a black chevron.
 export function SmartCaptcha({ onToken, resetSignal = 0 }: Props) {
+  const theme = useAppStore(s => s.theme)
   const ref = useRef<HTMLDivElement>(null)
   const widgetIdRef = useRef<number | null>(null)
   const aliveRef = useRef(true)
@@ -92,8 +96,12 @@ export function SmartCaptcha({ onToken, resetSignal = 0 }: Props) {
     }
   }, [resetSignal])
 
+  const wrapperStyle: CSSProperties = theme === 'dark'
+    ? { filter: 'invert(1) hue-rotate(180deg) brightness(0.96)' }
+    : {}
+
   return (
-    <div className="flex justify-center">
+    <div className="smart-captcha flex justify-center" style={wrapperStyle}>
       <div ref={ref} data-theme="light" style={{ minHeight: 92 }} />
     </div>
   )
