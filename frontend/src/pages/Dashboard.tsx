@@ -29,10 +29,10 @@ export default function Dashboard() {
   const { user, language } = useAppStore()
   const ru = language === 'ru'
   useSeoMeta({
-    title: ru ? 'Дашборд рынка Data Science | Trajectory' : 'Data Science Market Dashboard | Trajectory',
+    title: ru ? 'Дашборд карьеры в строительной отрасли | Траектория' : 'Construction Career Dashboard | Trajectory',
     description: ru
-      ? 'Персональная аналитика рынка труда Data Science — KPI, тренды, зарплаты по вашему направлению. Обновление каждые 6 часов.'
-      : 'Personal Data Science job market analytics — KPIs, trends, salaries by your specialization.',
+      ? 'Персональный карьерный дашборд: прогресс по траектории, рекомендованные стажировки и вакансии, KPI и зарплаты по вашему направлению строительной отрасли. Обновление каждые 6 часов.'
+      : 'Personal construction-career dashboard: trajectory progress, recommended internships and jobs, KPIs and entry-level salaries for your major. Refreshed every 6 hours.',
   })
   const [selectedVacancy, setSelectedVacancy] = useState<Vacancy | null>(null)
   const direction = user?.onboarding?.desired_direction

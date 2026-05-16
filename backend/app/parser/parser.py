@@ -19,9 +19,9 @@ from app.utils.currency import to_rub
 logger = logging.getLogger(__name__)
 
 # Узкие роли по дисциплинам учебного плана ПГС (студент 2-4 курса).
-# Все запросы — только experience=noExperience (без опыта), area=76 (Ростов-на-Дону),
+# Все запросы — только experience=noExperience (без опыта), area=113 (Россия),
 # search_field=name (только название вакансии, чтобы не ловить шум из описаний).
-HH_AREA_ROSTOV: int = 76
+HH_AREA_RUSSIA: int = 113
 
 # (direction_hint, search_text, employment)
 # experience всегда 'noExperience' — отсекает Ведущих/Главных/Руководителей групп.
@@ -142,7 +142,6 @@ async def _collect_vacancy_ids(client: httpx.AsyncClient) -> dict[str, str]:
     """Phase 1: Search HH and collect unique vacancy IDs with direction hints."""
     vacancy_hints: dict[str, str] = {}
     skipped_stop = 0
-    skipped_area = 0
     for hint, query, employment in SEARCH_QUERIES:
         logger.info("Searching: %s [emp=%s]", query, employment)
         page = 0
@@ -151,7 +150,7 @@ async def _collect_vacancy_ids(client: httpx.AsyncClient) -> dict[str, str]:
                 client,
                 query,
                 page=page,
-                area=HH_AREA_ROSTOV,
+                area=HH_AREA_RUSSIA,
                 employment=employment,
                 experience="noExperience",
             )
@@ -163,12 +162,6 @@ async def _collect_vacancy_ids(client: httpx.AsyncClient) -> dict[str, str]:
                 if not _title_is_relevant(title):
                     skipped_stop += 1
                     continue
-                # HH area=76 ищет по региону компании; вакансия может оказаться
-                # в Усть-Луге (Ленобласть). Жёстко фильтруем по точному area.id.
-                area_id = str((item.get("area") or {}).get("id", ""))
-                if area_id and area_id != str(HH_AREA_ROSTOV):
-                    skipped_area += 1
-                    continue
                 if vid not in vacancy_hints:
                     vacancy_hints[vid] = hint
             pages = result.get("pages", 0)
@@ -177,8 +170,8 @@ async def _collect_vacancy_ids(client: httpx.AsyncClient) -> dict[str, str]:
                 break
             await asyncio.sleep(0.1)
     logger.info(
-        "Filter: %d unique kept, %d skipped by stop-words, %d skipped by area",
-        len(vacancy_hints), skipped_stop, skipped_area,
+        "Filter: %d unique kept, %d skipped by stop-words",
+        len(vacancy_hints), skipped_stop,
     )
     return vacancy_hints
 
@@ -285,8 +278,8 @@ async def _backfill_embeddings():
 async def _post_parse_cleanup():
     """Phase 5+6: Cleanup and rebuild.
 
-    AI reclassify is skipped: DeepSeek prompt is tuned for DS taxonomy and
-    would misclassify construction roles. Direction comes from search hint.
+    AI reclassify is skipped: направление выставляется по hint из SEARCH_QUERIES,
+    которые уже привязаны к ролям строительной отрасли.
     """
     try:
         await _backfill_embeddings()

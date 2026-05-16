@@ -8,11 +8,19 @@ rtc:
   port_range_end: 50200
   use_ice_lite: true
 
-redis:
-  address: redis:6379
-
 keys:
   APIFGwHcYSQH8Q9: CUYTuecz8OLGWVfveVz3be3ezyD7oEXNVM8PTaeDYW2I
+
+# Yandex Managed Valkey — node coordination for multi-node clustering.
+# With redis configured LiveKit is cluster-ready: extra nodes pointed at the
+# same Valkey share room routing. TLS works because the custom image
+# (livekit/Dockerfile) trusts the Yandex CA.
+redis:
+  address: c-c9q8it2qq30l06cj52nu.rw.mdb.yandexcloud.net:6380
+  username: default
+  password: 'rV7!qL2@xP9#uT4$wN8^cZ1&hY6*eM3?Aa5_Bk0%Js'
+  db: 0
+  use_tls: true
 
 turn:
   enabled: false

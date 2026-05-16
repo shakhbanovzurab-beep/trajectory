@@ -124,3 +124,45 @@ async def stop_recording(egress_id: str) -> None:
             await api.egress.stop_egress(StopEgressRequest(egress_id=egress_id))
     except Exception:
         logger.warning("Failed to stop egress %s", egress_id, exc_info=True)
+
+
+# ── Monitoring ──────────────────────────────────────────────────────────────
+
+# Soft capacity of a single LiveKit node for 1-on-1 interview rooms. Used only
+# to render a load gauge in the admin panel — not a hard limit.
+LIVEKIT_SOFT_ROOM_CAPACITY = 80
+
+
+def _room_to_dict(room) -> dict:
+    """Flatten a LiveKit Room proto into a JSON-friendly dict."""
+    return {
+        "name": room.name,
+        "sid": room.sid,
+        "num_participants": room.num_participants,
+        "num_publishers": getattr(room, "num_publishers", 0),
+        "creation_time": room.creation_time,
+        "active_recording": getattr(room, "active_recording", False),
+    }
+
+
+async def get_livekit_stats() -> dict:
+    """Return a live snapshot of LiveKit load: rooms, participants, capacity.
+
+    Raises on connection failure so the API layer can report it as unavailable.
+    """
+    from livekit.api import ListRoomsRequest
+
+    async with LiveKitAPI(_LK_URL, _API_KEY, _API_SECRET) as api:
+        resp = await api.room.list_rooms(ListRoomsRequest())
+
+    rooms = [_room_to_dict(r) for r in resp.rooms]
+    total_participants = sum(r["num_participants"] for r in rooms)
+    active_rooms = len(rooms)
+    load_pct = round(active_rooms / LIVEKIT_SOFT_ROOM_CAPACITY * 100, 1)
+    return {
+        "active_rooms": active_rooms,
+        "total_participants": total_participants,
+        "soft_room_capacity": LIVEKIT_SOFT_ROOM_CAPACITY,
+        "load_pct": load_pct,
+        "rooms": sorted(rooms, key=lambda r: r["num_participants"], reverse=True),
+    }

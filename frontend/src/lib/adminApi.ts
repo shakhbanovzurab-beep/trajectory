@@ -96,6 +96,79 @@ interface SystemSettings {
   database_host: string
 }
 
+export type CloudProvider = 'timeweb' | 'yandex'
+export type CloudTestKind = 'storage' | 'cache'
+
+export interface CloudConfig {
+  storage_provider: CloudProvider
+  cache_provider: CloudProvider
+  db_provider: CloudProvider
+  yc_s3_endpoint: string | null
+  yc_s3_region: string | null
+  yc_s3_access_key_masked: string
+  yc_s3_secret_configured: boolean
+  yc_s3_main_bucket: string | null
+  yc_s3_portfolio_bucket: string | null
+  yc_s3_employer_bucket: string | null
+  yc_s3_public_url: string | null
+  yc_master_sa_id: string | null
+  yc_master_sa_key_configured: boolean
+  yc_folder_id: string | null
+  yc_iam_endpoint: string | null
+  yc_valkey_configured: boolean
+  yc_pg_host: string | null
+  yc_pg_port: number | null
+  yc_pg_database: string | null
+  tw_redis_configured: boolean
+}
+
+export interface CloudConfigUpdate {
+  storage_provider?: CloudProvider
+  cache_provider?: CloudProvider
+  db_provider?: CloudProvider
+  yc_s3_endpoint?: string
+  yc_s3_region?: string
+  yc_s3_access_key?: string
+  yc_s3_secret_key?: string
+  yc_s3_main_bucket?: string
+  yc_s3_portfolio_bucket?: string
+  yc_s3_employer_bucket?: string
+  yc_s3_public_url?: string
+  yc_master_sa_id?: string
+  yc_master_sa_key_json?: string
+  yc_folder_id?: string
+  yc_iam_endpoint?: string
+  yc_valkey_url?: string
+  yc_pg_host?: string
+  yc_pg_port?: number
+  yc_pg_database?: string
+  tw_redis_url?: string
+}
+
+interface CloudTestResult {
+  ok: boolean
+  detail: string
+}
+
+export interface LiveKitRoom {
+  name: string
+  sid: string
+  num_participants: number
+  num_publishers: number
+  creation_time: number
+  active_recording: boolean
+}
+
+export interface LiveKitStats {
+  available: boolean
+  detail: string
+  active_rooms: number
+  total_participants: number
+  soft_room_capacity: number
+  load_pct: number
+  rooms: LiveKitRoom[]
+}
+
 export interface PricingConfig {
   b2c_pro_price: number
   b2c_pro_days: number
@@ -198,6 +271,24 @@ export const adminApi = {
       method: 'PUT',
       body: JSON.stringify(data),
     }),
+
+  getCloudConfig: () =>
+    fetchAdmin<CloudConfig>('/api/admin/cloud-config'),
+
+  updateCloudConfig: (data: CloudConfigUpdate) =>
+    fetchAdmin<CloudConfig>('/api/admin/cloud-config', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+
+  testCloudConfig: (kind: CloudTestKind, provider: CloudProvider, payload: CloudConfigUpdate) =>
+    fetchAdmin<CloudTestResult>('/api/admin/cloud-config/test', {
+      method: 'POST',
+      body: JSON.stringify({ kind, provider, payload }),
+    }),
+
+  getLiveKitStats: () =>
+    fetchAdmin<LiveKitStats>('/api/admin/livekit/stats'),
 
   getAnalytics: (days = 30) =>
     fetchAdmin<AnalyticsData>(`/api/admin/analytics?days=${days}`),

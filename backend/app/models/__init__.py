@@ -1,3 +1,4 @@
+from app.models.cloud_provider_config import CloudProviderConfig
 from app.models.vacancy import Vacancy
 from app.models.skill import SkillRelationship
 from app.models.user import User
@@ -48,6 +49,7 @@ from app.models.lms import (
 )
 
 __all__ = [
+    "CloudProviderConfig",
     "Vacancy",
     "SkillRelationship",
     "User",

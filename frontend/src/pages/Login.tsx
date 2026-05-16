@@ -160,11 +160,13 @@ export default function Login() {
   const [captchaResetTick, setCaptchaResetTick] = useState(0)
   const resetCaptcha = () => setCaptchaResetTick(n => n + 1)
   useSeoMeta({
-    title: lang === 'en' ? 'Sign in to Trajectory — Data Science Analytics' : 'Войти в Trajectory — Аналитика рынка Data Science',
+    title: lang === 'en'
+      ? 'Sign in to Trajectory — EdTech platform for construction careers'
+      : 'Войти в Траекторию — EdTech-платформа карьеры в строительной отрасли',
     description: lang === 'en'
-      ? 'Sign in to Trajectory: 6000+ Data Science jobs, AI recommendations, salary analytics. Free.'
-      : 'Войдите в Trajectory — 6000+ вакансий Data Science, AI-рекомендации, аналитика зарплат. Бесплатно.',
-    canonical: 'https://trajectory.tech/login',
+      ? 'Sign in to Trajectory: AI career navigator for construction-major students, internships and entry-level jobs across Russia. Free for students.'
+      : 'Войдите в Траекторию — AI-навигатор карьеры для студентов строительных направлений, стажировки и вакансии по всей России. Бесплатно для студентов.',
+    canonical: 'https://x-trajectory.ru/login',
   })
   const setIsRegister = (v: boolean) => setSt(s => ({ ...s, isRegister: v }))
   const setStep = (v: Step) => setSt(s => ({ ...s, step: v }))

@@ -120,6 +120,29 @@ class Settings(BaseSettings):
     dadata_secret_key: str = ""
     dadata_base_url: str = "https://suggestions.dadata.ru/suggestions/api/4_1/rs"
 
+    # Yandex Cloud — bootstrap values for cloud_provider_config (copied to DB
+    # on first start if the table row is empty). Edits via admin panel.
+    yc_cloud_id: str = ""
+    yc_folder_id: str = ""
+    yc_s3_endpoint: str = ""
+    yc_s3_region: str = ""
+    yc_s3_access_key: str = ""
+    yc_s3_secret_key: str = ""
+    yc_s3_main_bucket: str = ""
+    yc_s3_portfolio_bucket: str = ""
+    yc_s3_employer_bucket: str = ""
+    yc_s3_public_url: str = ""
+    yc_master_sa_id: str = ""
+    yc_master_sa_key_file: str = ""
+    yc_iam_endpoint: str = ""
+    yc_valkey_url: str = ""
+    yc_pg_host: str = ""
+    yc_pg_port: int = 6432
+    yc_pg_database: str = ""
+    yc_pg_user: str = ""
+    yc_pg_password: str = ""
+    yc_ca_file: str = ""
+
     @field_validator("vapid_private_key")
     @classmethod
     def decode_pem_newlines(cls, v: str) -> str:

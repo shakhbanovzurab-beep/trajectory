@@ -55,12 +55,12 @@ export default function Vacancies() {
   })
   const vacCount = marketStats?.totalVacancies
     ? `${marketStats.totalVacancies.toLocaleString('ru')}+`
-    : '6000+'
+    : '500+'
   useSeoMeta({
-    title: ru ? `Вакансии Data Science — ${vacCount} позиций | Trajectory` : `Data Science Jobs — ${vacCount} Positions | Trajectory`,
+    title: ru ? `Стажировки и вакансии в строительстве — ${vacCount} позиций | Траектория` : `Construction Internships & Jobs — ${vacCount} Positions | Trajectory`,
     description: ru
-      ? `Актуальные вакансии Data Scientist, ML Engineer, Data Analyst, Data Engineer. ${vacCount} позиций с hh.ru и зарубежных компаний. Фильтры по зарплате, опыту, городу.`
-      : `Find Data Scientist, ML Engineer, Data Analyst, Data Engineer jobs. ${vacCount} vacancies from Russian and international companies.`,
+      ? `Стажировки и вакансии для студентов: проектировщик ПГС, BIM-моделлер, помощник архитектора, сметчик, инженер ПТО, геодезист, помощник прораба. ${vacCount} позиций со всей России. Фильтры по зарплате, опыту, городу.`
+      : `Construction internships and entry-level jobs for students: civil engineering, BIM, architecture, estimation, technical office, geodesy. ${vacCount} positions across Russia.`,
   })
 
   const EXP_LABELS = getExpLabels(ru)

@@ -13,12 +13,12 @@ from __future__ import annotations
 
 import logging
 
-from arq.connections import RedisSettings
 from arq.cron import cron
 
 from app.config import settings
 from app.utils.logging_config import configure_logging
 from app.utils.observability import init_sentry
+from app.workers.queue import build_redis_settings
 from app.workers.tasks.calendar_tasks import (
     handle_external_notification_job,
     push_event_job,
@@ -60,7 +60,7 @@ async def shutdown(ctx: dict) -> None:
 class WorkerSettings:
     """Configuration object that arq reads. See arq.worker.Worker."""
 
-    redis_settings = RedisSettings.from_dsn(settings.redis_url)
+    redis_settings = build_redis_settings()
     functions: list = [
         refresh_oauth_tokens_cron,
         sync_integration_job,

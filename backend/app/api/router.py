@@ -11,6 +11,8 @@ from app.api.chat import router as chat_router
 from app.api.notifications import router as notifications_router
 from app.api.inbox import router as inbox_router
 from app.api.admin import router as admin_router
+from app.api.admin_cloud import router as admin_cloud_router
+from app.api.admin_livekit import router as admin_livekit_router
 from app.api.admin_reviews import router as admin_reviews_router
 from app.api.skill_gap import router as skill_gap_router
 from app.api.saved_searches import router as saved_searches_router
@@ -88,6 +90,8 @@ api_router.include_router(chat_router)
 api_router.include_router(notifications_router)
 api_router.include_router(inbox_router)
 api_router.include_router(admin_router)
+api_router.include_router(admin_cloud_router)
+api_router.include_router(admin_livekit_router)
 api_router.include_router(admin_reviews_router)
 api_router.include_router(skill_gap_router)
 api_router.include_router(saved_searches_router)

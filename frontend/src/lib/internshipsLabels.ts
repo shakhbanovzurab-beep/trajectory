@@ -55,6 +55,9 @@ const COMPANY_TYPE: Record<string, BiLabel> = {
   other: { ru: 'Другое', en: 'Other' },
 }
 
+// Slug keys below must mirror enums.PRACTICE_GOALS / enums.CONTINUE_AFTER in
+// backend/app/catalogues/construction/enums.py — these maps add the English
+// translations the generated catalogue does not carry.
 const PRACTICE_GOAL: Record<string, BiLabel> = {
   real_experience: { ru: 'Получить опыт реальных задач', en: 'Real-world experience' },
   find_job: { ru: 'Найти место с дальнейшим трудоустройством', en: 'Find a future job' },

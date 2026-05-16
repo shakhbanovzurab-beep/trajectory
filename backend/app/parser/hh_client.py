@@ -15,7 +15,7 @@ class HHClient:
         self.base_url = settings.hh_base_url
         self.headers = {
             "Authorization": f"Bearer {settings.hh_token}",
-            "User-Agent": "HH-DS-Analytics/1.0 (shakhbanov.org)",
+            "User-Agent": "Trajectory-EdTech/1.0 (x-trajectory.ru)",
         }
 
     async def _request(self, client: httpx.AsyncClient, url: str, params: dict | None = None) -> dict | None:

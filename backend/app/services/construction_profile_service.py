@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.catalogues.construction import documentation_sections
 from app.catalogues.construction import enums
 from app.catalogues.construction import normative_docs
+from app.catalogues.construction import programs
 from app.catalogues.construction import roles
 from app.catalogues.construction import specialized_skills
 from app.catalogues.construction import tools
@@ -33,6 +34,10 @@ def _filter_known(values: list[str], validator) -> list[str]:
 
 def _filter_enum(values: list[str], items) -> list[str]:
     return [v for v in (values or []) if enums.is_valid_slug(items, v)]
+
+
+def _valid_or_none(value, items) -> str | None:
+    return value if value and enums.is_valid_slug(items, value) else None
 
 
 def _filter_tool_levels(raw: dict[str, Any]) -> dict[str, int]:
@@ -98,7 +103,13 @@ def apply_student_step2(user: User, payload: dict) -> None:
     user.course = payload["course"]
     user.onboarding_domain = "construction"
     onb = dict(user.onboarding or {})
-    onb["direction_program"] = payload["direction_program"]
+    level = payload.get("education_level")
+    if programs.is_valid_level(level or ""):
+        onb["education_level"] = level
+    direction = payload["direction_program"]
+    if programs.is_valid_slug(direction):
+        onb["direction_program"] = direction
+    onb["is_graduate"] = bool(payload.get("is_graduate"))
     if payload.get("gpa") is not None:
         onb["gpa"] = payload["gpa"]
     user.onboarding = onb
@@ -110,8 +121,10 @@ def apply_student_step3(p: ConstructionStudentProfile, payload: dict) -> None:
         payload.get("documentation_sections", []), documentation_sections.is_valid_slug,
     )
     p.object_types = _filter_enum(payload.get("object_types", []), enums.OBJECT_TYPES)
-    p.practice_goal = payload.get("practice_goal")
-    p.continue_after_practice = payload.get("continue_after_practice")
+    p.practice_goal = _valid_or_none(payload.get("practice_goal"), enums.PRACTICE_GOALS)
+    p.continue_after_practice = _valid_or_none(
+        payload.get("continue_after_practice"), enums.CONTINUE_AFTER,
+    )
     p.about_me = payload.get("about_me")
 
 

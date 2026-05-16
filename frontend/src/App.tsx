@@ -127,8 +127,6 @@ const Channels = lazy(() => import('@/src/pages/Channels'))
 const DirectMessages = lazy(() => import('@/src/pages/DirectMessages'))
 const OAuthCallback = lazy(() => import('@/src/pages/OAuthCallback'))
 const StudentPortfolio = lazy(() => import('@/src/pages/student/StudentPortfolio'))
-const DirectionPage = lazy(() => import('@/src/pages/seo/DirectionPage'))
-const SalaryPage = lazy(() => import('@/src/pages/seo/SalaryPage'))
 const Employers = lazy(() => import('@/src/pages/Employers'))
 const ResetPassword = lazy(() => import('@/src/pages/ResetPassword'))
 const Upgrade = lazy(() => import('@/src/pages/Upgrade'))
@@ -199,8 +197,6 @@ export default function App() {
           <Route path="/legal/cookies" element={<LegalPage slug="cookies" />} />
           <Route path="/auth/hh/callback" element={<OAuthCallback provider="hh" />} />
           <Route path="/auth/telegram/callback" element={<OAuthCallback provider="telegram" />} />
-          <Route path="/direction/:slug" element={<DirectionPage />} />
-          <Route path="/salary/:direction/:city" element={<SalaryPage />} />
           <Route path="/employers" element={<Employers />} />
           <Route path="/vacancy/:id" element={<VacancyPublic />} />
           <Route path="/onboarding" element={token ? <Onboarding /> : <Navigate to="/login" replace />} />

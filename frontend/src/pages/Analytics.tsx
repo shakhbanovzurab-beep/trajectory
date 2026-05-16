@@ -31,10 +31,10 @@ export default function Analytics() {
   const { language } = useAppStore()
   const ru = language === 'ru'
   useSeoMeta({
-    title: ru ? 'Аналитика рынка Data Science — Зарплаты, навыки, тренды | Trajectory' : 'Data Science Market Analytics — Salaries, Skills, Trends | Trajectory',
+    title: ru ? 'Аналитика строительной отрасли — Зарплаты, навыки, тренды | Траектория' : 'Construction Industry Analytics — Salaries, Skills, Trends | Trajectory',
     description: ru
-      ? 'Зарплаты Data Science по опыту и городам, топ компании, востребованные навыки, динамика спроса. Актуальные данные 2026.'
-      : 'Data Science salary analytics by experience and city, top companies, in-demand skills and market trends 2026.',
+      ? 'Зарплаты молодых специалистов в строительстве по опыту и регионам, ведущие работодатели, востребованные навыки ПГС/BIM/смет/геодезии, динамика спроса. Актуальные данные 2026.'
+      : 'Entry-level construction-industry salary analytics by experience and region, leading employers, in-demand skills in civil engineering, BIM, estimation and geodesy. 2026 data.',
   })
 
   const [direction, setDirection] = useState<string>('')

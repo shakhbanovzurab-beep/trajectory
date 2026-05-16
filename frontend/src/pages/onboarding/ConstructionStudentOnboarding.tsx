@@ -116,9 +116,9 @@ function StepBody({ step, state, dispatch }: StepBodyProps) {
   switch (step) {
     case 0: return <Step1Contacts value={state.s1} onChange={p => dispatch({ type: 's1', payload: p })} />
     case 1: return <Step2Education value={state.s2} onChange={p => dispatch({ type: 's2', payload: p })} />
-    case 2: return <Step3CareerGoals value={state.s3} onChange={p => dispatch({ type: 's3', payload: p })} />
-    case 3: return <Step4ToolMatrix value={state.s4} onChange={p => dispatch({ type: 's4', payload: p })} />
-    case 4: return <Step5SpecializedSkills value={state.s5} onChange={p => dispatch({ type: 's5', payload: p })} />
+    case 2: return <Step3CareerGoals value={state.s3} onChange={p => dispatch({ type: 's3', payload: p })} direction={state.s2.direction_program} level={state.s2.education_level} />
+    case 3: return <Step4ToolMatrix value={state.s4} onChange={p => dispatch({ type: 's4', payload: p })} direction={state.s2.direction_program} />
+    case 4: return <Step5SpecializedSkills value={state.s5} onChange={p => dispatch({ type: 's5', payload: p })} direction={state.s2.direction_program} />
     case 5: return <Step7Conditions value={state.s7} course={state.s2.course} onChange={p => dispatch({ type: 's7', payload: p })} />
     default: return null
   }
@@ -164,7 +164,9 @@ function toApiStep2(s: Step2State) {
   const gpa = gpaVal !== '' && !isNaN(Number(gpaVal)) ? Number(gpaVal) : null
   return {
     university: s.university,
+    education_level: s.education_level,
     course: s.course,
+    is_graduate: s.is_graduate,
     direction_program: s.direction_program,
     gpa,
   }

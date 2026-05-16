@@ -1,105 +1,99 @@
-# Trajectory
+# Траектория
 
-> Trajectory — AI-платформа аналитики рынка труда Data Science. Анализирует тысячи вакансий с hh.ru и помогает Data-специалистам принимать осознанные карьерные решения.
+> Траектория — AI-EdTech платформа, соединяющая студентов строительных специальностей с работодателями отрасли. Платформа строит персональные карьерные траектории, ведёт стажировки и помогает молодым специалистам найти первую работу в строительстве.
 
 ## О платформе
 
-Trajectory — бесплатный веб-сервис для анализа рынка труда в сфере Data Science, Machine Learning и аналитики данных. Платформа автоматически собирает вакансии с hh.ru каждые 6 часов, классифицирует их по направлениям и предоставляет пользователям персонализированную аналитику.
+Траектория — образовательно-карьерная экосистема для строительной отрасли. Платформа объединяет три аудитории: студентов профильных направлений (ПГС, архитектура, BIM, сметное дело, геодезия), вузы и строительные компании. AI-навигатор анализирует профиль студента, академическую успеваемость, навыки и карьерные цели, подбирает релевантные стажировки и вакансии и сопровождает практику от выбора компании до отчёта.
 
 ## Основные возможности
 
-- **Дашборд рынка**: персональная статистика, KPI и тренды по выбранному направлению; обновление в реальном времени
-- **Умный поиск вакансий**: фильтры по зарплате, опыту, городу, направлению; вакансии российских и зарубежных компаний; 6000+ вакансий
-- **Рекомендации**: подбор вакансий на основе профиля, навыков и предпочтений пользователя с помощью DeepSeek AI
-- **Карта навыков**: интерактивный граф востребованных навыков и технологий по направлениям
-- **Аналитика рынка**: графики зарплат, распределение по городам, топ компаний, динамика спроса
-- **AI-Ассистент**: вопросы о рынке труда с ответами на основе реальных данных вакансий
-- **Тренажёр интервью**: интерактивная практика прохождения технических собеседований — сессии live coding и устная работа над вопросами с предоставлением обратной связи
-- **Сообщество**: каналы и прямые сообщения для Data-специалистов
+- **Карьерный AI-навигатор**: анализирует профиль студента (учебный план, GPA, проекты, цели) и строит индивидуальную траекторию — от курсов и компетенций до первой должности в отрасли.
+- **Умный матчинг студент ↔ компания**: двусторонняя оценка совместимости по навыкам, требованиям, культуре и карьерным целям.
+- **База стажировок и вакансий**: актуальные предложения для студентов без опыта по всей России — проектирование, BIM, ПТО, сметы, геодезия, стройплощадка, лаборатория.
+- **Управление производственной и преддипломной практикой**: полный цикл — публикация мест, отбор, оценка, обратная связь, документы.
+- **Портфолио и трекинг навыков**: цифровое портфолио с фиксацией компетенций, полученных в учебных проектах и на стажировках.
+- **Аналитика рынка отрасли**: зарплаты молодых специалистов, регионы, ключевые работодатели, востребованные навыки.
+- **AI-Ассистент**: ответы об отрасли, ролях, маршрутах развития на основе реальных данных вакансий и учебных программ.
+- **Сообщество**: каналы и личные сообщения для студентов, кураторов практики и работодателей.
 
 ## Поддерживаемые направления
 
-- Data Scientist
-- ML Engineer
-- Data Analyst
-- Data Engineer
-- Computer Vision
-- NLP (Natural Language Processing)
-- MLOps
-- BI Analyst
-- LLM Engineer
-- и другие специализации в области Data Science
+- Инженер-проектировщик ПГС (АС/КЖ/КМ/АР/ОВ/ВК/ЭО)
+- BIM-моделлер, BIM-координатор (Revit, ArchiCAD)
+- Помощник архитектора / архитектор-стажёр
+- Сметчик и помощник сметчика
+- Инженер ПТО (производственно-технический отдел)
+- Геодезист и помощник геодезиста
+- Помощник прораба, помощник мастера СМР
+- Лаборант стройматериалов, бетона, грунтов
 
 ## Технологии
 
 - **Backend**: Python, FastAPI, PostgreSQL, SQLAlchemy, Redis
 - **Frontend**: React 19, TypeScript, Tailwind CSS, Recharts, Vite
-- **AI**: DeepSeek API для рекомендаций и чат-ассистента, LiveKit для голосовых сессий
-- **Данные**: автоматический парсинг hh.ru API каждые 6 часов
-- **PWA**: установка на смартфоны, push-уведомления
+- **AI**: DeepSeek API для матчинга, карьерных рекомендаций и AI-ассистента; LiveKit для голосовых сессий
+- **Данные**: автоматический сбор стажировок и вакансий строительной отрасли с hh.ru каждые 6 часов
+- **PWA**: установка на смартфоны, push-уведомления, офлайн-доступ
 
 ## Для кого
 
-Trajectory создан для:
-- Data Scientists, ищущих работу или отслеживающих рынок
-- ML Engineer'ов, желающих понять востребованные навыки
-- Data Analyst'ов, сравнивающих зарплаты и условия
-- Data Engineer'ов, планирующих карьерный рост
-- LLM Engineer'ов и MLOps-специалистов
-- Студентов и начинающих специалистов, выбирающих направление в Data Science
-- HR-специалистов и рекрутеров в сфере Data/ML
-- Работодателей, ищущих Data-специалистов
+Траектория создана для:
+- Студентов 2–6 курсов строительных направлений (ПГС, архитектура, BIM, сметное дело, геодезия)
+- Выпускников, ищущих первую работу в строительной отрасли
+- Кафедр и вузов — для управления практикой и трудоустройством выпускников
+- Строительных, проектных и инжиниринговых компаний — для подбора стажёров и молодых специалистов
+- Кураторов производственной практики и карьерных центров
 
 ## Ключевые метрики
 
-- 6000+ вакансий в базе
-- 10+ направлений Data Science
+- Стажировки и вакансии собираются по всей России
 - Обновление данных каждые 6 часов
-- Бесплатный доступ ко всем функциям
+- Бесплатный доступ для студентов и вузов
+- Полный цикл практики: знакомство → матчинг → стажировка → трудоустройство
 
 ## Контакт
 
-- Сайт: https://trajectory.tech
-- Вход/регистрация: https://trajectory.tech/login
+- Сайт: https://x-trajectory.ru
+- Вход/регистрация: https://x-trajectory.ru/login
+- Партнёрство: info@x-trajectory.ru
 
 ---
 
 # Trajectory (English)
 
-> Trajectory — AI-powered Data Science job market analytics platform. Analyzes thousands of vacancies from hh.ru and helps Data professionals make informed career decisions.
+> Trajectory — an AI-powered EdTech platform that connects students of construction-related majors with industry employers. The platform builds personal career trajectories, manages internships and helps young specialists land their first job in construction.
 
 ## About
 
-Trajectory is a free web service for analyzing the labor market in Data Science, Machine Learning and data analytics. The platform automatically collects vacancies from hh.ru every 6 hours, classifies them by specialization, and provides users with personalized analytics.
+Trajectory is an education-and-career ecosystem for the construction industry. It brings together three audiences: students of specialized programs (civil and industrial engineering, architecture, BIM, cost estimation, geodesy), universities and construction companies. An AI navigator analyzes the student's profile, GPA, skills and goals, recommends relevant internships and vacancies, and supports the practice from company selection to final report.
 
 ## Key Features
 
-- **Market Dashboard**: personal statistics, KPIs and trends by selected specialization; real-time updates
-- **Smart Job Search**: filters by salary, experience, city, direction; Russian and international company vacancies; 6000+ jobs
-- **Recommendations**: vacancy matching based on profile, skills and preferences using DeepSeek AI
-- **Skill Map**: interactive graph of in-demand skills and technologies by specialization
-- **Market Analytics**: salary charts, city distribution, top companies, demand dynamics
-- **AI Assistant**: job market questions answered using real vacancy data
-- **Interview Trainer**: interactive technical interview practice — live coding sessions and oral Q&A with AI feedback
-- **Community**: channels and direct messages for Data professionals
+- **AI Career Navigator**: builds an individual trajectory from courses and competencies to a first industry role.
+- **Smart Student ↔ Company Matching**: two-sided compatibility scoring across skills, requirements, culture and career goals.
+- **Internship & Job Board**: entry-level opportunities for students across Russia — design, BIM, technical office, estimation, geodesy, site work, laboratory.
+- **Internship Lifecycle Management**: full cycle — posting, selection, evaluation, feedback, documents.
+- **Portfolio & Skill Tracking**: digital portfolio capturing competencies from academic projects and internships.
+- **Industry Market Analytics**: salaries for young specialists, regions, top employers, in-demand skills.
+- **AI Assistant**: answers about industry roles and growth paths grounded in real vacancy and curriculum data.
 
 ## Target Audience
 
-- Data Scientists looking for jobs or tracking the market
-- ML Engineers wanting to understand in-demand skills
-- Data Analysts comparing salaries and conditions
-- Data Engineers planning career growth
-- Students and beginners choosing a Data Science direction
-- HR specialists and recruiters in Data/ML
+- 2nd–6th year students of construction-related majors
+- Recent graduates seeking their first construction-industry role
+- University departments and career centers — for internship and placement management
+- Construction, design and engineering companies — for hiring interns and junior specialists
 
 ## Key Metrics
 
-- 6000+ vacancies in database
-- 10+ Data Science specializations
-- Data updated every 6 hours
-- Free access to all features
+- Internships and vacancies covered across all of Russia
+- Data refreshed every 6 hours
+- Free access for students and universities
+- End-to-end practice cycle: discovery → matching → internship → employment
 
 ## Contact
 
-- Website: https://trajectory.tech
-- Sign in / Register: https://trajectory.tech/login
+- Website: https://x-trajectory.ru
+- Sign in / Register: https://x-trajectory.ru/login
+- Partnership: info@x-trajectory.ru

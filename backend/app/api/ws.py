@@ -36,14 +36,13 @@ async def _init_redis_pubsub():
     try:
         import redis.asyncio as aioredis
 
-        _redis_pub = aioredis.from_url(
-            settings.redis_url, decode_responses=True, socket_connect_timeout=2, socket_timeout=5
-        )
-        await asyncio.wait_for(_redis_pub.ping(), timeout=3)
+        from app.services.cache_service import redis_connect_kwargs
 
-        _redis_sub = aioredis.from_url(
-            settings.redis_url, decode_responses=True, socket_connect_timeout=2, socket_timeout=5
-        )
+        kw = redis_connect_kwargs(settings.redis_url)
+        _redis_pub = aioredis.from_url(settings.redis_url, **kw)
+        await asyncio.wait_for(_redis_pub.ping(), timeout=12)
+
+        _redis_sub = aioredis.from_url(settings.redis_url, **kw)
         pubsub = _redis_sub.pubsub()
         await pubsub.subscribe("ws:broadcast")
         _sub_task = asyncio.create_task(_redis_listener(pubsub))

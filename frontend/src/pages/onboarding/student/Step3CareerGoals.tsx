@@ -1,6 +1,12 @@
-import MultiSelectGrid from '@/src/components/onboarding/MultiSelectGrid'
+import { useEffect, useRef } from 'react'
+import CuratedMultiSelect from '@/src/components/onboarding/CuratedMultiSelect'
 import SelectableGrid from '@/src/components/onboarding/SelectableGrid'
-import { roles, documentationSections, objectTypes } from '@/src/lib/catalogues/construction'
+import {
+  roles, documentationSections, objectTypes,
+  practiceGoals, continueAfter,
+  practiceGoalsByLevel, continueAfterByLevel,
+} from '@/src/lib/catalogues/construction'
+import { trackForDirection } from '@/src/lib/constructionTracks'
 
 export interface Step3State {
   target_roles: string[]
@@ -31,55 +37,74 @@ const SECTION_OPTIONS = documentationSections.map(s => ({
 }))
 const OBJECT_OPTIONS = objectTypes.map(o => ({ slug: o.slug, label: o.label }))
 
-const GOALS = [
-  { slug: 'real_experience', label: 'Получить опыт реальных задач' },
-  { slug: 'find_job', label: 'Найти место с дальнейшим трудоустройством' },
-  { slug: 'choose_direction', label: 'Определиться с направлением' },
-  { slug: 'close_practice', label: 'Закрыть требования вуза' },
-] as const
+const GOAL_LABEL: Record<string, string> = Object.fromEntries(practiceGoals.map(g => [g.slug, g.label]))
+const CONTINUE_LABEL: Record<string, string> = Object.fromEntries(continueAfter.map(c => [c.slug, c.label]))
+const ALL_GOAL_SLUGS = practiceGoals.map(g => g.slug)
+const ALL_CONTINUE_SLUGS = continueAfter.map(c => c.slug)
 
-const CONTINUE = [
-  { slug: 'yes_full_employment', label: 'Да, ищу место с трудоустройством' },
-  { slug: 'yes_with_studies', label: 'Да, при совмещении с учёбой' },
-  { slug: 'no_just_practice', label: 'Только практика' },
-] as const
+function optionsFor(slugs: readonly string[], labels: Record<string, string>) {
+  return slugs.map(s => ({ slug: s, label: labels[s] ?? s }))
+}
 
 interface Props {
   value: Step3State
   onChange: (next: Step3State) => void
+  direction?: string
+  level?: string
 }
 
-export default function Step3CareerGoals({ value, onChange }: Props) {
+type ListKey = 'target_roles' | 'documentation_sections' | 'object_types'
+
+export default function Step3CareerGoals({ value, onChange, direction, level }: Props) {
+  const track = trackForDirection(direction)
+  const seeded = useRef(false)
+
+  useEffect(() => {
+    if (seeded.current || !track) return
+    seeded.current = true
+    if (value.object_types.length === 0) {
+      onChange({ ...value, object_types: ['any'] })
+    }
+  }, [track, value, onChange])
+
   const set = <K extends keyof Step3State>(key: K, v: Step3State[K]) =>
     onChange({ ...value, [key]: v })
 
-  const toggle = (key: 'target_roles' | 'documentation_sections' | 'object_types', slug: string) => {
+  const toggle = (key: ListKey, slug: string) => {
     const current = value[key]
     const next = current.includes(slug) ? current.filter(s => s !== slug) : [...current, slug]
     set(key, next)
   }
 
+  const goalSlugs =
+    (practiceGoalsByLevel as Record<string, readonly string[]>)[level ?? ''] ?? ALL_GOAL_SLUGS
+  const continueSlugs =
+    (continueAfterByLevel as Record<string, readonly string[]>)[level ?? ''] ?? ALL_CONTINUE_SLUGS
+
   return (
     <div className="space-y-6">
       <Block label="На какие роли вы целитесь *">
-        <MultiSelectGrid
+        <CuratedMultiSelect
           options={ROLE_OPTIONS}
+          curatedSlugs={track?.roles}
           selected={value.target_roles}
           onToggle={s => toggle('target_roles', s)}
           columns={2}
         />
       </Block>
       <Block label="По каким разделам документации вам интересно работать *">
-        <MultiSelectGrid
+        <CuratedMultiSelect
           options={SECTION_OPTIONS}
+          curatedSlugs={track?.documentation_sections}
           selected={value.documentation_sections}
           onToggle={s => toggle('documentation_sections', s)}
           columns={2}
         />
       </Block>
       <Block label="Типы объектов">
-        <MultiSelectGrid
+        <CuratedMultiSelect
           options={OBJECT_OPTIONS}
+          curatedSlugs={track?.object_types}
           selected={value.object_types}
           onToggle={s => toggle('object_types', s)}
           columns={2}
@@ -87,7 +112,7 @@ export default function Step3CareerGoals({ value, onChange }: Props) {
       </Block>
       <Block label="Главная цель практики *">
         <SelectableGrid
-          options={GOALS}
+          options={optionsFor(goalSlugs, GOAL_LABEL)}
           selected={value.practice_goal}
           onSelect={s => set('practice_goal', s)}
           columns={2}
@@ -95,13 +120,13 @@ export default function Step3CareerGoals({ value, onChange }: Props) {
       </Block>
       <Block label="Готовы ли продолжить работу после практики">
         <SelectableGrid
-          options={CONTINUE}
+          options={optionsFor(continueSlugs, CONTINUE_LABEL)}
           selected={value.continue_after_practice}
           onSelect={s => set('continue_after_practice', s)}
           columns={1}
         />
       </Block>
-      <Block label="О себе и куда хотите расти">
+      <Block label="О себе и куда хотите расти (необязательно)">
         <textarea
           value={value.about_me}
           onChange={e => set('about_me', e.target.value)}

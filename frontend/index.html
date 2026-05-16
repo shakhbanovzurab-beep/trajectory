@@ -12,19 +12,22 @@
     <script src="/ym-loader.js" defer></script>
     <!-- /Yandex.Metrika counter -->
 
-    <!-- Yandex SmartCaptcha — preload SDK for instant appearance on /login -->
+    <!-- Yandex SmartCaptcha — wait for the SDK's own onload callback so we
+         don't call render() before the lazy-loaded backend.js is ready
+         (otherwise the SDK silently emits "Invalid key" on the first visit). -->
+    <script>window.__smartCaptchaReadyPromise=new Promise(function(r){window.__smartCaptchaReady=r;});</script>
     <link rel="dns-prefetch" href="https://smartcaptcha.yandexcloud.net">
     <link rel="dns-prefetch" href="https://yastatic.net">
     <link rel="preconnect" href="https://smartcaptcha.yandexcloud.net" crossorigin>
     <link rel="preconnect" href="https://yastatic.net" crossorigin>
-    <link rel="preload" as="script" href="https://smartcaptcha.yandexcloud.net/captcha.js" crossorigin>
-    <script src="https://smartcaptcha.yandexcloud.net/captcha.js" async></script>
+    <script src="https://smartcaptcha.yandexcloud.net/captcha.js?render=onload&onload=__smartCaptchaReady" defer></script>
 
     <!-- Primary Meta Tags -->
-    <title>Trajectory — Аналитика рынка Data Science | Вакансии, зарплаты, навыки</title>
-    <meta name="title" content="Trajectory — Аналитика рынка Data Science | Вакансии, зарплаты, навыки" />
-    <meta name="description" content="Trajectory — платформа аналитики рынка Data Science. Тысячи актуальных вакансий, аналитика зарплат, навыков. AI-рекомендации, тренажёр интервью, чат-ассистент. Бесплатно для Data Scientist, ML Engineer, Data Analyst, Data Engineer." />
-    <meta name="keywords" content="data science вакансии, аналитика рынка data science, data scientist зарплата, ML engineer вакансии, data analyst работа, data engineer, карта навыков, AI рекомендации вакансий, hh.ru аналитика, рынок труда IT, machine learning вакансии, Trajectory" />
+    <title>Траектория</title>
+    <meta name="title" content="Траектория" />
+    <meta name="application-name" content="Траектория" />
+    <meta name="description" content="Траектория — AI-EdTech платформа, связывающая студентов строительных специальностей с работодателями. Персональные карьерные траектории, умный матчинг на стажировки, BIM-проектирование, ПГС, сметное дело, геодезия. Вакансии и стажировки по всей России." />
+    <meta name="keywords" content="EdTech платформа, карьерная платформа для студентов, стажировки в строительстве, ПГС вакансии, BIM моделлер стажировка, инженер-проектировщик без опыта, сметчик стажировка, геодезист помощник, AI-рекомендации стажировок, образование и работа, Траектория, x-trajectory" />
     <meta name="author" content="Trajectory" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="googlebot" content="index, follow" />
@@ -40,45 +43,45 @@
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://x-trajectory.ru/" />
-    <meta property="og:title" content="Trajectory — Аналитика рынка Data Science" />
-    <meta property="og:description" content="Анализ 6000+ вакансий Data Science. AI-рекомендации, карта навыков, аналитика зарплат. Бесплатно для Data Scientist, ML Engineer, Data Analyst." />
+    <meta property="og:title" content="Траектория — EdTech-платформа карьеры в строительной отрасли" />
+    <meta property="og:description" content="AI-EdTech платформа: персональные карьерные траектории, умный матчинг студент ↔ компания, стажировки и вакансии в строительстве по всей России." />
     <meta property="og:image" content="https://x-trajectory.ru/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Trajectory — платформа аналитики рынка Data Science" />
+    <meta property="og:image:alt" content="Траектория — EdTech-платформа карьеры в строительной отрасли" />
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:locale:alternate" content="en_US" />
-    <meta property="og:site_name" content="Trajectory" />
+    <meta property="og:site_name" content="Траектория" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:url" content="https://x-trajectory.ru/" />
-    <meta name="twitter:title" content="Trajectory — Аналитика рынка Data Science" />
-    <meta name="twitter:description" content="Анализ 6000+ вакансий Data Science. AI-рекомендации, карта навыков, аналитика зарплат." />
+    <meta name="twitter:title" content="Траектория — EdTech-платформа карьеры в строительной отрасли" />
+    <meta name="twitter:description" content="AI-EdTech платформа: персональные карьерные траектории, умный матчинг студент ↔ компания, стажировки и вакансии в строительстве по всей России." />
     <meta name="twitter:image" content="https://x-trajectory.ru/og-image.png" />
 
     <!-- Favicon & PWA -->
-    <link rel="icon" type="image/svg+xml" href="/x-trajectory.svg" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
-    <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/x-trajectory.svg?v=2" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png?v=2" />
+    <link rel="icon" type="image/png" sizes="512x512" href="/pwa-512x512.png?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
     <meta name="theme-color" content="#2563eb" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)" />
     <meta name="msapplication-TileColor" content="#2563eb" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Trajectory" />
+    <meta name="apple-mobile-web-app-title" content="Траектория" />
 
     <!-- Structured Data: WebSite -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "name": "Trajectory",
-      "alternateName": ["Trajectory Analytics", "Датрикс"],
+      "name": "Траектория",
+      "alternateName": ["Trajectory", "x-trajectory"],
       "url": "https://x-trajectory.ru/",
-      "description": "Платформа аналитики рынка Data Science — вакансии, зарплаты, навыки, AI-рекомендации",
+      "description": "EdTech-платформа карьеры в строительной отрасли: персональные траектории, умный матчинг студентов и компаний, стажировки и вакансии",
       "inLanguage": ["ru", "en"],
       "potentialAction": {
         "@type": "SearchAction",
@@ -96,11 +99,11 @@
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      "name": "Trajectory",
-      "applicationCategory": "BusinessApplication",
+      "name": "Траектория",
+      "applicationCategory": "EducationApplication",
       "operatingSystem": "Web",
       "url": "https://x-trajectory.ru/",
-      "description": "AI-платформа для анализа рынка труда Data Science: вакансии, зарплаты, навыки, персональные рекомендации",
+      "description": "AI-EdTech платформа карьеры в строительной отрасли: персональные траектории обучения, матчинг студент ↔ работодатель, стажировки и вакансии по всей России",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -112,14 +115,14 @@
         "ratingCount": "150"
       },
       "featureList": [
-        "Анализ 6000+ вакансий Data Science",
-        "AI-рекомендации вакансий по профилю",
-        "Интерактивная карта навыков",
-        "Аналитика зарплат и рынка",
-        "AI-Ассистент по рынку труда",
-        "Тренажёр технических интервью с live coding",
-        "Вакансии российских и зарубежных компаний",
-        "Обновление данных каждые 6 часов"
+        "Персональный AI-навигатор карьеры для студентов ПГС",
+        "Умный матчинг студентов и работодателей",
+        "База стажировок и вакансий в строительстве по всей России",
+        "Управление производственной и преддипломной практикой",
+        "Цифровое портфолио и трекинг навыков",
+        "AI-ассистент по образовательной и карьерной траектории",
+        "Аналитика рынка труда строительной отрасли",
+        "Интеграция с университетами и работодателями"
       ]
     }
     </script>
@@ -128,9 +131,9 @@
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Organization",
-      "name": "Trajectory",
-      "alternateName": "Датрикс",
+      "@type": "EducationalOrganization",
+      "name": "Траектория",
+      "alternateName": "Trajectory",
       "url": "https://x-trajectory.ru/",
       "logo": {
         "@type": "ImageObject",
@@ -138,10 +141,19 @@
         "width": 512,
         "height": 512
       },
-      "description": "Бесплатная AI-платформа аналитики рынка Data Science — 6000+ вакансий, зарплаты, навыки, персональные рекомендации",
+      "description": "EdTech-платформа, связывающая студентов строительных специальностей с работодателями. AI-навигатор карьеры, стажировки и вакансии в строительной отрасли по всей России.",
       "foundingDate": "2025",
-      "areaServed": ["RU", "BY", "KZ", "UA"],
-      "knowsAbout": ["Data Science", "Machine Learning", "Data Analytics", "MLOps", "NLP", "Computer Vision"],
+      "areaServed": "RU",
+      "knowsAbout": [
+        "Промышленное и гражданское строительство (ПГС)",
+        "BIM-проектирование",
+        "Архитектура",
+        "Сметное дело",
+        "Геодезия",
+        "Строительный контроль",
+        "Карьерное развитие студентов",
+        "Производственная практика и стажировки"
+      ],
       "sameAs": []
     }
     </script>
@@ -161,7 +173,7 @@
         {
           "@type": "ListItem",
           "position": 2,
-          "name": "Вакансии Data Science",
+          "name": "Вакансии и стажировки",
           "item": "https://x-trajectory.ru/vacancies"
         },
         {
@@ -188,34 +200,34 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Что такое Trajectory?",
+          "name": "Что такое Траектория?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Trajectory — это бесплатная AI-платформа для анализа рынка труда Data Science. Она анализирует тысячи вакансий с hh.ru и предоставляет персональные рекомендации, аналитику зарплат, карту навыков и AI-чат для Data Scientist, ML Engineer, Data Analyst и Data Engineer."
+            "text": "Траектория — это AI-EdTech платформа, соединяющая студентов строительных специальностей с работодателями отрасли. Платформа строит персональные карьерные траектории, помогает найти стажировку и первую работу по специальности, ведёт производственную практику и оценивает совместимость студента с компанией."
           }
         },
         {
           "@type": "Question",
-          "name": "Какие направления поддерживает Trajectory?",
+          "name": "Кому подходит Траектория?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Trajectory поддерживает более 10 направлений: Data Scientist, ML Engineer, Data Analyst, Data Engineer, Computer Vision, NLP, MLOps и другие специализации в области Data Science и Machine Learning."
+            "text": "Студентам направлений ПГС, архитектуры, BIM, сметного дела, геодезии и смежных строительных специальностей; вузам — для управления практикой и трудоустройством выпускников; строительным компаниям — для подбора стажёров и молодых специалистов."
           }
         },
         {
           "@type": "Question",
-          "name": "Trajectory бесплатный?",
+          "name": "Платформа платная?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Да, Trajectory полностью бесплатен. Регистрация занимает менее минуты, после чего вы получаете доступ ко всем функциям: дашборд, поиск вакансий, AI-рекомендации, карта навыков, аналитика и AI-чат."
+            "text": "Для студентов и вузов доступ к Траектории бесплатный. Регистрация занимает меньше минуты и сразу открывает доступ к карьерному навигатору, поиску стажировок, портфолио навыков и AI-ассистенту."
           }
         },
         {
           "@type": "Question",
-          "name": "Как часто обновляются данные?",
+          "name": "В каких регионах работает платформа?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Данные обновляются каждые 6 часов. Парсер автоматически собирает новые вакансии с hh.ru, обрабатывает их и обновляет аналитику и рекомендации."
+            "text": "Траектория собирает и публикует стажировки и вакансии строительной отрасли по всей России. Данные обновляются каждые 6 часов, направление и роль определяются автоматически."
           }
         }
       ]
@@ -236,28 +248,28 @@
 
     <!-- Noscript fallback for SEO crawlers -->
     <noscript>
-      <h1>Trajectory — Аналитика рынка Data Science | Вакансии, зарплаты, навыки</h1>
-      <p>Trajectory — бесплатная AI-платформа для анализа рынка труда Data Science. Анализ 6000+ вакансий, зарплат, навыков. AI-рекомендации для Data Scientist, ML Engineer, Data Analyst, Data Engineer.</p>
+      <h1>Траектория — EdTech-платформа карьеры в строительной отрасли</h1>
+      <p>Траектория — AI-EdTech платформа, соединяющая студентов строительных специальностей с работодателями. Персональные карьерные траектории, умный матчинг студент ↔ компания, стажировки и вакансии по всей России.</p>
       <h2>Возможности платформы</h2>
       <ul>
-        <li><a href="/vacancies">Поиск вакансий</a> — 6000+ вакансий Data Science с hh.ru, включая вакансии зарубежных компаний</li>
-        <li><a href="/recommendations">AI-рекомендации</a> — подбор вакансий под ваш профиль и навыки</li>
-        <li><a href="/skill-mindmap">Карта навыков</a> — интерактивный граф востребованных технологий</li>
-        <li><a href="/analytics">Аналитика рынка</a> — зарплаты, города, компании, динамика спроса</li>
-        <li><a href="/chat">AI-Ассистент</a> — вопросы о рынке труда на основе реальных данных</li>
-        <li><a href="/interviews">Тренажёр интервью</a> — live coding и устная практика с AI-обратной связью</li>
-        <li>Обновление данных каждые 6 часов</li>
+        <li><a href="/vacancies">Стажировки и вакансии</a> — стажировки и вакансии для студентов ПГС, BIM, архитектуры, сметного дела и геодезии по всей России</li>
+        <li><a href="/recommendations">AI-рекомендации</a> — подбор стажировок и вакансий под профиль, GPA и карьерные цели студента</li>
+        <li><a href="/skill-mindmap">Карта навыков</a> — востребованные компетенции строительной отрасли и шаги к ним</li>
+        <li><a href="/analytics">Аналитика рынка</a> — зарплаты молодых специалистов, регионы, ключевые работодатели отрасли</li>
+        <li><a href="/chat">AI-Ассистент</a> — карьерная навигация и ответы об отрасли на основе реальных данных</li>
+        <li><a href="/interviews">Тренажёр интервью</a> — подготовка к собеседованиям в строительные компании с AI-обратной связью</li>
+        <li>Обновление вакансий каждые 6 часов</li>
       </ul>
       <h2>Направления</h2>
       <ul>
-        <li>Data Scientist</li>
-        <li>ML Engineer</li>
-        <li>Data Analyst</li>
-        <li>Data Engineer</li>
-        <li>Computer Vision Engineer</li>
-        <li>NLP Engineer</li>
-        <li>MLOps Engineer</li>
-        <li>BI Analyst</li>
+        <li>Инженер-проектировщик ПГС</li>
+        <li>BIM-моделлер / BIM-координатор</li>
+        <li>Помощник архитектора</li>
+        <li>Сметчик / помощник сметчика</li>
+        <li>Инженер ПТО</li>
+        <li>Геодезист / помощник геодезиста</li>
+        <li>Помощник прораба и мастера СМР</li>
+        <li>Лаборант стройматериалов и грунтов</li>
       </ul>
       <p><a href="/login">Зарегистрироваться бесплатно</a></p>
     </noscript>

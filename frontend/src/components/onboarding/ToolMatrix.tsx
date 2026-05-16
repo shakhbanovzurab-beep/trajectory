@@ -1,14 +1,17 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { cn } from '@/src/lib/utils'
 import { tools, toolLevels } from '@/src/lib/catalogues/construction'
 
 interface Props {
   values: Record<string, number>
   onChange: (values: Record<string, number>) => void
+  families?: readonly string[]
 }
 
-export default function ToolMatrix({ values, onChange }: Props) {
+export default function ToolMatrix({ values, onChange, families }: Props) {
   const grouped = useMemo(() => groupByFamily(tools as readonly Tool[]), [])
+  const [showAll, setShowAll] = useState(false)
 
   const setLevel = (slug: string, level: number) => {
     const current = values[slug] ?? 0
@@ -20,16 +23,28 @@ export default function ToolMatrix({ values, onChange }: Props) {
     }
   }
 
+  const entries = Object.entries(grouped)
+  const hasCurated = families !== undefined && families.length > 0
+  const curated = hasCurated ? entries.filter(([f]) => families.includes(f)) : entries
+  const rest = hasCurated ? entries.filter(([f]) => !families.includes(f)) : []
+
   return (
     <div className="space-y-6">
-      {Object.entries(grouped).map(([family, items]) => (
-        <FamilyBlock
-          key={family}
-          family={family}
-          items={items}
-          values={values}
-          setLevel={setLevel}
-        />
+      {curated.map(([family, items]) => (
+        <FamilyBlock key={family} family={family} items={items} values={values} setLevel={setLevel} />
+      ))}
+      {rest.length > 0 && !showAll && (
+        <button
+          type="button"
+          onClick={() => setShowAll(true)}
+          className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5"
+        >
+          <ChevronDown className="w-4 h-4" />
+          Показать все инструменты
+        </button>
+      )}
+      {showAll && rest.map(([family, items]) => (
+        <FamilyBlock key={family} family={family} items={items} values={values} setLevel={setLevel} />
       ))}
       <p className="text-xs text-muted-foreground">
         Нажмите на уровень. Повторное нажатие — сброс. Отмечайте только знакомые инструменты.

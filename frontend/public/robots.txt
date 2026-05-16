@@ -7,11 +7,11 @@ Disallow: /api/
 Disallow: /auth/hh/callback
 Disallow: /auth/telegram/callback
 
-Sitemap: https://trajectory.tech/sitemap.xml
+Sitemap: https://x-trajectory.ru/sitemap.xml
 
 # LLM-readable site description
 # See https://llmstxt.org
-# https://trajectory.tech/llms.txt
+# https://x-trajectory.ru/llms.txt
 
 # Yandex
 User-agent: Yandex
@@ -23,7 +23,7 @@ Disallow: /api/
 Disallow: /auth/hh/callback
 Disallow: /auth/telegram/callback
 Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content
-Host: https://trajectory.tech
+Host: https://x-trajectory.ru
 
 # Google
 User-agent: Googlebot

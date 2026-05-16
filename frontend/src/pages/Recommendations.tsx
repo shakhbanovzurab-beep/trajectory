@@ -16,10 +16,10 @@ export default function Recommendations() {
   const { user, language } = useAppStore()
   const ru = language === 'ru'
   useSeoMeta({
-    title: ru ? 'AI-Рекомендации вакансий Data Science | Trajectory' : 'AI Job Recommendations for Data Science | Trajectory',
+    title: ru ? 'AI-Рекомендации стажировок и вакансий в строительстве | Траектория' : 'AI Internship & Job Recommendations in Construction | Trajectory',
     description: ru
-      ? 'Персональный подбор вакансий Data Science на основе вашего резюме. AI находит лучшие совпадения из 6000+ позиций.'
-      : 'Personalized Data Science job matching based on your resume. AI finds the best matches from 6000+ positions.',
+      ? 'Персональный AI-подбор стажировок и вакансий строительной отрасли на основе вашего профиля, GPA и карьерных целей. Лучшие совпадения студент ↔ компания по всей России.'
+      : 'Personalized AI matching of construction-industry internships and jobs based on your profile, GPA and career goals. Best student–company fit across Russia.',
   })
   const hasResume = !!user?.resume_filename
 

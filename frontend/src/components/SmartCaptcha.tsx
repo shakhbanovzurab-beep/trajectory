@@ -1,7 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { useAppStore } from '@/src/lib/store'
 
-const SCRIPT_URL = 'https://smartcaptcha.yandexcloud.net/captcha.js'
 const SITE_KEY = 'ysc1_KFKuNcWLlqHqL3gc2MbWeQ8HVxkaunyQQeC4fdgld75dbfed'
 
 declare global {
@@ -12,29 +11,18 @@ declare global {
       destroy: (widgetId: number) => void
       getResponse: (widgetId: number) => string
     }
+    __smartCaptchaReady?: () => void
+    __smartCaptchaReadyPromise?: Promise<void>
   }
 }
 
-let scriptPromise: Promise<void> | null = null
-
-function loadScript(): Promise<void> {
-  if (window.smartCaptcha) return Promise.resolve()
-  if (scriptPromise) return scriptPromise
-  scriptPromise = new Promise((resolve, reject) => {
-    const existing = document.querySelector(`script[src="${SCRIPT_URL}"]`) as HTMLScriptElement | null
-    if (existing) {
-      if (window.smartCaptcha) { resolve(); return }
-      existing.addEventListener('load', () => resolve(), { once: true })
-      existing.addEventListener('error', () => reject(new Error('captcha load failed')), { once: true })
-      return
-    }
-    const s = document.createElement('script')
-    s.src = SCRIPT_URL; s.async = true
-    s.onload = () => resolve()
-    s.onerror = () => reject(new Error('captcha load failed'))
-    document.head.appendChild(s)
-  })
-  return scriptPromise
+// The SDK is loaded via <script src=".../captcha.js?render=onload&onload=__smartCaptchaReady">
+// in index.html; `__smartCaptchaReadyPromise` resolves only when the SDK's
+// lazy backend bundle is fully initialised. Calling render() before that
+// produces a misleading "Invalid key" error on cold visits.
+function waitForCaptcha(): Promise<void> {
+  if (window.smartCaptcha && !window.__smartCaptchaReadyPromise) return Promise.resolve()
+  return window.__smartCaptchaReadyPromise ?? Promise.resolve()
 }
 
 interface Props {
@@ -62,9 +50,11 @@ export function SmartCaptcha({ onToken, resetSignal = 0 }: Props) {
     if (!host) return
 
     let localId: number | null = null
-    loadScript().then(() => {
+    waitForCaptcha().then(() => {
       if (!aliveRef.current || !host || !window.smartCaptcha) return
+      if (widgetIdRef.current !== null) return
       host.setAttribute('data-theme', 'light')
+      host.innerHTML = ''
       localId = window.smartCaptcha.render(host, {
         sitekey: SITE_KEY,
         hl: 'ru',
@@ -72,7 +62,13 @@ export function SmartCaptcha({ onToken, resetSignal = 0 }: Props) {
         invisible: false,
         shieldPosition: 'center-right',
         callback: (token: string) => { if (aliveRef.current) onTokenRef.current(token || null) },
-        'error-callback': () => { if (aliveRef.current) onTokenRef.current(null) },
+        'error-callback': (err?: unknown) => {
+          // Yandex passes an error object/code here. Surface it so we can
+          // tell apart key/host/network problems from token expiry.
+          // eslint-disable-next-line no-console
+          console.warn('[SmartCaptcha] error-callback:', err, 'host=', window.location.hostname)
+          if (aliveRef.current) onTokenRef.current(null)
+        },
       })
       widgetIdRef.current = localId
     }).catch(() => {})

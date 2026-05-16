@@ -30,6 +30,15 @@ ROLES: tuple[Role, ...] = (
     Role("interior_designer", "Дизайнер интерьера", "interior"),
     Role("assistant_supply", "Помощник снабжения", "supply"),
     Role("assistant_marketer", "Помощник маркетолога", "marketing"),
+    # Direction-specific anchor roles — one per thematic track (see tracks.py).
+    Role("road_engineer", "Инженер-проектировщик автодорог", "design"),
+    Role("mep_engineer", "Инженер-проектировщик инженерных систем", "design"),
+    Role("expert_engineer", "Инженер-эксперт", "site"),
+    Role("project_administrator", "Помощник руководителя проекта", "design"),
+    Role("lab_technologist", "Техник-технолог стройматериалов", "site"),
+    Role("cadastral_engineer", "Кадастровый инженер", "survey"),
+    Role("urban_planner", "Специалист по градостроительству", "architecture"),
+    Role("restoration_architect", "Архитектор-реставратор", "architecture"),
 )
 
 

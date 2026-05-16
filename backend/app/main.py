@@ -32,6 +32,14 @@ async def lifespan(app: FastAPI):
         logger.error("Database setup timed out (180s) — DB may be unreachable. Server starting without DB init.")
     except Exception as e:
         logger.error("Database setup failed: %s. Server starting anyway.", e)
+    try:
+        from app.database import async_session
+        from app.services.cloud_config_service import bootstrap_from_settings
+
+        async with async_session() as _ccdb:
+            await bootstrap_from_settings(_ccdb)
+    except Exception as e:
+        logger.warning("Cloud provider snapshot hydration failed: %s", e)
     await init_redis()
     try:
         from app.api.ws import _init_redis_pubsub

@@ -17,9 +17,9 @@ export default defineConfig(({mode}) => {
         registerType: 'autoUpdate',
         includeAssets: ['x-trajectory.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
         manifest: {
-          name: 'Trajectory — Аналитика рынка Data Science',
-          short_name: 'Trajectory',
-          description: 'AI-платформа аналитики рынка труда Data Science. Вакансии, зарплаты, навыки, рекомендации.',
+          name: 'Траектория',
+          short_name: 'Траектория',
+          description: 'AI-EdTech платформа карьеры в строительной отрасли: персональные траектории, стажировки, матчинг студент ↔ компания.',
           theme_color: '#2563eb',
           background_color: '#0f172a',
           display: 'standalone',

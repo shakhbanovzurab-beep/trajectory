@@ -14,6 +14,7 @@ from app.database import get_db
 from app.models.company_profile import CompanyProfile
 from app.models.employer_file import EmployerFile
 from app.models.user import User
+from app.services import cloud_config_service
 from app.services.s3_service import S3Bucket, S3Config, global_s3_config
 from app.services.url_shortener import shorten
 from app.services.auth_service import get_employer_user
@@ -28,12 +29,25 @@ MAX_PREVIEW_BYTES: int = 10 * 1024 * 1024  # 10 MB
 
 # ── Per-company S3 ─────────────────────────────────────────────────────────
 
-async def _employer_bucket(employer_id: str, db: AsyncSession) -> S3Bucket:
-    """Return an S3Bucket for the employer's own bucket, or global fallback."""
-    result = await db.execute(
-        select(CompanyProfile).where(CompanyProfile.user_id == employer_id)
+
+def _yandex_employer_bucket(profile: Optional[CompanyProfile]) -> S3Bucket:
+    """Return a shared-employer-bucket binding for Yandex provider."""
+    snap = cloud_config_service.get_snapshot()
+    storage = snap.storage
+    access = (profile.tw_access_key if profile else "") or storage.access_key
+    secret = (profile.tw_secret_key if profile else "") or storage.secret_key
+    cfg = S3Config(
+        bucket=snap.employer_bucket or storage.bucket,
+        access_key=access,
+        secret_key=secret,
+        endpoint_url=storage.endpoint_url,
+        region=storage.region,
+        public_url=storage.public_url,
     )
-    profile = result.scalar_one_or_none()
+    return S3Bucket(cfg)
+
+
+def _timeweb_employer_bucket(profile: Optional[CompanyProfile]) -> S3Bucket:
     if profile and profile.tw_access_key and profile.tw_bucket_name:
         from app.config import settings
         public = (
@@ -51,6 +65,17 @@ async def _employer_bucket(employer_id: str, db: AsyncSession) -> S3Bucket:
         )
         return S3Bucket(cfg)
     return S3Bucket(global_s3_config())
+
+
+async def _employer_bucket(employer_id: str, db: AsyncSession) -> S3Bucket:
+    """Return an S3Bucket for the employer, picking the active provider."""
+    result = await db.execute(
+        select(CompanyProfile).where(CompanyProfile.user_id == employer_id)
+    )
+    profile = result.scalar_one_or_none()
+    if cloud_config_service.get_snapshot().storage_provider == "yandex":
+        return _yandex_employer_bucket(profile)
+    return _timeweb_employer_bucket(profile)
 
 
 # ── Schemas ────────────────────────────────────────────────────────────────

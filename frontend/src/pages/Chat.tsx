@@ -167,10 +167,10 @@ function AttachedVacancyBadge({ vacancy, onRemove, ru }: { vacancy: Vacancy; onR
 export default function Chat() {
   const { user, theme, language } = useAppStore()
   useSeoMeta({
-    title: language === 'ru' ? 'AI-Ассистент по рынку Data Science | Trajectory' : 'AI Assistant for Data Science Market | Trajectory',
+    title: language === 'ru' ? 'AI-Ассистент карьеры в строительной отрасли | Траектория' : 'AI Career Assistant for the Construction Industry | Trajectory',
     description: language === 'ru'
-      ? 'Задавайте вопросы о рынке труда Data Science — AI отвечает на основе актуальных данных 6000+ вакансий.'
-      : 'Ask questions about the Data Science job market — AI answers based on real data from 6000+ vacancies.',
+      ? 'Спросите AI-ассистента о ролях, навыках, стажировках и работодателях строительной отрасли — ответы на основе реальных данных вакансий по всей России.'
+      : 'Ask the AI assistant about construction-industry roles, skills, internships and employers — answers grounded in real vacancy data across Russia.',
   })
   const ru = language === 'ru'
 

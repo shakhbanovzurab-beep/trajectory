@@ -4,162 +4,110 @@
 
   <!-- Homepage -->
   <url>
-    <loc>https://trajectory.tech/</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://x-trajectory.ru/</loc>
+    <lastmod>2026-05-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://trajectory.tech/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://trajectory.tech/?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://trajectory.tech/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://x-trajectory.ru/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://x-trajectory.ru/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://x-trajectory.ru/" />
   </url>
 
   <!-- Login / Auth -->
   <url>
-    <loc>https://trajectory.tech/login</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://x-trajectory.ru/login</loc>
+    <lastmod>2026-05-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://trajectory.tech/login" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://trajectory.tech/login?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://trajectory.tech/login" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://x-trajectory.ru/login" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://x-trajectory.ru/login?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://x-trajectory.ru/login" />
   </url>
 
   <!-- Dashboard -->
   <url>
-    <loc>https://trajectory.tech/dashboard</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://x-trajectory.ru/dashboard</loc>
+    <lastmod>2026-05-15</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
 
-  <!-- Vacancies — high-value page -->
+  <!-- Стажировки и вакансии — high-value page -->
   <url>
-    <loc>https://trajectory.tech/vacancies</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://x-trajectory.ru/vacancies</loc>
+    <lastmod>2026-05-15</lastmod>
     <changefreq>hourly</changefreq>
     <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://trajectory.tech/vacancies" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://trajectory.tech/vacancies?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://trajectory.tech/vacancies" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://x-trajectory.ru/vacancies" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://x-trajectory.ru/vacancies?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://x-trajectory.ru/vacancies" />
   </url>
 
   <!-- Recommendations -->
   <url>
-    <loc>https://trajectory.tech/recommendations</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://x-trajectory.ru/recommendations</loc>
+    <lastmod>2026-05-15</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
   </url>
 
   <!-- Analytics -->
   <url>
-    <loc>https://trajectory.tech/analytics</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://x-trajectory.ru/analytics</loc>
+    <lastmod>2026-05-15</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://trajectory.tech/analytics" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://trajectory.tech/analytics?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://trajectory.tech/analytics" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://x-trajectory.ru/analytics" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://x-trajectory.ru/analytics?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://x-trajectory.ru/analytics" />
   </url>
 
   <!-- Skill Mind Map -->
   <url>
-    <loc>https://trajectory.tech/skill-mindmap</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://x-trajectory.ru/skill-mindmap</loc>
+    <lastmod>2026-05-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <!-- AI Chat -->
   <url>
-    <loc>https://trajectory.tech/chat</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://x-trajectory.ru/chat</loc>
+    <lastmod>2026-05-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
 
   <!-- Interview Trainer -->
   <url>
-    <loc>https://trajectory.tech/interviews</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://x-trajectory.ru/interviews</loc>
+    <lastmod>2026-05-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <!-- Community Channels -->
   <url>
-    <loc>https://trajectory.tech/channels</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://x-trajectory.ru/channels</loc>
+    <lastmod>2026-05-15</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.6</priority>
   </url>
 
   <!-- Skill Gap Analysis -->
   <url>
-    <loc>https://trajectory.tech/skill-gap</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://x-trajectory.ru/skill-gap</loc>
+    <lastmod>2026-05-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>
   </url>
 
   <!-- Favorites -->
   <url>
-    <loc>https://trajectory.tech/favorites</loc>
-    <lastmod>2026-04-01</lastmod>
+    <loc>https://x-trajectory.ru/favorites</loc>
+    <lastmod>2026-05-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.5</priority>
-  </url>
-
-  <!-- Programmatic SEO: Direction pages (public, no auth) -->
-  <url>
-    <loc>https://trajectory.tech/direction/data-scientist</loc>
-    <lastmod>2026-04-01</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-    <xhtml:link rel="alternate" hreflang="ru" href="https://trajectory.tech/direction/data-scientist" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://trajectory.tech/direction/data-scientist" />
-  </url>
-  <url>
-    <loc>https://trajectory.tech/direction/ml-engineer</loc>
-    <lastmod>2026-04-01</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://trajectory.tech/direction/data-analyst</loc>
-    <lastmod>2026-04-01</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://trajectory.tech/direction/data-engineer</loc>
-    <lastmod>2026-04-01</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://trajectory.tech/direction/mlops</loc>
-    <lastmod>2026-04-01</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://trajectory.tech/direction/nlp-engineer</loc>
-    <lastmod>2026-04-01</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://trajectory.tech/direction/computer-vision</loc>
-    <lastmod>2026-04-01</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://trajectory.tech/direction/bi-analyst</loc>
-    <lastmod>2026-04-01</lastmod>
-    <changefreq>daily</changefreq>
-    <priority>0.7</priority>
   </url>
 
 </urlset>

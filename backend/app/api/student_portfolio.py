@@ -17,7 +17,8 @@ from app.config import settings
 from app.database import get_db
 from app.models.student_portfolio_file import StudentPortfolioFile
 from app.models.user import User
-from app.services import timeweb_service
+from app.services import cloud_config_service, timeweb_service, yandex_cloud_service
+from app.services.cloud_config_service import load_config_row
 from app.services.s3_service import S3Bucket, S3Config, global_s3_config
 from app.services.url_shortener import shorten
 from app.services.auth_service import get_current_user
@@ -32,8 +33,25 @@ MAX_PREVIEW_BYTES: int = 10 * 1024 * 1024  # 10 MB
 
 # ── S3 bucket resolution ────────────────────────────────────────────────────
 
-async def _student_bucket(student: User) -> S3Bucket:
-    """Return the student's own bucket if provisioned, else the global fallback."""
+def _yandex_student_bucket(student: User) -> S3Bucket:
+    """Return a shared-portfolio-bucket binding for Yandex provider."""
+    snap = cloud_config_service.get_snapshot()
+    storage = snap.storage
+    access = student.portfolio_access_key or storage.access_key
+    secret = student.portfolio_secret_key or storage.secret_key
+    cfg = S3Config(
+        bucket=snap.portfolio_bucket or storage.bucket,
+        access_key=access,
+        secret_key=secret,
+        endpoint_url=storage.endpoint_url,
+        region=storage.region,
+        public_url=storage.public_url,
+    )
+    return S3Bucket(cfg)
+
+
+def _timeweb_student_bucket(student: User) -> S3Bucket:
+    """Return the student's per-tenant Timeweb bucket or the global fallback."""
     if student.portfolio_access_key and student.portfolio_bucket_name:
         public = (
             f"https://{student.portfolio_subdomain}"
@@ -52,30 +70,71 @@ async def _student_bucket(student: User) -> S3Bucket:
     return S3Bucket(global_s3_config())
 
 
-async def _provision_student_storage(student_id: str, db: AsyncSession) -> None:
-    """Provision Timeweb S3 bucket for a student (best-effort)."""
-    try:
-        slug = f"stu-{student_id[:8]}"
-        creds = await asyncio.to_thread(timeweb_service.provision_bucket_and_dns, slug)
-        if not creds:
-            return
-        student = await db.get(User, student_id)
-        if not student:
-            return
-        student.portfolio_bucket_id = creds.get("tw_bucket_id")
-        student.portfolio_bucket_name = creds.get("tw_bucket_name")
-        student.portfolio_access_key = creds.get("tw_access_key")
-        student.portfolio_secret_key = creds.get("tw_secret_key")
-        student.portfolio_subdomain = creds.get("tw_subdomain")
-        await db.commit()
+async def _student_bucket(student: User) -> S3Bucket:
+    """Return an S3Bucket for the student, picking the active provider."""
+    if cloud_config_service.get_snapshot().storage_provider == "yandex":
+        return _yandex_student_bucket(student)
+    return _timeweb_student_bucket(student)
 
-        bucket_id = creds.get("tw_bucket_id", "")
-        if bucket_id and slug:
-            threading.Thread(
-                target=timeweb_service.provision_bind_and_ssl,
-                args=(bucket_id, slug),
-                daemon=True,
-            ).start()
+
+async def _provision_via_timeweb(student_id: str, db: AsyncSession) -> None:
+    slug = f"stu-{student_id[:8]}"
+    creds = await asyncio.to_thread(timeweb_service.provision_bucket_and_dns, slug)
+    if not creds:
+        return
+    student = await db.get(User, student_id)
+    if not student:
+        return
+    student.portfolio_bucket_id = creds.get("tw_bucket_id")
+    student.portfolio_bucket_name = creds.get("tw_bucket_name")
+    student.portfolio_access_key = creds.get("tw_access_key")
+    student.portfolio_secret_key = creds.get("tw_secret_key")
+    student.portfolio_subdomain = creds.get("tw_subdomain")
+    await db.commit()
+
+    bucket_id = creds.get("tw_bucket_id", "")
+    if bucket_id and slug:
+        threading.Thread(
+            target=timeweb_service.provision_bind_and_ssl,
+            args=(bucket_id, slug),
+            daemon=True,
+        ).start()
+
+
+async def _provision_via_yandex(student_id: str, db: AsyncSession) -> None:
+    row = await load_config_row(db)
+    if not row or not row.yc_folder_id or not row.yc_master_sa_key_enc:
+        logger.info("Yandex master SA not configured — skipping per-student provisioning")
+        return
+    creds = await asyncio.to_thread(
+        yandex_cloud_service.provision_tenant_iam,
+        tenant_kind="student",
+        tenant_id=student_id,
+        folder_id=row.yc_folder_id,
+        master_sa_key_enc=bytes(row.yc_master_sa_key_enc),
+        bucket=row.yc_s3_portfolio_bucket or row.yc_s3_main_bucket or "",
+        public_url=row.yc_s3_public_url or "",
+    )
+    if not creds:
+        return
+    student = await db.get(User, student_id)
+    if not student:
+        return
+    student.portfolio_bucket_id = creds.get("tw_bucket_id")
+    student.portfolio_bucket_name = creds.get("tw_bucket_name")
+    student.portfolio_access_key = creds.get("tw_access_key")
+    student.portfolio_secret_key = creds.get("tw_secret_key")
+    student.portfolio_subdomain = ""
+    await db.commit()
+
+
+async def _provision_student_storage(student_id: str, db: AsyncSession) -> None:
+    """Provision per-student credentials on the active cloud provider (best-effort)."""
+    try:
+        if cloud_config_service.get_snapshot().storage_provider == "yandex":
+            await _provision_via_yandex(student_id, db)
+        else:
+            await _provision_via_timeweb(student_id, db)
     except Exception:  # noqa: BLE001
         logger.exception("Portfolio bucket provisioning failed for %s", student_id)
 

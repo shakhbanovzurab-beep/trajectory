@@ -9,9 +9,11 @@ from __future__ import annotations
 from app.catalogues.construction import documentation_sections
 from app.catalogues.construction import enums
 from app.catalogues.construction import normative_docs
+from app.catalogues.construction import programs
 from app.catalogues.construction import roles
 from app.catalogues.construction import specialized_skills
 from app.catalogues.construction import tools
+from app.catalogues.construction import tracks
 
 
 def all_catalogues() -> dict:
@@ -26,6 +28,14 @@ def all_catalogues() -> dict:
         "work_formats": enums.options(enums.WORK_FORMATS),
         "object_types": enums.options(enums.OBJECT_TYPES),
         "direction_programs": enums.options(enums.DIRECTION_PROGRAMS),
+        "education_levels": programs.levels_as_options(),
+        "education_programs": programs.as_options(),
         "ai_tools": enums.options(enums.AI_TOOLS),
         "soft_skills": enums.options(enums.SOFT_SKILLS),
+        "practice_goals": enums.options(enums.PRACTICE_GOALS),
+        "continue_after": enums.options(enums.CONTINUE_AFTER),
+        "tracks": tracks.as_options(),
+        "program_track_map": tracks.program_track_map(),
+        "practice_goals_by_level": tracks.practice_goals_by_level(),
+        "continue_after_by_level": tracks.continue_after_by_level(),
     }

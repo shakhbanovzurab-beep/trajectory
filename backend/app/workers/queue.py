@@ -22,8 +22,25 @@ _pool: ArqRedis | None = None
 _pool_lock = asyncio.Lock()
 
 
+def build_redis_settings() -> RedisSettings:
+    """ARQ Redis connection. Adds the Yandex managed-DB CA bundle when the
+    URL is a remote TLS endpoint (rediss:// — Valkey).
+
+    ``RedisSettings.from_dsn`` does not percent-decode the password (unlike
+    redis-py's ``from_url``), so we unquote it explicitly.
+    """
+    from urllib.parse import unquote
+
+    rs = RedisSettings.from_dsn(settings.redis_url)
+    if rs.password:
+        rs.password = unquote(rs.password)
+    if settings.redis_url.startswith("rediss://") and settings.yc_ca_file:
+        rs.ssl_ca_certs = settings.yc_ca_file
+    return rs
+
+
 def _redis_settings() -> RedisSettings:
-    return RedisSettings.from_dsn(settings.redis_url)
+    return build_redis_settings()
 
 
 async def _get_pool() -> ArqRedis:

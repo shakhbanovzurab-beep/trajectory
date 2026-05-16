@@ -11,6 +11,8 @@ import {
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import { toast } from 'sonner'
+import CloudInfrastructureSection from './sections/CloudInfrastructureSection'
+import LiveKitMonitorSection from './sections/LiveKitMonitorSection'
 
 function StatusBadge({ ok, yesLabel = 'Настроен', noLabel = 'Не настроен' }: { ok: boolean; yesLabel?: string; noLabel?: string }) {
   return ok
@@ -223,6 +225,10 @@ export default function AdminSettings() {
       </div>
 
       <PricingSection />
+
+      <CloudInfrastructureSection />
+
+      <LiveKitMonitorSection />
 
       <Card>
         <CardHeader>

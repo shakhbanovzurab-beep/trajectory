@@ -62,6 +62,21 @@ AI_TOOLS: tuple[tuple[str, str], ...] = (
 )
 
 
+PRACTICE_GOALS: tuple[tuple[str, str], ...] = (
+    ("real_experience", "Получить опыт реальных задач"),
+    ("find_job", "Найти место с дальнейшим трудоустройством"),
+    ("choose_direction", "Определиться с направлением"),
+    ("close_practice", "Закрыть требования вуза"),
+)
+
+
+CONTINUE_AFTER: tuple[tuple[str, str], ...] = (
+    ("yes_full_employment", "Да, ищу место с трудоустройством"),
+    ("yes_with_studies", "Да, при совмещении с учёбой"),
+    ("no_just_practice", "Только практика"),
+)
+
+
 SOFT_SKILLS: tuple[tuple[str, str], ...] = (
     ("attention_to_detail", "Внимание к деталям"),
     ("drawing_accuracy", "Аккуратность в чертежах"),

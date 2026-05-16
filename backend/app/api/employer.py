@@ -9,7 +9,8 @@ from app.database import get_db
 from app.models.user import User
 from app.models.company_profile import CompanyProfile
 from app.services.auth_service import get_employer_user
-from app.services import timeweb_service
+from app.services import cloud_config_service, timeweb_service, yandex_cloud_service
+from app.services.cloud_config_service import load_config_row
 from app.schemas.employer import (
     CompanyProfileCreate,
     CompanyProfileUpdate,
@@ -38,35 +39,75 @@ async def _unique_slug(base_slug: str, db: AsyncSession) -> str:
         counter += 1
 
 
+async def _provision_via_timeweb(
+    profile: CompanyProfile,
+    company_name: str,
+    db: AsyncSession,
+) -> None:
+    import asyncio
+    import threading
+
+    base = timeweb_service.slugify(company_name) or "emp"
+    slug = await _unique_slug(base, db)
+    creds = await asyncio.to_thread(
+        timeweb_service.provision_bucket_and_dns, slug
+    )
+    if creds:
+        for key, value in creds.items():
+            setattr(profile, key, value)
+        await db.commit()
+        await db.refresh(profile)
+
+    bucket_id = creds.get("tw_bucket_id", "") if creds else ""
+    if bucket_id and slug:
+        threading.Thread(
+            target=timeweb_service.provision_bind_and_ssl,
+            args=(bucket_id, slug),
+            daemon=True,
+        ).start()
+
+
+async def _provision_via_yandex(
+    profile: CompanyProfile,
+    employer_id: str,
+    db: AsyncSession,
+) -> None:
+    import asyncio
+
+    row = await load_config_row(db)
+    if not row or not row.yc_folder_id or not row.yc_master_sa_key_enc:
+        logger.info("Yandex master SA not configured — skipping employer provisioning")
+        return
+    creds = await asyncio.to_thread(
+        yandex_cloud_service.provision_tenant_iam,
+        tenant_kind="employer",
+        tenant_id=employer_id,
+        folder_id=row.yc_folder_id,
+        master_sa_key_enc=bytes(row.yc_master_sa_key_enc),
+        bucket=row.yc_s3_employer_bucket or row.yc_s3_main_bucket or "",
+        public_url=row.yc_s3_public_url or "",
+    )
+    if not creds:
+        return
+    for key, value in creds.items():
+        if hasattr(profile, key):
+            setattr(profile, key, value)
+    await db.commit()
+    await db.refresh(profile)
+
+
 async def _provision_storage(
     profile: CompanyProfile,
     company_name: str,
     employer_id: str,
     db: AsyncSession,
 ) -> None:
-    """Provision Timeweb S3 bucket for the company (best-effort, non-blocking)."""
-    import asyncio
-    import threading
+    """Provision storage for the company on the active cloud provider (best-effort)."""
     try:
-        base = timeweb_service.slugify(company_name) or "emp"
-        slug = await _unique_slug(base, db)
-
-        creds = await asyncio.to_thread(
-            timeweb_service.provision_bucket_and_dns, slug
-        )
-        if creds:
-            for key, value in creds.items():
-                setattr(profile, key, value)
-            await db.commit()
-            await db.refresh(profile)
-
-        bucket_id = creds.get("tw_bucket_id", "") if creds else ""
-        if bucket_id and slug:
-            threading.Thread(
-                target=timeweb_service.provision_bind_and_ssl,
-                args=(bucket_id, slug),
-                daemon=True,
-            ).start()
+        if cloud_config_service.get_snapshot().storage_provider == "yandex":
+            await _provision_via_yandex(profile, employer_id, db)
+        else:
+            await _provision_via_timeweb(profile, company_name, db)
     except Exception:  # noqa: BLE001
         logger.exception("Storage provisioning failed for employer %s", employer_id)
 

@@ -48,3 +48,6 @@ reports/
 
 # uv lock file (memory compiler)
 uv.lock
+
+# Yandex Cloud service-account key (private) — kept out of git
+backend/certs/

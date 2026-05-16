@@ -28,6 +28,17 @@ async def _main() -> None:
     except Exception as exc:
         logger.error("Worker: DB setup failed: %s — continuing anyway", exc)
 
+    # Hydrate cloud provider snapshot so init_redis picks the active cache
+    # (Valkey/Redis) the same way the API process does.
+    try:
+        from app.database import async_session
+        from app.services.cloud_config_service import bootstrap_from_settings
+
+        async with async_session() as _ccdb:
+            await bootstrap_from_settings(_ccdb)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Worker: cloud config hydration failed: %s", exc)
+
     await init_redis()
 
     from app.parser.scheduler import start_scheduler

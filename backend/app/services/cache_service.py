@@ -14,21 +14,43 @@ _redis: Any = None
 _memory_cache: dict[str, tuple[float, str]] = {}
 
 
+def _resolve_redis_url() -> str:
+    """Pick the active cache URL from cloud_config_service, falling back to env."""
+    try:
+        from app.services.cloud_config_service import get_cache_url
+
+        return get_cache_url() or settings.redis_url
+    except Exception:  # noqa: BLE001
+        return settings.redis_url
+
+
+def redis_connect_kwargs(url: str) -> dict:
+    """Build redis.asyncio.from_url kwargs. Remote TLS (rediss://) needs a
+    longer timeout and the Yandex managed-DB CA bundle; local redis:// keeps
+    tight timeouts. Shared with the WS pub/sub layer."""
+    is_tls = url.startswith("rediss://")
+    timeout = 10 if is_tls else 2
+    kwargs: dict = {
+        "decode_responses": True,
+        "socket_connect_timeout": timeout,
+        "socket_timeout": timeout,
+    }
+    if is_tls and settings.yc_ca_file:
+        kwargs["ssl_ca_certs"] = settings.yc_ca_file
+    return kwargs
+
+
 async def init_redis() -> None:
     """Try to connect to Redis. Silently fall back to memory if unavailable."""
     global _redis
+    url = _resolve_redis_url()
     try:
         import redis.asyncio as aioredis
 
-        client = aioredis.from_url(
-            settings.redis_url,
-            decode_responses=True,
-            socket_connect_timeout=2,
-            socket_timeout=2,
-        )
-        await asyncio.wait_for(client.ping(), timeout=3)
+        client = aioredis.from_url(url, **redis_connect_kwargs(url))
+        await asyncio.wait_for(client.ping(), timeout=12)
         _redis = client
-        logger.info("Redis connected: %s", settings.redis_url)
+        logger.info("Redis connected: %s", url.split("@")[-1])
     except Exception as e:
         logger.warning("Redis unavailable (%s), using in-memory cache", e)
         _redis = None
