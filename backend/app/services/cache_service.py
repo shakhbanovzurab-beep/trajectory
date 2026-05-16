@@ -26,8 +26,9 @@ def _resolve_redis_url() -> str:
 
 def redis_connect_kwargs(url: str) -> dict:
     """Build redis.asyncio.from_url kwargs. Remote TLS (rediss://) needs a
-    longer timeout and the Yandex managed-DB CA bundle; local redis:// keeps
-    tight timeouts. Shared with the WS pub/sub layer."""
+    longer timeout, the Yandex managed-DB CA bundle and idle-connection
+    health checks; local redis:// keeps tight timeouts. Shared with the WS
+    pub/sub layer."""
     is_tls = url.startswith("rediss://")
     timeout = 10 if is_tls else 2
     kwargs: dict = {
@@ -35,8 +36,13 @@ def redis_connect_kwargs(url: str) -> dict:
         "socket_connect_timeout": timeout,
         "socket_timeout": timeout,
     }
-    if is_tls and settings.yc_ca_file:
-        kwargs["ssl_ca_certs"] = settings.yc_ca_file
+    if is_tls:
+        # Managed Valkey drops idle connections — validate pooled connections
+        # before use and keep them alive to avoid "Connection reset by peer".
+        kwargs["health_check_interval"] = 30
+        kwargs["socket_keepalive"] = True
+        if settings.yc_ca_file:
+            kwargs["ssl_ca_certs"] = settings.yc_ca_file
     return kwargs
 
 

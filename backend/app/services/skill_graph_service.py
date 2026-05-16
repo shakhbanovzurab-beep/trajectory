@@ -10,102 +10,61 @@ from app.services.cache_service import cache_get, cache_set, cache_delete_patter
 
 logger = logging.getLogger(__name__)
 
-SKILL_GROUPS = {
-    "core": {
-        "python",
-        "sql",
-        "pandas",
-        "numpy",
-        "scikit-learn",
-        "scipy",
-        "matplotlib",
-        "seaborn",
-        "jupyter",
-        "r",
-        "statsmodels",
-    },
-    "analytics": {
-        "excel",
-        "tableau",
-        "power bi",
-        "powerbi",
-        "looker",
-        "superset",
-        "metabase",
-        "redash",
-        "google analytics",
-        "bi",
-        "qlik",
-    },
-    "deep_learning": {"pytorch", "tensorflow", "cuda", "keras", "onnx", "caffe", "mxnet", "jax", "deep learning"},
-    "data_engineering": {
-        "spark",
-        "hadoop",
-        "kafka",
-        "airflow",
-        "clickhouse",
-        "dbt",
-        "flink",
-        "hive",
-        "nifi",
-        "greenplum",
-        "etl",
-        "postgresql",
-        "mysql",
-        "mongodb",
-        "redis",
-        "elasticsearch",
-        "presto",
-        "trino",
-    },
-    "mlops": {
-        "docker",
-        "kubernetes",
-        "mlflow",
-        "kubeflow",
-        "dvc",
-        "bentoml",
-        "seldon",
-        "triton",
-        "argo",
-        "terraform",
-        "ci/cd",
-        "git",
-        "linux",
-        "aws",
-        "gcp",
-        "azure",
-        "ansible",
-    },
-    "nlp": {
-        "transformers",
-        "bert",
-        "spacy",
-        "nltk",
-        "huggingface",
-        "natasha",
-        "langchain",
-        "gpt",
-        "llm",
-        "chatgpt",
-        "openai",
-    },
-    "cv": {"opencv", "yolo", "detectron", "mmdetection", "ultralytics", "pillow", "albumentations"},
-    "statistics": {
-        "a/b testing",
-        "a/b",
-        "statistics",
-        "bayesian",
-        "hypothesis testing",
-        "regression",
-        "classification",
-        "clustering",
-        "time series",
-        "catboost",
-        "xgboost",
-        "lightgbm",
-        "random forest",
-    },
+# Construction-industry skill clusters. Each cluster lists substrings; a skill
+# is assigned to the first cluster whose keyword it contains. Order matters —
+# specific clusters precede the broader ones they would otherwise collapse into.
+SKILL_GROUPS: dict[str, tuple[str, ...]] = {
+    "bim": (
+        "bim", "navisworks", "solibri", "ifc", "информационное модел",
+        "информационного модел", "цифровая модель", "lod",
+    ),
+    "cad": (
+        "autocad", "автокад", "revit", "ревит", "archicad", "архикад",
+        "nanocad", "нанокад", "civil 3d", "tekla", "renga", "ренга",
+        "scad", "lira", "лира", "компас", "autodesk", "model studio",
+        "allplan", "sketchup", "3ds max", "сапр",
+    ),
+    "estimate": (
+        "смет", "кс-2", "кс-3", "кс-6", "кс2", "кс3", "гэсн", "фер", "тер ",
+        "гранд-смета", "гранд смета", "ценообразован", "ресурсный метод",
+        "smeta", "накладные расходы",
+    ),
+    "docs": (
+        "проектн", "проектирован", "чертеж", "рабочая документ",
+        "рабочей документ", "исполнительн", "документац", "нормоконтроль",
+        "пд и рд", "согласование проект", "оформление документ", "стадия п",
+        "работа с документ", "документальн", "ппр", "производства работ",
+    ),
+    "engineering": (
+        "овик", "отоплен", "вентиляц", "кондиционир", "водоснабж",
+        "водоотвед", "канализац", "электроснабж", "теплоснабж",
+        "инженерн систем", "инженерные систем", "инженерных систем",
+        "слаботочн", "наружные сети", "эом",
+    ),
+    "geo": (
+        "геодез", "топограф", "изыскан", "credo", "кредо", "нивелир",
+        "тахеометр", "gnss", "кадастр", "межеван", "съёмка", "съемка",
+    ),
+    "site": (
+        "строительн", "строительств", "строительно-монтажн", "смр", "монтаж",
+        "ремонт", "отделочн", "технадзор", "строительный контроль",
+        "технический надзор", "авторский надзор", "календарный план",
+        "генподряд", "генеральный подряд", "подряд", "прораб",
+        "ввод в эксплуатац", "охрана труда", "контроль качеств",
+        "планирование", "организационно-технолог",
+    ),
+    "office": (
+        "ms word", "ms excel", "ms office", "microsoft office", "excel",
+        "word", "outlook", "powerpoint", "1с", "оргтехник", "пользователь пк",
+        "деловая переписк", "документооборот", "электронная почта",
+    ),
+    "soft": (
+        "коллектив", "организаторск", "большим объёмом", "большим объемом",
+        "многозадачн", "ответственн", "коммуникаб", "коммуникац",
+        "работа в команде", "обучаемость", "внимательность", "грамотная речь",
+        "стрессоустойч", "организация работы", "деловое общение",
+        "принимать решения", "сбор и анализ", "высшее образование",
+    ),
 }
 
 CACHE_TTL = 600
@@ -113,8 +72,8 @@ CACHE_TTL = 600
 
 def _get_group(skill: str) -> str:
     sl = skill.lower()
-    for group, skills in SKILL_GROUPS.items():
-        if sl in skills:
+    for group, keywords in SKILL_GROUPS.items():
+        if any(kw in sl for kw in keywords):
             return group
     return "other"
 

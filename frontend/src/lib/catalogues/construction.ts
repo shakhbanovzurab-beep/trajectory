@@ -35,7 +35,7 @@ export const roles = [
   },
   {
     "slug": "assistant_pto",
-    "label": "Помощник инженера ПТО",
+    "label": "Инженер ПТО",
     "family": "site"
   },
   {

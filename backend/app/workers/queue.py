@@ -34,8 +34,11 @@ def build_redis_settings() -> RedisSettings:
     rs = RedisSettings.from_dsn(settings.redis_url)
     if rs.password:
         rs.password = unquote(rs.password)
-    if settings.redis_url.startswith("rediss://") and settings.yc_ca_file:
-        rs.ssl_ca_certs = settings.yc_ca_file
+    if settings.redis_url.startswith("rediss://"):
+        # Default conn_timeout (1s) is too tight for a remote TLS handshake.
+        rs.conn_timeout = 10
+        if settings.yc_ca_file:
+            rs.ssl_ca_certs = settings.yc_ca_file
     return rs
 
 

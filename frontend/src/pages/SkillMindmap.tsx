@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { forceX, forceY } from 'd3-force'
 import { api } from '@/src/lib/api'
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/ui/card'
 import { Skeleton } from '@/src/components/ui/skeleton'
@@ -37,39 +38,42 @@ import { ScrollArea } from '@/src/components/ui/scroll-area'
 import { ExternalLink, Building2, MapPin as MapPinIcon, Wallet } from 'lucide-react'
 
 const GROUP_COLORS: Record<string, string> = {
-  core: '#3b82f6',
-  analytics: '#f59e0b',
-  deep_learning: '#ef4444',
-  data_engineering: '#10b981',
-  mlops: '#8b5cf6',
-  nlp: '#ec4899',
-  cv: '#06b6d4',
-  statistics: '#f97316',
+  cad: '#3b82f6',
+  bim: '#8b5cf6',
+  docs: '#0ea5e9',
+  estimate: '#f59e0b',
+  engineering: '#ef4444',
+  site: '#10b981',
+  geo: '#06b6d4',
+  office: '#a855f7',
+  soft: '#f97316',
   other: '#6b7280',
 }
 
 const GROUP_LABELS: Record<string, string> = {
-  core: 'Core / Python',
-  analytics: 'Analytics / BI',
-  deep_learning: 'Deep Learning',
-  data_engineering: 'Data Engineering',
-  mlops: 'MLOps / DevOps',
-  nlp: 'NLP / LLM',
-  cv: 'Computer Vision',
-  statistics: 'ML / Statistics',
-  other: 'Other',
+  cad: 'САПР / Проектирование',
+  bim: 'BIM / Цифровые модели',
+  docs: 'Проектная документация',
+  estimate: 'Сметное дело',
+  engineering: 'Инженерные системы',
+  site: 'Стройплощадка / СМР',
+  geo: 'Геодезия и изыскания',
+  office: 'Офисные программы',
+  soft: 'Гибкие навыки',
+  other: 'Прочее',
 }
 
 const GROUP_CENTERS: Record<string, { x: number; y: number }> = {
-  core: { x: 0, y: 0 },
-  analytics: { x: -350, y: -200 },
-  deep_learning: { x: 350, y: -200 },
-  data_engineering: { x: -350, y: 200 },
-  mlops: { x: 350, y: 200 },
-  nlp: { x: -200, y: -350 },
-  cv: { x: 200, y: -350 },
-  statistics: { x: 0, y: 350 },
-  other: { x: 0, y: -450 },
+  cad: { x: 0, y: 0 },
+  bim: { x: 350, y: -200 },
+  docs: { x: -350, y: -200 },
+  estimate: { x: 350, y: 200 },
+  engineering: { x: -350, y: 200 },
+  site: { x: 0, y: 350 },
+  geo: { x: 200, y: -350 },
+  office: { x: -200, y: -350 },
+  soft: { x: 0, y: -450 },
+  other: { x: 0, y: 450 },
 }
 
 export default function SkillMindmap() {
@@ -104,9 +108,22 @@ export default function SkillMindmap() {
     gcTime: 30 * 60 * 1000,
   })
 
+  // Cluster nodes by group via proper d3 positioning forces — pulling each
+  // node toward its group centre as part of the simulation, so the layout
+  // settles during cooldown instead of drifting on every render frame.
+  useEffect(() => {
+    const fg = fgRef.current
+    if (!fg || !graphData) return
+    const cx = (n: any) => (GROUP_CENTERS[n.group] || GROUP_CENTERS.other).x
+    const cy = (n: any) => (GROUP_CENTERS[n.group] || GROUP_CENTERS.other).y
+    fg.d3Force('x', forceX(cx).strength(0.12))
+    fg.d3Force('y', forceY(cy).strength(0.12))
+    fg.d3ReheatSimulation()
+  }, [graphData])
+
   const { data: skillVacancies, isLoading: isLoadingVacancies } = useQuery({
     queryKey: ['skill-vacancies', selectedSkill],
-    queryFn: () => selectedSkill ? api.getVacancies({ search: selectedSkill, limit: 10 }) : null,
+    queryFn: () => selectedSkill ? api.getVacancies({ skill: selectedSkill, limit: 20 }) : null,
     enabled: !!selectedSkill,
     staleTime: 5 * 60 * 1000,
   })
@@ -311,9 +328,6 @@ export default function SkillMindmap() {
               nodeCanvasObjectMode={() => 'replace'}
               nodeCanvasObject={(node: any, ctx, globalScale) => {
                 const group = node.group || 'other'
-                const center = GROUP_CENTERS[group] || { x: 0, y: 0 }
-                if (node.x != null) node.x += (center.x - node.x) * 0.01
-                if (node.y != null) node.y += (center.y - node.y) * 0.01
 
                 const label = node.id;
                 const fontSize = 12/globalScale;
@@ -401,14 +415,14 @@ export default function SkillMindmap() {
             </CardHeader>
             <CardContent className="space-y-4">
               {topSkills.map((skill, i) => (
-                <div key={skill.id} className="flex items-center justify-between group">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-muted-foreground w-4">{i + 1}</span>
-                    <button type="button" className="text-sm font-medium group-hover:text-primary transition-colors cursor-pointer bg-transparent border-none p-0" onClick={() => setHl(s => ({ ...s, selectedSkill: skill.id }))}>
+                <div key={skill.id} className="flex items-center justify-between gap-2 group">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <span className="text-xs font-mono text-muted-foreground w-4 shrink-0">{i + 1}</span>
+                    <button type="button" title={skill.id} className="text-sm font-medium group-hover:text-primary transition-colors cursor-pointer bg-transparent border-none p-0 truncate text-left min-w-0" onClick={() => setHl(s => ({ ...s, selectedSkill: skill.id }))}>
                       {skill.id}
                     </button>
                   </div>
-                  <span className="text-xs font-bold bg-muted px-2 py-0.5 rounded">{skill.val?.count ?? skill.val}</span>
+                  <span className="text-xs font-bold bg-muted px-2 py-0.5 rounded shrink-0">{skill.val?.count ?? skill.val}</span>
                 </div>
               ))}
             </CardContent>
@@ -423,14 +437,14 @@ export default function SkillMindmap() {
             </CardHeader>
             <CardContent className="space-y-4">
               {mostConnected.map((skill, i) => (
-                <div key={skill.id} className="flex items-center justify-between group">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono text-muted-foreground w-4">{i + 1}</span>
-                    <button type="button" className="text-sm font-medium group-hover:text-primary transition-colors cursor-pointer bg-transparent border-none p-0" onClick={() => setHl(s => ({ ...s, selectedSkill: skill.id }))}>
+                <div key={skill.id} className="flex items-center justify-between gap-2 group">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <span className="text-xs font-mono text-muted-foreground w-4 shrink-0">{i + 1}</span>
+                    <button type="button" title={skill.id} className="text-sm font-medium group-hover:text-primary transition-colors cursor-pointer bg-transparent border-none p-0 truncate text-left min-w-0" onClick={() => setHl(s => ({ ...s, selectedSkill: skill.id }))}>
                       {skill.id}
                     </button>
                   </div>
-                  <span className="text-xs text-muted-foreground">{skill.count} связей</span>
+                  <span className="text-xs text-muted-foreground shrink-0">{skill.count} связей</span>
                 </div>
               ))}
             </CardContent>
@@ -466,7 +480,7 @@ export default function SkillMindmap() {
             </DialogDescription>
           </DialogHeader>
           
-          <ScrollArea className="flex-1 p-6 pt-2">
+          <ScrollArea className="flex-1 min-h-0 p-6 pt-2">
             {isLoadingVacancies ? (
               <div className="space-y-4">
                 {['s1', 's2', 's3'].map(k => (

@@ -19,7 +19,7 @@ ROLES: tuple[Role, ...] = (
     Role("bim_manager", "BIM-менеджер", "bim"),
     Role("assistant_gip", "Помощник ГИПа", "design"),
     Role("assistant_gap", "Помощник ГАПа", "design"),
-    Role("assistant_pto", "Помощник инженера ПТО", "site"),
+    Role("assistant_pto", "Инженер ПТО", "site"),
     Role("designer_engineer", "Инженер-проектировщик", "design"),
     Role("construction_control", "Инженер строительного контроля", "site"),
     Role("smetcheek", "Сметчик", "estimating"),
