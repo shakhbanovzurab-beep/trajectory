@@ -13,7 +13,7 @@ import { Badge } from '@/src/components/ui/badge'
 import { cn } from '@/src/lib/utils'
 import { toast } from 'sonner'
 import {
-  Brain, Rocket, TrendingUp, Repeat, Sparkles, Target, Star, Activity,
+  Brain, BookOpen, BookMarked, Library, Compass, GraduationCap, Award,
   Hash, Send, Smile, X, Reply, Trash2, Users,
   FileText, Image as ImageIcon, Download, ChevronDown, Megaphone, Lock, Plus,
   Mic, Video, Copy, SmilePlus, Languages, Pencil, Check, CheckCheck, ChevronLeft, Bot,
@@ -43,15 +43,13 @@ import MentionInput from '@/src/components/channels/MentionInput'
 
 const DIRECTION_ICONS: Record<string, typeof Brain> = {
   announcements: Megaphone,
-  data_science: Brain,
-  ml_engineering: Rocket,
-  data_analytics: TrendingUp,
-  data_engineering: Repeat,
-  nlp_llm: Sparkles,
-  computer_vision: Target,
-  recsys: Star,
-  time_series: Activity,
-  mlops: Rocket,
+  course_bs_2: BookOpen,
+  course_bs_3: BookMarked,
+  course_bs_4: Library,
+  course_spec_5: Compass,
+  course_mag_1: GraduationCap,
+  course_mag_2: Award,
+  course_graduates: Briefcase,
   general: Hash,
 }
 

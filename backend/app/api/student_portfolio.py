@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/student/portfolio", tags=["student-portfolio"])
 
-STORAGE_LIMIT_BYTES: int = 5 * 1024 ** 3  # 5 GB
+STORAGE_LIMIT_BYTES: int = 25 * 1024 ** 3  # 25 GB
 MAX_PREVIEW_BYTES: int = 10 * 1024 * 1024  # 10 MB
 
 
@@ -403,7 +403,7 @@ async def upload_file(
 
     used = await _used_bytes(user.id, db)
     if used + file_size > STORAGE_LIMIT_BYTES:
-        raise HTTPException(413, "Storage quota exceeded (5 GB)")
+        raise HTTPException(413, "Storage quota exceeded (25 GB)")
 
     file_id = str(uuid.uuid4())
     filename = file.filename or "file"

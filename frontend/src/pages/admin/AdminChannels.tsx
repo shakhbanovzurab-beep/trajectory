@@ -8,7 +8,7 @@ import { Badge } from '@/src/components/ui/badge'
 import { cn } from '@/src/lib/utils'
 import { toast } from 'sonner'
 import {
-  Brain, Rocket, TrendingUp, Repeat, Sparkles, Target,
+  Brain, BookOpen, BookMarked, Library, Compass, GraduationCap, Award,
   Hash, Send, Paperclip, Smile, X, Reply, Trash2,
   FileText, Download, ChevronDown, Megaphone, Lock,
   Copy, SmilePlus, Languages, Pencil, ShieldBan, ShieldCheck, ChevronLeft, Plus, Briefcase,
@@ -35,9 +35,10 @@ import type { LiveStreamSession } from '@/src/lib/api'
 const TRAJECTORY_BOT_ID = 'trajectory-official'
 
 const DIRECTION_ICONS: Record<string, typeof Brain> = {
-  announcements: Megaphone, data_science: Brain, ml_engineering: Rocket,
-  data_analytics: TrendingUp, data_engineering: Repeat, nlp_llm: Sparkles,
-  computer_vision: Target, mlops: Rocket, general: Hash,
+  announcements: Megaphone,
+  course_bs_2: BookOpen, course_bs_3: BookMarked, course_bs_4: Library,
+  course_spec_5: Compass, course_mag_1: GraduationCap, course_mag_2: Award,
+  course_graduates: Briefcase, general: Hash,
 }
 
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😥', '🙏', '🔥']

@@ -167,7 +167,7 @@ TRACKS: tuple[Track, ...] = (
     ),
     Track(
         "construction_management", "Управление и инвестиции в строительстве",
-        roles=("assistant_gip", "smetcheek", "assistant_supply", "assistant_marketer"),
+        roles=("project_administrator", "smetcheek", "assistant_supply", "assistant_marketer"),
         tool_families=("estimating", "office", "cad_bim"),
         specialized_skills=("estimate_calc", "vor", "tender_docs", "drawings_read", "bep"),
         documentation_sections=("smetа", "pos", "gp", "other"),

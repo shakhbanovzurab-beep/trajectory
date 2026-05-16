@@ -87,6 +87,46 @@ export const roles = [
     "slug": "assistant_marketer",
     "label": "Помощник маркетолога",
     "family": "marketing"
+  },
+  {
+    "slug": "road_engineer",
+    "label": "Инженер-проектировщик автодорог",
+    "family": "design"
+  },
+  {
+    "slug": "mep_engineer",
+    "label": "Инженер-проектировщик инженерных систем",
+    "family": "design"
+  },
+  {
+    "slug": "expert_engineer",
+    "label": "Инженер-эксперт",
+    "family": "site"
+  },
+  {
+    "slug": "project_administrator",
+    "label": "Помощник руководителя проекта",
+    "family": "design"
+  },
+  {
+    "slug": "lab_technologist",
+    "label": "Техник-технолог стройматериалов",
+    "family": "site"
+  },
+  {
+    "slug": "cadastral_engineer",
+    "label": "Кадастровый инженер",
+    "family": "survey"
+  },
+  {
+    "slug": "urban_planner",
+    "label": "Специалист по градостроительству",
+    "family": "architecture"
+  },
+  {
+    "slug": "restoration_architect",
+    "label": "Архитектор-реставратор",
+    "family": "architecture"
   }
 ] as const;
 
@@ -1313,9 +1353,9 @@ export const tracks = [
     "slug": "urban_planning",
     "name": "Градостроительство",
     "roles": [
+      "urban_planner",
       "architect",
       "assistant_gap",
-      "designer_engineer",
       "geodesist"
     ],
     "tool_families": [
@@ -1363,7 +1403,7 @@ export const tracks = [
     "slug": "roads_bridges",
     "name": "Дороги, мосты, тоннели",
     "roles": [
-      "designer_engineer",
+      "road_engineer",
       "assistant_gip",
       "geodesist",
       "assistant_pto",
@@ -1414,7 +1454,7 @@ export const tracks = [
     "slug": "engineering_systems",
     "name": "Инженерные системы (ВК/ТГВ/электрика)",
     "roles": [
-      "designer_engineer",
+      "mep_engineer",
       "assistant_gip",
       "bim_modeller",
       "assistant_pto"
@@ -1467,8 +1507,8 @@ export const tracks = [
     "slug": "geodesy_cadastre",
     "name": "Геодезия и кадастр",
     "roles": [
-      "geodesist",
-      "designer_engineer"
+      "cadastral_engineer",
+      "geodesist"
     ],
     "tool_families": [
       "gis",
@@ -1569,10 +1609,10 @@ export const tracks = [
     "slug": "expertise_supervision",
     "name": "Экспертиза и надзор",
     "roles": [
+      "expert_engineer",
       "construction_control",
       "assistant_pto",
-      "smetcheek",
-      "designer_engineer"
+      "smetcheek"
     ],
     "tool_families": [
       "cad_bim",
@@ -1619,7 +1659,7 @@ export const tracks = [
     "slug": "materials",
     "name": "Производство стройматериалов",
     "roles": [
-      "designer_engineer",
+      "lab_technologist",
       "assistant_supply",
       "assistant_marketer"
     ],
@@ -1660,9 +1700,9 @@ export const tracks = [
     "slug": "restoration",
     "name": "Реставрация наследия",
     "roles": [
+      "restoration_architect",
       "architect",
       "assistant_gap",
-      "designer_engineer",
       "visualizer"
     ],
     "tool_families": [
@@ -1757,7 +1797,7 @@ export const tracks = [
     "slug": "construction_management",
     "name": "Управление и инвестиции в строительстве",
     "roles": [
-      "assistant_gip",
+      "project_administrator",
       "smetcheek",
       "assistant_supply",
       "assistant_marketer"

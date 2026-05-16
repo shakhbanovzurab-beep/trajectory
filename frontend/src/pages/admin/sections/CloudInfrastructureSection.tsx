@@ -81,7 +81,7 @@ function StorageCard({ cfg, draft, set }: { cfg: CloudConfig; draft: Draft; set:
             <Row label="Main bucket">
               <Input defaultValue={cfg.yc_s3_main_bucket ?? ''} onChange={e => set({ yc_s3_main_bucket: e.target.value })} placeholder="trajectory-main" />
             </Row>
-            <Row label="Portfolio bucket (15GB/студент)">
+            <Row label="Portfolio bucket (25GB/студент)">
               <Input defaultValue={cfg.yc_s3_portfolio_bucket ?? ''} onChange={e => set({ yc_s3_portfolio_bucket: e.target.value })} placeholder="trajectory-portfolio" />
             </Row>
             <Row label="Employer bucket (250GB/работодатель)">

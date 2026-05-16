@@ -38,6 +38,7 @@ const AdminUserDetail = lazy(() => import('@/src/pages/admin/AdminUserDetail'))
 const AdminVacancies = lazy(() => import('@/src/pages/admin/AdminVacancies'))
 const AdminParser = lazy(() => import('@/src/pages/admin/AdminParser'))
 const AdminSettings = lazy(() => import('@/src/pages/admin/AdminSettings'))
+const AdminLiveKit = lazy(() => import('@/src/pages/admin/AdminLiveKit'))
 const AdminAnalytics = lazy(() => import('@/src/pages/admin/AdminAnalytics'))
 const AdminChannels = lazy(() => import('@/src/pages/admin/AdminChannels'))
 const AdminReviews = lazy(() => import('@/src/pages/admin/AdminReviews'))
@@ -209,6 +210,7 @@ export default function App() {
             <Route path="/admin/users/:studentId/portfolio" element={<EmployerCandidatePortfolio />} />
             <Route path="/admin/vacancies" element={<AdminVacancies />} />
             <Route path="/admin/parser" element={<AdminParser />} />
+            <Route path="/admin/livekit" element={<AdminLiveKit />} />
             <Route path="/admin/settings" element={<AdminSettings />} />
             <Route path="/admin/analytics" element={<AdminAnalytics />} />
             <Route path="/admin/channels" element={<AdminChannels />} />

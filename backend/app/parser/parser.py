@@ -12,7 +12,7 @@ from app.database import async_session
 from app.models.vacancy import Vacancy
 from app.models.skill import SkillRelationship
 from app.parser.hh_client import hh_client
-from app.services.direction_classifier import classify_direction, _heuristic_classify, _classify_batch_deepseek
+from app.services.direction_classifier import classify_direction
 from app.services.cache_service import cache_delete_pattern
 from app.utils.currency import to_rub
 
@@ -24,40 +24,42 @@ logger = logging.getLogger(__name__)
 HH_AREA_RUSSIA: int = 113
 
 # (direction_hint, search_text, employment)
+# direction_hint — каноничное направление из VALID_DIRECTIONS_CONSTRUCTION:
+# парсер выставляет его напрямую, без эвристики.
 # experience всегда 'noExperience' — отсекает Ведущих/Главных/Руководителей групп.
 SEARCH_QUERIES: list[tuple[str, str, str | None]] = [
     # ─── Проектирование (АС/КЖ/КМ/АР/ОВ/ВК/ЭО — основные разделы ПГС) ───
-    ("Проектировщик ПГС", "проектировщик строительство", None),
-    ("Проектировщик ПГС", "инженер-проектировщик ПГС", None),
-    ("Проектировщик КЖ/КМ", "проектировщик КЖ", None),
-    ("Проектировщик КЖ/КМ", "проектировщик КМ", None),
-    ("Проектировщик ОВ/ВК", "проектировщик ОВ", None),
-    ("Проектировщик ОВ/ВК", "проектировщик ВК", None),
-    ("Конструктор зданий", "инженер-конструктор зданий", None),
-    ("Конструктор зданий", "конструктор строительство", None),
+    ("Инженер-проектировщик", "проектировщик строительство", None),
+    ("Инженер-проектировщик", "инженер-проектировщик ПГС", None),
+    ("Инженер-проектировщик", "проектировщик КЖ", None),
+    ("Инженер-проектировщик", "проектировщик КМ", None),
+    ("Инженер-проектировщик инженерных систем", "проектировщик ОВ", None),
+    ("Инженер-проектировщик инженерных систем", "проектировщик ВК", None),
+    ("Инженер-проектировщик", "инженер-конструктор зданий", None),
+    ("Инженер-проектировщик", "конструктор строительство", None),
     # ─── BIM / Revit / ArchiCAD ───
     ("BIM-моделлер", "BIM моделлер", None),
     ("BIM-моделлер", "BIM специалист", None),
     ("BIM-моделлер", "Revit", None),
     # ─── Архитектура ───
-    ("Помощник архитектора", "помощник архитектора", None),
-    ("Архитектор-стажёр", "стажер архитектор", None),
+    ("Архитектор", "помощник архитектора", None),
+    ("Архитектор", "стажер архитектор", None),
     # ─── Сметное дело ───
-    ("Помощник сметчика", "помощник сметчика", None),
-    ("Сметчик ПГС", "инженер-сметчик", None),
+    ("Сметчик", "помощник сметчика", None),
+    ("Сметчик", "инженер-сметчик", None),
     # ─── ПТО (производственно-технический отдел) ───
     ("Помощник инженера ПТО", "помощник инженера ПТО", None),
-    ("Инженер ПТО (без опыта)", "инженер ПТО", None),
+    ("Помощник инженера ПТО", "инженер ПТО", None),
     # ─── Геодезия ───
-    ("Помощник геодезиста", "помощник геодезиста", None),
-    ("Геодезист-стажёр", "геодезист", None),
+    ("Геодезист", "помощник геодезиста", None),
+    ("Геодезист", "геодезист", None),
     # ─── Стройплощадка / прорабство (студенту разрешено как помощник) ───
-    ("Помощник прораба", "помощник прораба", None),
-    ("Помощник мастера СМР", "помощник мастера строительство", None),
+    ("Мастер СМР / прораб", "помощник прораба", None),
+    ("Мастер СМР / прораб", "помощник мастера строительство", None),
     # ─── Лаборатория стройматериалов ───
-    ("Лаборант стройматериалов", "лаборант стройматериалов", None),
-    ("Лаборант стройматериалов", "лаборант бетон", None),
-    ("Лаборант грунтов", "лаборант грунтов", None),
+    ("Техник-технолог стройматериалов", "лаборант стройматериалов", None),
+    ("Техник-технолог стройматериалов", "лаборант бетон", None),
+    ("Техник-технолог стройматериалов", "лаборант грунтов", None),
 ]
 
 # Стоп-слова в title: вакансии с этими словами отбрасываются как нерелевантные.
@@ -210,62 +212,6 @@ async def _fetch_and_upsert(client: httpx.AsyncClient, ids_to_fetch: list[str], 
     return saved
 
 
-async def _ai_reclassify_uncertain():
-    """Phase 4: Re-classify low-confidence vacancies via DeepSeek AI."""
-    async with async_session() as session:
-        result = await session.execute(
-            select(Vacancy.id, Vacancy.title, Vacancy.key_skills, Vacancy.description)
-            .where(Vacancy.archived == False)
-        )
-        rows = result.fetchall()
-
-    uncertain: list[dict] = []
-    for vacancy_id, title, skills, desc in rows:
-        _dir, _score, confident = _heuristic_classify(
-            title, desc or "", skills or [], None,
-        )
-        if not confident:
-            uncertain.append({
-                "vacancy_id": vacancy_id,
-                "idx": len(uncertain),
-                "title": title,
-                "skills": skills or [],
-                "desc": desc or "",
-            })
-
-    if not uncertain:
-        logger.info("AI reclassify: all vacancies are confident, nothing to do")
-        return
-
-    logger.info("AI reclassify: %d uncertain vacancies, sending to DeepSeek", len(uncertain))
-    updated = 0
-
-    # Process in batches of 20
-    for batch_start in range(0, len(uncertain), 20):
-        batch = uncertain[batch_start:batch_start + 20]
-        items = [{"idx": i, "title": v["title"], "skills": v["skills"], "desc": v["desc"]} for i, v in enumerate(batch)]
-        ai_results = await _classify_batch_deepseek(items)
-
-        if not ai_results:
-            continue
-
-        async with async_session() as session:
-            for local_idx, direction in ai_results.items():
-                if 0 <= local_idx < len(batch):
-                    vid = batch[local_idx]["vacancy_id"]
-                    await session.execute(
-                        Vacancy.__table__.update()
-                        .where(Vacancy.id == vid)
-                        .values(direction=direction, updated_at=datetime.utcnow())
-                    )
-                    updated += 1
-            await session.commit()
-
-        await asyncio.sleep(0.5)  # rate limit
-
-    logger.info("AI reclassify: updated %d / %d uncertain vacancies", updated, len(uncertain))
-
-
 async def _backfill_embeddings():
     """Phase 4b: Generate embeddings for new vacancies."""
     from app.services.embedding_service import backfill_vacancy_embeddings
@@ -276,10 +222,10 @@ async def _backfill_embeddings():
 
 
 async def _post_parse_cleanup():
-    """Phase 5+6: Cleanup and rebuild.
+    """Phase 4+5: Cleanup and rebuild.
 
-    AI reclassify is skipped: направление выставляется по hint из SEARCH_QUERIES,
-    которые уже привязаны к ролям строительной отрасли.
+    Направление выставляется по каноничному hint из SEARCH_QUERIES, поэтому
+    отдельная переклассификация после парсинга не нужна.
     """
     try:
         await _backfill_embeddings()

@@ -20,6 +20,7 @@ import {
   Mail,
   Hammer,
   GraduationCap,
+  Video,
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import { cn } from '@/src/lib/utils'
@@ -40,6 +41,7 @@ const menuItems = [
   { icon: Lightbulb, label: 'Гипотезы', path: '/admin/hypotheses' },
   { icon: Mail, label: 'Email', path: '/admin/email' },
   { icon: RefreshCw, label: 'Парсер', path: '/admin/parser' },
+  { icon: Video, label: 'LiveKit', path: '/admin/livekit' },
   { icon: Settings, label: 'Настройки', path: '/admin/settings' },
 ]
 

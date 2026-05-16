@@ -19,7 +19,7 @@ from app.database import async_session
 from app.services.auth_service import hash_password
 from app.db_ddl import (
     CHANNEL_DDL, CHANNEL_ALTER_COLS, BOT_USERS, DEFAULT_CHANNELS,
-    CALENDAR_DDL,
+    OBSOLETE_CHANNELS, CALENDAR_DDL,
 )
 from app.db_init_extra import (
     ensure_employer_files_table as _ensure_employer_files_table,
@@ -378,6 +378,10 @@ async def _ensure_channel_tables():
                 f"DO $$ BEGIN ALTER TABLE {table} ADD COLUMN {col} {coltype};"
                 " EXCEPTION WHEN duplicate_column THEN NULL; END $$"
             ))
+        await db.execute(
+            text("DELETE FROM channels WHERE slug = ANY(:slugs)"),
+            {"slugs": OBSOLETE_CHANNELS},
+        )
         for slug, name, admin_only, sort_order in DEFAULT_CHANNELS:
             await db.execute(
                 text(
