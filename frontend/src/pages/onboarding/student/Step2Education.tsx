@@ -27,10 +27,10 @@ export function step2IsValid(s: Step2State): boolean {
   if (!s.education_level) return false
   if (s.course === null) return false
   if (!s.direction_program) return false
-  if (s.gpa.trim() !== '') {
-    const n = Number(s.gpa)
-    if (Number.isNaN(n) || n < 0 || n > 5) return false
-  }
+  const gpa = s.gpa.trim()
+  if (gpa === '') return false
+  const n = Number(gpa)
+  if (Number.isNaN(n) || n < 0 || n > 5) return false
   return true
 }
 
@@ -141,7 +141,7 @@ export default function Step2Education({ value, onChange }: Props) {
         </Field>
       )}
 
-      <Field label="Средний балл (за последний семестр, 0–5)">
+      <Field label="Средний балл (за последний семестр, 0–5) *">
         <Input
           type="number"
           step="0.1"

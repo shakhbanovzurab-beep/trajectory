@@ -34,7 +34,6 @@ import {
   DialogDescription,
 } from "@/src/components/ui/dialog"
 import { useAppStore } from '@/src/lib/store'
-import { ScrollArea } from '@/src/components/ui/scroll-area'
 import { ExternalLink, Building2, MapPin as MapPinIcon, Wallet } from 'lucide-react'
 
 const GROUP_COLORS: Record<string, string> = {
@@ -480,7 +479,7 @@ export default function SkillMindmap() {
             </DialogDescription>
           </DialogHeader>
           
-          <ScrollArea className="flex-1 min-h-0 p-6 pt-2">
+          <div className="flex-1 min-h-0 overflow-y-auto p-6 pt-2">
             {isLoadingVacancies ? (
               <div className="space-y-4">
                 {['s1', 's2', 's3'].map(k => (
@@ -541,7 +540,7 @@ export default function SkillMindmap() {
                 Вакансий с данным навыком не найдено
               </div>
             )}
-          </ScrollArea>
+          </div>
         </DialogContent>
       </Dialog>
     </div>

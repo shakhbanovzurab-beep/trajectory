@@ -171,6 +171,27 @@ nav{
 .reality-title .accent-word::after{content:"";position:absolute;left:-4px;right:-4px;bottom:.08em;height:.42em;background:var(--white);opacity:.12;z-index:-1;border-radius:2px;}
 .reality-sub{font-size:1.05rem;color:var(--muted);max-width:560px;line-height:1.7;margin:0 0 32px;}
 .reality-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+.reality-quote{
+  position:absolute;left:0;right:0;top:0;bottom:0;z-index:6;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:0 32px;pointer-events:none;
+  opacity:0;will-change:opacity,transform;
+}
+.reality-quote-mark{
+  font-family:'IBM Plex Mono',monospace;font-weight:700;
+  font-size:clamp(3rem,7vw,5.5rem);line-height:.6;color:var(--white);
+  opacity:.16;margin-bottom:8px;
+}
+.reality-quote-text{
+  font-weight:600;font-size:clamp(1.5rem,3.6vw,3rem);letter-spacing:-.025em;
+  line-height:1.18;margin:0;max-width:780px;color:var(--white);
+}
+.reality-quote-author{
+  margin-top:26px;display:inline-flex;align-items:center;gap:12px;
+  font-family:'IBM Plex Mono',monospace;font-size:.72rem;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--muted);
+}
+.reality-quote-line{width:34px;height:1px;background:var(--muted2);}
 .reality-rail{
   position:absolute;left:0;right:0;bottom:24px;
   display:flex;align-items:center;justify-content:center;gap:0;z-index:6;pointer-events:none;
@@ -236,7 +257,9 @@ nav{
 .feature-list{list-style:none;display:flex;flex-direction:column;gap:2px;margin-top:24px;}
 .feature-item{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;border-radius:8px;transition:background .2s;cursor:default;}
 .feature-item:hover{background:var(--bg3);}
-.feature-icon{width:32px;height:32px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--bg4);border:1px solid var(--line);font-size:.9rem;margin-top:1px;}
+.feature-icon{width:32px;height:32px;border-radius:7px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--bg4);border:1px solid var(--line);margin-top:1px;color:var(--white);}
+.feature-icon svg{width:16px;height:16px;display:block;}
+.about-point-icon{flex-shrink:0;color:var(--white);}
 .feature-text h4{font-size:.875rem;font-weight:600;margin-bottom:2px;}
 .feature-text p{font-size:.78rem;color:var(--muted);line-height:1.55;}
 
@@ -266,8 +289,8 @@ nav{
 .flow-step-btn:last-child{border-right:none;}
 .flow-step-btn:hover{background:var(--bg3);color:var(--white);}
 .flow-step-btn.active{background:var(--white);color:var(--bg);}
-.flow-step-btn.active .flow-step-icon{filter:invert(1);}
-.flow-step-icon{font-size:1.4rem;display:block;margin-bottom:8px;}
+.flow-step-icon{display:flex;align-items:center;justify-content:center;margin:0 auto 8px;color:inherit;}
+.flow-step-icon svg{width:22px;height:22px;display:block;}
 .flow-step-label{font-size:.78rem;font-weight:600;display:block;}
 .flow-step-num{font-family:'IBM Plex Mono',monospace;font-size:.6rem;color:var(--muted2);display:block;margin-bottom:4px;}
 .flow-step-btn.active .flow-step-num{color:var(--bg);}
@@ -421,6 +444,14 @@ section{position:relative;}
         <a href="#about" class="btn btn-ghost btn-lg">Как это работает</a>
       </div>
     </div>
+    <div class="reality-quote" id="reality-quote">
+      <div class="reality-quote-mark">«</div>
+      <blockquote class="reality-quote-text">Мы создаём наши здания,<br>а затем они создают нас.</blockquote>
+      <div class="reality-quote-author">
+        <span class="reality-quote-line"></span>
+        <span>Уинстон Черчилль</span>
+      </div>
+    </div>
     <div class="reality-rail">
       <span>01 ЧЕРТЁЖ</span>
       <div class="reality-rail-track">
@@ -442,21 +473,21 @@ section{position:relative;}
       </p>
       <div style="margin-top:28px;display:flex;flex-direction:column;gap:10px;" class="reveal">
         <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg3);border:1px solid var(--line);border-radius:8px;">
-          <span style="font-size:1rem;">🎓</span>
+          <svg class="about-point-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1 2.5 3 6 3s6-2 6-3v-5"/><path d="M22 10v6"/></svg>
           <div>
             <div style="font-size:.82rem;font-weight:600;">Студент — в центре системы</div>
             <div style="font-size:.75rem;color:var(--muted);">Персональный путь от обучения до первого оффера</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg3);border:1px solid var(--line);border-radius:8px;">
-          <span style="font-size:1rem;">🏗️</span>
+          <svg class="about-point-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1Z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a6 6 0 0 1 6-6"/><path d="M14 6a6 6 0 0 1 6 6v3"/></svg>
           <div>
             <div style="font-size:.82rem;font-weight:600;">Компания — точный инструмент найма</div>
             <div style="font-size:.75rem;color:var(--muted);">AI-фильтрация и двусторонний матчинг</div>
           </div>
         </div>
         <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--bg3);border:1px solid var(--line);border-radius:8px;">
-          <span style="font-size:1rem;">📚</span>
+          <svg class="about-point-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16"/><path d="M8 5v15"/><path d="m12 5 4.5 14.5"/><path d="M16.5 4.5 21 19"/></svg>
           <div>
             <div style="font-size:.82rem;font-weight:600;">RAG — верифицированные знания</div>
             <div style="font-size:.75rem;color:var(--muted);">ГОСТ, СП, научные статьи, монографии — в одной точке</div>
@@ -466,7 +497,7 @@ section{position:relative;}
     </div>
     <div class="about-canvas-wrap reveal">
       <canvas id="neural-canvas"></canvas>
-      <div class="about-canvas-label">SITE PLAN · LIVE</div>
+      <div class="about-canvas-label">ТРАЕКТОРИЯ · LIVE</div>
     </div>
   </div>
 </section>
@@ -564,10 +595,10 @@ section{position:relative;}
       <div>
         <p class="section-sub" style="margin-bottom:0;">Платформа знает ваши цели, анализирует рынок и строит оптимальный маршрут — от учёбы до первой должности.</p>
         <ul class="feature-list">
-          <li class="feature-item"><div class="feature-icon">🔍</div><div class="feature-text"><h4>Умный поиск стажировок</h4><p>Стажировки, подработки, full-time — с фильтрацией по профилю</p></div></li>
-          <li class="feature-item"><div class="feature-icon">🗺️</div><div class="feature-text"><h4>Образовательная траектория</h4><p>Персонализированный план развития навыков</p></div></li>
-          <li class="feature-item"><div class="feature-icon">⚡</div><div class="feature-text"><h4>AI-матчинг с компаниями</h4><p>Система сама находит совместимые компании и рассчитывает score</p></div></li>
-          <li class="feature-item"><div class="feature-icon">📊</div><div class="feature-text"><h4>Дашборд навыков</h4><p>Визуальный прогресс компетенций с рекомендациями по росту</p></div></li>
+          <li class="feature-item"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div><div class="feature-text"><h4>Умный поиск стажировок</h4><p>Стажировки, подработки, full-time — с фильтрацией по профилю</p></div></li>
+          <li class="feature-item"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></div><div class="feature-text"><h4>Образовательная траектория</h4><p>Персонализированный план развития навыков</p></div></li>
+          <li class="feature-item"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></div><div class="feature-text"><h4>AI-матчинг с компаниями</h4><p>Система сама находит совместимые компании и рассчитывает score</p></div></li>
+          <li class="feature-item"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 16v-5"/><path d="M12 16V8"/><path d="M17 16v-9"/></svg></div><div class="feature-text"><h4>Дашборд навыков</h4><p>Визуальный прогресс компетенций с рекомендациями по росту</p></div></li>
         </ul>
       </div>
       <div class="dash-mockup reveal">
@@ -586,10 +617,10 @@ section{position:relative;}
       <div>
         <p class="section-sub" style="margin-bottom:0;">Доступ к базе студентов с расширенной фильтрацией и автоматическим AI-матчингом.</p>
         <ul class="feature-list">
-          <li class="feature-item"><div class="feature-icon">🎯</div><div class="feature-text"><h4>Расширенные фильтры</h4><p>ВУЗ, специализация, навыки, курс, проекты — любые комбинации</p></div></li>
-          <li class="feature-item"><div class="feature-icon">🤖</div><div class="feature-text"><h4>Автоматический AI-подбор</h4><p>Система ранжирует кандидатов по релевантности вашей вакансии</p></div></li>
-          <li class="feature-item"><div class="feature-icon">📋</div><div class="feature-text"><h4>Управление стажировками</h4><p>Полный цикл: публикация, отбор, оценка, обратная связь</p></div></li>
-          <li class="feature-item"><div class="feature-icon">📈</div><div class="feature-text"><h4>Аналитика и отчётность</h4><p>Данные по рынку труда, профилям выпускников, эффективности</p></div></li>
+          <li class="feature-item"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></div><div class="feature-text"><h4>Расширенные фильтры</h4><p>ВУЗ, специализация, навыки, курс, проекты — любые комбинации</p></div></li>
+          <li class="feature-item"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1"/><path d="M9 13h.01"/><path d="M15 13h.01"/><path d="M2 14h2"/><path d="M20 14h2"/></svg></div><div class="feature-text"><h4>Автоматический AI-подбор</h4><p>Система ранжирует кандидатов по релевантности вашей вакансии</p></div></li>
+          <li class="feature-item"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/><path d="M9 13h6M9 17h4"/></svg></div><div class="feature-text"><h4>Управление стажировками</h4><p>Полный цикл: публикация, отбор, оценка, обратная связь</p></div></li>
+          <li class="feature-item"><div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg></div><div class="feature-text"><h4>Аналитика и отчётность</h4><p>Данные по рынку труда, профилям выпускников, эффективности</p></div></li>
         </ul>
       </div>
       <div class="dash-mockup reveal">
@@ -619,12 +650,12 @@ section{position:relative;}
       <p class="section-sub reveal" style="margin:0 auto;">Кликни на шаг, чтобы увидеть детали процесса</p>
     </div>
     <div class="flow-wrap reveal" id="flow-steps">
-      <button class="flow-step-btn active" onclick="switchFlow(0)"><span class="flow-step-num">01</span><span class="flow-step-icon">📝</span><span class="flow-step-label">Заявка</span></button>
-      <button class="flow-step-btn" onclick="switchFlow(1)"><span class="flow-step-num">02</span><span class="flow-step-icon">🏢</span><span class="flow-step-label">Рассмотрение</span></button>
-      <button class="flow-step-btn" onclick="switchFlow(2)"><span class="flow-step-num">03</span><span class="flow-step-icon">⚡</span><span class="flow-step-label">AI-матчинг</span></button>
-      <button class="flow-step-btn" onclick="switchFlow(3)"><span class="flow-step-num">04</span><span class="flow-step-icon">💼</span><span class="flow-step-label">Стажировка</span></button>
-      <button class="flow-step-btn" onclick="switchFlow(4)"><span class="flow-step-num">05</span><span class="flow-step-icon">⭐</span><span class="flow-step-label">Оценка</span></button>
-      <button class="flow-step-btn" onclick="switchFlow(5)"><span class="flow-step-num">06</span><span class="flow-step-icon">🚀</span><span class="flow-step-label">Траектория</span></button>
+      <button class="flow-step-btn active" onclick="switchFlow(0)"><span class="flow-step-num">01</span><span class="flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M15 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M9 13h6M9 17h4"/></svg></span><span class="flow-step-label">Заявка</span></button>
+      <button class="flow-step-btn" onclick="switchFlow(1)"><span class="flow-step-num">02</span><span class="flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg></span><span class="flow-step-label">Рассмотрение</span></button>
+      <button class="flow-step-btn" onclick="switchFlow(2)"><span class="flow-step-num">03</span><span class="flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg></span><span class="flow-step-label">AI-матчинг</span></button>
+      <button class="flow-step-btn" onclick="switchFlow(3)"><span class="flow-step-num">04</span><span class="flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg></span><span class="flow-step-label">Стажировка</span></button>
+      <button class="flow-step-btn" onclick="switchFlow(4)"><span class="flow-step-num">05</span><span class="flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 14.6 8.3 20.5 9.2 16.2 13.3 17.3 19.2 12 16.4 6.7 19.2 7.8 13.3 3.5 9.2 9.4 8.3Z"/></svg></span><span class="flow-step-label">Оценка</span></button>
+      <button class="flow-step-btn" onclick="switchFlow(5)"><span class="flow-step-num">06</span><span class="flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13c-1.5 1.5-2 5-2 5s3.5-.5 5-2c.8-.8.8-2.2 0-3a2 2 0 0 0-3 0Z"/><path d="M9 11c3-3 6-4 11-4 0 5-1 8-4 11l-3-1-1-3Z"/><path d="m9 11-3 1 1 4 4-1"/><circle cx="14.5" cy="9.5" r="1.5"/></svg></span><span class="flow-step-label">Траектория</span></button>
     </div>
     <div class="flow-detail active" id="flow-detail-0">
       <div>
@@ -985,6 +1016,7 @@ function switchFlow(idx){
   const railFill=document.getElementById('reality-rail-fill');
   const phaseNum=document.getElementById('reality-phase-num');
   const phaseName=document.getElementById('reality-phase-name');
+  const quoteEl=document.getElementById('reality-quote');
   if(!section||!canvas)return;
   const ctx=canvas.getContext('2d');
   function dpr(){return Math.min(window.devicePixelRatio||1,2);}
@@ -1137,7 +1169,8 @@ function switchFlow(idx){
     const dy=window.scrollY-lastY;inertia+=(dy-inertia)*0.2;lastY=window.scrollY;
     if(bgEl){bgEl.style.transform=`translateY(${-p*80}px) scale(${1+p*0.05})`;bgEl.style.opacity=String(1-p*0.55);}
     if(floatsEl){floatsEl.style.transform=`translateY(${-p*30}px)`;floatsEl.style.opacity=String(clamp(1-p*1.6,0,1));floatsEl.dataset.stage=p>0.55?'3':(p>0.25?'2':'1');}
-    if(foreEl){foreEl.style.transform=`translateY(${-p*24+inertia*-0.15}px) scale(${1-p*0.04})`;foreEl.style.opacity=String(clamp(1-Math.max(0,p-0.78)*4,0,1));}
+    if(foreEl){foreEl.style.transform=`translateY(${-p*24+inertia*-0.15}px) scale(${1-p*0.04})`;foreEl.style.opacity=String(clamp(1-Math.max(0,p-0.62)*5.6,0,1));}
+    if(quoteEl){const q=clamp((p-0.82)/0.14,0,1);quoteEl.style.opacity=String(q);quoteEl.style.transform=`translateY(${(1-q)*26}px)`;}
     if(railFill)railFill.style.width=(p*100).toFixed(2)+'%';
     if(phaseNum&&phaseName){
       if(p<0.34){phaseNum.textContent='PHASE_01';phaseName.textContent='BLUEPRINT';}
@@ -1151,72 +1184,110 @@ function switchFlow(idx){
   window.addEventListener('resize',()=>{resize();update();});
 })();
 
-// ════════ ABOUT — Site Plan ════════
+// ════════ ABOUT — Education → Industry Trajectory ════════
 (function(){
   const canvas=document.getElementById('neural-canvas');if(!canvas)return;
   const ctx=canvas.getContext('2d');
   function resize(){const r=canvas.parentElement.getBoundingClientRect();canvas.width=Math.floor(r.width||400);canvas.height=Math.floor(r.height||400);}
   resize();window.addEventListener('resize',resize);
-  const C={grid:'rgba(255,255,255,0.04)',wall:'rgba(255,255,255,0.75)',wall2:'rgba(255,255,255,0.35)',dim:'rgba(255,255,255,0.25)',text:'rgba(255,255,255,0.4)',hatch:'rgba(255,255,255,0.06)',axis:'rgba(255,255,255,0.15)'};
-  function line(x1,y1,x2,y2,c,lw=1,dash=[]){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();}
-  function rect(x,y,w,h,c,lw=1){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.strokeRect(x,y,w,h);ctx.restore();}
-  function txt(s,x,y,c,sz=8,al='center'){ctx.save();ctx.fillStyle=c;ctx.font=`${sz}px 'IBM Plex Mono',monospace`;ctx.textAlign=al;ctx.fillText(s,x,y);ctx.restore();}
-  function hatch(x,y,w,h,step=6){ctx.save();ctx.strokeStyle=C.hatch;ctx.lineWidth=0.5;ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();for(let d=-w-h;d<w+h;d+=step){ctx.beginPath();ctx.moveTo(x+d,y);ctx.lineTo(x+d+h,y+h);ctx.stroke();}ctx.restore();}
-  let t=0;
+  const C={grid:'rgba(255,255,255,0.045)',line:'rgba(255,255,255,0.82)',line2:'rgba(255,255,255,0.42)',dim:'rgba(255,255,255,0.2)',text:'rgba(255,255,255,0.42)',fill:'rgba(255,255,255,0.05)'};
+  function seg(x1,y1,x2,y2,c,lw,dash){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=lw||1;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();}
+  function txt(s,x,y,c,sz,al){ctx.save();ctx.fillStyle=c;ctx.font=(sz||7)+"px 'IBM Plex Mono',monospace";ctx.textAlign=al||'center';ctx.fillText(s,x,y);ctx.restore();}
+  let mx=-1,hover=false;
+  canvas.style.cursor='ew-resize';
+  canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;hover=true;});
+  canvas.addEventListener('pointerleave',()=>{hover=false;});
+
+  function drawUniversity(cx,gy,S){
+    const cw=S(104),colH=S(50),x0=cx-cw/2;
+    for(let i=0;i<3;i++){const e=S(7)*(3-i);seg(x0-e,gy-i*S(4),x0+cw+e,gy-i*S(4),C.line2,1);}
+    const baseY=gy-S(9),n=5,gap=cw/n,colW=S(10);
+    for(let i=0;i<n;i++){
+      const colX=x0+gap*i+gap/2-colW/2;
+      ctx.save();ctx.fillStyle=C.fill;ctx.fillRect(colX,baseY-colH,colW,colH);
+      ctx.strokeStyle=C.line;ctx.lineWidth=1.1;ctx.strokeRect(colX,baseY-colH,colW,colH);ctx.restore();
+      seg(colX-S(2.5),baseY,colX+colW+S(2.5),baseY,C.line,1.4);
+      seg(colX-S(2.5),baseY-colH,colX+colW+S(2.5),baseY-colH,C.line,1.4);
+    }
+    const entY=baseY-colH-S(3);
+    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1.3;ctx.strokeRect(x0-S(5),entY-S(9),cw+S(10),S(9));ctx.restore();
+    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.lineJoin='round';
+    ctx.beginPath();ctx.moveTo(x0-S(8),entY-S(9));ctx.lineTo(cx,entY-S(36));ctx.lineTo(x0+cw+S(8),entY-S(9));ctx.closePath();ctx.stroke();ctx.restore();
+    txt('ВУЗ',cx,gy+S(22),C.text,8);
+    txt('точка старта',cx,gy+S(33),'rgba(255,255,255,0.24)',6);
+  }
+
+  function drawCompany(cx,gy,S,prog,t){
+    const bw=S(74),floors=6,fh=S(15),bh=floors*fh,x0=cx-bw/2-S(14),y0=gy-bh,bays=3,bwid=bw/bays;
+    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1.4;ctx.strokeRect(x0,y0,bw,bh);ctx.restore();
+    const glazed=prog*floors;
+    for(let f=0;f<floors;f++){
+      const fy=gy-(f+1)*fh,lit=Math.max(0,Math.min(1,glazed-f));
+      seg(x0,fy,x0+bw,fy,C.line2,0.7);
+      for(let b=0;b<bays;b++){
+        const wx=x0+b*bwid+S(3),wy=fy+S(3),ww=bwid-S(6),wh=fh-S(6);
+        if(lit>0){ctx.save();ctx.fillStyle='rgba(255,255,255,'+(0.06+0.14*lit)+')';ctx.fillRect(wx,wy,ww,wh);ctx.restore();}
+        ctx.save();ctx.strokeStyle=lit>0?C.line2:C.dim;ctx.lineWidth=0.6;ctx.strokeRect(wx,wy,ww,wh);ctx.restore();
+      }
+    }
+    for(let b=1;b<bays;b++)seg(x0+b*bwid,y0,x0+b*bwid,gy,C.line2,0.6);
+    const m=x0+bw+S(20),jibY=y0-S(34);
+    seg(m,gy,m,jibY,C.line,1.5);
+    for(let y=gy;y>jibY+S(8);y-=S(13)){seg(m-S(3),y,m+S(3),y-S(7),C.line2,0.5);seg(m+S(3),y,m-S(3),y-S(7),C.line2,0.5);}
+    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1.4;ctx.lineJoin='round';
+    seg(m-S(64),jibY,m+S(22),jibY,C.line,1.4);
+    ctx.beginPath();ctx.moveTo(m-S(64),jibY);ctx.lineTo(m,jibY-S(17));ctx.lineTo(m+S(22),jibY);ctx.stroke();
+    ctx.restore();
+    const hx=m-S(40),hy=jibY+S(24)+Math.sin(t*1.4)*S(4);
+    seg(hx,jibY,hx,hy,C.line2,0.8);
+    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.strokeRect(hx-S(5),hy,S(10),S(7));ctx.restore();
+    txt('КОМПАНИЯ',cx,gy+S(22),C.text,8);
+    txt('первый оффер',cx,gy+S(33),'rgba(255,255,255,0.24)',6);
+  }
+
+  let t=0,prog=0;
   function draw(){
     const W=canvas.width,H=canvas.height;ctx.clearRect(0,0,W,H);
-    const S=v=>v*(Math.min(W,H)/420);const cx=W/2,cy=H/2;
-    const gs=S(22);
-    for(let x=cx%gs-gs;x<W+gs;x+=gs)line(x,0,x,H,C.grid,0.5);
-    for(let y=cy%gs-gs;y<H+gs;y+=gs)line(0,y,W,y,C.grid,0.5);
-    txt('ГЕНЕРАЛЬНЫЙ ПЛАН · М 1:500',cx,S(22),C.text,7);
-    // main building
-    const bx=cx-S(90),by=cy-S(70),bw=S(180),bh=S(110);
-    hatch(bx,by,bw,bh);rect(bx,by,bw,bh,C.wall,1.5);
-    rect(bx+S(30),by+S(20),S(120),S(70),C.wall2,0.8);
-    ctx.save();ctx.fillStyle='rgba(255,255,255,0.02)';ctx.fillRect(bx+S(30),by+S(20),S(120),S(70));ctx.restore();
-    txt('УЧ. КОРПУС А',cx,cy+S(6),C.text,7);
-    txt('4 200 м²',cx,cy+S(16),C.text,6);
-    // annex
-    const ax=cx+S(100),ay=cy-S(40),aw=S(60),ah=S(80);
-    hatch(ax,ay,aw,ah);rect(ax,ay,aw,ah,C.wall,1.2);
-    txt('КОРП. Б',ax+aw/2,ay+ah/2+4,'rgba(255,255,255,0.3)',7);
-    // small block
-    const bsX=cx-S(150),bsY=cy+S(20),bsW=S(40),bsH=S(50);
-    hatch(bsX,bsY,bsW,bsH);rect(bsX,bsY,bsW,bsH,C.wall,1);
-    txt('ТП',bsX+bsW/2,bsY+bsH/2+4,'rgba(255,255,255,0.3)',7);
-    // parking
-    const px=cx-S(90),py=cy+S(100);
-    rect(px,py,S(180),S(40),C.dim,0.7);
-    for(let i=0;i<7;i++)line(px+S(18)+i*S(24),py,px+S(18)+i*S(24),py+S(40),C.dim,0.4);
-    txt('ПАРКОВКА · 48 м/м',px+S(90),py+S(22),C.text,6);
-    // roads
-    ctx.save();ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=S(20);ctx.lineCap='round';
-    ctx.beginPath();ctx.moveTo(0,cy+S(160));ctx.lineTo(W,cy+S(160));ctx.stroke();
-    ctx.beginPath();ctx.moveTo(cx+S(160),0);ctx.lineTo(cx+S(160),H);ctx.stroke();
-    ctx.restore();
-    txt('УЛ. ГАГАРИНА',cx+S(90),cy+S(168),'rgba(255,255,255,0.15)',6);
-    // trees
-    [[cx-S(60),cy-S(110)],[cx+S(60),cy-S(110)],[cx-S(110),cy],[cx+S(95),cy-S(80)],[cx-S(60),cy+S(85)],[cx+S(60),cy+S(85)]].forEach(([tx,ty])=>{
-      ctx.save();ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.lineWidth=0.7;
-      ctx.beginPath();ctx.arc(tx,ty,S(7),0,Math.PI*2);ctx.stroke();ctx.restore();
-      line(tx-S(7),ty,tx+S(7),ty,'rgba(255,255,255,0.12)',0.5);
-      line(tx,ty-S(7),tx,ty+S(7),'rgba(255,255,255,0.12)',0.5);
-    });
-    // axes
-    [bx,bx+bw/2,bx+bw].forEach((x2,i)=>{
-      line(x2,by-S(30),x2,by-S(2),C.axis,0.5,[3,3]);
-      ctx.save();ctx.strokeStyle=C.axis;ctx.lineWidth=0.5;ctx.beginPath();ctx.arc(x2,by-S(38),S(7),0,Math.PI*2);ctx.stroke();ctx.restore();
-      txt(['А','Б','В'][i],x2,by-S(34),C.axis,7);
-    });
-    // animated trajectory
-    const N=60;
-    ctx.save();ctx.strokeStyle='rgba(255,255,255,0.5)';ctx.lineWidth=1;ctx.setLineDash([3,7]);
+    const S=v=>v*(Math.min(W,H)/420),gs=S(24);
+    for(let x=gs;x<W;x+=gs)seg(x,0,x,H,C.grid,0.5);
+    for(let y=gs;y<H;y+=gs)seg(0,y,W,y,C.grid,0.5);
+    txt('ОБРАЗОВАНИЕ → ИНДУСТРИЯ',W/2,S(20),C.text,7);
+    const gy=H*0.72,uniCX=W*0.17,compCX=W*0.82;
+    seg(0,gy,W,gy,C.dim,0.8,[2,5]);
+    drawUniversity(uniCX,gy,S);
+    drawCompany(compCX,gy,S,prog,t);
+    const sx=uniCX+S(60),sy=gy-S(64),ex=compCX-S(58),ey=gy-S(70);
+    const path=u=>{
+      const x=sx+(ex-sx)*u,by=sy+(ey-sy)*u;
+      return [x,by-Math.sin(u*Math.PI*3)*S(40)*Math.sin(u*Math.PI)];
+    };
+    let target=hover&&mx>=0?(mx-uniCX/W)/((compCX-uniCX)/W):Math.min(1,(t*0.12)%1.4);
+    target=Math.max(0,Math.min(1,target));
+    prog+=(target-prog)*0.1;
+    const N=90;
+    ctx.save();ctx.strokeStyle=C.line2;ctx.lineWidth=1;ctx.setLineDash([2,5]);
     ctx.beginPath();
-    for(let i=0;i<N;i++){const u=i/(N-1);const x2=bx+u*bw,y2=by-S(8)+Math.sin(u*Math.PI*3+t)*S(12);i===0?ctx.moveTo(x2,y2):ctx.lineTo(x2,y2);}
+    for(let i=0;i<=N;i++){const[x,y]=path(i/N);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
     ctx.stroke();ctx.restore();
-    const du=(t*0.25)%1;const dx=bx+du*bw,dy=by-S(8)+Math.sin(du*Math.PI*3+t)*S(12);
-    ctx.save();ctx.fillStyle='rgba(255,255,255,0.9)';ctx.beginPath();ctx.arc(dx,dy,S(3),0,Math.PI*2);ctx.fill();ctx.restore();
+    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1.8;ctx.lineCap='round';
+    ctx.beginPath();
+    for(let i=0;i<=N;i++){const u=i/N;if(u>prog)break;const[x,y]=path(u);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+    {const[x,y]=path(prog);ctx.lineTo(x,y);}
+    ctx.stroke();ctx.restore();
+    [[0,'СТАРТ'],[0.36,'НАВЫКИ'],[0.68,'МАТЧИНГ'],[1,'ОФФЕР']].forEach(([u,lbl])=>{
+      const[x,y]=path(u),done=prog>=u-0.001;
+      ctx.save();ctx.strokeStyle=done?C.line:C.line2;ctx.lineWidth=1.1;
+      ctx.beginPath();ctx.arc(x,y,S(4.5),0,Math.PI*2);ctx.stroke();
+      if(done){ctx.fillStyle=C.line;ctx.beginPath();ctx.arc(x,y,S(2.2),0,Math.PI*2);ctx.fill();}
+      ctx.restore();
+      txt(lbl,x,y-S(12),done?C.text:'rgba(255,255,255,0.22)',6);
+    });
+    const[dx,dy]=path(prog);
+    ctx.save();
+    ctx.fillStyle='rgba(255,255,255,0.13)';ctx.beginPath();ctx.arc(dx,dy,S(9),0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.95)';ctx.beginPath();ctx.arc(dx,dy,S(3.6),0,Math.PI*2);ctx.fill();
+    ctx.restore();
+    txt(hover?'ПРОГРЕСС · '+Math.round(prog*100)+'%':'НАВЕДИТЕ КУРСОР, ЧТОБЫ ПРОЙТИ ПУТЬ',W/2,H-S(13),'rgba(255,255,255,0.32)',6);
     t+=0.02;requestAnimationFrame(draw);
   }draw();
 })();
