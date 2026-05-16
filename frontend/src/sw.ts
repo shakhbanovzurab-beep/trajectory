@@ -13,6 +13,12 @@ declare const self: ServiceWorkerGlobalScope & {
 self.skipWaiting()
 clientsClaim()
 
+// Корень «/» — это статический лендинг, который отдаёт nginx.
+// Регистрируем ДО precacheAndRoute: иначе precache по directoryIndex
+// подставляет SPA-shell index.html на «/», SPA-роут «/» (StaticLandingRedirect)
+// делает window.location.replace('/') — и страница зацикливается в перезагрузке.
+registerRoute(({ url }) => url.pathname === '/', new NetworkOnly())
+
 precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 
