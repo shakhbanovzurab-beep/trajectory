@@ -1,6 +1,9 @@
 import { useEffect, useRef } from 'react'
-import CuratedMultiSelect from '@/src/components/onboarding/CuratedMultiSelect'
+import { Target, FileText, Building2, Flag, Handshake, PenLine } from 'lucide-react'
+import Chips from '@/src/components/onboarding/Chips'
+import Section from '@/src/components/onboarding/Section'
 import SelectableGrid from '@/src/components/onboarding/SelectableGrid'
+import { Textarea } from '@/src/components/ui/textarea'
 import {
   roles, documentationSections, objectTypes,
   practiceGoals, continueAfter,
@@ -30,10 +33,13 @@ export function step3IsValid(s: Step3State): boolean {
   return s.target_roles.length > 0 && s.documentation_sections.length > 0 && !!s.practice_goal
 }
 
+const ABOUT_MAX = 1500
+
 const ROLE_OPTIONS = roles.map(r => ({ slug: r.slug, label: r.label }))
 const SECTION_OPTIONS = documentationSections.map(s => ({
   slug: s.slug,
-  label: `${s.label} — ${s.full_name}`,
+  label: s.label,
+  title: s.full_name,
 }))
 const OBJECT_OPTIONS = objectTypes.map(o => ({ slug: o.slug, label: o.label }))
 
@@ -82,68 +88,86 @@ export default function Step3CareerGoals({ value, onChange, direction, level }: 
     (continueAfterByLevel as Record<string, readonly string[]>)[level ?? ''] ?? ALL_CONTINUE_SLUGS
 
   return (
-    <div className="space-y-6">
-      <Block label="На какие роли вы целитесь *">
-        <CuratedMultiSelect
+    <div className="space-y-7">
+      <Section
+        icon={Target}
+        title="На какие роли вы целитесь"
+        hint="Кем хотите работать — выберите одну или несколько"
+        required
+        count={value.target_roles.length}
+      >
+        <Chips
           options={ROLE_OPTIONS}
           curatedSlugs={track?.roles}
           selected={value.target_roles}
           onToggle={s => toggle('target_roles', s)}
-          columns={2}
         />
-      </Block>
-      <Block label="По каким разделам документации вам интересно работать *">
-        <CuratedMultiSelect
+      </Section>
+
+      <Section
+        icon={FileText}
+        title="Разделы документации"
+        hint="Разделы проектной документации, которые вам интересны"
+        required
+        count={value.documentation_sections.length}
+      >
+        <Chips
           options={SECTION_OPTIONS}
           curatedSlugs={track?.documentation_sections}
           selected={value.documentation_sections}
           onToggle={s => toggle('documentation_sections', s)}
-          columns={2}
         />
-      </Block>
-      <Block label="Типы объектов">
-        <CuratedMultiSelect
+      </Section>
+
+      <Section
+        icon={Building2}
+        title="Типы объектов"
+        hint="На каких объектах хотите работать"
+        count={value.object_types.length}
+      >
+        <Chips
           options={OBJECT_OPTIONS}
           curatedSlugs={track?.object_types}
           selected={value.object_types}
           onToggle={s => toggle('object_types', s)}
-          columns={2}
         />
-      </Block>
-      <Block label="Главная цель практики *">
+      </Section>
+
+      <Section icon={Flag} title="Главная цель практики" hint="Что для вас важнее всего" required>
         <SelectableGrid
           options={optionsFor(goalSlugs, GOAL_LABEL)}
           selected={value.practice_goal}
           onSelect={s => set('practice_goal', s)}
           columns={2}
         />
-      </Block>
-      <Block label="Готовы ли продолжить работу после практики">
+      </Section>
+
+      <Section
+        icon={Handshake}
+        title="Готовы продолжить после практики?"
+        hint="Ваши планы после завершения практики"
+      >
         <SelectableGrid
           options={optionsFor(continueSlugs, CONTINUE_LABEL)}
           selected={value.continue_after_practice}
           onSelect={s => set('continue_after_practice', s)}
           columns={1}
         />
-      </Block>
-      <Block label="О себе и куда хотите расти (необязательно)">
-        <textarea
+      </Section>
+
+      <Section icon={PenLine} title="О себе и куда хотите расти" hint="Необязательно, но помогает работодателю">
+        <Textarea
           value={value.about_me}
           onChange={e => set('about_me', e.target.value)}
           rows={4}
-          maxLength={1500}
-          className="w-full p-3 rounded-md border border-input bg-background text-sm"
+          maxLength={ABOUT_MAX}
+          placeholder="Пара предложений о ваших интересах и целях…"
         />
-      </Block>
+        <div className="text-right text-xs text-muted-foreground mt-1">
+          {value.about_me.length} / {ABOUT_MAX}
+        </div>
+      </Section>
     </div>
   )
 }
 
-function Block({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-2">
-      <span className="text-sm font-medium block">{label}</span>
-      {children}
-    </div>
-  )
-}

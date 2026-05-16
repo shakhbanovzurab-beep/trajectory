@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react'
-import CuratedMultiSelect from '@/src/components/onboarding/CuratedMultiSelect'
+import { Wrench, Scale, Sparkles } from 'lucide-react'
+import Chips from '@/src/components/onboarding/Chips'
+import Section from '@/src/components/onboarding/Section'
 import {
   specializedSkills, normativeDocs, aiTools,
 } from '@/src/lib/catalogues/construction'
@@ -50,44 +52,50 @@ export default function Step5SpecializedSkills({ value, onChange, direction }: P
   }
 
   return (
-    <div className="space-y-6">
-      <Block label="Профессиональные навыки (до 10) *">
-        <CuratedMultiSelect
+    <div className="space-y-7">
+      <Section
+        icon={Wrench}
+        title="Профессиональные навыки"
+        hint="Что умеете — отметьте до 10 ключевых навыков"
+        required
+        count={value.specialized_skills.length}
+      >
+        <Chips
           options={SKILL_OPTS}
           curatedSlugs={track?.specialized_skills}
           selected={value.specialized_skills}
           onToggle={s => toggle('specialized_skills', s)}
-          columns={2}
           max={10}
         />
-      </Block>
-      <Block label="Нормативная документация — с чем работали">
-        <CuratedMultiSelect
+      </Section>
+
+      <Section
+        icon={Scale}
+        title="Нормативная документация"
+        hint="Стандарты и кодексы, с которыми работали"
+        count={value.normative_docs.length}
+      >
+        <Chips
           options={NORMATIVE_OPTS}
           curatedSlugs={track?.normative_docs}
           selected={value.normative_docs}
           onToggle={s => toggle('normative_docs', s)}
-          columns={2}
         />
-      </Block>
-      <Block label="ИИ / нейросети в проектной деятельности">
-        <CuratedMultiSelect
+      </Section>
+
+      <Section
+        icon={Sparkles}
+        title="ИИ и нейросети"
+        hint="Нейросети, которые применяете в проектной работе"
+        count={value.ai_tools.length}
+      >
+        <Chips
           options={AI_OPTS}
           curatedSlugs={track?.ai_tools}
           selected={value.ai_tools}
           onToggle={s => toggle('ai_tools', s)}
-          columns={2}
         />
-      </Block>
-    </div>
-  )
-}
-
-function Block({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-2">
-      <span className="text-sm font-medium block">{label}</span>
-      {children}
+      </Section>
     </div>
   )
 }
