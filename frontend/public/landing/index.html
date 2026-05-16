@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Траектория</title>
 <meta name="application-name" content="Траектория">
 <meta name="apple-mobile-web-app-title" content="Траектория">
@@ -38,14 +38,15 @@ body, nav, section, footer, .btn, .ai-tab, .audience-tab, .flow-step-btn, .featu
   transition: background .3s ease, color .3s ease, border-color .3s ease;
 }
 canvas { filter: invert(var(--canvas-invert)); }
-*{box-sizing:border-box;margin:0;padding:0;}
-html{scroll-behavior:smooth;font-size:16px;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html{scroll-behavior:smooth;font-size:16px;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
 body{
   background:var(--bg);color:var(--white);
   font-family:'Inter',ui-sans-serif,system-ui,-apple-system,sans-serif;
   overflow-x:hidden;line-height:1.43;font-size:14px;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
 }
+img,canvas,svg{max-width:100%;}
 h1,h2,h3,h4,h5{font-family:'Inter',ui-sans-serif,system-ui,sans-serif;font-weight:600;line-height:1.1;letter-spacing:-0.025em;}
 .mono{font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;}
 ::-webkit-scrollbar{width:3px;}
@@ -54,7 +55,8 @@ h1,h2,h3,h4,h5{font-family:'Inter',ui-sans-serif,system-ui,sans-serif;font-weigh
 
 nav{
   position:fixed;top:0;left:0;right:0;z-index:100;height:60px;
-  display:flex;align-items:center;justify-content:space-between;padding:0 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 max(24px,env(safe-area-inset-right)) 0 max(24px,env(safe-area-inset-left));
   background:var(--bg);border-bottom:1px solid var(--line);
 }
 .nav-logo{display:flex;align-items:center;text-decoration:none;color:var(--white);}
@@ -89,6 +91,40 @@ nav{
   transition:opacity .15s;text-decoration:none;
 }
 .nav-cta:hover{opacity:.88;}
+.nav-burger{
+  display:none;width:40px;height:40px;margin-left:6px;
+  align-items:center;justify-content:center;
+  background:transparent;border:1px solid var(--line);border-radius:8px;
+  color:var(--white);cursor:pointer;
+}
+.nav-burger:hover{background:var(--bg3);}
+.nav-burger svg{width:18px;height:18px;display:block;}
+.nav-burger .icon-close{display:none;}
+body.nav-open .nav-burger .icon-burger{display:none;}
+body.nav-open .nav-burger .icon-close{display:block;}
+.mobile-menu{
+  display:none;position:fixed;top:60px;left:0;right:0;bottom:auto;z-index:99;height:auto;
+  background:var(--bg);border-bottom:1px solid var(--line);
+  flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;
+  padding:10px max(16px,env(safe-area-inset-left)) calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right));
+  max-height:calc(100vh - 60px);overflow-y:auto;
+}
+body.nav-open .mobile-menu{display:flex;}
+.mobile-menu a{
+  color:var(--white);text-decoration:none;font-size:.95rem;font-weight:500;
+  padding:14px 12px;border-radius:8px;transition:background .15s;
+}
+.mobile-menu a:active{background:var(--bg3);}
+.mobile-menu-cta{
+  margin-top:8px;text-align:center;background:var(--white);color:var(--bg);
+  font-weight:600;border-radius:var(--r-btn);
+}
+.mobile-menu-cta:active{background:var(--bg4);}
+.mobile-menu-backdrop{
+  display:none;position:fixed;inset:60px 0 0;z-index:98;
+  background:rgba(0,0,0,.4);
+}
+body.nav-open .mobile-menu-backdrop{display:block;}
 
 .btn{
   display:inline-flex;align-items:center;gap:8px;padding:8px 24px;border-radius:var(--r-btn);
@@ -173,8 +209,8 @@ nav{
 .reality-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
 .reality-quote{
   position:absolute;left:0;right:0;top:0;bottom:0;z-index:6;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:0 32px;pointer-events:none;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  text-align:center;padding:0 32px 6vh;pointer-events:none;
   opacity:0;will-change:opacity,transform;
 }
 .reality-quote-mark{
@@ -341,18 +377,52 @@ footer{padding:24px 64px;border-top:1px solid var(--line);display:flex;align-ite
 section{position:relative;}
 
 @media(max-width:900px){
-  nav{padding:0 16px;}
-  .nav-links{display:none;}
-  #hero{grid-template-columns:1fr;padding:60px 24px 40px;}
+  .nav-links,.nav-cta{display:none;}
+  .nav-burger{display:inline-flex;}
+  .theme-toggle{width:40px;height:40px;}
+  #hero{grid-template-columns:1fr;height:auto;min-height:0;padding:88px 24px 56px;}
   .hero-right{display:none;}
-  .hero-left{padding:40px 0 0;}
+  .hero-left{padding:0;}
   #about,#ai-tech,#audience,#matching,#why,#cta{padding:72px 24px;}
-  .about-inner,.ai-tab-content.active,.audience-content.active,.why-inner,.cta-cards{grid-template-columns:1fr;}
-  .about-canvas-wrap,.ai-tab-canvas-wrap,.why-chart-wrap{height:240px;}
+  .about-inner,.ai-tab-content.active,.audience-content.active,.why-inner,.cta-cards,.flow-detail.active{grid-template-columns:1fr;}
+  .about-inner{gap:40px;}
+  .ai-tab-content.active,.audience-content.active{gap:32px;}
+  .why-inner{gap:36px;}
+  .flow-detail.active{gap:24px;}
+  .about-canvas-wrap,.ai-tab-canvas-wrap,.why-chart-wrap{height:300px;}
   .flow-wrap{flex-direction:column;}
   .flow-step-btn{border-right:none;border-bottom:1px solid var(--line);}
-  .flow-detail.active{grid-template-columns:1fr;}
-  footer{flex-direction:column;gap:12px;text-align:center;}
+  .flow-step-btn:last-child{border-bottom:none;}
+  .matching-header{margin-bottom:36px;}
+  footer{flex-direction:column;gap:12px;text-align:center;padding:24px;}
+}
+@media(max-width:560px){
+  html{font-size:15px;}
+  #hero{padding:80px 20px 48px;}
+  .hero-title{font-size:2.15rem;}
+  .hero-sub{font-size:.95rem;margin-bottom:28px;}
+  .hero-actions{flex-direction:column;margin-bottom:36px;}
+  .hero-actions .btn{width:100%;justify-content:center;}
+  .hero-stats{gap:16px 22px;}
+  .hero-stat-sep{display:none;}
+  #about,#ai-tech,#audience,#matching,#why,#cta{padding:56px 20px;}
+  .section-title{font-size:1.7rem;}
+  .reality-actions{flex-direction:column;align-items:center;}
+  .reality-actions .btn{width:100%;max-width:300px;justify-content:center;}
+  .ai-tabs{flex-wrap:wrap;}
+  .ai-tab{flex:1 1 100%;}
+  .audience-tabs{width:100%;}
+  .audience-tab{flex:1;text-align:center;}
+  .about-canvas-wrap,.ai-tab-canvas-wrap,.why-chart-wrap{height:240px;}
+  .flow-step-btn{padding:16px 14px;}
+  .flow-detail{padding:20px;}
+  .match-bar-label{width:108px;}
+  .cta-card{padding:22px;}
+  .footer-links{flex-wrap:wrap;justify-content:center;gap:10px 18px;}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;}
 }
 </style>
 </head>
@@ -366,9 +436,9 @@ section{position:relative;}
   <ul class="nav-links">
     <li><a href="#about">О платформе</a></li>
     <li><a href="#ai-tech">AI-технологии</a></li>
-    <li><a href="#audience">Студентам</a></li>
+    <li><a href="#audience" onclick="switchAudienceTab(0)">Студентам</a></li>
     <li><a href="#matching">Матчинг</a></li>
-    <li><a href="#cta">Компаниям</a></li>
+    <li><a href="#audience" onclick="switchAudienceTab(1)">Компаниям</a></li>
   </ul>
   <div class="nav-right">
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Переключить тему">
@@ -376,7 +446,20 @@ section{position:relative;}
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
     </button>
     <a href="/login" class="nav-cta">Войти</a>
+    <button class="nav-burger" id="nav-burger" type="button" aria-label="Меню" aria-controls="mobile-menu" aria-expanded="false">
+      <svg class="icon-burger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
   </div>
+</nav>
+<div class="mobile-menu-backdrop" id="mobile-menu-backdrop"></div>
+<nav class="mobile-menu" id="mobile-menu" aria-label="Мобильное меню">
+  <a href="#about">О платформе</a>
+  <a href="#ai-tech">AI-технологии</a>
+  <a href="#audience" onclick="switchAudienceTab(0)">Студентам</a>
+  <a href="#matching">Матчинг</a>
+  <a href="#audience" onclick="switchAudienceTab(1)">Компаниям</a>
+  <a href="/login" class="mobile-menu-cta">Войти в платформу</a>
 </nav>
 
 <section id="hero">
@@ -446,10 +529,10 @@ section{position:relative;}
     </div>
     <div class="reality-quote" id="reality-quote">
       <div class="reality-quote-mark">«</div>
-      <blockquote class="reality-quote-text">Мы создаём наши здания,<br>а затем они создают нас.</blockquote>
+      <blockquote class="reality-quote-text">Мы проектируем не здания.<br>Мы проектируем будущее.</blockquote>
       <div class="reality-quote-author">
         <span class="reality-quote-line"></span>
-        <span>Уинстон Черчилль</span>
+        <span>Траектория</span>
       </div>
     </div>
     <div class="reality-rail">
@@ -793,6 +876,23 @@ section{position:relative;}
     root.setAttribute('data-theme',next);
     localStorage.setItem('trajectoria-theme',next);
   });
+})();
+
+// MOBILE MENU
+(function(){
+  const burger=document.getElementById('nav-burger');
+  const menu=document.getElementById('mobile-menu');
+  const backdrop=document.getElementById('mobile-menu-backdrop');
+  if(!burger||!menu)return;
+  function setOpen(open){
+    document.body.classList.toggle('nav-open',open);
+    burger.setAttribute('aria-expanded',open?'true':'false');
+  }
+  burger.addEventListener('click',()=>setOpen(!document.body.classList.contains('nav-open')));
+  backdrop?.addEventListener('click',()=>setOpen(false));
+  menu.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setOpen(false)));
+  window.addEventListener('keydown',e=>{if(e.key==='Escape')setOpen(false);});
+  matchMedia('(min-width:901px)').addEventListener('change',e=>{if(e.matches)setOpen(false);});
 })();
 
 function switchAiTab(idx){
@@ -1190,59 +1290,143 @@ function switchFlow(idx){
   const ctx=canvas.getContext('2d');
   function resize(){const r=canvas.parentElement.getBoundingClientRect();canvas.width=Math.floor(r.width||400);canvas.height=Math.floor(r.height||400);}
   resize();window.addEventListener('resize',resize);
-  const C={grid:'rgba(255,255,255,0.045)',line:'rgba(255,255,255,0.82)',line2:'rgba(255,255,255,0.42)',dim:'rgba(255,255,255,0.2)',text:'rgba(255,255,255,0.42)',fill:'rgba(255,255,255,0.05)'};
-  function seg(x1,y1,x2,y2,c,lw,dash){ctx.save();ctx.strokeStyle=c;ctx.lineWidth=lw||1;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();}
+  const C={grid:'rgba(255,255,255,0.045)',line:'rgba(255,255,255,0.85)',line2:'rgba(255,255,255,0.4)',dim:'rgba(255,255,255,0.2)',text:'rgba(255,255,255,0.42)',fill:'rgba(255,255,255,0.045)'};
+  function seg(x1,y1,x2,y2,c,lw,dash){ctx.save();ctx.strokeStyle=c||C.line;ctx.lineWidth=lw||1;ctx.setLineDash(dash||[]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();}
+  function rect(x,y,w,h,c,lw,fill){ctx.save();if(fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);}ctx.strokeStyle=c||C.line;ctx.lineWidth=lw||1;ctx.lineJoin='miter';ctx.strokeRect(x,y,w,h);ctx.restore();}
+  function circ(x,y,r,c,lw){ctx.save();ctx.strokeStyle=c||C.line;ctx.lineWidth=lw||1;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();ctx.restore();}
+  function dot(x,y,r,c){ctx.save();ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();}
   function txt(s,x,y,c,sz,al){ctx.save();ctx.fillStyle=c;ctx.font=(sz||7)+"px 'IBM Plex Mono',monospace";ctx.textAlign=al||'center';ctx.fillText(s,x,y);ctx.restore();}
+  function poly(pts,c,lw,close,fill){ctx.save();ctx.strokeStyle=c||C.line;ctx.lineWidth=lw||1;ctx.lineJoin='round';ctx.beginPath();
+    pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));if(close)ctx.closePath();
+    if(fill){ctx.fillStyle=fill;ctx.fill();}ctx.stroke();ctx.restore();}
   let mx=-1,hover=false;
   canvas.style.cursor='ew-resize';
   canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;hover=true;});
   canvas.addEventListener('pointerleave',()=>{hover=false;});
 
   function drawUniversity(cx,gy,S){
-    const cw=S(104),colH=S(50),x0=cx-cw/2;
-    for(let i=0;i<3;i++){const e=S(7)*(3-i);seg(x0-e,gy-i*S(4),x0+cw+e,gy-i*S(4),C.line2,1);}
-    const baseY=gy-S(9),n=5,gap=cw/n,colW=S(10);
-    for(let i=0;i<n;i++){
-      const colX=x0+gap*i+gap/2-colW/2;
-      ctx.save();ctx.fillStyle=C.fill;ctx.fillRect(colX,baseY-colH,colW,colH);
-      ctx.strokeStyle=C.line;ctx.lineWidth=1.1;ctx.strokeRect(colX,baseY-colH,colW,colH);ctx.restore();
-      seg(colX-S(2.5),baseY,colX+colW+S(2.5),baseY,C.line,1.4);
-      seg(colX-S(2.5),baseY-colH,colX+colW+S(2.5),baseY-colH,C.line,1.4);
+    // crepidoma — three stacked steps
+    const stepH=S(5),topW=S(94);
+    for(let i=0;i<3;i++){
+      const w=topW+S(15)*i;
+      rect(cx-w/2,gy-(i+1)*stepH,w,stepH,C.line,1.2);
     }
-    const entY=baseY-colH-S(3);
-    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1.3;ctx.strokeRect(x0-S(5),entY-S(9),cw+S(10),S(9));ctx.restore();
-    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1.5;ctx.lineJoin='round';
-    ctx.beginPath();ctx.moveTo(x0-S(8),entY-S(9));ctx.lineTo(cx,entY-S(36));ctx.lineTo(x0+cw+S(8),entY-S(9));ctx.closePath();ctx.stroke();ctx.restore();
-    txt('ВУЗ',cx,gy+S(22),C.text,8);
-    txt('точка старта',cx,gy+S(33),'rgba(255,255,255,0.24)',6);
+    const platTop=gy-3*stepH;
+    // six fluted columns — base · shaft · capital
+    const colN=6,colW=S(9),colH=S(46),capH=S(4.5),baseH=S(4),shaftH=colH-capH-baseH;
+    const fieldW=topW-S(18),gap=(fieldW-colW)/(colN-1),fx0=cx-fieldW/2;
+    const sTop=platTop-baseH-shaftH;
+    for(let i=0;i<colN;i++){
+      const x=fx0+i*gap;
+      rect(x-S(2),platTop-baseH,colW+S(4),baseH,C.line,1.1);
+      rect(x,sTop,colW,shaftH,C.line,1.1);
+      seg(x+colW*0.36,sTop+S(3.5),x+colW*0.36,platTop-baseH-S(3.5),C.line2,0.55);
+      seg(x+colW*0.64,sTop+S(3.5),x+colW*0.64,platTop-baseH-S(3.5),C.line2,0.55);
+      rect(x-S(2.5),sTop-capH,colW+S(5),capH,C.line,1.1);
+    }
+    // entablature — architrave · frieze (triglyphs) · cornice
+    const capTop=sTop-capH,entW=topW+S(8),archH=S(6),friezeH=S(8),cornH=S(4);
+    rect(cx-entW/2,capTop-archH,entW,archH,C.line,1.2);
+    const friezeY=capTop-archH-friezeH;
+    rect(cx-entW/2,friezeY,entW,friezeH,C.line,1.2);
+    for(let i=0;i<colN;i++){
+      const tx=fx0+i*gap+colW/2;
+      for(let d=-1;d<=1;d++)seg(tx+d*S(2),friezeY+S(1.6),tx+d*S(2),friezeY+friezeH-S(1.6),C.line2,0.7);
+    }
+    const cornY=friezeY-cornH;
+    rect(cx-entW/2-S(5),cornY,entW+S(10),cornH,C.line,1.2);
+    // pediment
+    const pedW=entW/2+S(6),apexY=cornY-S(30);
+    poly([[cx-pedW,cornY],[cx,apexY],[cx+pedW,cornY]],C.line,1.4,true);
+    poly([[cx-pedW+S(9),cornY-S(3)],[cx,apexY+S(9)],[cx+pedW-S(9),cornY-S(3)]],C.line2,0.7,true);
+    circ(cx,cornY-S(9),S(4),C.line2,0.85);
+    circ(cx,cornY-S(9),S(1.5),C.line2,0.7);
+    seg(cx,apexY,cx,apexY-S(6),C.line,1.2);
+    circ(cx,apexY-S(8),S(2),C.line,1);
+    txt('ВУЗ',cx,gy+S(19),C.text,8);
+    txt('точка старта',cx,gy+S(29),'rgba(255,255,255,0.26)',6);
   }
 
   function drawCompany(cx,gy,S,prog,t){
-    const bw=S(74),floors=6,fh=S(15),bh=floors*fh,x0=cx-bw/2-S(14),y0=gy-bh,bays=3,bwid=bw/bays;
-    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1.4;ctx.strokeRect(x0,y0,bw,bh);ctx.restore();
-    const glazed=prog*floors;
+    // podium with entrance
+    const podW=S(98),podH=S(20);
+    rect(cx-podW/2,gy-podH,podW,podH,C.line,1.4,C.fill);
+    seg(cx-podW/2,gy-podH+S(7),cx+podW/2,gy-podH+S(7),C.line2,0.6);
+    rect(cx-S(11),gy-S(16),S(22),S(16),C.line,1.1);
+    seg(cx,gy-S(16),cx,gy,C.line2,0.7);
+    // slender curtain-wall tower
+    const twW=S(58),floors=8,fh=S(12),twH=floors*fh,twX=cx-twW/2,twTop=gy-podH-twH,bays=4,bw=twW/bays;
+    rect(twX,twTop,twW,twH,C.line,1.5);
+    // illuminated cells fill from the ground up
+    const glazed=prog*floors,ins=S(2.6);
     for(let f=0;f<floors;f++){
-      const fy=gy-(f+1)*fh,lit=Math.max(0,Math.min(1,glazed-f));
-      seg(x0,fy,x0+bw,fy,C.line2,0.7);
-      for(let b=0;b<bays;b++){
-        const wx=x0+b*bwid+S(3),wy=fy+S(3),ww=bwid-S(6),wh=fh-S(6);
-        if(lit>0){ctx.save();ctx.fillStyle='rgba(255,255,255,'+(0.06+0.14*lit)+')';ctx.fillRect(wx,wy,ww,wh);ctx.restore();}
-        ctx.save();ctx.strokeStyle=lit>0?C.line2:C.dim;ctx.lineWidth=0.6;ctx.strokeRect(wx,wy,ww,wh);ctx.restore();
-      }
+      const lit=Math.max(0,Math.min(1,glazed-f));if(lit<=0)continue;
+      const cy=twTop+twH-(f+1)*fh;
+      ctx.save();ctx.fillStyle='rgba(255,255,255,'+(0.10+0.16*lit)+')';
+      for(let b=0;b<bays;b++)ctx.fillRect(twX+b*bw+ins,cy+ins,bw-2*ins,fh-2*ins);
+      ctx.restore();
     }
-    for(let b=1;b<bays;b++)seg(x0+b*bwid,y0,x0+b*bwid,gy,C.line2,0.6);
-    const m=x0+bw+S(20),jibY=y0-S(34);
-    seg(m,gy,m,jibY,C.line,1.5);
-    for(let y=gy;y>jibY+S(8);y-=S(13)){seg(m-S(3),y,m+S(3),y-S(7),C.line2,0.5);seg(m+S(3),y,m-S(3),y-S(7),C.line2,0.5);}
-    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1.4;ctx.lineJoin='round';
-    seg(m-S(64),jibY,m+S(22),jibY,C.line,1.4);
-    ctx.beginPath();ctx.moveTo(m-S(64),jibY);ctx.lineTo(m,jibY-S(17));ctx.lineTo(m+S(22),jibY);ctx.stroke();
-    ctx.restore();
-    const hx=m-S(40),hy=jibY+S(24)+Math.sin(t*1.4)*S(4);
-    seg(hx,jibY,hx,hy,C.line2,0.8);
-    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.strokeRect(hx-S(5),hy,S(10),S(7));ctx.restore();
-    txt('КОМПАНИЯ',cx,gy+S(22),C.text,8);
-    txt('первый оффер',cx,gy+S(33),'rgba(255,255,255,0.24)',6);
+    // clean grid — floor lines + mullions
+    for(let f=1;f<floors;f++)seg(twX,twTop+f*fh,twX+twW,twTop+f*fh,C.line2,0.7);
+    for(let b=1;b<bays;b++)seg(twX+b*bw,twTop,twX+b*bw,twTop+twH,C.line2,0.7);
+    // crown — setback parapet + spire with beacon
+    const crW=twW-S(18);
+    rect(cx-crW/2,twTop-S(9),crW,S(9),C.line,1.3,C.fill);
+    seg(cx,twTop-S(9),cx,twTop-S(26),C.line,1.3);
+    const bp=0.5+0.5*Math.sin(t*2.4);
+    circ(cx,twTop-S(28),S(3),C.line,1);
+    dot(cx,twTop-S(28),S(1.6),'rgba(255,255,255,'+(0.4+0.6*bp)+')');
+    txt('КОМПАНИЯ',cx,gy+S(19),C.text,8);
+    txt('первый оффер',cx,gy+S(29),'rgba(255,255,255,0.26)',6);
+  }
+
+  function drawCrane(crX,gy,S,t){
+    const mW=S(12),mBot=gy-S(10),cabBottom=gy-S(124),mTop=cabBottom;
+    // splayed feet + footing bar
+    seg(crX-mW/2,mBot,crX-mW/2-S(19),gy,C.line,1.5);
+    seg(crX+mW/2,mBot,crX+mW/2+S(19),gy,C.line,1.5);
+    rect(crX-mW/2-S(25),gy-S(3),mW+S(50),S(6),C.line,1.5,C.fill);
+    // lattice mast — rails, X-bracing, node ties
+    seg(crX-mW/2,mBot,crX-mW/2,mTop,C.line,1.6);
+    seg(crX+mW/2,mBot,crX+mW/2,mTop,C.line,1.6);
+    const segN=5,segH=(mBot-mTop)/segN;
+    for(let i=0;i<segN;i++){
+      const y0=mTop+i*segH,y1=y0+segH;
+      seg(crX-mW/2,y0,crX+mW/2,y1,C.line2,0.85);
+      seg(crX+mW/2,y0,crX-mW/2,y1,C.line2,0.85);
+    }
+    for(let i=0;i<=segN;i++)seg(crX-mW/2,mTop+i*segH,crX+mW/2,mTop+i*segH,C.line2,0.7);
+    // hexagonal operator cab
+    const cw=S(30),ch=S(26),cabTop=cabBottom-ch,cy=cabBottom-ch/2,k=S(7);
+    poly([[crX-cw/2,cabTop+k],[crX-cw/2+k,cabTop],[crX+cw/2-k,cabTop],[crX+cw/2,cabTop+k],
+          [crX+cw/2,cabBottom-k],[crX+cw/2-k,cabBottom],[crX-cw/2+k,cabBottom],[crX-cw/2,cabBottom-k]],
+         C.line,1.5,true,C.fill);
+    rect(crX-S(6),cy-S(6),S(12),S(12),C.line,1.4);
+    // jib — long working arm left, short counter-jib right
+    const jibY=cabTop-S(3),jibLx=crX-S(100),jibRx=crX+S(32),apexY=jibY-S(24);
+    seg(jibLx,jibY,jibRx,jibY,C.line,1.7);
+    seg(jibLx,jibY,crX,apexY,C.line,1.3);
+    seg(crX,apexY,jibRx,jibY,C.line,1.3);
+    seg(crX,apexY,crX,jibY,C.line,1.1);
+    // Warren web — long arm
+    const panL=5,webL=[[jibLx,jibY]];
+    for(let i=1;i<=panL;i++){
+      const x=jibLx+(crX-jibLx)*(i/panL);
+      webL.push(i%2?[x,apexY+(jibY-apexY)*((crX-x)/(crX-jibLx))]:[x,jibY]);
+    }
+    poly(webL,C.line2,0.8,false);
+    // counter-jib web + counterweight
+    seg(crX+(jibRx-crX)*0.5,jibY,crX+(jibRx-crX)*0.5,apexY+(jibY-apexY)*0.5,C.line2,0.8);
+    rect(jibRx-S(14),jibY+S(2),S(14),S(9),C.line,1.4,'rgba(255,255,255,0.13)');
+    // trolley · cable · hook
+    const trX=jibLx+S(34);
+    rect(trX-S(5),jibY-S(2.5),S(10),S(5),C.line,1.1);
+    const swY=jibY+S(26)+Math.sin(t*1.3)*S(3);
+    seg(trX,jibY+S(2.5),trX,swY,C.line2,0.9);
+    circ(trX,swY,S(2.3),C.line,1.3);
+    seg(trX,swY+S(2.3),trX,swY+S(7),C.line,1.6);
+    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1.7;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(trX,swY+S(12),S(4.6),Math.PI*1.5,Math.PI*0.85,false);ctx.stroke();ctx.restore();
   }
 
   let t=0,prog=0;
@@ -1251,43 +1435,41 @@ function switchFlow(idx){
     const S=v=>v*(Math.min(W,H)/420),gs=S(24);
     for(let x=gs;x<W;x+=gs)seg(x,0,x,H,C.grid,0.5);
     for(let y=gs;y<H;y+=gs)seg(0,y,W,y,C.grid,0.5);
-    txt('ОБРАЗОВАНИЕ → ИНДУСТРИЯ',W/2,S(20),C.text,7);
-    const gy=H*0.72,uniCX=W*0.17,compCX=W*0.82;
-    seg(0,gy,W,gy,C.dim,0.8,[2,5]);
-    drawUniversity(uniCX,gy,S);
-    drawCompany(compCX,gy,S,prog,t);
-    const sx=uniCX+S(60),sy=gy-S(64),ex=compCX-S(58),ey=gy-S(70);
+    txt('ОБРАЗОВАНИЕ → ИНДУСТРИЯ',W/2,S(19),C.text,7);
+    const uniCX=W*0.18,compCX=W*0.78,uniGY=H*0.80,compGY=H*0.54;
+    seg(uniCX-S(78),uniGY,uniCX+S(78),uniGY,C.dim,0.8,[2,5]);
+    seg(compCX-S(86),compGY,compCX+S(70),compGY,C.dim,0.8,[2,5]);
+    seg(uniCX+S(78),uniGY,compCX-S(86),compGY,C.dim,0.6,[1,6]);
+    drawUniversity(uniCX,uniGY,S);
+    drawCompany(compCX,compGY,S,prog,t);
+    drawCrane(compCX+S(56),compGY,S,t);
+    // rising winding trajectory
+    const sx=uniCX+S(64),sy=uniGY-S(86),ex=compCX-S(56),ey=compGY-S(46);
     const path=u=>{
       const x=sx+(ex-sx)*u,by=sy+(ey-sy)*u;
-      return [x,by-Math.sin(u*Math.PI*3)*S(40)*Math.sin(u*Math.PI)];
+      return [x,by-Math.sin(u*Math.PI*2.7)*S(34)*Math.sin(u*Math.PI)];
     };
     let target=hover&&mx>=0?(mx-uniCX/W)/((compCX-uniCX)/W):Math.min(1,(t*0.12)%1.4);
     target=Math.max(0,Math.min(1,target));
     prog+=(target-prog)*0.1;
     const N=90;
-    ctx.save();ctx.strokeStyle=C.line2;ctx.lineWidth=1;ctx.setLineDash([2,5]);
-    ctx.beginPath();
+    ctx.save();ctx.strokeStyle=C.line2;ctx.lineWidth=1;ctx.setLineDash([2,5]);ctx.beginPath();
     for(let i=0;i<=N;i++){const[x,y]=path(i/N);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
     ctx.stroke();ctx.restore();
-    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1.8;ctx.lineCap='round';
-    ctx.beginPath();
+    ctx.save();ctx.strokeStyle=C.line;ctx.lineWidth=1.9;ctx.lineCap='round';ctx.beginPath();
     for(let i=0;i<=N;i++){const u=i/N;if(u>prog)break;const[x,y]=path(u);i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
     {const[x,y]=path(prog);ctx.lineTo(x,y);}
     ctx.stroke();ctx.restore();
     [[0,'СТАРТ'],[0.36,'НАВЫКИ'],[0.68,'МАТЧИНГ'],[1,'ОФФЕР']].forEach(([u,lbl])=>{
       const[x,y]=path(u),done=prog>=u-0.001;
-      ctx.save();ctx.strokeStyle=done?C.line:C.line2;ctx.lineWidth=1.1;
-      ctx.beginPath();ctx.arc(x,y,S(4.5),0,Math.PI*2);ctx.stroke();
-      if(done){ctx.fillStyle=C.line;ctx.beginPath();ctx.arc(x,y,S(2.2),0,Math.PI*2);ctx.fill();}
-      ctx.restore();
+      circ(x,y,S(4.5),done?C.line:C.line2,1.1);
+      if(done)dot(x,y,S(2.2),C.line);
       txt(lbl,x,y-S(12),done?C.text:'rgba(255,255,255,0.22)',6);
     });
     const[dx,dy]=path(prog);
-    ctx.save();
-    ctx.fillStyle='rgba(255,255,255,0.13)';ctx.beginPath();ctx.arc(dx,dy,S(9),0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,0.95)';ctx.beginPath();ctx.arc(dx,dy,S(3.6),0,Math.PI*2);ctx.fill();
-    ctx.restore();
-    txt(hover?'ПРОГРЕСС · '+Math.round(prog*100)+'%':'НАВЕДИТЕ КУРСОР, ЧТОБЫ ПРОЙТИ ПУТЬ',W/2,H-S(13),'rgba(255,255,255,0.32)',6);
+    dot(dx,dy,S(9),'rgba(255,255,255,0.13)');
+    dot(dx,dy,S(3.6),'rgba(255,255,255,0.95)');
+    txt(hover?'ПРОГРЕСС · '+Math.round(prog*100)+'%':'НАВЕДИТЕ КУРСОР, ЧТОБЫ ПРОЙТИ ПУТЬ',W/2,H-S(12),'rgba(255,255,255,0.32)',6);
     t+=0.02;requestAnimationFrame(draw);
   }draw();
 })();
