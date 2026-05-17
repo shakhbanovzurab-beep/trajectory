@@ -425,6 +425,36 @@ section{position:relative;}
   html{scroll-behavior:auto;}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;}
 }
+/* COOKIE BANNER */
+#cookie-banner{
+  position:fixed;left:50%;bottom:22px;z-index:1000;
+  display:flex;align-items:center;gap:16px;
+  max-width:calc(100vw - 32px);
+  padding:11px 11px 11px 22px;
+  background:var(--bg);border:1px solid var(--line);
+  border-radius:var(--r-pill);
+  box-shadow:0 14px 44px rgba(0,0,0,.18);
+  font-size:14px;color:var(--white);
+  opacity:0;pointer-events:none;
+  transform:translateX(-50%) translateY(20px);
+  transition:opacity .3s ease,transform .3s ease;
+}
+#cookie-banner.visible{opacity:1;pointer-events:auto;transform:translateX(-50%) translateY(0);}
+#cookie-banner p{margin:0;line-height:1.45;}
+#cookie-banner a{color:var(--white);text-decoration:underline;text-underline-offset:2px;font-weight:500;}
+#cookie-banner a:hover{opacity:.7;}
+#cookie-banner button{
+  flex-shrink:0;border:0;cursor:pointer;
+  background:var(--accent);color:var(--active-fg);font-weight:600;font-size:14px;font-family:inherit;
+  padding:10px 24px;border-radius:var(--r-pill);
+  transition:opacity .18s;
+}
+#cookie-banner button:hover{opacity:.88;}
+@media(max-width:540px){
+  #cookie-banner{flex-direction:column;align-items:stretch;text-align:center;
+    border-radius:16px;bottom:12px;padding:16px 16px 14px;}
+  #cookie-banner button{width:100%;}
+}
 </style>
 </head>
 <body>
@@ -863,9 +893,16 @@ section{position:relative;}
   <div class="footer-links">
     <a href="/legal/privacy">Конфиденциальность</a>
     <a href="/legal/terms">Условия</a>
+    <a href="/legal/cookies">Cookie</a>
+    <a href="/legal/recommendations">Рекомендации</a>
     <a href="mailto:info@x-trajectory.ru">Контакты</a>
   </div>
 </footer>
+
+<div id="cookie-banner" role="dialog" aria-label="Уведомление об использовании рекомендательных технологий и cookie">
+  <p>Мы используем <a href="/legal/recommendations">рекомендательные технологии</a> и <a href="/legal/cookies">куки</a>. В интернете без них никак</p>
+  <button type="button" id="cookie-accept">Согласен</button>
+</div>
 
 <script>
 // THEME
@@ -1691,6 +1728,21 @@ function switchFlow(idx){
     ctx.save();ctx.fillStyle='rgba(255,255,255,0.6)';ctx.beginPath();ctx.arc(chartX+chartW,scanY,S(2),0,Math.PI*2);ctx.fill();ctx.restore();
     t+=0.02;requestAnimationFrame(draw);
   }draw();
+})();
+</script>
+
+<script>
+// COOKIE CONSENT BANNER
+(function(){
+  const KEY='trajectoria-cookie-consent';
+  const el=document.getElementById('cookie-banner');
+  if(!el) return;
+  try{ if(localStorage.getItem(KEY)) return; }catch(e){}
+  setTimeout(()=>el.classList.add('visible'),800);
+  document.getElementById('cookie-accept')?.addEventListener('click',()=>{
+    try{ localStorage.setItem(KEY,'1'); }catch(e){}
+    el.classList.remove('visible');
+  });
 })();
 </script>
 </body>

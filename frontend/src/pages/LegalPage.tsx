@@ -8,7 +8,7 @@ import { Button } from '@/src/components/ui/button'
 import { useAppStore } from '@/src/lib/store'
 
 type Locale = 'ru' | 'en'
-type Slug = 'privacy' | 'terms' | 'consent' | 'consent-marketing' | 'cookies'
+type Slug = 'privacy' | 'terms' | 'consent' | 'consent-marketing' | 'cookies' | 'recommendations'
 
 interface LegalPageProps {
   slug: Slug
@@ -20,6 +20,10 @@ const TITLES: Record<Slug, Record<Locale, string>> = {
   consent: { ru: 'Согласие на обработку ПДн', en: 'Consent to Processing of Personal Data' },
   'consent-marketing': { ru: 'Согласие на рассылки', en: 'Marketing Communications' },
   cookies: { ru: 'Политика cookies', en: 'Cookie Policy' },
+  recommendations: {
+    ru: 'Правила применения рекомендательных технологий',
+    en: 'Recommendation Technologies Policy',
+  },
 }
 
 const LABELS = {

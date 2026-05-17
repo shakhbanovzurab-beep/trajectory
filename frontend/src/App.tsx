@@ -133,6 +133,7 @@ const ResetPassword = lazy(() => import('@/src/pages/ResetPassword'))
 const Upgrade = lazy(() => import('@/src/pages/Upgrade'))
 const PaymentResult = lazy(() => import('@/src/pages/PaymentResult'))
 const LegalPage = lazy(() => import('@/src/pages/LegalPage'))
+const NotFound = lazy(() => import('@/src/pages/NotFound'))
 
 export default function App() {
   const { theme, token, user, setAuth, logout, setFavoriteIds } = useAppStore()
@@ -196,6 +197,7 @@ export default function App() {
           <Route path="/legal/consent" element={<LegalPage slug="consent" />} />
           <Route path="/legal/consent-marketing" element={<LegalPage slug="consent-marketing" />} />
           <Route path="/legal/cookies" element={<LegalPage slug="cookies" />} />
+          <Route path="/legal/recommendations" element={<LegalPage slug="recommendations" />} />
           <Route path="/auth/hh/callback" element={<OAuthCallback provider="hh" />} />
           <Route path="/auth/telegram/callback" element={<OAuthCallback provider="telegram" />} />
           <Route path="/employers" element={<Employers />} />
@@ -281,6 +283,9 @@ export default function App() {
             <Route path="/internships/companies/:id" element={<InternshipCompanyDetail />} />
             <Route path="/internships/trajectory" element={<EducationTrajectoryPage />} />
           </Route>
+
+          {/* 404 — catch-all */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
     </BrowserRouter>
