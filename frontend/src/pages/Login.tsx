@@ -584,7 +584,7 @@ export default function Login() {
           <div className="flex justify-center">
             <img
               src={theme === 'dark' ? '/logo-white.svg' : '/logo-black.svg'}
-              alt="Trajectory"
+              alt="Траектория"
               className="h-12"
             />
           </div>

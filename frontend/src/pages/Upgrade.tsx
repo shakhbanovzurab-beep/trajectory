@@ -24,7 +24,7 @@ const UPGRADE_T = {
     paying: 'Переход к оплате…',
     payError: 'Ошибка оплаты',
     payFail: 'Не удалось инициировать оплату',
-    seoTitle: 'Перейти на Pro | Trajectory',
+    seoTitle: 'Перейти на Pro | Траектория',
     seoDesc: 'Разблокируйте тренажёр собеседований, сообщества и безлимитный AI.',
     plans: {
       free: {

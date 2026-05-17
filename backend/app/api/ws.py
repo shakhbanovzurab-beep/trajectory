@@ -429,6 +429,11 @@ async def notify_shop_order_update(
     await manager.send_to_user(user_id, payload)
 
 
+async def broadcast_side_job_unread(user_id: str) -> None:
+    """Tell a user their side-job notification badge should bump."""
+    await manager.send_to_user(user_id, {"type": "side_job_notification"})
+
+
 async def notify_invitation_update(invitation_id: int, status: str, employer_id: str, candidate_id: str):
     vacancy_title = None
     try:

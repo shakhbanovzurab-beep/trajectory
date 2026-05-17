@@ -744,7 +744,7 @@ function CopilotPanel({
           <div className="w-1.5 h-1.5 rounded-full bg-yellow-400" />
           <div className="absolute inset-0 w-1.5 h-1.5 rounded-full bg-yellow-400 animate-ping opacity-40" />
         </div>
-        <p className="text-[9px] tracking-[0.15em] uppercase font-medium text-white/20">Copilot • Trajectory</p>
+        <p className="text-[9px] tracking-[0.15em] uppercase font-medium text-white/20">Copilot • Траектория</p>
       </div>
     </div>
   )
@@ -1711,9 +1711,9 @@ export default function MeetingRoomPage() {
       await room.connect(livekitUrl, livekitToken, {
         rtcConfig: {
           iceServers: [
-            { urls: 'stun:trajectory.tech:3478' },
-            { urls: 'turn:trajectory.tech:3478?transport=udp', username: 'livekit', credential: 'livekitturn' },
-            { urls: 'turns:trajectory.tech:5349?transport=tcp', username: 'livekit', credential: 'livekitturn' },
+            { urls: 'stun:x-trajectory.ru:3478' },
+            { urls: 'turn:x-trajectory.ru:3478?transport=udp', username: 'livekit', credential: 'livekitturn' },
+            { urls: 'turns:x-trajectory.ru:5349?transport=tcp', username: 'livekit', credential: 'livekitturn' },
           ],
           iceTransportPolicy: 'all',
         },

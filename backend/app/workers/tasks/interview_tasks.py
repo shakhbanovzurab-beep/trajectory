@@ -109,7 +109,7 @@ async def _build_reminder_context(
         "organizer_email": employer.email,
         "vacancy_title": vacancy.title if vacancy else "вакансия",
         "meeting_join_url": invitation.video_join_url or "",
-        "company_name": (company.company_name if company else None) or "Trajectory",
+        "company_name": (company.company_name if company else None) or "Траектория",
         "company_id": company.id if company else 0,
         "lead_human": _format_lead(lead_seconds),
         "timezone": "UTC",

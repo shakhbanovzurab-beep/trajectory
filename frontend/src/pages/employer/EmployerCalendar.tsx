@@ -943,7 +943,7 @@ function IntegrationsPanel({ onClose, integrations, icalUrl, onToggle, onCopyUrl
             <p className="text-xs font-semibold">{ru ? 'Добавить Webhook' : 'Add Webhook'}</p>
             <p className="text-[11px] text-muted-foreground">
               {ru
-                ? 'Вставьте URL из Zapier (Catch Hook) или Make (Custom Webhook). Trajectory будет отправлять события при создании, изменении или удалении событий календаря.'
+                ? 'Вставьте URL из Zapier (Catch Hook) или Make (Custom Webhook). «Траектория» будет отправлять события при создании, изменении или удалении событий календаря.'
                 : 'Paste the URL from Zapier (Catch Hook) or Make (Custom Webhook). Trajectory will send events when calendar events are created, updated, or deleted.'}
             </p>
             <div className="flex gap-2">

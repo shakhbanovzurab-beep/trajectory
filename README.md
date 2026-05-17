@@ -2,7 +2,7 @@
 
 Двусторонняя SaaS-платформа для рынка Data Science в России и СНГ. Агрегирует вакансии с HH.ru и DataScienceJobs, предоставляет AI-инструменты для соискателей и работодателей (рекомендации, тренажер собеседований, аналитика зарплат), сообщества по направлениям, личные сообщения, магазин профессиональной литературы и систему подписок.
 
-Продакшен: **[trajectory.tech](https://trajectory.tech)** · Репозиторий: **[shakhbanov/trajectory](https://github.com/shakhbanov/trajectory)**
+Продакшен: **[x-trajectory.ru](https://x-trajectory.ru)** · Репозиторий: **[shakhbanov/trajectory](https://github.com/shakhbanov/trajectory)**
 
 ---
 
@@ -712,7 +712,7 @@ npx playwright test           # E2E smoke
 ### Ручной запуск нагрузки
 
 ```bash
-k6 run --env API_BASE_URL=https://staging.trajectory.tech \
+k6 run --env API_BASE_URL=https://staging.x-trajectory.ru \
   backend/tests/load/health_baseline.js
 ```
 
@@ -874,8 +874,8 @@ Let's Encrypt обновляется автоматически каждые 12�
 
 ### Постдеплой-чеклист
 
-- [ ] `curl -sf https://trajectory.tech/api/health/live` → `{"status":"ok"}`
-- [ ] `curl -sf https://trajectory.tech/api/health/ready` → `{"status":"ok","checks":{"db":true,"redis":true}}`
+- [ ] `curl -sf https://x-trajectory.ru/api/health/live` → `{"status":"ok"}`
+- [ ] `curl -sf https://x-trajectory.ru/api/health/ready` → `{"status":"ok","checks":{"db":true,"redis":true}}`
 - [ ] `SENTRY_DSN` выставлен — sanity-check бросить исключение и увидеть его в Sentry
 - [ ] `VITE_SENTRY_DSN` выставлен на фронте
 - [ ] `ACCESS_TOKEN_EXPIRE_MINUTES=30` (когда refresh-flow выкатан полностью)

@@ -32,7 +32,7 @@ The `GitHubOAuthProvider` in `backend/app/services/oauth/github_provider.py` fol
 
 **Non-standard revocation.** While most OAuth providers accept a POST to a revocation endpoint, GitHub requires a DELETE request to `/applications/{client_id}/grant` with HTTP basic authentication (client_id:client_secret) and the access token in the JSON body.
 
-Configuration is managed via three new settings in `config.py`: `github_oauth_client_id`, `github_oauth_client_secret`, and `github_oauth_redirect_uri` (defaulting to `https://trajectory.tech/api/integrations/oauth/github/callback`). The provider is registered in `oauth_service.py`'s `_PROVIDERS` dict and enabled in `integrations_oauth.py`'s `_ALLOWED_PROVIDERS` frozenset.
+Configuration is managed via three new settings in `config.py`: `github_oauth_client_id`, `github_oauth_client_secret`, and `github_oauth_redirect_uri` (defaulting to `https://x-trajectory.ru/api/integrations/oauth/github/callback`). The provider is registered in `oauth_service.py`'s `_PROVIDERS` dict and enabled in `integrations_oauth.py`'s `_ALLOWED_PROVIDERS` frozenset.
 
 The `_NullCloser` utility class wraps an injected `httpx.AsyncClient` so that `async with` blocks don't close a shared client — useful for testing and dependency injection.
 

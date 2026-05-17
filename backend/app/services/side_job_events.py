@@ -77,6 +77,9 @@ async def emit(
     await notification_service.fan_out(
         db, targets, kind=kind, title=title, body=body, link_url=link, payload=payload,
     )
+    from app.api.ws import broadcast_side_job_unread
+    for uid in targets:
+        await broadcast_side_job_unread(uid)
     recipients = await _user_emails(db, targets)
     _send_emails(recipients, kind, job, note)
     await _send_push(targets, title, body, link)

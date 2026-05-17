@@ -90,7 +90,7 @@ export default function AdminEmail() {
         </div>
         <div>
           <h1 className="text-xl font-bold">Email-рассылка</h1>
-          <p className="text-sm text-muted-foreground">Отправка писем с info@trajectory.tech</p>
+          <p className="text-sm text-muted-foreground">Отправка писем с info@x-trajectory.ru</p>
         </div>
       </div>
 
@@ -148,7 +148,7 @@ export default function AdminEmail() {
           id="email-subject"
           value={s.subject}
           onChange={e => set({ subject: e.target.value })}
-          placeholder="Trajectory — Важное обновление"
+          placeholder="Траектория — Важное обновление"
           className="w-full bg-muted rounded-lg px-3 py-2.5 text-sm outline-none"
         />
       </div>
@@ -168,7 +168,7 @@ export default function AdminEmail() {
           className="w-full bg-muted rounded-lg px-3 py-2.5 text-sm outline-none resize-y font-mono"
         />
         <p className="text-xs text-muted-foreground">
-          Письмо автоматически оборачивается в фирменный шаблон Trajectory (логотип, шапка, подвал).
+          Письмо автоматически оборачивается в фирменный шаблон «Траектория» (логотип, шапка, подвал).
         </p>
       </div>
 

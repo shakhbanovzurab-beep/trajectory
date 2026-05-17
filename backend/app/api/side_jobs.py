@@ -21,6 +21,7 @@ from app.schemas.side_job import (
     SideJobUpdate,
     TransitionRequest,
 )
+from app.services import notification_service, push_service
 from app.services import side_job_rating_service as rating_svc
 from app.services import side_job_service as svc
 from app.services.auth_service import get_current_user
@@ -66,10 +67,24 @@ async def _notify_named_invite(db: AsyncSession, job: SideJob, employer: User) -
     if not inv:
         return
     student = await db.get(User, inv.student_id)
-    if student:
-        send_side_job_invitation(
-            student.email, student.name, employer.name, job.title, job.id
-        )
+    if not student:
+        return
+    send_side_job_invitation(
+        student.email, student.name, employer.name, job.title, job.id
+    )
+    link = f"/side-jobs/{job.id}"
+    await notification_service.create(
+        db, user_id=student.id, kind="named_invite",
+        title="Вам предложена подработка",
+        body=f"«{job.title}» — {employer.name}", link_url=link,
+    )
+    await db.commit()
+    from app.api.ws import broadcast_side_job_unread
+    await broadcast_side_job_unread(student.id)
+    await push_service.send_push_to_user(
+        student.id,
+        {"title": "Вам предложена подработка", "body": job.title, "url": link},
+    )
 
 
 def _open_visible_clause():

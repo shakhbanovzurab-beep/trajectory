@@ -740,6 +740,17 @@ export const api = {
     return response.json();
   },
 
+  getSideJobsUnreadCount: async (): Promise<number> => {
+    const response = await fetch('/api/inbox/side-jobs/unread-count', { headers: getAuthHeaders() });
+    if (!response.ok) return 0;
+    const data = await response.json();
+    return data.count ?? 0;
+  },
+
+  markSideJobsRead: async (): Promise<void> => {
+    await fetch('/api/inbox/side-jobs/read', { method: 'POST', headers: getAuthHeaders() });
+  },
+
   acceptInvitation: async (id: number): Promise<void> => {
     await fetch(`/api/invitations/${id}/accept`, {
       method: 'PUT',

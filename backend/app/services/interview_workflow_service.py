@@ -286,7 +286,7 @@ def _build_invite_attachment(
         return None
     return build_invite(
         IcsRequest(
-            uid=f"interview-{invitation.id}@trajectory.tech",
+            uid=f"interview-{invitation.id}@x-trajectory.ru",
             title=f"Интервью: {context['vacancy_title']}",
             description=f"Ссылка: {meeting.join_url}",
             location=meeting.join_url,
@@ -306,7 +306,7 @@ def _build_cancel_attachment(
         return None
     return build_cancel(
         IcsRequest(
-            uid=f"interview-{invitation.id}@trajectory.tech",
+            uid=f"interview-{invitation.id}@x-trajectory.ru",
             title=f"Интервью: {context['vacancy_title']}",
             description=context.get("reason") or "Интервью отменено",
             location=None,

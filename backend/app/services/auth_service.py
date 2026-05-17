@@ -646,7 +646,7 @@ async def hh_exchange_code(code: str) -> tuple[dict, str]:
     """Exchange HH authorization code for user info. Returns (user_info, hh_access_token)."""
     logger.info("HH OAuth: exchanging code (len=%d)", len(code))
     try:
-        hh_headers = {"User-Agent": "Trajectory/1.0 (trajectory.tech)"}
+        hh_headers = {"User-Agent": "Trajectory/1.0 (x-trajectory.ru)"}
         async with httpx.AsyncClient(timeout=15.0, headers=hh_headers) as client:
             token_resp = await client.post(
                 "https://api.hh.ru/token",
@@ -695,7 +695,7 @@ async def hh_get_resumes(hh_access_token: str, resumes_url: str = "https://api.h
                 resumes_url,
                 headers={
                     "Authorization": f"Bearer {hh_access_token}",
-                    "User-Agent": "Trajectory/1.0 (trajectory.tech)",
+                    "User-Agent": "Trajectory/1.0 (x-trajectory.ru)",
                     "HH-User-Agent": "Trajectory/1.0 (info@shakhbanov.org)",
                 },
             )

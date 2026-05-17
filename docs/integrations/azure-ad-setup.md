@@ -7,7 +7,7 @@ Portal → **Entra ID → App registrations → New registration**.
 - Name: `Trajectory`
 - Supported account types: **Accounts in any organizational directory and
   personal Microsoft accounts** (endpoint `common`).
-- Redirect URI (Web): `https://trajectory.tech/api/integrations/oauth/microsoft/callback`
+- Redirect URI (Web): `https://x-trajectory.ru/api/integrations/oauth/microsoft/callback`
 
 ## 2. Certificates & secrets
 - **New client secret** → expiry 24 months. Record the value immediately —
@@ -29,7 +29,7 @@ usage, each user consents individually.
 MICROSOFT_OAUTH_CLIENT_ID=...
 MICROSOFT_OAUTH_CLIENT_SECRET=...
 MICROSOFT_OAUTH_TENANT=common
-MICROSOFT_OAUTH_REDIRECT_URI=https://trajectory.tech/api/integrations/oauth/microsoft/callback
+MICROSOFT_OAUTH_REDIRECT_URI=https://x-trajectory.ru/api/integrations/oauth/microsoft/callback
 ```
 
 ## 5. Teams OnlineMeetings caveat

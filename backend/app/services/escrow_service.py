@@ -60,8 +60,8 @@ async def _try_tbank_hold(
     if not payment_service.is_configured():
         logger.info("Escrow hold without T-Bank for job=%s amount=%s", job.id, amount)
         return
-    redirect = "https://trajectory.tech/payment/result"
-    webhook = "https://trajectory.tech/api/payments/webhook"
+    redirect = "https://x-trajectory.ru/payment/result"
+    webhook = "https://x-trajectory.ru/api/payments/webhook"
     payload = payment_service.build_init_payload(
         order_id=f"sj:{job.id}:hold:{txn.id}",
         amount_rub=float(amount),

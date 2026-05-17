@@ -99,6 +99,31 @@ async def mark_read(db: AsyncSession, user_id: str, notification_id: int) -> Not
     return note
 
 
+_SIDE_JOB_LINK = "/side-jobs/%"
+
+
+async def unread_count_side_jobs(db: AsyncSession, user_id: str) -> int:
+    stmt = select(func.count()).select_from(Notification).where(
+        Notification.user_id == user_id,
+        Notification.is_read.is_(False),
+        Notification.link_url.like(_SIDE_JOB_LINK),
+    )
+    return int((await db.execute(stmt)).scalar_one() or 0)
+
+
+async def mark_read_side_jobs(db: AsyncSession, user_id: str) -> int:
+    stmt = (
+        update(Notification)
+        .where(
+            Notification.user_id == user_id,
+            Notification.is_read.is_(False),
+            Notification.link_url.like(_SIDE_JOB_LINK),
+        )
+        .values(is_read=True, read_at=datetime.now(timezone.utc))
+    )
+    return int((await db.execute(stmt)).rowcount or 0)
+
+
 async def mark_all_read(db: AsyncSession, user_id: str) -> int:
     now = datetime.now(timezone.utc)
     stmt = (

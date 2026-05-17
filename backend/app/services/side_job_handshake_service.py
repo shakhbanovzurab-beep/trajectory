@@ -9,10 +9,11 @@ from fastapi import HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.side_job import SideJob, SideJobHandshake
+from app.models.side_job import SideJob, SideJobHandshake, SideJobInvitation
 from app.models.side_job_assignment import SideJobAssignee
 from app.models.user import User
 from app.services import digital_signature_service as sig
+from app.services import side_job_events
 from app.services.digital_signature_service import SigningContext
 from app.services.cache_service import cache_delete, cache_get, cache_set
 from app.services.email_service import send_otp_code
@@ -115,6 +116,32 @@ async def _auto_start_when_both_signed(db: AsyncSession, job: SideJob) -> None:
     job.updated_at = datetime.now(timezone.utc)
 
 
+async def _other_party_id(db: AsyncSession, job: SideJob, party: str) -> str | None:
+    """The user who should be notified that `party` just signed."""
+    if party == "student":
+        return job.employer_id
+    if job.assigned_student_id:
+        return job.assigned_student_id
+    inv = (await db.execute(
+        select(SideJobInvitation).where(
+            SideJobInvitation.side_job_id == job.id,
+            SideJobInvitation.status.in_(("pending", "accepted")),
+        )
+    )).scalars().first()
+    return inv.student_id if inv else None
+
+
+async def _notify_signed(db: AsyncSession, job: SideJob, party: str) -> None:
+    target = await _other_party_id(db, job, party)
+    if not target:
+        return
+    title = "Работодатель подписал НЭП" if party == "employer" else "Студент подписал НЭП"
+    await side_job_events.emit(
+        db, job=job, kind="handshake_signed", user_ids=[target],
+        title=title, body=f"«{job.title}»",
+    )
+
+
 async def sign(
     db: AsyncSession,
     job: SideJob,
@@ -139,6 +166,7 @@ async def sign(
     await db.flush()
     await cache_delete(_otp_key(job.id, user.id))
     await _auto_start_when_both_signed(db, job)
+    await _notify_signed(db, job, party)
     return hs
 
 

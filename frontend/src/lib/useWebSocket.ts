@@ -8,7 +8,7 @@ export interface WsMessage {
     | 'new_channel_message' | 'channel_reaction' | 'channel_message_deleted' | 'channel_message_edited'
     | 'new_dm' | 'dm_deleted' | 'dm_reaction' | 'dm_conversation_deleted'
     | 'broadcast_live_started' | 'broadcast_live_ended'
-    | 'shop_order_update'
+    | 'shop_order_update' | 'side_job_notification'
   text?: string
   invitation_id?: number
   status?: string
@@ -45,6 +45,7 @@ interface WsNotifState {
   unreadDMs: Record<string, number>
   totalUnreadDMs: number
   unreadShop: number
+  unreadSideJobs: number
   channelMentions: Record<string, number>
   increment: (type: 'invitations' | 'messages') => void
   reset: (type: 'invitations' | 'messages') => void
@@ -59,6 +60,9 @@ interface WsNotifState {
   setUnreadShop: (n: number) => void
   incrementShop: () => void
   resetShop: () => void
+  setSideJobsUnread: (n: number) => void
+  incrementSideJobs: () => void
+  resetSideJobs: () => void
   incrementChannelMention: (slug: string) => void
   resetChannelMention: (slug: string) => void
 }
@@ -70,6 +74,7 @@ export const useWsNotifStore = create<WsNotifState>((set) => ({
   unreadDMs: {},
   totalUnreadDMs: 0,
   unreadShop: 0,
+  unreadSideJobs: 0,
   channelMentions: {},
   increment: (type) =>
     set((s) => type === 'invitations'
@@ -106,6 +111,9 @@ export const useWsNotifStore = create<WsNotifState>((set) => ({
   setUnreadShop: (n) => set({ unreadShop: n }),
   incrementShop: () => set((s) => ({ unreadShop: s.unreadShop + 1 })),
   resetShop: () => set({ unreadShop: 0 }),
+  setSideJobsUnread: (n) => set({ unreadSideJobs: n }),
+  incrementSideJobs: () => set((s) => ({ unreadSideJobs: s.unreadSideJobs + 1 })),
+  resetSideJobs: () => set({ unreadSideJobs: 0 }),
   incrementChannelMention: (slug) =>
     set((s) => ({
       channelMentions: { ...s.channelMentions, [slug]: (s.channelMentions[slug] || 0) + 1 },
@@ -202,6 +210,11 @@ function connect(token: string) {
 
       if (data.type === 'shop_order_update') {
         store.incrementShop()
+      }
+
+      if (data.type === 'side_job_notification') {
+        store.incrementSideJobs()
+        playInvitationSound()
       }
 
       handlers.forEach((h) => h(data))

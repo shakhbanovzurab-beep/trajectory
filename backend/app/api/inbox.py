@@ -35,6 +35,24 @@ async def unread_count(
     return {"count": await notification_service.unread_count(db, user.id)}
 
 
+@router.get("/side-jobs/unread-count", response_model=dict)
+async def side_jobs_unread_count(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, int]:
+    return {"count": await notification_service.unread_count_side_jobs(db, user.id)}
+
+
+@router.post("/side-jobs/read", response_model=dict)
+async def side_jobs_mark_read(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, int]:
+    n = await notification_service.mark_read_side_jobs(db, user.id)
+    await db.commit()
+    return {"marked": n}
+
+
 @router.post("/{notif_id}/read", response_model=NotificationOut)
 async def mark_read(
     notif_id: int,

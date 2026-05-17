@@ -303,8 +303,8 @@ async def telegram_callback(
     last = req.last_name or ""
     name = f"{first} {last}".strip() or req.username or f"tg_{tg_id}"
 
-    # Build email: username@trajectory.tech or tg_<id>@trajectory.tech
-    tg_email = f"{req.username}@trajectory.tech" if req.username else f"tg_{tg_id}@trajectory.tech"
+    # Build email: username@x-trajectory.ru or tg_<id>@x-trajectory.ru
+    tg_email = f"{req.username}@x-trajectory.ru" if req.username else f"tg_{tg_id}@x-trajectory.ru"
 
     ua, ip = _client_fingerprint(request)
     user = await find_or_create_oauth_user(
@@ -500,7 +500,7 @@ async def forgot_password(request: Request, req: ForgotPasswordRequest, db: Asyn
     if not user:
         return {"message": "Если аккаунт существует, письмо отправлено"}
     token = create_reset_token(user.id)
-    reset_url = f"https://trajectory.tech/reset-password?token={token}"
+    reset_url = f"https://x-trajectory.ru/reset-password?token={token}"
     send_password_reset(user.email, user.name, reset_url)
     return {"message": "Если аккаунт существует, письмо отправлено"}
 

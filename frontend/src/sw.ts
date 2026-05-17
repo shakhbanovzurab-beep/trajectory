@@ -101,7 +101,7 @@ self.addEventListener('push', (event: PushEvent) => {
     payload = { body: event.data.text() }
   }
 
-  const title = payload.title ?? 'Trajectory'
+  const title = payload.title ?? 'Траектория'
   const options: NotificationOptions = {
     body: payload.body ?? '',
     icon: '/favicon.svg',

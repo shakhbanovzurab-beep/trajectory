@@ -13,9 +13,9 @@ describe('safeRedirect', () => {
       writable: true,
       configurable: true,
       value: {
-        origin: 'https://trajectory.tech',
+        origin: 'https://x-trajectory.ru',
         get href() {
-          return 'https://trajectory.tech/start';
+          return 'https://x-trajectory.ru/start';
         },
         set href(v: string) {
           hrefSet = v;
@@ -67,9 +67,9 @@ describe('safeRedirect', () => {
 describe('safeOpenInNewTab', () => {
   it('opens trusted URL with noopener', () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
-    safeOpenInNewTab('https://trajectory.tech/help');
+    safeOpenInNewTab('https://x-trajectory.ru/help');
     expect(open).toHaveBeenCalledWith(
-      'https://trajectory.tech/help',
+      'https://x-trajectory.ru/help',
       '_blank',
       'noopener,noreferrer',
     );

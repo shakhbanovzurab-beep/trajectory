@@ -1,9 +1,9 @@
 
 # Consent to the Processing of Personal Data
 
-**Version of April 21, 2026**
+**Version of May 17, 2026**
 
-The User, acting freely, by their own will and in their own interest, in accordance with Articles 6 and 9 of Federal Law No. 152-FZ of the Russian Federation, dated 27 July 2006, "On Personal Data", hereby grants **Individual Entrepreneur Shakhbanov Zurab Mukhtarovich** (INN `[INN]`, OGRNIP `[OGRNIP]`, registered address: `[ADDRESS]`, email: info@trajectory.tech; the "Operator") consent to the processing of their personal data on the terms set out below.
+The User, acting freely, by their own will and in their own interest, in accordance with Articles 6 and 9 of Federal Law No. 152-FZ of the Russian Federation, dated 27 July 2006, "On Personal Data", hereby grants **Limited Liability Company "Alterekotekhrazvitie"** (OOO "Alterekotekhrazvitie", OGRN 1230500015492, INN 0572034800, KPP 057201001, represented by General Director Nazhuev Mukhuma Pakhrudinovich, registered address: 367003, Republic of Dagestan, Makhachkala, Magomeda Yaragskogo St., 76, premises 2, email: info@x-trajectory.ru; the "Operator") consent to the processing of their personal data on the terms set out below.
 
 ## 1. Categories of Personal Data
 
@@ -13,8 +13,6 @@ The User consents to the processing of the following personal data:
 - email address;
 - password (stored as an irreversible cryptographic hash);
 - username, avatar;
-- telephone number (when placing an order in Shop);
-- delivery address or pick-up point (when placing an order);
 - résumé data: text, attached file, desired position, domain, GitHub/LinkedIn links;
 - Employer data: company name, contact person, logo, description;
 - OAuth account identifiers (hh.ru, Telegram);
@@ -26,7 +24,7 @@ The User consents to the processing of the following personal data:
 ## 2. Purposes of Processing
 
 - registration and identification of the User;
-- provision of the Service functionality: job search, résumé publication, candidate sourcing, messaging, interviews and live broadcasts, interview trainer, and Shop orders;
+- provision of the Service functionality: job search, résumé publication, candidate sourcing, messaging, interviews and live broadcasts, interview trainer;
 - sending transactional notifications related to the operation of the Service;
 - fulfilment of obligations under paid services and compliance with tax and accounting legislation;
 - information security and fraud prevention;
@@ -63,7 +61,7 @@ On expiry, the personal data are destroyed or anonymised in accordance with the 
 
 The User may withdraw this consent at any time by:
 
-- sending a written request to **info@trajectory.tech**;
+- sending a written request to **info@x-trajectory.ru**;
 - using the "Delete account" function in the profile settings.
 
 Withdrawal results in the cessation of processing and in deletion or anonymisation of the data within thirty (30) days, except where further processing is required by law (e.g., accounting retention periods).

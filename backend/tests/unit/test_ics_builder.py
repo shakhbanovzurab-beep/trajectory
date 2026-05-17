@@ -10,7 +10,7 @@ from app.services.email.ics_builder import IcsRequest, build_cancel, build_invit
 def _req() -> IcsRequest:
     start = datetime(2026, 5, 1, 10, tzinfo=timezone.utc)
     return IcsRequest(
-        uid="interview-42@trajectory.tech",
+        uid="interview-42@x-trajectory.ru",
         title="DS interview",
         description="Join via https://ex.com/meet",
         location="https://ex.com/meet",
@@ -25,7 +25,7 @@ def test_invite_has_request_method_and_stable_uid():
     att = build_invite(_req())
     data = att.data.decode()
     assert "METHOD:REQUEST" in data
-    assert "UID:interview-42@trajectory.tech" in data
+    assert "UID:interview-42@x-trajectory.ru" in data
     assert "candidate@ex.com" in data
     assert "STATUS:CONFIRMED" in data
     assert att.filename == "invite.ics"
@@ -41,7 +41,7 @@ def test_cancel_has_cancel_method_and_cancelled_status():
 
 def test_naive_datetime_is_normalized_to_utc():
     req = IcsRequest(
-        uid="x@trajectory.tech",
+        uid="x@x-trajectory.ru",
         title="t",
         description="",
         location=None,

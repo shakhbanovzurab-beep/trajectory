@@ -7,13 +7,13 @@ Telemost need extra setup per tenant.
 
 1. https://oauth.yandex.ru → **Зарегистрировать приложение**.
 2. Platform: **Web service**.
-3. Callback URI: `https://trajectory.tech/api/integrations/oauth/yandex/callback`
+3. Callback URI: `https://x-trajectory.ru/api/integrations/oauth/yandex/callback`
 4. Permissions: `login:email`, `login:info`.
 
 ```bash
 YANDEX_OAUTH_CLIENT_ID=...
 YANDEX_OAUTH_CLIENT_SECRET=...
-YANDEX_OAUTH_REDIRECT_URI=https://trajectory.tech/api/integrations/oauth/yandex/callback
+YANDEX_OAUTH_REDIRECT_URI=https://x-trajectory.ru/api/integrations/oauth/yandex/callback
 ```
 
 ## 2. Calendar — CalDAV with an app password
@@ -33,6 +33,6 @@ For everyone else, dispatcher falls back to Google Meet / Zoom / LiveKit.
 
 - Admin → `admin-api.yandex.ru/apps` → **Создать приложение**.
 - Scopes: `telemost-api:conferences.create`, `telemost-api:conferences.delete`.
-- Callback: `https://trajectory.tech/api/integrations/oauth/yandex/callback`.
+- Callback: `https://x-trajectory.ru/api/integrations/oauth/yandex/callback`.
 - The conferencing dispatcher looks for a Yandex OAuth account under the
   employer's user; no additional env needed.

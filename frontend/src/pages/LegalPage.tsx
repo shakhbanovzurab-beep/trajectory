@@ -59,6 +59,7 @@ export default function LegalPage({ slug }: LegalPageProps) {
 
   const t = LABELS[locale]
   const title = TITLES[slug][locale]
+  const brand = locale === 'en' ? 'Trajectory' : 'Траектория'
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark')
   const toggleLocale = () => setLocale(locale === 'ru' ? 'en' : 'ru')
 
@@ -67,8 +68,8 @@ export default function LegalPage({ slug }: LegalPageProps) {
       <header className="sticky top-0 z-10 border-b border-border/50 bg-background/80 backdrop-blur-sm">
         <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-2">
-            <img src="/logo-black.svg" alt="Trajectory" className="h-6 dark:hidden" />
-            <img src="/logo-white.svg" alt="Trajectory" className="h-6 hidden dark:block" />
+            <img src="/logo-black.svg" alt={brand} className="h-6 dark:hidden" />
+            <img src="/logo-white.svg" alt={brand} className="h-6 hidden dark:block" />
           </Link>
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="sm" onClick={toggleLocale} aria-label="Switch language">
@@ -98,7 +99,7 @@ export default function LegalPage({ slug }: LegalPageProps) {
         )}
       </main>
       <footer className="border-t border-border/30 py-6 text-center text-xs text-muted-foreground">
-        &copy; {new Date().getFullYear()} Trajectory · info@trajectory.tech
+        &copy; {new Date().getFullYear()} {brand} · info@x-trajectory.ru
       </footer>
     </div>
   )

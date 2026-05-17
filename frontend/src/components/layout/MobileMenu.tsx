@@ -24,7 +24,7 @@ import { LazyMotion, domAnimation, m, AnimatePresence } from 'motion/react'
 export default function MobileMenu() {
   const location = useLocation()
   const { language } = useAppStore()
-  const { unreadInvitations, unreadMessages, unreadChannels, totalUnreadDMs, channelMentions } = useWsNotifStore()
+  const { unreadInvitations, unreadMessages, unreadChannels, totalUnreadDMs, channelMentions, unreadSideJobs } = useWsNotifStore()
   const totalUnreadChannels = Object.values(unreadChannels).reduce((a, b) => a + b, 0)
   const totalMentions = Object.values(channelMentions).reduce((a, b) => a + b, 0)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -48,7 +48,7 @@ export default function MobileMenu() {
     { icon: Bot, label: ru ? 'Ассистент' : 'Assistant', path: '/chat' },
     { icon: FolderOpen, label: ru ? 'Портфолио' : 'Portfolio', path: '/portfolio' },
     { icon: GraduationCap, label: ru ? 'Стажировка' : 'Internship', path: '/internships' },
-    { icon: Hammer, label: ru ? 'Подработки' : 'Side Jobs', path: '/side-jobs' },
+    { icon: Hammer, label: ru ? 'Подработки' : 'Side Jobs', path: '/side-jobs', badge: unreadSideJobs },
     { icon: Mail, label: ru ? 'Приглашения' : 'Invitations', path: '/invitations', badge: unreadInvitations + unreadMessages },
   ]
 
@@ -105,9 +105,9 @@ export default function MobileMenu() {
             >
               <div className="relative">
                 <MoreHorizontal className="w-5 h-5" />
-                {(unreadInvitations + unreadMessages) > 0 && (
+                {(unreadInvitations + unreadMessages + unreadSideJobs) > 0 && (
                   <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 bg-red-500 dark:bg-yellow-400 text-white dark:text-black text-[10px] font-bold rounded-full flex items-center justify-center">
-                    {(unreadInvitations + unreadMessages) > 99 ? '99+' : (unreadInvitations + unreadMessages)}
+                    {(unreadInvitations + unreadMessages + unreadSideJobs) > 99 ? '99+' : (unreadInvitations + unreadMessages + unreadSideJobs)}
                   </span>
                 )}
               </div>

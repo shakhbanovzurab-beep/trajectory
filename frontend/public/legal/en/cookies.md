@@ -1,11 +1,11 @@
 
 # Cookie Policy
 
-**Version of April 21, 2026**
+**Version of May 17, 2026**
 
 ## 1. General Provisions
 
-This Cookie Policy (the "Policy") describes how Trajectory (the "Platform", "we", "us") uses cookies and similar technologies when you visit the website trajectory.tech (the "Site").
+This Cookie Policy (the "Policy") describes how Trajectory (the "Platform", "we", "us") uses cookies and similar technologies when you visit the website x-trajectory.ru (the "Site").
 
 By continuing to use the Site, you consent to the use of cookies in accordance with this Policy. If you do not agree, you may disable cookies in your browser settings, although this may limit the Site's functionality.
 
@@ -55,8 +55,8 @@ Information collected via cookies is processed in accordance with applicable dat
 
 ## 8. Changes to the Policy
 
-We reserve the right to update this Policy. The current version is always available at https://trajectory.tech/legal/cookies.
+We reserve the right to update this Policy. The current version is always available at https://x-trajectory.ru/legal/cookies.
 
 ## 9. Contacts
 
-For any cookie-related enquiries, please contact **info@trajectory.tech**.
+For any cookie-related enquiries, please contact **info@x-trajectory.ru**.

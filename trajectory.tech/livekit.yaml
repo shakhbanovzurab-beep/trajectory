@@ -21,7 +21,7 @@ redis:
     max_redirects: null
 turn:
     enabled: true
-    domain: turn.trajectory.tech
+    domain: turn.x-trajectory.ru
     tls_port: 5349
     udp_port: 3478
     external_tls: true

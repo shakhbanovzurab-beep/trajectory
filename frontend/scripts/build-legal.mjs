@@ -41,11 +41,12 @@ function parseFrontmatter(raw) {
 function wrap(title, bodyHtml, version, locale) {
   const lang = locale === 'en' ? 'en' : 'ru'
   const homeLabel = locale === 'en' ? 'Home' : 'На главную'
+  const brand = locale === 'en' ? 'Trajectory' : 'Траектория'
   return `<!doctype html>
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
-<title>${title} · Trajectory</title>
+<title>${title} · ${brand}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="version" content="${version}">
 <meta name="color-scheme" content="light dark">
@@ -107,13 +108,13 @@ main.legal-doc {
 </head>
 <body>
 <header class="site-header">
-  <a href="/" class="brand">Trajectory</a>
+  <a href="/" class="brand">${brand}</a>
   <a href="/" class="home-link">← ${homeLabel}</a>
 </header>
 <main class="legal-doc">
 ${bodyHtml}
 </main>
-<footer class="site-footer">© ${new Date().getFullYear()} Trajectory · info@trajectory.tech · v${version}</footer>
+<footer class="site-footer">© ${new Date().getFullYear()} ${brand} · info@x-trajectory.ru · v${version}</footer>
 </body>
 </html>
 `

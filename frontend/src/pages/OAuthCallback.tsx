@@ -90,7 +90,7 @@ function ResumeSelector({
             {ru ? 'Импорт резюме с hh.ru' : 'Import resume from hh.ru'}
           </h2>
           <p className="text-sm text-muted-foreground">
-            {ru ? 'Выберите резюме для загрузки в Trajectory' : 'Select a resume to import into Trajectory'}
+            {ru ? 'Выберите резюме для загрузки в «Траекторию»' : 'Select a resume to import into Trajectory'}
           </p>
         </div>
 

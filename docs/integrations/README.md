@@ -15,6 +15,6 @@ action-oriented: what to click, what env var to set, when to page someone.
 | [`runbook.md`](./runbook.md) | Incident runbook (quota, expired subs, DLQ). |
 
 All OAuth apps share one redirect pattern:
-`https://trajectory.tech/api/integrations/oauth/{provider}/callback`. The
+`https://x-trajectory.ru/api/integrations/oauth/{provider}/callback`. The
 `{provider}` slug (`google`, `microsoft`, `yandex`, `zoom`) matches the
 provider keys registered in `app/services/oauth_service.py`.

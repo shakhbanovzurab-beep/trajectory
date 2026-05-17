@@ -40,7 +40,7 @@ The deployment introduced a new `arq-worker` container running 9 background task
 Several items require follow-up before the integrations are fully operational:
 
 - **OAuth credentials:** Google Cloud Console, Microsoft Entra, Yandex OAuth, and Zoom Marketplace app credentials must be obtained and configured
-- **Domain verification:** `trajectory.tech` must be verified in Google Search Console and Azure Custom Domains
+- **Domain verification:** `x-trajectory.ru` must be verified in Google Search Console and Azure Custom Domains
 - **Alembic migrations:** `alembic upgrade head` must be run on production (up to migration `f5e6f7a8b9c0`)
 - **Environment variables:** `GOOGLE_OAUTH_*`, `MICROSOFT_OAUTH_*`, `YANDEX_OAUTH_*`, `MAILGUN_*`, `KMS_KEK_B64` must be added to production `.env`
 - **Pending implementation:** CalendarIntegration.oauth_account_id wiring, HTTP endpoints for interview_workflow_service, notification channel UI

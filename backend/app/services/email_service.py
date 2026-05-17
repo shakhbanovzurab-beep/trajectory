@@ -60,14 +60,14 @@ _INFO_ROW = (
 )
 
 _BTN = (
-    "<a href='https://trajectory.tech/dashboard'"
+    "<a href='https://x-trajectory.ru/dashboard'"
     " style='display:inline-block;background:#111111;color:#ffffff;"
     "font-size:14px;font-weight:600;padding:12px 28px;border-radius:8px;"
     "text-decoration:none;letter-spacing:0.2px'>Перейти на платформу</a>"
 )
 
 _RENEW_BTN = (
-    "<a href='https://trajectory.tech/upgrade'"
+    "<a href='https://x-trajectory.ru/upgrade'"
     " style='display:inline-block;background:#111111;color:#ffffff;"
     "font-size:14px;font-weight:600;padding:12px 28px;border-radius:8px;"
     "text-decoration:none;letter-spacing:0.2px'>Продлить подписку</a>"
@@ -200,7 +200,7 @@ def send_side_job_invitation(
     to_email: str, student_name: str, employer_name: str, job_title: str, job_id: str
 ) -> bool:
     subject = f"Предложение о подработке: {job_title}"
-    job_url = f"https://trajectory.tech/side-jobs/{job_id}"
+    job_url = f"https://x-trajectory.ru/side-jobs/{job_id}"
     body = (
         "<p style='margin:0 0 8px;font-size:20px;font-weight:600;color:#111111'>"
         "Вам предложена подработка</p>"
@@ -229,6 +229,7 @@ _SIDE_JOB_EVENT_SUBJECTS: dict[str, str] = {
     "dispute_opened": "Открыт спор по подработке",
     "dispute_resolved": "Спор по подработке разрешён",
     "status_change": "Статус подработки обновлён",
+    "handshake_signed": "Подписана НЭП по подработке",
 }
 
 
@@ -241,7 +242,7 @@ def send_side_job_event(
     note: str | None = None,
 ) -> bool:
     subject = _SIDE_JOB_EVENT_SUBJECTS.get(kind, "Уведомление по подработке")
-    job_url = f"https://trajectory.tech/side-jobs/{job_id}"
+    job_url = f"https://x-trajectory.ru/side-jobs/{job_id}"
     body = (
         "<p style='margin:0 0 8px;font-size:20px;font-weight:600;color:#111111'>"
         f"{subject}</p>"

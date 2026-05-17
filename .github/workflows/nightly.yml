@@ -12,7 +12,7 @@ on:
       zap_target:
         description: 'URL for OWASP ZAP baseline scan (defaults to staging)'
         required: false
-        default: 'https://staging.trajectory.tech'
+        default: 'https://staging.x-trajectory.ru'
 
 concurrency:
   group: nightly-${{ github.ref }}
@@ -88,7 +88,7 @@ jobs:
         uses: zaproxy/action-baseline@v0.14.0
         continue-on-error: true
         with:
-          target: ${{ github.event.inputs.zap_target || 'https://staging.trajectory.tech' }}
+          target: ${{ github.event.inputs.zap_target || 'https://staging.x-trajectory.ru' }}
           # -a (active) would be intrusive; baseline is passive spidering
           # + known-issue checks. Non-destructive, safe against staging.
           cmd_options: '-a -T 10 -I'

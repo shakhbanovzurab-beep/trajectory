@@ -89,8 +89,8 @@ async def _rate_limit_handler(request: Request, exc: RateLimitExceeded):
     )
 
 _cors_origins = [
-    "https://trajectory.tech",
-    "https://www.trajectory.tech",
+    "https://x-trajectory.ru",
+    "https://www.x-trajectory.ru",
     "https://hh.shakhbanov.org",
 ]
 if settings.log_level == "DEBUG":
@@ -106,7 +106,7 @@ app.add_middleware(
 
 _CSP = "; ".join([
     "default-src 'self'",
-    # Vite bundles inline runtime helpers and vendor scripts from trajectory.tech.
+    # Vite bundles inline runtime helpers and vendor scripts from x-trajectory.ru.
     # cdn.jsdelivr.net serves Monaco worker loader and the Pyodide runtime
     # (LMS in-browser Python). 'wasm-unsafe-eval' lets Pyodide compile its WASM.
     "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' "

@@ -34,7 +34,7 @@ class SmtpEmailProvider(EmailProvider):
     async def send(self, envelope: EmailEnvelope) -> EmailReceipt:
         if not settings.smtp_user or not settings.smtp_password:
             raise EmailPermanentError("SMTP not configured")
-        message_id = f"<{uuid.uuid4()}@trajectory.tech>"
+        message_id = f"<{uuid.uuid4()}@x-trajectory.ru>"
         mime = _build_mime(envelope, message_id)
         await asyncio.to_thread(_deliver, mime, envelope.to)
         return EmailReceipt(

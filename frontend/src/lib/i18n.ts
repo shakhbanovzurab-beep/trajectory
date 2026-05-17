@@ -260,7 +260,7 @@ const resources = {
 
       "shop.title": "Магазин",
       "shop.brandHome": "Магазин",
-      "shop.defaultProductDesc": "Книги по закупочной цене для Pro-подписчиков Trajectory",
+      "shop.defaultProductDesc": "Книги по закупочной цене для Pro-подписчиков «Траектории»",
       "shop.allProducts": "Все товары",
       "shop.featured": "Бестселлеры",
       "shop.newArrivals": "Новинки",

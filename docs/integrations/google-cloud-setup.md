@@ -6,8 +6,8 @@
 
 ## 2. OAuth consent screen
 1. **APIs & Services → OAuth consent screen** → user type **External**.
-2. App name `Trajectory`, support email `support@trajectory.tech`.
-3. Authorized domains: `trajectory.tech`.
+2. App name `Trajectory`, support email `support@x-trajectory.ru`.
+3. Authorized domains: `x-trajectory.ru`.
 4. Scopes — add:
    - `openid`, `email`, `profile`
    - `https://www.googleapis.com/auth/calendar.events`
@@ -19,15 +19,15 @@
 **Credentials → Create credentials → OAuth client ID → Web application.**
 
 - Authorized redirect URI:
-  `https://trajectory.tech/api/integrations/oauth/google/callback`
-- Authorized JavaScript origins: `https://trajectory.tech`
+  `https://x-trajectory.ru/api/integrations/oauth/google/callback`
+- Authorized JavaScript origins: `https://x-trajectory.ru`
 
 Copy Client ID / Client secret into `.env`:
 
 ```bash
 GOOGLE_OAUTH_CLIENT_ID=...
 GOOGLE_OAUTH_CLIENT_SECRET=...
-GOOGLE_OAUTH_REDIRECT_URI=https://trajectory.tech/api/integrations/oauth/google/callback
+GOOGLE_OAUTH_REDIRECT_URI=https://x-trajectory.ru/api/integrations/oauth/google/callback
 ```
 
 ## 4. Verification
@@ -35,7 +35,7 @@ GOOGLE_OAUTH_REDIRECT_URI=https://trajectory.tech/api/integrations/oauth/google/
 Submit the app for verification when test users saturate. Google needs:
 
 - A demo video of the full OAuth flow with each requested scope.
-- Homepage + privacy policy links that resolve from `trajectory.tech`.
+- Homepage + privacy policy links that resolve from `x-trajectory.ru`.
 - Domain-verified ownership (DNS TXT via Search Console).
 
 Typical turnaround: **4–6 weeks**. Keep the Testing-mode deployment running

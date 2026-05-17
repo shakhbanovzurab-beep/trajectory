@@ -44,7 +44,7 @@ _EXCLUDED_EMAILS = {
     "bot-code@system.local",
     "bot-video@system.local",
     "bot-rag@system.local",
-    "bot@trajectory.tech",
+    "bot@x-trajectory.ru",
     "admin-import@system.local",
 }
 

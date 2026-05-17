@@ -9,8 +9,8 @@ apps:
   tls:
     certificates:
       automate:
-        - trajectory.tech
-        - turn.trajectory.tech
+        - x-trajectory.ru
+        - turn.x-trajectory.ru
   layer4:
     servers:
       main:
@@ -19,7 +19,7 @@ apps:
           - match:
             - tls:
                 sni:
-                  - "turn.trajectory.tech"
+                  - "turn.x-trajectory.ru"
             handle:
               - handler: tls
               - handler: proxy
@@ -28,7 +28,7 @@ apps:
           - match:
               - tls:
                   sni:
-                    - "trajectory.tech"
+                    - "x-trajectory.ru"
             handle:
               - handler: tls
                 connection_policies:

@@ -19,8 +19,8 @@ from app.services.shop_order_service import mark_order_paid
 logger = logging.getLogger(__name__)
 
 _ORDER_TTL = 86_400
-_REDIRECT_URL = "https://trajectory.tech/shop/payment/result"
-_WEBHOOK_URL = "https://trajectory.tech/api/shop/webhook/payment"
+_REDIRECT_URL = "https://x-trajectory.ru/shop/payment/result"
+_WEBHOOK_URL = "https://x-trajectory.ru/api/shop/webhook/payment"
 
 
 async def initiate_order_payment(

@@ -18,18 +18,18 @@ def _oauth_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(settings, "google_oauth_client_id", "google-cid")
     monkeypatch.setattr(settings, "google_oauth_client_secret", "google-secret")
     monkeypatch.setattr(
-        settings, "google_oauth_redirect_uri", "https://trajectory.tech/cb/google",
+        settings, "google_oauth_redirect_uri", "https://x-trajectory.ru/cb/google",
     )
     monkeypatch.setattr(settings, "microsoft_oauth_client_id", "ms-cid")
     monkeypatch.setattr(settings, "microsoft_oauth_client_secret", "ms-secret")
     monkeypatch.setattr(settings, "microsoft_oauth_tenant", "common")
     monkeypatch.setattr(
-        settings, "microsoft_oauth_redirect_uri", "https://trajectory.tech/cb/ms",
+        settings, "microsoft_oauth_redirect_uri", "https://x-trajectory.ru/cb/ms",
     )
     monkeypatch.setattr(settings, "yandex_oauth_client_id", "ya-cid")
     monkeypatch.setattr(settings, "yandex_oauth_client_secret", "ya-secret")
     monkeypatch.setattr(
-        settings, "yandex_oauth_redirect_uri", "https://trajectory.tech/cb/yandex",
+        settings, "yandex_oauth_redirect_uri", "https://x-trajectory.ru/cb/yandex",
     )
 
 

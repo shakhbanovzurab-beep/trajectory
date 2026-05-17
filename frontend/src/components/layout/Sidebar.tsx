@@ -25,7 +25,7 @@ import SidebarBadge from './SidebarBadge'
 export default function Sidebar() {
   const location = useLocation()
   const { sidebarOpen, setSidebarOpen, language } = useAppStore()
-  const { unreadInvitations, unreadMessages, unreadChannels, totalUnreadDMs, channelMentions } = useWsNotifStore()
+  const { unreadInvitations, unreadMessages, unreadChannels, totalUnreadDMs, channelMentions, unreadSideJobs } = useWsNotifStore()
   const totalUnreadChannels = Object.values(unreadChannels).reduce((a, b) => a + b, 0)
   const totalMentions = Object.values(channelMentions).reduce((a, b) => a + b, 0)
 
@@ -41,13 +41,14 @@ export default function Sidebar() {
     { icon: MessageCircle, label: language === 'ru' ? 'Сообщения' : 'Messages', path: '/messages', badge: 'dm' as const },
     { icon: MessageSquare, label: language === 'ru' ? 'Сообщество' : 'Community', path: '/channels', badge: 'channels' as const },
     { icon: Mail, label: language === 'ru' ? 'Приглашения' : 'Invitations', path: '/invitations', badge: 'invitations' as const },
-    { icon: Hammer, label: language === 'ru' ? 'Подработки' : 'Side Jobs', path: '/side-jobs' },
+    { icon: Hammer, label: language === 'ru' ? 'Подработки' : 'Side Jobs', path: '/side-jobs', badge: 'sidejobs' as const },
   ]
 
-  const badgeCount = (kind?: 'dm' | 'channels' | 'invitations'): number => {
+  const badgeCount = (kind?: 'dm' | 'channels' | 'invitations' | 'sidejobs'): number => {
     if (kind === 'dm') return totalUnreadDMs
     if (kind === 'channels') return totalUnreadChannels
     if (kind === 'invitations') return unreadInvitations + unreadMessages
+    if (kind === 'sidejobs') return unreadSideJobs
     return 0
   }
 

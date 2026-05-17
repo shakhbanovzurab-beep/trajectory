@@ -12,7 +12,7 @@ from app.services.push_service import send_push_to_user
 
 logger = logging.getLogger(__name__)
 
-_FRONTEND_URL = "https://trajectory.tech"
+_FRONTEND_URL = "https://x-trajectory.ru"
 
 
 # ── Email wrapper (same visual language as auth/subscription emails) ──

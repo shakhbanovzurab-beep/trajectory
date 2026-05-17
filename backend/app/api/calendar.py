@@ -466,16 +466,16 @@ def _format_meeting_time(event) -> str | None:
 
 def _build_og_html(title: str, description: str, room_id: str) -> str:
     from html import escape
-    url = f"https://trajectory.tech/meeting/{room_id}"
+    url = f"https://x-trajectory.ru/meeting/{room_id}"
     return (
         f'<!DOCTYPE html><html><head><meta charset="utf-8">'
         f'<meta property="og:type" content="website">'
         f'<meta property="og:url" content="{escape(url)}">'
         f'<meta property="og:title" content="{escape(title)}">'
         f'<meta property="og:description" content="{escape(description)}">'
-        f'<meta property="og:image" content="https://trajectory.tech/og-image.svg">'
+        f'<meta property="og:image" content="https://x-trajectory.ru/og-image.svg">'
         f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
-        f'<meta property="og:site_name" content="Trajectory"><meta property="og:locale" content="ru_RU">'
+        f'<meta property="og:site_name" content="Траектория"><meta property="og:locale" content="ru_RU">'
         f'<meta name="twitter:card" content="summary_large_image">'
         f'<meta name="twitter:title" content="{escape(title)}">'
         f'<meta name="twitter:description" content="{escape(description)}">'
@@ -517,7 +517,7 @@ async def meeting_og(room_id: str, db: AsyncSession = Depends(get_db)):
         lines.append(f"Соискатель: {candidate_name}")
     lines.append("Ссылка на встречу активна 6 часов" if room.is_active else "Встреча завершена")
 
-    return HTMLResponse(_build_og_html("Видеовстреча — Trajectory", "\n".join(lines), room_id))
+    return HTMLResponse(_build_og_html("Видеовстреча — Траектория", "\n".join(lines), room_id))
 
 
 @router.post("/meetings/{room_id}/end")
@@ -627,7 +627,7 @@ async def export_ical(
         "PRODID:-//Trajectory//Calendar//RU",
         "CALSCALE:GREGORIAN",
         "METHOD:PUBLISH",
-        "X-WR-CALNAME:Trajectory Calendar",
+        "X-WR-CALNAME:Траектория",
         "X-WR-TIMEZONE:UTC",
     ]
     for ev in events:

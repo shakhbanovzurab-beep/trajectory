@@ -17,21 +17,21 @@ from app.services.auth_service import _LOGO_IMG
 logger = logging.getLogger(__name__)
 
 _HUB_BTN = (
-    "<a href='https://trajectory.tech/internships'"
+    "<a href='https://x-trajectory.ru/internships'"
     " style='display:inline-block;background:#111111;color:#ffffff;"
     "font-size:14px;font-weight:600;padding:12px 28px;border-radius:8px;"
     "text-decoration:none;letter-spacing:0.2px'>Открыть раздел стажировок</a>"
 )
 
 _EMP_BTN = (
-    "<a href='https://trajectory.tech/employer/internships'"
+    "<a href='https://x-trajectory.ru/employer/internships'"
     " style='display:inline-block;background:#111111;color:#ffffff;"
     "font-size:14px;font-weight:600;padding:12px 28px;border-radius:8px;"
     "text-decoration:none;letter-spacing:0.2px'>Открыть кабинет компании</a>"
 )
 
 _TRAJ_BTN = (
-    "<a href='https://trajectory.tech/internships/trajectory'"
+    "<a href='https://x-trajectory.ru/internships/trajectory'"
     " style='display:inline-block;background:#111111;color:#ffffff;"
     "font-size:14px;font-weight:600;padding:12px 28px;border-radius:8px;"
     "text-decoration:none;letter-spacing:0.2px'>Посмотреть траекторию</a>"

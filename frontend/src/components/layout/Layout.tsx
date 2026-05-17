@@ -21,6 +21,9 @@ export default function Layout() {
       s.setInvitationsUnread(pending)
       s.setMessagesUnread(new_messages)
     }).catch(() => {})
+    api.getSideJobsUnreadCount().then((n) => {
+      useWsNotifStore.getState().setSideJobsUnread(n)
+    }).catch(() => {})
     if (!isProUser(user)) return
     api.getDMConversations().then((convos) => {
       const counts: Record<string, number> = {}

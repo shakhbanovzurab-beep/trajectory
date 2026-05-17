@@ -79,7 +79,7 @@ def _draw_parties(pdf: _PDF, order: dict) -> None:
     pdf.set_text_color(*_GREY)
     pdf.cell(90, 5, "Trajectory Platform", ln=0)
     pdf.cell(0, 5, order.get("customer_name", "—"), ln=True)
-    pdf.cell(90, 5, "https://trajectory.tech", ln=0)
+    pdf.cell(90, 5, "https://x-trajectory.ru", ln=0)
     pdf.cell(0, 5, order.get("customer_email", "—"), ln=True)
     pdf.ln(6)
 

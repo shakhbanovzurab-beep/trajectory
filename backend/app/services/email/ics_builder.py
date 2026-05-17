@@ -89,7 +89,7 @@ def _content_type_for(method: str) -> str:
 def _attach_principals(event: Event, payload: IcsRequest) -> None:
     if payload.organizer_email:
         organizer = vCalAddress(f"mailto:{payload.organizer_email}")
-        organizer.params["cn"] = vText("Trajectory")
+        organizer.params["cn"] = vText("Траектория")
         event.add("organizer", organizer)
     for email in payload.attendees:
         attendee = vCalAddress(f"mailto:{email}")

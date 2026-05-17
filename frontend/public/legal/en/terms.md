@@ -1,9 +1,9 @@
 
 # Terms of Use
 
-**Version of April 21, 2026**
+**Version of May 17, 2026**
 
-These Terms of Use (the "Terms") constitute a public offer by Individual Entrepreneur Shakhbanov Zurab Mukhtarovich (the "Operator") addressed to any legally capable individual (the "User") aged 18 or over, governing the use of the website trajectory.tech and the related services (the "Service", "Trajectory").
+These Terms of Use (the "Terms") constitute a public offer by Limited Liability Company "Alterekotekhrazvitie" (OOO "Alterekotekhrazvitie", the "Operator") addressed to any legally capable individual (the "User") aged 18 or over, governing the use of the website x-trajectory.ru and the related services (the "Service", "Trajectory").
 
 ## 1. Acceptance of the Offer
 
@@ -15,21 +15,20 @@ These Terms of Use (the "Terms") constitute a public offer by Individual Entrepr
 
 ## 2. Definitions
 
-- **Service / Trajectory** — the set of software and hardware resources, including the site trajectory.tech, the mobile applications, and the API, providing job-search, candidate-sourcing, messaging, interview-trainer, bookshop, and related functionality.
+- **Service / Trajectory** — the set of software and hardware resources, including the site x-trajectory.ru, the mobile applications, and the API, providing job-search, candidate-sourcing, messaging, interview-trainer, and related functionality.
 - **Account** — the User's record created after registration and email verification.
 - **User Content** — any material posted by the User: résumés, messages, voice recordings, files, reviews, channel posts, and the like.
 - **Pro subscription** — a paid subscription that extends the functionality of the Service.
 
 ## 3. Scope
 
-3.1. The Operator grants the User free (core functionality) and paid (Pro subscription, Shop items) access to the Service on the terms of this agreement.
+3.1. The Operator grants the User free (core functionality) and paid (Pro subscription) access to the Service on the terms of this agreement.
 
 3.2. The core functionality includes:
 - searching and viewing vacancies, publishing résumés, receiving AI-driven recommendations;
 - messaging in private chats and topical channels;
 - online interviews and live broadcasts;
 - an interview trainer with AI feedback;
-- a bookshop with industry-focused titles (Shop);
 - Data-Science market analytics.
 
 ## 4. Registration and Account
@@ -54,7 +53,7 @@ These Terms of Use (the "Terms") constitute a public offer by Individual Entrepr
 
 5.2. The User has the right to:
 - edit or delete their Content and Account at any time;
-- contact support at info@trajectory.tech;
+- contact support at info@x-trajectory.ru;
 - withdraw consent to the processing of personal data as provided by the [Privacy Policy](/legal/privacy).
 
 ## 6. Operator Rights and Obligations
@@ -81,15 +80,14 @@ These Terms of Use (the "Terms") constitute a public offer by Individual Entrepr
 
 ## 8. Paid Services
 
-8.1. Certain features of the Service are provided on a paid basis: the Pro subscription and Shop purchases.
+8.1. Certain features of the Service are provided on a paid basis: the Pro subscription.
 
-8.2. Prices, payment procedures, and service terms are published at https://trajectory.tech/upgrade and in Shop item pages. Payment constitutes acceptance of those terms.
+8.2. Prices, payment procedures, and service terms are published at https://x-trajectory.ru/upgrade. Payment constitutes acceptance of those terms.
 
 8.3. Payments are processed by a certified payment service provider. The Operator does not store bank card data.
 
 8.4. **Refunds** are made in cases provided by Russian legislation:
 - technical failure attributable to the Operator that renders the service undelivered;
-- cancellation of a Shop order before shipment (items are restored to stock, funds are returned to the payer's account within 10 business days);
 - by mutual agreement.
 
 8.5. The Pro subscription auto-renews until cancelled by the User in their profile.
@@ -110,11 +108,11 @@ These Terms of Use (the "Terms") constitute a public offer by Individual Entrepr
 
 10.1. The Operator may unilaterally suspend access to an Account or delete it entirely in case of gross or systematic breach of these Terms.
 
-10.2. The User may delete their Account at any time through the Service interface or by sending a request to info@trajectory.tech. Upon account deletion, the User's PD are destroyed as described in the [Privacy Policy](/legal/privacy).
+10.2. The User may delete their Account at any time through the Service interface or by sending a request to info@x-trajectory.ru. Upon account deletion, the User's PD are destroyed as described in the [Privacy Policy](/legal/privacy).
 
 ## 11. Changes to the Terms
 
-11.1. The Operator may amend these Terms. The current version is always available at https://trajectory.tech/legal/terms.
+11.1. The Operator may amend these Terms. The current version is always available at https://x-trajectory.ru/legal/terms.
 
 11.2. Continued use of the Service after the effective date of such changes constitutes acceptance of the new Terms. If the User disagrees with the changes, they must stop using the Service.
 
@@ -122,14 +120,16 @@ These Terms of Use (the "Terms") constitute a public offer by Individual Entrepr
 
 12.1. These Terms are governed by the law of the Russian Federation.
 
-12.2. Disputes are subject to pre-trial settlement by written claim to info@trajectory.tech. The Operator's response period is thirty (30) calendar days.
+12.2. Disputes are subject to pre-trial settlement by written claim to info@x-trajectory.ru. The Operator's response period is thirty (30) calendar days.
 
 12.3. Failing settlement, disputes shall be referred to the court at the Operator's registered place of business.
 
 ## 13. Operator Details
 
-- Name: Individual Entrepreneur Shakhbanov Zurab Mukhtarovich
-- INN: `[INN]`
-- OGRNIP: `[OGRNIP]`
-- Address: `[ADDRESS]`
-- Email: info@trajectory.tech
+- Name: Limited Liability Company "Alterekotekhrazvitie" (OOO "Alterekotekhrazvitie")
+- OGRN: 1230500015492
+- INN: 0572034800
+- KPP: 057201001
+- General Director: Nazhuev Mukhuma Pakhrudinovich
+- Address: 367003, Republic of Dagestan, Makhachkala, Magomeda Yaragskogo St., 76, premises 2
+- Email: info@x-trajectory.ru

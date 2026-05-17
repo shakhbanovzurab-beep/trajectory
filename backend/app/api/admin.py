@@ -767,7 +767,7 @@ class AdminSendMessageRequest(PydanticBaseModel):
 
 
 async def _ensure_trajectory_user(db: AsyncSession) -> User:
-    """Return (creating if needed) the trajectory.tech system bot user."""
+    """Return (creating if needed) the x-trajectory.ru system bot user."""
     existing = (
         await db.execute(select(User).where(User.id == TRAJECTORY_BOT_USER_ID))
     ).scalar_one_or_none()
@@ -775,8 +775,8 @@ async def _ensure_trajectory_user(db: AsyncSession) -> User:
         return existing
     bot = User(
         id=TRAJECTORY_BOT_USER_ID,
-        email="bot@trajectory.tech",
-        name="Trajectory",
+        email="bot@x-trajectory.ru",
+        name="Траектория",
         is_verified=True,
         is_admin=False,
     )
@@ -793,7 +793,7 @@ async def admin_send_channel_message(
     admin: User = Depends(get_admin_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """Send a message to a channel on behalf of trajectory.tech."""
+    """Send a message to a channel on behalf of x-trajectory.ru."""
     if not req.text or not req.text.strip():
         raise HTTPException(status_code=400, detail="Empty message")
 

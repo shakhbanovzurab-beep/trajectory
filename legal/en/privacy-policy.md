@@ -2,12 +2,12 @@
 slug: privacy
 title: Privacy Policy
 type: privacy
-version: "2026-04-21"
+version: "2026-05-17"
 ---
 
 # Privacy Policy
 
-**Version of April 21, 2026**
+**Version of May 17, 2026**
 
 ## 1. General Provisions
 
@@ -15,7 +15,7 @@ version: "2026-04-21"
 
 1.2. The Operator considers the observance of human and civil rights and freedoms in the processing of personal data — including the right to privacy and personal and family secrets — to be a fundamental condition of its activity.
 
-1.3. This Policy applies to all information that the Operator may obtain about visitors and users of the website trajectory.tech and the Trajectory mobile applications (hereinafter — the "Site", the "Service").
+1.3. This Policy applies to all information that the Operator may obtain about visitors and users of the website x-trajectory.ru and the Trajectory mobile applications (hereinafter — the "Site", the "Service").
 
 ## 2. Key Terms
 
@@ -26,12 +26,14 @@ version: "2026-04-21"
 
 ## 3. Operator Details
 
-- Name: Individual Entrepreneur Shakhbanov Zurab Mukhtarovich
-- INN: `[INN]`
-- OGRNIP: `[OGRNIP]`
-- Registered address: `[ADDRESS]`
-- Contact email for PD enquiries: **info@trajectory.tech**
-- Website: https://trajectory.tech
+- Name: Limited Liability Company "Alterekotekhrazvitie" (OOO "Alterekotekhrazvitie")
+- OGRN: 1230500015492
+- INN: 0572034800
+- KPP: 057201001
+- Person acting on behalf of the Operator without a power of attorney: General Director Nazhuev Mukhuma Pakhrudinovich
+- Registered address: 367003, Republic of Dagestan, Makhachkala, Magomeda Yaragskogo St., 76, premises 2
+- Contact email for PD enquiries: **info@x-trajectory.ru**
+- Website: https://x-trajectory.ru
 
 ## 4. Legal Grounds for Processing
 
@@ -48,7 +50,6 @@ The Operator processes the personal data of the following categories of subjects
 
 - **Candidates** — Users who use the Service to search for jobs, publish résumés, and go through interview training;
 - **Employers** — Users who post vacancies and recruit candidates;
-- **Shop buyers** — Users who place orders in the "Shop" section;
 - **Site visitors** — persons browsing publicly available pages without registration.
 
 ## 6. Categories of Personal Data Processed
@@ -59,17 +60,15 @@ The Operator processes the personal data of the following categories of subjects
 
 6.3. **Employer data:** company name, contact person, industry, company logo and description, URL, vacancy and corporate-file data.
 
-6.4. **Shop buyer data:** recipient's last and first name, contact telephone, delivery address or pick-up point, order composition and amount, payment status. The Operator **does not store** bank card data — payments are processed by a certified payment service provider.
+6.4. **OAuth sign-in data:** when signing in via hh.ru or Telegram, the Operator receives the account identifier, name, email address (if available) and profile photo from the provider.
 
-6.5. **OAuth sign-in data:** when signing in via hh.ru or Telegram, the Operator receives the account identifier, name, email address (if available) and profile photo from the provider.
-
-6.6. **Messages and media:** message content in channels and private chats, voice messages and their transcripts, reactions, attached files, participation in live broadcasts (LiveKit).
+6.5. **Messages and media:** message content in channels and private chats, voice messages and their transcripts, reactions, attached files, participation in live broadcasts (LiveKit).
 
 ## 7. Purposes of Processing
 
 - Registration and identification of the User and provision of access to the Service;
-- Performance of the Terms of Use and delivery of functional services: job search, résumé publication, AI-based matching, messaging, interviews, interview trainer, sale of books and related materials;
-- Sending transactional notifications (sign-up confirmation, password reset, order status changes, interview invitations);
+- Performance of the Terms of Use and delivery of functional services: job search, résumé publication, AI-based matching, messaging, interviews, interview trainer;
+- Sending transactional notifications (sign-up confirmation, password reset, interview invitations);
 - Fulfilment of tax and accounting obligations for paid services;
 - Statistics and analytics for service improvement;
 - Information security (anti-fraud, DDoS protection, incident investigation);
@@ -97,7 +96,7 @@ The Operator processes the personal data of the following categories of subjects
 - Hosting provider of the server infrastructure (located in the Russian Federation);
 - S3-compatible object storage provider (located in the Russian Federation) — for résumé files, avatars, and Employer files;
 - SMTP provider — for delivering transactional email;
-- Payment service providers — for Pro-subscription and Shop order payments;
+- Payment service providers — for Pro-subscription payments;
 - Video-conferencing provider LiveKit — for online interviews and live streaming.
 
 9.3. Processors process personal data exclusively on the Operator's instructions and undertake to maintain confidentiality and comply with 152-FZ.
@@ -127,7 +126,7 @@ Pursuant to Art. 14 of 152-FZ, the User has the right to:
 - withdraw consent to the processing of PD at any time;
 - lodge a complaint with the authorised data-protection authority (Roskomnadzor) or with a court.
 
-**To exercise these rights, the User may contact info@trajectory.tech** or use the "Delete account" function in the profile settings. The Operator reviews enquiries within ten (10) business days.
+**To exercise these rights, the User may contact info@x-trajectory.ru** or use the "Delete account" function in the profile settings. The Operator reviews enquiries within ten (10) business days.
 
 ## 13. Cookies
 
@@ -139,7 +138,7 @@ The Service is not intended for use by persons under the age of 18. The Operator
 
 ## 15. Changes to this Policy
 
-15.1. The Operator may amend this Policy. The current version is always available at https://trajectory.tech/legal/privacy.
+15.1. The Operator may amend this Policy. The current version is always available at https://x-trajectory.ru/legal/privacy.
 
 15.2. Material changes affecting the rights of data subjects take effect no earlier than ten (10) days after notification via email or the Service interface.
 
@@ -147,7 +146,7 @@ The Service is not intended for use by persons under the age of 18. The Operator
 
 For any questions regarding the processing of personal data, the User may contact:
 
-- Email: **info@trajectory.tech**
-- Operator's postal address: `[ADDRESS]`
+- Email: **info@x-trajectory.ru**
+- Operator's postal address: 367003, Republic of Dagestan, Makhachkala, Magomeda Yaragskogo St., 76, premises 2
 
 Supervisory authority: **Federal Service for Supervision of Communications, Information Technology and Mass Media (Roskomnadzor)** — https://rkn.gov.ru

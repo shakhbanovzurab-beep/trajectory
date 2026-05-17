@@ -43,12 +43,12 @@ PLAN_DAYS: dict[str, int] = {
 }
 
 PLAN_DESCRIPTIONS: dict[str, str] = {
-    "pro": "Trajectory Pro — ежемесячная подписка",
-    "annual": "Trajectory Pro — годовая подписка",
+    "pro": "Траектория Pro — ежемесячная подписка",
+    "annual": "Траектория Pro — годовая подписка",
 }
 
-_REDIRECT_URL = "https://trajectory.tech/payment/result"
-_WEBHOOK_URL = "https://trajectory.tech/api/payments/webhook"
+_REDIRECT_URL = "https://x-trajectory.ru/payment/result"
+_WEBHOOK_URL = "https://x-trajectory.ru/api/payments/webhook"
 
 
 class InitPaymentRequest(BaseModel):

@@ -2,7 +2,9 @@ import { useEffect, useMemo, useReducer } from 'react'
 import { Search } from 'lucide-react'
 import { Input } from '@/src/components/ui/input'
 import { sideJobApi, SideJob, SideJobStatus } from '@/src/lib/sideJobApi'
+import { api } from '@/src/lib/api'
 import { useAppStore } from '@/src/lib/store'
+import { useWsNotifStore } from '@/src/lib/useWebSocket'
 import StudentJobCard from '@/src/components/side-jobs/StudentJobCard'
 import { archive, getArchivedSet } from '@/src/lib/sideJobArchive'
 
@@ -26,9 +28,14 @@ const DISPUTE_STATUSES: SideJobStatus[] = ['DISPUTED', 'ARBITRATION']
 function passesTab(job: SideJob, tab: Tab, userId: string | undefined): boolean {
   switch (tab) {
     case 'active':
-      return ACTIVE_STATUSES.includes(job.status) && job.assigned_student_id === userId
+      // Named jobs reach a student only via invitation/assignment — always personal,
+      // so show them at any lifecycle stage except archived/disputed (incl. DRAFT
+      // jobs awaiting the student's НЭП signature).
+      return job.mode === 'named'
+        ? !ARCHIVE_STATUSES.includes(job.status) && !DISPUTE_STATUSES.includes(job.status)
+        : ACTIVE_STATUSES.includes(job.status) && job.assigned_student_id === userId
     case 'open':
-      return OPEN_STATUSES.includes(job.status) && (job.mode !== 'named' || job.assigned_student_id !== userId)
+      return OPEN_STATUSES.includes(job.status) && job.mode !== 'named'
     case 'archive':
       return ARCHIVE_STATUSES.includes(job.status)
     case 'disputes':
@@ -81,6 +88,8 @@ export default function StudentSideJobs() {
 
   useEffect(() => {
     sideJobApi.list('student').then(rows => dispatch({ type: 'jobs', jobs: rows }))
+    api.markSideJobsRead().catch(() => {})
+    useWsNotifStore.getState().resetSideJobs()
   }, [])
 
   const handleArchive = (id: string) => {
