@@ -546,17 +546,17 @@ async def _upload_dm_to_s3(content: bytes, filename: str, content_type: str, con
     safe_name = quote(filename, safe=".-_")
     s3_key = f"dm-files/{conv_id}/{unique_id}_{safe_name}"
     try:
-        client = s3_service._get_client()
+        client, bucket = s3_service._client_and_bucket()
         s3_extra = {"CacheControl": "public, max-age=31536000, immutable"}
         try:
             client.put_object(
-                Bucket=settings.s3_bucket, Key=s3_key, Body=content,
+                Bucket=bucket, Key=s3_key, Body=content,
                 ContentType=content_type, ContentDisposition=f'inline; filename="{quote(filename)}"',
                 ACL="public-read", **s3_extra,
             )
         except Exception:
             client.put_object(
-                Bucket=settings.s3_bucket, Key=s3_key, Body=content,
+                Bucket=bucket, Key=s3_key, Body=content,
                 ContentType=content_type, ContentDisposition=f'inline; filename="{quote(filename)}"',
                 **s3_extra,
             )
@@ -568,8 +568,8 @@ async def _upload_dm_to_s3(content: bytes, filename: str, content_type: str, con
         try:
             thumb_content = await thumbnail.read()
             thumbnail_s3_key = f"dm-files/{conv_id}/{unique_id}_thumb.jpg"
-            client = s3_service._get_client()
-            client.put_object(Bucket=settings.s3_bucket, Key=thumbnail_s3_key, Body=thumb_content, ContentType="image/jpeg", ACL="public-read")
+            client, bucket = s3_service._client_and_bucket()
+            client.put_object(Bucket=bucket, Key=thumbnail_s3_key, Body=thumb_content, ContentType="image/jpeg", ACL="public-read")
         except Exception:
             logger.warning("Failed to upload video thumbnail")
     return s3_key, thumbnail_s3_key
@@ -818,8 +818,8 @@ async def transcribe_dm_message(
         raise HTTPException(status_code=500, detail="OpenAI API key not configured")
 
     try:
-        s3_client = s3_service._get_client()
-        resp = s3_client.get_object(Bucket=settings.s3_bucket, Key=msg.file_url)
+        s3_client, bucket = s3_service._client_and_bucket()
+        resp = s3_client.get_object(Bucket=bucket, Key=msg.file_url)
         audio_data = resp["Body"].read()
     except Exception:
         logger.exception("Failed to download audio from S3")

@@ -146,6 +146,14 @@ function formatFileSize(bytes: number | null) {
   return (bytes / 1024 / 1024).toFixed(1) + ' MB'
 }
 
+function formatPreview(text: string | null | undefined, ru = true): string {
+  if (!text) return ''
+  if (text.startsWith('__VACANCY__')) return ru ? '💼 Вакансия' : '💼 Vacancy'
+  if (text.startsWith('__POLL__')) return ru ? '📊 Опрос' : '📊 Poll'
+  if (text.startsWith('__LOCATION__')) return ru ? '📍 Местоположение' : '📍 Location'
+  return text
+}
+
 // ---------- Swipeable Conversation Row ----------
 function SwipeableConvRow({
   conv, isActive, unread, onSelect, onDelete, language,
@@ -734,7 +742,7 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
         <div className={cn("rounded-2xl px-3.5 py-2", msg.is_mine ? "bg-primary text-primary-foreground rounded-tr-sm" : "bg-muted rounded-tl-sm")}>
           {msg.reply_preview && (
             <div className={cn("text-[11px] border-l-2 pl-2 mb-1.5 opacity-70 line-clamp-1", msg.is_mine ? "border-primary-foreground/50" : "border-primary")}>
-              {msg.reply_preview}
+              {formatPreview(msg.reply_preview, language === 'ru')}
             </div>
           )}
 
@@ -1140,7 +1148,7 @@ function ChatArea({
       {replyTo && (
         <div className="px-4 py-2 bg-muted/50 border-t flex items-center gap-2">
           <Reply className="w-4 h-4 text-primary shrink-0" />
-          <p className="flex-1 text-xs text-muted-foreground truncate">{replyTo.text || '[медиа]'}</p>
+          <p className="flex-1 text-xs text-muted-foreground truncate">{formatPreview(replyTo.text, language === 'ru') || '[медиа]'}</p>
           <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setReplyTo(null)}>
             <X className="w-3 h-3" />
           </Button>
@@ -1400,7 +1408,7 @@ export default function DirectMessages() {
       convs.forEach(c => { if (c.unread_count > 0) counts[c.user_id] = c.unread_count })
       setDMUnread(counts)
     }).catch(() => setConvsLoading(false))
-  }, [])
+  }, [user])
 
   // Load messages when active user or highlight changes (skip if cached)
   // react-doctor-disable-next-line react-doctor/no-cascading-set-state
@@ -1759,6 +1767,14 @@ export default function DirectMessages() {
 
   const showChat = !!activeUserId
 
+  const authLoading = !user && typeof localStorage !== 'undefined' && !!localStorage.getItem('auth_token')
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center h-[calc(100vh-4rem)]">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+      </div>
+    )
+  }
   if (!isProUser(user)) return <ProLockedView />
 
   return (

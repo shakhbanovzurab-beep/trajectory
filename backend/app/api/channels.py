@@ -140,17 +140,17 @@ async def _upload_to_s3(content: bytes, filename: str, content_type: str, prefix
     safe_name = quote(filename, safe=".-_")
     s3_key = f"{prefix}/{unique_id}_{safe_name}"
     try:
-        client = s3_service._get_client()
+        client, bucket = s3_service._client_and_bucket()
         s3_extra = {"CacheControl": "public, max-age=31536000, immutable"}
         try:
             client.put_object(
-                Bucket=settings.s3_bucket, Key=s3_key, Body=content,
+                Bucket=bucket, Key=s3_key, Body=content,
                 ContentType=content_type, ContentDisposition=f'inline; filename="{quote(filename)}"',
                 ACL="public-read", **s3_extra,
             )
         except Exception:
             client.put_object(
-                Bucket=settings.s3_bucket, Key=s3_key, Body=content,
+                Bucket=bucket, Key=s3_key, Body=content,
                 ContentType=content_type, ContentDisposition=f'inline; filename="{quote(filename)}"',
                 **s3_extra,
             )
@@ -162,8 +162,8 @@ async def _upload_to_s3(content: bytes, filename: str, content_type: str, prefix
         try:
             thumb_content = await thumbnail.read()
             thumbnail_s3_key = f"{prefix}/{unique_id}_thumb.jpg"
-            client = s3_service._get_client()
-            client.put_object(Bucket=settings.s3_bucket, Key=thumbnail_s3_key, Body=thumb_content, ContentType="image/jpeg", ACL="public-read")
+            client, bucket = s3_service._client_and_bucket()
+            client.put_object(Bucket=bucket, Key=thumbnail_s3_key, Body=thumb_content, ContentType="image/jpeg", ACL="public-read")
         except Exception:
             logger.warning("Failed to upload video thumbnail")
     return s3_key, thumbnail_s3_key
@@ -800,8 +800,8 @@ async def edit_message(
 
 def _download_audio_from_s3(s3_key: str) -> bytes:
     try:
-        client = s3_service._get_client()
-        resp = client.get_object(Bucket=settings.s3_bucket, Key=s3_key)
+        client, bucket = s3_service._client_and_bucket()
+        resp = client.get_object(Bucket=bucket, Key=s3_key)
         return resp["Body"].read()
     except Exception:
         logger.exception("Failed to download audio from S3")

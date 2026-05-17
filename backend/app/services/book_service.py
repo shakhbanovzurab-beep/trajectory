@@ -29,10 +29,10 @@ def parse_book_command(text: str) -> str | None:
 
 def _list_books_sync() -> list[dict]:
     """List PDF objects under books/ prefix in S3."""
-    client = s3_service._get_client()
+    client, bucket = s3_service._client_and_bucket()
     paginator = client.get_paginator("list_objects_v2")
     books = []
-    for page in paginator.paginate(Bucket=settings.s3_bucket, Prefix=_BOOK_PREFIX):
+    for page in paginator.paginate(Bucket=bucket, Prefix=_BOOK_PREFIX):
         for obj in page.get("Contents", []):
             key = obj["Key"]
             if key == _BOOK_PREFIX or not key.lower().endswith(".pdf"):

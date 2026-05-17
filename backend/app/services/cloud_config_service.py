@@ -53,6 +53,7 @@ def _decrypt_optional(blob: Optional[bytes]) -> str:
 
 
 def _yandex_storage_config(row: CloudProviderConfig) -> S3Config:
+    # public_url empty → presigned URLs (private buckets, authorized access).
     return S3Config(
         bucket=row.yc_s3_main_bucket or "",
         access_key=_decrypt_optional(row.yc_s3_access_key_enc),

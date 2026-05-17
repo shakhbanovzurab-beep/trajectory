@@ -662,7 +662,7 @@ const MessageBubble = memo(function MessageBubble({
                   "text-[11px] border-l-2 pl-2 mb-1.5 opacity-70 line-clamp-1",
                   msg.is_mine ? "border-primary-foreground/50" : "border-primary"
                 )}>
-                  {msg.reply_preview}
+                  {formatPreview(msg.reply_preview)}
                 </div>
               )}
 
@@ -1503,7 +1503,7 @@ function ChatArea({
           <Reply className="w-4 h-4 text-primary shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-xs font-medium text-primary">{replyTo.sender_name}</p>
-            <p className="text-xs text-muted-foreground truncate">{replyTo.text || '[файл]'}</p>
+            <p className="text-xs text-muted-foreground truncate">{formatPreview(replyTo.text) || '[файл]'}</p>
           </div>
           <button onClick={() => setReplyTo(null)} className="p-1 hover:bg-muted rounded">
             <X className="w-3.5 h-3.5" />
@@ -1821,7 +1821,7 @@ export default function Channels() {
         setChannelsLoading(false)
       }
     }).catch(() => setChannelsLoading(false))
-  }, [])
+  }, [user])
 
   // Load messages when channel or highlight changes (skip if cached)
   // react-doctor-disable-next-line react-doctor/no-cascading-set-state
@@ -2224,6 +2224,14 @@ export default function Channels() {
 
   const activeChannel = channels.find((c) => c.slug === activeSlug)
 
+  const authLoading = !user && typeof localStorage !== 'undefined' && !!localStorage.getItem('auth_token')
+  if (authLoading) {
+    return (
+      <div className="flex items-center justify-center h-[calc(100vh-4rem)]">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+      </div>
+    )
+  }
   if (!isProUser(user)) return <ProLockedView />
 
   return (

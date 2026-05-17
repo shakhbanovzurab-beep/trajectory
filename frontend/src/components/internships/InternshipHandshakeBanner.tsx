@@ -138,8 +138,8 @@ export default function InternshipHandshakeBanner({
   }
 
   return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4 space-y-3">
-      <div className="flex items-center gap-2 text-amber-900">
+    <div className="rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 p-4 space-y-3">
+      <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200">
         <FileText className="w-4 h-4" />
         <p className="text-sm font-medium">
           Цифровое рукопожатие — НЭП (ФЗ-63 ст. 5 ч. 3)
@@ -148,7 +148,7 @@ export default function InternshipHandshakeBanner({
 
       {state.step === 'preview' && (
         <>
-          <div className="rounded border bg-white p-3 text-xs text-muted-foreground space-y-1 leading-relaxed">
+          <div className="rounded border bg-white dark:bg-card p-3 text-xs text-muted-foreground space-y-1 leading-relaxed">
             <p>
               <span className="font-medium text-foreground">Стажировка:</span>{' '}
               {new Date(agreement.starts_at).toLocaleDateString('ru')} —{' '}
@@ -175,7 +175,7 @@ export default function InternshipHandshakeBanner({
 
       {state.step === 'otp' && (
         <form onSubmit={submitOtp} className="space-y-2">
-          <p className="text-xs text-amber-700">
+          <p className="text-xs text-amber-700 dark:text-amber-400">
             Код отправлен на <strong>{userEmail}</strong> · действует 10 минут
           </p>
           <div className="flex gap-2 items-center">

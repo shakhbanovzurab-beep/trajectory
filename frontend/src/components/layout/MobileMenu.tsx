@@ -12,6 +12,7 @@ import {
   MessageCircle,
   FolderOpen,
   GraduationCap,
+  Hammer,
   MoreHorizontal,
   X,
 } from 'lucide-react'
@@ -47,6 +48,7 @@ export default function MobileMenu() {
     { icon: Bot, label: ru ? 'Ассистент' : 'Assistant', path: '/chat' },
     { icon: FolderOpen, label: ru ? 'Портфолио' : 'Portfolio', path: '/portfolio' },
     { icon: GraduationCap, label: ru ? 'Стажировка' : 'Internship', path: '/internships' },
+    { icon: Hammer, label: ru ? 'Подработки' : 'Side Jobs', path: '/side-jobs' },
     { icon: Mail, label: ru ? 'Приглашения' : 'Invitations', path: '/invitations', badge: unreadInvitations + unreadMessages },
   ]
 

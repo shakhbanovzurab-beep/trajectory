@@ -254,7 +254,7 @@ export const api = {
         : Array.isArray(err.detail) && err.detail[0]?.msg
           ? err.detail[0].msg
           : 'Registration failed'
-      throw new Error(detail);
+      throw new Error(detail.replace(/^Value error,\s*/, ''));
     }
     return response.json();
   },

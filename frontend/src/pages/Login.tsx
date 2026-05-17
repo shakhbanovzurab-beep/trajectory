@@ -22,6 +22,7 @@ const T = {
     showPassword: 'Показать пароль',
     hidePassword: 'Скрыть пароль',
     enterName: 'Введите имя',
+    passwordWeak: 'Пароль: минимум 8 символов, хотя бы одна буква и одна цифра',
     orContinueWith: 'или продолжить через',
     continueWithHH: 'Войти через hh.ru',
     continueWithTelegram: 'Войти через Telegram',
@@ -81,6 +82,7 @@ const T = {
     showPassword: 'Show password',
     hidePassword: 'Hide password',
     enterName: 'Enter your name',
+    passwordWeak: 'Password: at least 8 characters, including a letter and a digit',
     codeSentTo: 'Code sent to',
     checking: 'Verifying...',
     confirm: 'Confirm',
@@ -243,6 +245,11 @@ export default function Login() {
         }
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) {
           toast.error(lang === 'ru' ? 'Введите корректный email' : 'Enter a valid email')
+          setLoading(false)
+          return
+        }
+        if (password.length < 8 || !/\p{L}/u.test(password) || !/\d/.test(password)) {
+          toast.error(t.passwordWeak)
           setLoading(false)
           return
         }
@@ -678,7 +685,7 @@ export default function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   className="pl-9 pr-9"
                   required
-                  minLength={6}
+                  minLength={isRegister ? 8 : 6}
                 />
                 <button
                   type="button"

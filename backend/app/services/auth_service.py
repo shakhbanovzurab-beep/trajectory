@@ -333,7 +333,10 @@ async def register_user(
 
     existing = await db.execute(select(User).where(User.email == email))
     if existing.scalar_one_or_none():
-        raise HTTPException(status_code=400, detail="Не удалось создать аккаунт")
+        raise HTTPException(
+            status_code=400,
+            detail="Этот email уже зарегистрирован. Войдите или восстановите пароль.",
+        )
 
     if username:
         taken = await db.execute(select(User).where(User.username == username))

@@ -16,7 +16,6 @@ from PIL import Image
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import settings
 from app.models.shop import ShopProduct, ShopProductImage
 
 logger = logging.getLogger(__name__)
@@ -760,15 +759,9 @@ def _images_to_pdf(images: list[bytes]) -> bytes:
 
 def _upload_to_s3(key: str, data: bytes, content_type: str) -> str:
     """Upload data to S3 and return the public URL."""
-    from app.services.s3_service import _get_client
-    client = _get_client()
-    client.put_object(
-        Bucket=settings.s3_bucket, Key=key,
-        Body=data, ContentType=content_type,
-    )
-    if settings.s3_public_url:
-        return f"{settings.s3_public_url}/{key}"
-    return key
+    from app.services import s3_service
+    s3_service.upload_bytes(data, key, content_type)
+    return s3_service.generate_public_url(key)
 
 
 # ── Product creation ─────────────────────────────────────────

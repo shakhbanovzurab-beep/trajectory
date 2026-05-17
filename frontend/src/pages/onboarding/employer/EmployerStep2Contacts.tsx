@@ -1,6 +1,28 @@
 import { Input } from '@/src/components/ui/input'
 import { Checkbox } from '@/src/components/ui/checkbox'
 import SelectableGrid from '@/src/components/onboarding/SelectableGrid'
+import { cn } from '@/src/lib/utils'
+
+function formatPhone(raw: string): string {
+  let digits = raw.replace(/\D/g, '')
+  if (!digits) return ''
+  if (digits.startsWith('8')) digits = '7' + digits.slice(1)
+  if (!digits.startsWith('7')) digits = '7' + digits
+  digits = digits.slice(0, 11)
+
+  const local = digits.slice(1)
+  let out = '+7'
+  if (local.length > 0) out += ' (' + local.slice(0, 3)
+  if (local.length >= 3) out += ')'
+  if (local.length > 3) out += ' ' + local.slice(3, 6)
+  if (local.length > 6) out += '-' + local.slice(6, 8)
+  if (local.length > 8) out += '-' + local.slice(8, 10)
+  return out
+}
+
+function isEmailValid(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())
+}
 
 export interface ContactBlock {
   full_name: string
@@ -26,9 +48,11 @@ export const EMP2_INITIAL: EmployerStep2State = {
 }
 
 export function emp2IsValid(s: EmployerStep2State): boolean {
+  const dmEmail = s.decision_maker_contact.email.trim()
   return (
     s.hr_contact.full_name.trim().length >= 2 &&
-    /\S+@\S+\.\S+/.test(s.hr_contact.email) &&
+    isEmailValid(s.hr_contact.email) &&
+    (!dmEmail || isEmailValid(dmEmail)) &&
     !!s.decision_maker_role &&
     s.consent_university_verification
   )
@@ -86,11 +110,24 @@ export default function EmployerStep2Contacts({ value, onChange }: Props) {
 function ContactInputs({ value, onChange }: { value: ContactBlock; onChange: (cb: ContactBlock) => void }) {
   const set = <K extends keyof ContactBlock>(key: K, v: ContactBlock[K]) =>
     onChange({ ...value, [key]: v })
+  const emailInvalid = !!value.email.trim() && !isEmailValid(value.email)
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
       <Input placeholder="ФИО" value={value.full_name} onChange={e => set('full_name', e.target.value)} />
-      <Input type="email" placeholder="Email" value={value.email} onChange={e => set('email', e.target.value)} />
-      <Input placeholder="Телефон" value={value.phone} onChange={e => set('phone', e.target.value)} />
+      <Input
+        type="email"
+        placeholder="Email"
+        value={value.email}
+        onChange={e => set('email', e.target.value)}
+        aria-invalid={emailInvalid}
+        className={cn(emailInvalid && 'border-destructive focus-visible:ring-destructive')}
+      />
+      <Input
+        placeholder="+7 (999) 999-99-99"
+        inputMode="tel"
+        value={value.phone}
+        onChange={e => set('phone', formatPhone(e.target.value))}
+      />
       <Input placeholder="Telegram" value={value.telegram} onChange={e => set('telegram', e.target.value)} />
     </div>
   )
