@@ -61,6 +61,9 @@ interface NotifItem {
   url?: string
 }
 
+const IS_MAC = typeof navigator !== 'undefined' &&
+  /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
+
 function EmployerGlobalSearch() {
   const { language } = useAppStore()
   const navigate = useNavigate()
@@ -99,6 +102,19 @@ function EmployerGlobalSearch() {
     return () => document.removeEventListener('mousedown', handler)
   }, [open])
 
+  // ⌘K / Ctrl+K — focus the global search from anywhere
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault()
+        inputRef.current?.focus()
+        inputRef.current?.select()
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   const flatItems: { action: () => void }[] = []
   if (results) {
     results.vacancies.forEach(v => flatItems.push({ action: () => navigate(`/employer/vacancies?search=${encodeURIComponent(v.title)}`) }))
@@ -136,12 +152,16 @@ function EmployerGlobalSearch() {
           onFocus={() => { if (query.length >= 2 && results) setOpen(true) }}
           onKeyDown={handleKeyDown}
           placeholder={ru ? 'Поиск' : 'Search'}
-          className="w-full h-9 pl-9 pr-3 text-sm rounded-md bg-muted/50 border-none outline-none focus:ring-1 focus:ring-ring transition-shadow"
+          className="w-full h-9 pl-9 pr-16 text-sm rounded-md bg-muted/50 border-none outline-none focus:ring-1 focus:ring-ring transition-shadow"
         />
-        {loading && (
+        {loading ? (
           <div className="absolute right-2.5 top-2.5">
             <div className="w-4 h-4 border-2 border-muted-foreground/30 border-t-muted-foreground rounded-full animate-spin" />
           </div>
+        ) : !query && (
+          <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-0.5 rounded border border-border bg-background/80 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
+            {IS_MAC ? '⌘' : 'Ctrl'} K
+          </kbd>
         )}
       </div>
       {open && (

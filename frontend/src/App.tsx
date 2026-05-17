@@ -11,6 +11,7 @@ import { initTracker, trackPageView } from '@/src/lib/tracker'
 import { preloadChatData } from '@/src/lib/chatCache'
 import { useReducedMotion } from '@/src/lib/useReducedMotion'
 import { isProUser } from '@/src/components/ProGate'
+import HasbullahEasterEgg from '@/src/components/HasbullahEasterEgg'
 
 // Lazy-loaded pages — each becomes its own chunk
 const Dashboard = lazy(() => import('@/src/pages/Dashboard'))
@@ -187,6 +188,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <RouteTracker />
+      <HasbullahEasterEgg />
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={token ? <Navigate to={defaultRedirect} replace /> : <StaticLandingRedirect />} />
