@@ -466,7 +466,7 @@ ${text}`
                       {msg.role === 'assistant' ? <Bot className="w-4 h-4" /> : initials}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="flex flex-col min-w-0">
+                  <div className={cn("flex flex-col min-w-0 flex-1", msg.role === 'user' && "items-end")}>
                     <div className={cn(
                       "rounded-2xl px-5 py-4",
                       msg.role === 'user'
