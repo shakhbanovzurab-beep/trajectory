@@ -8,8 +8,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.models.vacancy import Vacancy
 from app.models.user import User
+from app.models.construction_student_profile import ConstructionStudentProfile
 from app.utils.sql import escape_like
 from app.services.cache_service import cache_get, cache_set
+from app.services.construction_prompt_context import (
+    CATALOGUE_CONTEXT,
+    format_education,
+    format_student_profile,
+)
+from app.services.direction_classifier_construction import VALID_DIRECTIONS_CONSTRUCTION
 from app.services import token_tracking_service as _tok
 
 logger = logging.getLogger(__name__)
@@ -36,7 +43,10 @@ async def _get_market_context(db: AsyncSession) -> str:
                 Vacancy.salary_from.isnot(None), Vacancy.salary_to.isnot(None)
             ),
         )
-        .where(Vacancy.archived == False)
+        .where(
+            Vacancy.archived == False,
+            Vacancy.direction.in_(VALID_DIRECTIONS_CONSTRUCTION),
+        )
         .group_by(Vacancy.direction)
     )
     rows = result.fetchall()
@@ -47,7 +57,13 @@ async def _get_market_context(db: AsyncSession) -> str:
 
     # Skills from recent 200 vacancies (not 500)
     skills_q = await db.execute(
-        select(Vacancy.key_skills).where(Vacancy.archived == False).order_by(Vacancy.published_at.desc()).limit(200)
+        select(Vacancy.key_skills)
+        .where(
+            Vacancy.archived == False,
+            Vacancy.direction.in_(VALID_DIRECTIONS_CONSTRUCTION),
+        )
+        .order_by(Vacancy.published_at.desc())
+        .limit(200)
     )
     all_skills: dict[str, int] = {}
     for row in skills_q.scalars().all():
@@ -57,7 +73,7 @@ async def _get_market_context(db: AsyncSession) -> str:
     top_skills = sorted(all_skills.items(), key=lambda x: x[1], reverse=True)[:20]
     skills_str = ", ".join(f"{s} ({c})" for s, c in top_skills)
 
-    context = f"""Рынок Data Science вакансий (актуальные данные из hh.ru):
+    context = f"""Рынок строительных вакансий и стажировок (актуальные данные):
 - Всего вакансий: {total_count}
 - Средняя зарплата: {avg_salary:,} руб.
 - Направления: {dirs_str}
@@ -96,33 +112,6 @@ async def _search_vacancies(db: AsyncSession, query: str, limit: int = 10) -> st
     return "\n".join(lines)
 
 
-_ONBOARDING_FIELDS = [
-    ("current_role", "Текущая роль"),
-    ("experience_level", "Уровень опыта"),
-    ("desired_direction", "Желаемое направление"),
-    ("salary_expectation", "Зарплатные ожидания"),
-    ("preferred_format", "Предпочтения по формату"),
-]
-
-_ONBOARDING_LIST_FIELDS = [
-    ("goals", "Цели"),
-    ("pain_points", "Проблемы/боли"),
-]
-
-
-def _format_onboarding(ob: dict) -> str:
-    parts = []
-    for key, label in _ONBOARDING_FIELDS:
-        if ob.get(key):
-            parts.append(f"{label}: {ob[key]}")
-    for key, label in _ONBOARDING_LIST_FIELDS:
-        if ob.get(key):
-            parts.append(f"{label}: {', '.join(ob[key])}")
-    if not parts:
-        return ""
-    return "\n\nЦели и предпочтения пользователя (из онбординга):\n" + "\n".join(parts)
-
-
 def _format_user_info(user: User) -> str:
     info = f"Имя: {user.name}"
     if user.job_title:
@@ -132,27 +121,31 @@ def _format_user_info(user: User) -> str:
     return info
 
 
-_SYSTEM_PROMPT_TEMPLATE = """Ты — карьерный AI-ассистент для Data Science специалистов. Твоя задача — помогать пользователям с поиском работы, давать советы по карьере, писать сопроводительные письма, анализировать вакансии.
+_SYSTEM_PROMPT_TEMPLATE = """Ты — карьерный AI-ассистент для студентов строительных, архитектурных и градостроительных направлений. Твоя задача — помогать с поиском производственной практики, стажировок и стартовых позиций в строительстве, давать советы по карьере и развитию портфолио, писать сопроводительные письма, анализировать вакансии.
 
 {market_context}
 
-Пользователь: {user_info}{resume_info}{onboarding_info}{vacancy_context}
+{catalogue_context}
+
+Пользователь: {user_info}{education_info}{resume_info}{onboarding_info}{vacancy_context}
 
 Правила:
 1. Отвечай на русском, если пользователь не просит иначе
-2. Используй актуальные данные о вакансиях из базы
-3. Если просят сопроводительное письмо — пиши его профессионально, на основе резюме и конкретной вакансии
-4. Давай конкретные, практические советы
-5. При упоминании конкретных навыков или технологий — подкрепляй данными о рынке
-6. Форматируй ответы с помощью markdown для лучшей читаемости. Используй таблицы когда нужно сравнить данные — например, зарплаты, навыки, направления. Между разделами и параграфами оставляй пустую строку для читаемости. Используй заголовки (##, ###) для структурирования длинных ответов
-7. Если есть данные из онбординга — учитывай цели, предпочтения и боли пользователя. Например, если пользователь хочет сменить направление, фокусируйся на новом направлении, а не на текущем
-8. Если пользователь прикрепил вакансию (текст начинается с [Прикреплённая вакансия]) — анализируй её подробно: оцени соответствие резюме, укажи недостающие навыки, оцени зарплату относительно рынка, дай рекомендации"""
+2. Используй актуальные данные о строительных вакансиях и стажировках из базы
+3. Ориентируйся на роли строительной отрасли (BIM-моделлер/координатор, инженер-проектировщик, помощник ГИПа/ГАПа, инженер ПТО, сметчик, инженер строительного контроля, геодезист, визуализатор, архитектор) и профильное ПО (Revit, AutoCAD, Renga, Tekla, ArchiCAD, SCAD, Lira-SAPR, ГРАНД-Смета, Navisworks и др.)
+4. Если просят сопроводительное письмо — пиши его профессионально, на основе резюме, направления подготовки и конкретной вакансии
+5. Давай конкретные практические советы: какие навыки и инструменты подтянуть, как собрать портфолио проектов, как подготовиться к производственной практике
+6. При упоминании навыков, ПО или ролей — подкрепляй данными о рынке
+7. Форматируй ответы с помощью markdown для лучшей читаемости. Используй таблицы когда нужно сравнить данные — например, зарплаты, навыки, направления. Между разделами и параграфами оставляй пустую строку для читаемости. Используй заголовки (##, ###) для структурирования длинных ответов
+8. Учитывай курс, направление подготовки, целевые роли и цели практики студента из онбординга. Если студент только определяется с направлением — помоги сравнить варианты
+9. Если пользователь прикрепил вакансию (текст начинается с [Прикреплённая вакансия]) — анализируй её подробно: оцени соответствие профилю и направлению, укажи недостающие навыки и ПО, оцени условия относительно рынка, дай рекомендации"""
 
 
 async def _build_messages(message: str, history: list[dict], user: User, db: AsyncSession) -> list[dict]:
     market_context = await _get_market_context(db)
     resume_info = f"\n\nРезюме пользователя:\n{user.resume_text[:2000]}" if user.resume_text else ""
-    onboarding_info = _format_onboarding(user.onboarding) if user.onboarding else ""
+    profile = await db.get(ConstructionStudentProfile, user.id)
+    onboarding_info = format_student_profile(profile)
 
     vacancy_context = ""
     search_keywords = [w for w in message.split() if len(w) > 3]
@@ -162,7 +155,8 @@ async def _build_messages(message: str, history: list[dict], user: User, db: Asy
             vacancy_context = f"\n\nРелевантные вакансии по запросу:\n{found}"
 
     system_prompt = _SYSTEM_PROMPT_TEMPLATE.format(
-        market_context=market_context, user_info=_format_user_info(user),
+        market_context=market_context, catalogue_context=CATALOGUE_CONTEXT,
+        user_info=_format_user_info(user), education_info=format_education(user),
         resume_info=resume_info, onboarding_info=onboarding_info,
         vacancy_context=vacancy_context,
     )

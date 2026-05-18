@@ -10,7 +10,14 @@ from app.models.vacancy import Vacancy
 from app.models.user import User
 from app.utils.sql import escape_like
 from app.models.company_profile import CompanyProfile
+from app.models.construction_student_profile import ConstructionStudentProfile
 from app.services.cache_service import cache_get, cache_set
+from app.services.construction_prompt_context import (
+    CATALOGUE_CONTEXT,
+    format_education,
+    format_student_profile,
+)
+from app.services.direction_classifier_construction import VALID_DIRECTIONS_CONSTRUCTION
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +42,10 @@ async def _get_market_context(db: AsyncSession) -> str:
                 Vacancy.salary_from.isnot(None), Vacancy.salary_to.isnot(None)
             ),
         )
-        .where(Vacancy.archived == False)
+        .where(
+            Vacancy.archived == False,
+            Vacancy.direction.in_(VALID_DIRECTIONS_CONSTRUCTION),
+        )
         .group_by(Vacancy.direction)
     )
     rows = result.fetchall()
@@ -45,7 +55,13 @@ async def _get_market_context(db: AsyncSession) -> str:
     dirs_str = ", ".join(f"{r[0]}: {r[1]}" for r in sorted(rows, key=lambda x: x[1], reverse=True))
 
     skills_q = await db.execute(
-        select(Vacancy.key_skills).where(Vacancy.archived == False).order_by(Vacancy.published_at.desc()).limit(200)
+        select(Vacancy.key_skills)
+        .where(
+            Vacancy.archived == False,
+            Vacancy.direction.in_(VALID_DIRECTIONS_CONSTRUCTION),
+        )
+        .order_by(Vacancy.published_at.desc())
+        .limit(200)
     )
     all_skills: dict[str, int] = {}
     for row in skills_q.scalars().all():
@@ -55,7 +71,7 @@ async def _get_market_context(db: AsyncSession) -> str:
     top_skills = sorted(all_skills.items(), key=lambda x: x[1], reverse=True)[:20]
     skills_str = ", ".join(f"{s} ({c})" for s, c in top_skills)
 
-    context = f"""Рынок Data Science (актуальные данные):
+    context = f"""Рынок строительных вакансий и стажировок (актуальные данные):
 - Всего вакансий в базе: {total_count}
 - Средняя зарплата: {avg_salary:,} руб.
 - Направления: {dirs_str}
@@ -117,27 +133,14 @@ async def _build_candidate_context(candidate_id: str, db: AsyncSession) -> str:
 
     parts = [f"Кандидат: {user.name}"]
     if user.job_title:
-        parts.append(f"Должность: {user.job_title}")
+        parts.append(f"Должность/специализация: {user.job_title}")
     if user.location:
         parts.append(f"Город: {user.location}")
 
-    if user.onboarding:
-        ob = user.onboarding
-        if ob.get("experience_level"):
-            parts.append(f"Уровень опыта: {ob['experience_level']}")
-        if ob.get("desired_direction"):
-            parts.append(f"Желаемое направление: {ob['desired_direction']}")
-        if ob.get("goals"):
-            parts.append(f"Цели: {', '.join(ob['goals'])}")
-        if ob.get("salary_expectation"):
-            parts.append(f"Зарплатные ожидания: {ob['salary_expectation']}")
-        if ob.get("current_role"):
-            parts.append(f"Текущая роль: {ob['current_role']}")
-
-    if user.resume_text:
-        parts.append(f"\nРезюме кандидата:\n{user.resume_text[:3000]}")
-
-    return "\n".join(parts)
+    base = "\n".join(parts)
+    profile = await db.get(ConstructionStudentProfile, user.id)
+    resume = f"\n\nРезюме кандидата:\n{user.resume_text[:3000]}" if user.resume_text else ""
+    return base + format_education(user) + format_student_profile(profile) + resume
 
 
 async def _search_candidates(db: AsyncSession, query: str, limit: int = 10) -> str:
@@ -190,9 +193,11 @@ async def _build_employer_messages(
         if found:
             search_context = f"\n\n{found}"
 
-    system_prompt = f"""Ты — AI-ассистент для работодателя на HR-платформе Trajectory, специализирующейся на Data Science. Твоя задача — помогать с поиском и оценкой кандидатов, подбором специалистов, анализом резюме, составлением описаний вакансий и HR-стратегией.
+    system_prompt = f"""Ты — AI-ассистент для работодателя на платформе Trajectory, которая связывает строительные и проектные компании со студентами строительных, архитектурных и градостроительных направлений. Твоя задача — помогать с поиском и оценкой кандидатов-студентов на производственную практику, стажировки и стартовые позиции, анализом резюме и портфолио, составлением описаний вакансий и стратегией работы со студентами.
 
 {market_context}
+
+{CATALOGUE_CONTEXT}
 
 {company_context}
 
@@ -200,15 +205,15 @@ async def _build_employer_messages(
 
 Правила:
 1. Отвечай на русском, если пользователь не просит иначе
-2. При анализе кандидата — оценивай соответствие навыков, опыта и ожиданий по зарплате конкретным вакансиям работодателя
-3. При анализе резюме — выделяй сильные стороны, возможные риски, рекомендации по вопросам для интервью
-4. Помогай составлять описания вакансий, ориентируясь на рыночные данные (зарплаты, навыки)
-5. Давай конкретные, практические советы по подбору и оценке кандидатов
+2. При оценке кандидата — сопоставляй целевые роли, владение профильным ПО (по уровням), направление подготовки и курс с конкретными вакансиями работодателя
+3. При анализе резюме и портфолио — выделяй сильные стороны, возможные риски (например, разрыв между курсом и требуемым опытом), рекомендации по вопросам для собеседования
+4. Помогай составлять описания вакансий под роли строительной отрасли с реалистичными требованиями к студентам, ориентируясь на рыночные данные (зарплаты, навыки)
+5. Давай конкретные, практические советы по подбору и оценке студентов-кандидатов
 6. Если есть данные о прикреплённом кандидате — анализируй его профиль подробно: соответствие вакансиям, сильные/слабые стороны, рекомендуемые вопросы на собеседовании, прогноз по зарплатным ожиданиям
 7. Форматируй ответы с помощью markdown. Используй таблицы для сравнений. Между разделами оставляй пустую строку
-8. Если спрашивают о конкретном навыке или технологии — подкрепляй рыночными данными (сколько кандидатов, средняя зарплата)
-9. Помогай формулировать приглашения кандидатам — профессионально и привлекательно
-10. Предлагай стратегии удержания и мотивации, если спрашивают"""
+8. Если спрашивают о конкретном навыке или ПО — подкрепляй рыночными данными (сколько кандидатов, средняя зарплата)
+9. Помогай формулировать приглашения студентам — профессионально и привлекательно, с учётом того, что это начало их карьеры
+10. Предлагай стратегии работы со стажёрами: адаптация, наставничество, удержание после практики"""
 
     messages = [{"role": "system", "content": system_prompt}]
     for h in history[-10:]:

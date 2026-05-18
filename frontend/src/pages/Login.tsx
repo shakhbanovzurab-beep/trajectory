@@ -16,6 +16,19 @@ type Lang = 'ru' | 'en'
 type Role = 'applicant' | 'employer'
 
 const TG_BOT_ID = '8673796151'
+const TG_WIDGET_SRC = 'https://oauth.telegram.org/js/telegram-login.js?5'
+
+// Inject the Telegram Login library if it isn't already present. The script is
+// also referenced from index.html, but a stale service-worker-cached index can
+// omit it — loading it here (from a fresh chunk) keeps Telegram login working.
+function ensureTelegramWidget(): void {
+  if ((window as any).Telegram?.Login) return
+  if (document.querySelector(`script[src="${TG_WIDGET_SRC}"]`)) return
+  const script = document.createElement('script')
+  script.src = TG_WIDGET_SRC
+  script.async = true
+  document.head.appendChild(script)
+}
 
 const T = {
   ru: {
@@ -199,6 +212,8 @@ export default function Login() {
   useEffect(() => {
     localStorage.setItem('trajectory-lang', lang)
   }, [lang])
+
+  useEffect(() => { ensureTelegramWidget() }, [])
 
   // Auto-focus first code input when verify step shows
   useEffect(() => {
@@ -409,6 +424,7 @@ export default function Login() {
       else if (user.is_employer) navigate(user.onboarding ? '/employer' : '/onboarding')
       else navigate(user.onboarding ? '/dashboard' : '/onboarding')
     } catch (err: any) {
+      console.error('[Telegram] callback failed', err)
       toast.error(err.message || t.error)
     } finally {
       setLoading(false)
@@ -416,12 +432,22 @@ export default function Login() {
   }
 
   const proceedTelegramLogin = () => {
+    ensureTelegramWidget()
     const tgLogin = (window as any).Telegram?.Login
     const botId = Number((import.meta.env.VITE_TELEGRAM_BOT_ID as string | undefined) || TG_BOT_ID)
-    if (!tgLogin || !botId) { toast.error(t.error); return }
+    if (!tgLogin || !botId) {
+      console.error('[Telegram] login widget unavailable', {
+        telegram: (window as any).Telegram, botId,
+      })
+      toast.error(t.error)
+      return
+    }
     storePendingConsent()
     tgLogin.auth({ client_id: botId, request_access: ['write'] }, (data: any) => {
-      if (data?.error) { toast.error(data.error); return }
+      if (data?.error) {
+        if (data.error !== 'popup_closed') toast.error(data.error)
+        return
+      }
       if (data?.id_token) void completeTelegramLogin(data.id_token)
     })
   }
