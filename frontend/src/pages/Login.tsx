@@ -15,7 +15,7 @@ type Step = 'auth' | 'verify' | 'forgot'
 type Lang = 'ru' | 'en'
 type Role = 'applicant' | 'employer'
 
-const TG_BOT_ID = '8647824326'
+const TG_BOT_ID = '8673796151'
 
 const T = {
   ru: {
