@@ -397,37 +397,33 @@ export default function Login() {
 
   const handleHHLogin = () => setOauthModal('hh')
 
-  // react-doctor-disable-next-line react-doctor/no-cascading-set-state
-  useEffect(() => {
-    // Telegram Login Widget callback
-    (window as any).onTelegramAuth = async (tgUser: any) => {
-      if (!acceptLegal) { toast.error(t.legalMustAccept); return }
-      setLoading(true)
-      storePendingConsent()
-      try {
-        const tokenData = await api.telegramCallback(tgUser, acceptMarketing)
-        localStorage.setItem('auth_token', tokenData.access_token)
-        if (tokenData.refresh_token) localStorage.setItem('refresh_token', tokenData.refresh_token)
-        const user = await api.getMe()
-        setAuth(tokenData.access_token, user, tokenData.refresh_token)
-        if (user.is_admin) navigate('/admin')
-        else if (user.is_employer) navigate(user.onboarding ? '/employer' : '/onboarding')
-        else navigate(user.onboarding ? '/dashboard' : '/onboarding')
-      } catch (err: any) {
-        toast.error(err.message || t.error)
-      } finally {
-        setLoading(false)
-      }
+  const completeTelegramLogin = async (idToken: string) => {
+    setLoading(true)
+    try {
+      const tokenData = await api.telegramCallback({ id_token: idToken }, acceptMarketing)
+      localStorage.setItem('auth_token', tokenData.access_token)
+      if (tokenData.refresh_token) localStorage.setItem('refresh_token', tokenData.refresh_token)
+      const user = await api.getMe()
+      setAuth(tokenData.access_token, user, tokenData.refresh_token)
+      if (user.is_admin) navigate('/admin')
+      else if (user.is_employer) navigate(user.onboarding ? '/employer' : '/onboarding')
+      else navigate(user.onboarding ? '/dashboard' : '/onboarding')
+    } catch (err: any) {
+      toast.error(err.message || t.error)
+    } finally {
+      setLoading(false)
     }
-  }, [])
+  }
 
   const proceedTelegramLogin = () => {
-    const botId = (import.meta.env.VITE_TELEGRAM_BOT_ID as string | undefined) || TG_BOT_ID
-    if (!botId) { toast.error(t.error); return }
+    const tgLogin = (window as any).Telegram?.Login
+    const botId = Number((import.meta.env.VITE_TELEGRAM_BOT_ID as string | undefined) || TG_BOT_ID)
+    if (!tgLogin || !botId) { toast.error(t.error); return }
     storePendingConsent()
-    const origin = encodeURIComponent(window.location.origin)
-    const returnUrl = encodeURIComponent(window.location.origin + '/auth/telegram/callback')
-    window.location.href = `https://oauth.telegram.org/auth?bot_id=${botId}&origin=${origin}&embed=0&request_access=write&return_to=${returnUrl}`
+    tgLogin.auth({ client_id: botId, request_access: ['write'] }, (data: any) => {
+      if (data?.error) { toast.error(data.error); return }
+      if (data?.id_token) void completeTelegramLogin(data.id_token)
+    })
   }
 
   const handleTelegramLogin = () => setOauthModal('telegram')

@@ -148,6 +148,11 @@ class Settings(BaseSettings):
     def decode_pem_newlines(cls, v: str) -> str:
         return v.replace("\\n", "\n")
 
+    @property
+    def telegram_bot_id(self) -> str:
+        """Numeric bot ID — the prefix of the bot token before the colon."""
+        return self.telegram_bot_token.split(":", 1)[0]
+
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
 

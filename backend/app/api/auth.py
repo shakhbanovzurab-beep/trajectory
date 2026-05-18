@@ -45,7 +45,7 @@ from app.services.auth_service import (
     hh_exchange_code,
     hh_get_resumes,
     hh_download_resume,
-    verify_telegram_auth,
+    verify_telegram_id_token,
     create_reset_token,
     decode_reset_token,
     issue_refresh_token,
@@ -288,33 +288,37 @@ async def hh_import_resume(
     return _user_response(user)
 
 
+def _telegram_profile_from_claims(claims: dict) -> dict:
+    """Map Telegram OIDC id_token claims to our user fields."""
+    tg_id = str(claims.get("id") or claims["sub"])
+    username = claims.get("preferred_username")
+    name = (claims.get("name") or "").strip() or username or f"tg_{tg_id}"
+    email = f"{username}@x-trajectory.ru" if username else f"tg_{tg_id}@x-trajectory.ru"
+    return {
+        "tg_id": tg_id, "name": name, "username": username,
+        "photo_url": claims.get("picture"), "email": email,
+    }
+
+
 @router.post("/telegram/callback", response_model=TokenResponse)
 async def telegram_callback(
     request: Request, req: TelegramAuthRequest, db: AsyncSession = Depends(get_db),
 ):
-    """Verify Telegram Login Widget data and return a JWT token."""
-    auth_data = req.model_dump(exclude={"accept_marketing"})
-
-    if not verify_telegram_auth(auth_data, settings.telegram_bot_token):
+    """Verify a Telegram OIDC id_token and return a JWT token."""
+    claims = verify_telegram_id_token(req.id_token, settings.telegram_bot_id)
+    if claims is None:
         raise HTTPException(status_code=400, detail="Invalid Telegram auth data")
 
-    tg_id = str(req.id)
-    first = req.first_name or ""
-    last = req.last_name or ""
-    name = f"{first} {last}".strip() or req.username or f"tg_{tg_id}"
-
-    # Build email: username@x-trajectory.ru or tg_<id>@x-trajectory.ru
-    tg_email = f"{req.username}@x-trajectory.ru" if req.username else f"tg_{tg_id}@x-trajectory.ru"
-
+    profile = _telegram_profile_from_claims(claims)
     ua, ip = _client_fingerprint(request)
     user = await find_or_create_oauth_user(
         provider="telegram",
-        oauth_id=tg_id,
-        name=name,
-        email=tg_email,
-        avatar_url=req.photo_url,
+        oauth_id=profile["tg_id"],
+        name=profile["name"],
+        email=profile["email"],
+        avatar_url=profile["photo_url"],
         db=db,
-        username_hint=req.username,
+        username_hint=profile["username"],
         accept_marketing=req.accept_marketing,
         ip_address=ip,
         user_agent=ua,

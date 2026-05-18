@@ -782,24 +782,27 @@ async def hh_download_resume(hh_access_token: str, resume_id: str) -> tuple[byte
         return None
 
 
-def verify_telegram_auth(data: dict, bot_token: str) -> bool:
-    """Verify Telegram Login Widget data. Rejects auth older than 24h."""
-    auth_date = data.get("auth_date")
-    if auth_date is not None:
-        try:
-            age = int(datetime.now(timezone.utc).timestamp()) - int(auth_date)
-            if age > 86400:
-                logger.warning("Telegram auth_date too old: %ss", age)
-                return False
-        except (ValueError, TypeError):
-            return False
-    check_hash = data.pop("hash", "")
-    data_check_arr = sorted([f"{k}={v}" for k, v in data.items() if v is not None])
-    data_check_string = "\n".join(data_check_arr)
-    secret_key = hashlib.sha256(bot_token.encode()).digest()
-    computed_hash = hmac.new(secret_key, data_check_string.encode(), hashlib.sha256).hexdigest()
-    data["hash"] = check_hash
-    return hmac.compare_digest(computed_hash, check_hash)
+_TG_ISSUER = "https://oauth.telegram.org"
+_tg_jwks_client = jwt.PyJWKClient(f"{_TG_ISSUER}/.well-known/jwks.json")
+
+
+def verify_telegram_id_token(id_token: str, bot_id: str) -> dict | None:
+    """Verify a Telegram OIDC id_token signature and claims.
+
+    Returns the decoded claims, or None if the token is invalid.
+    """
+    try:
+        signing_key = _tg_jwks_client.get_signing_key_from_jwt(id_token)
+        return jwt.decode(
+            id_token,
+            signing_key.key,
+            algorithms=["RS256", "ES256", "EdDSA", "ES256K"],
+            audience=bot_id,
+            issuer=_TG_ISSUER,
+        )
+    except (JWTError, jwt.PyJWKClientError, OSError) as exc:
+        logger.warning("Telegram id_token verification failed: %s", exc)
+        return None
 
 
 async def get_admin_user(

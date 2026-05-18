@@ -14,9 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.models.user import User
-from app.models.channel import (
-    Channel, ChannelMessage, ChannelMessageReaction, ChannelBan, ChannelRead, PollVote,
-)
+from app.models.channel import Channel, ChannelMessage, ChannelMessageReaction, ChannelBan, ChannelRead, PollVote
+from app.models.side_job_dispute import SideJobConversation
 from app.services.auth_service import get_current_user
 from app.services import s3_service
 from app.services.moderation_service import moderate
@@ -360,8 +359,9 @@ async def list_channels(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    """List all channels with member counts and last message info."""
-    result = await db.execute(select(Channel).order_by(Channel.sort_order, Channel.id))
+    """List community channels; side-job chats are private and excluded."""
+    stmt = select(Channel).where(Channel.id.notin_(select(SideJobConversation.channel_id)))
+    result = await db.execute(stmt.order_by(Channel.sort_order, Channel.id))
     channels = result.scalars().all()
     ch_ids = [ch.id for ch in channels]
 

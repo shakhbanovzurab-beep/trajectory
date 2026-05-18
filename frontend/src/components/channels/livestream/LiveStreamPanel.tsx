@@ -72,7 +72,7 @@ export default function LiveStreamPanel({
       }
     }).catch(() => {})
     return () => { cancelled = true }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint_disable-next-line react-hooks/exhaustive-deps
   }, [slug])
 
   const handleStart = useCallback(async (title: string, sourceType: 'device' | 'rtmp') => {

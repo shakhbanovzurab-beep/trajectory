@@ -39,7 +39,7 @@ export default function Recommendations() {
     ru: {
       title: 'Умный подбор вакансий',
       subtitleWithResume: 'Рекомендации на основе вашего резюме из профиля',
-      subtitleNoResume: 'Загрузите свое резюме, и наш ИИ подберет идеальные роли в Data Science для вас.',
+      subtitleNoResume: 'Загрузите резюме, чтобы получить рекомендации вакансий под ваш опыт и навыки',
       refresh: 'Обновить',
       analyzingTitle: 'Анализируем ваше резюме...',
       analyzingSubtitle: 'Извлекаем навыки и сопоставляем с вакансиями',

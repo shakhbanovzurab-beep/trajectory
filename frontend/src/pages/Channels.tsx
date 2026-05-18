@@ -226,6 +226,21 @@ function ChannelList({
 
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😥', '🙏', '🔥']
 
+type EmojiAnchor = { x: number; top: number; bottom: number }
+
+const EMOJI_PICKER_W = 352
+const EMOJI_PICKER_H = 435
+
+// Position the emoji picker next to the trigger, clamped inside the viewport.
+function emojiPickerStyle(a: EmojiAnchor): { left: number; top: number } {
+  const gap = 8
+  const left = Math.min(Math.max(gap, a.x), window.innerWidth - EMOJI_PICKER_W - gap)
+  const above = a.top - EMOJI_PICKER_H - gap
+  const below = a.bottom + gap
+  const top = above >= gap ? above : Math.min(below, window.innerHeight - EMOJI_PICKER_H - gap)
+  return { left, top: Math.max(gap, top) }
+}
+
 function ContextMenu({
   x, y, msg, canPost, language,
   onReply, onDelete, onCopy, onTranslate, onEdit, onRetractVote, onClose,
@@ -349,9 +364,14 @@ const MessageBubble = memo(function MessageBubble({
     showEmojiPicker: false, showReactions: false, hovered: false,
     showTranscription: false, ctxMenu: null as { x: number; y: number } | null,
     isEditing: false, editText: '',
+    emojiAnchor: null as EmojiAnchor | null,
   })
-  const { showEmojiPicker, showReactions, hovered, showTranscription, ctxMenu, isEditing, editText } = bs
+  const { showEmojiPicker, showReactions, hovered, showTranscription, ctxMenu, isEditing, editText, emojiAnchor } = bs
   const setShowEmojiPicker = (v: boolean) => setBs(s => ({ ...s, showEmojiPicker: v }))
+  const openEmojiPicker = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect()
+    setBs(s => ({ ...s, showEmojiPicker: true, showReactions: false, emojiAnchor: { x: r.left, top: r.top, bottom: r.bottom } }))
+  }
   const setShowReactions = (v: boolean) => setBs(s => ({ ...s, showReactions: v }))
   const setHovered = (v: boolean) => setBs(s => ({ ...s, hovered: v }))
   const setShowTranscription = (v: boolean) => setBs(s => ({ ...s, showTranscription: v }))
@@ -443,7 +463,7 @@ const MessageBubble = memo(function MessageBubble({
         className={cn("flex gap-2.5 group px-4 py-1 hover:bg-muted/30 transition-colors select-none", msg.is_mine && "flex-row-reverse")}
         style={{ WebkitTouchCallout: 'none' } as any}
         onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => { setHovered(false); setShowEmojiPicker(false); setShowReactions(false) }}
+        onMouseLeave={() => setHovered(false)}
         onContextMenu={handleContextMenu}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
@@ -532,22 +552,26 @@ const MessageBubble = memo(function MessageBubble({
               </button>
             </div>
           )}
+          {showReactions && <button type="button" aria-label="Закрыть" className="fixed inset-0 z-40 cursor-default" onClick={() => setShowReactions(false)} />}
           {showReactions && (
             <div className={cn(
-              "absolute z-20 -top-10 flex items-center gap-0.5 bg-card border rounded-full shadow-lg px-1.5 py-1",
+              "absolute z-50 -top-10 flex items-center gap-0.5 bg-card border rounded-full shadow-lg px-1.5 py-1",
               msg.is_mine ? "right-0" : "left-0"
             )}>
               {QUICK_REACTIONS.map((emoji) => (
                 <button key={emoji} onClick={() => { onReaction(msg.id, emoji, false); setShowReactions(false); setHovered(false) }} className="text-lg hover:scale-125 transition-transform px-0.5">{emoji}</button>
               ))}
               <div className="w-px h-5 bg-border mx-0.5" />
-              <button onClick={() => { setShowEmojiPicker(!showEmojiPicker); setShowReactions(false) }} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-muted"><Plus className="w-4 h-4 text-muted-foreground" /></button>
+              <button onClick={e => openEmojiPicker(e.currentTarget)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-muted"><Plus className="w-4 h-4 text-muted-foreground" /></button>
             </div>
           )}
-          {showEmojiPicker && (
-            <div className={cn("absolute z-50 bottom-0", msg.is_mine ? "right-0 translate-x-1/2" : "left-0 -translate-x-1/2")}>
-              <Picker data={emojiData} i18n={language === 'ru' ? emojiI18nRu : undefined} onEmojiSelect={(e: any) => { onReaction(msg.id, e.native, false); setShowEmojiPicker(false); setShowReactions(false); setHovered(false) }} theme={theme} locale={language === 'ru' ? 'ru' : 'en'} previewPosition="none" skinTonePosition="none" maxFrequentRows={1} perLine={8} />
-            </div>
+          {showEmojiPicker && emojiAnchor && (
+            <>
+              <button type="button" aria-label="Закрыть" className="fixed inset-0 z-50 cursor-default" onClick={() => { setShowEmojiPicker(false); setHovered(false) }} />
+              <div role="dialog" className="fixed z-50" style={emojiPickerStyle(emojiAnchor)} onKeyDown={e => e.stopPropagation()}>
+                <Picker data={emojiData} i18n={language === 'ru' ? emojiI18nRu : undefined} onEmojiSelect={(e: any) => { onReaction(msg.id, e.native, false); setShowEmojiPicker(false); setShowReactions(false); setHovered(false) }} theme={theme} locale={language === 'ru' ? 'ru' : 'en'} previewPosition="none" skinTonePosition="none" maxFrequentRows={1} perLine={8} />
+              </div>
+            </>
           )}
           {msg.reactions.length > 0 && (
             <div className={cn("flex flex-wrap gap-1 mt-1", msg.is_mine && "justify-end")}>
@@ -569,7 +593,7 @@ const MessageBubble = memo(function MessageBubble({
       className={cn("flex gap-2.5 group px-4 py-1 hover:bg-muted/30 transition-colors select-none", msg.is_mine && "flex-row-reverse")}
       style={{ WebkitTouchCallout: 'none' } as any}
       onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => { setHovered(false); setShowEmojiPicker(false); setShowReactions(false) }}
+      onMouseLeave={() => setHovered(false)}
       onContextMenu={handleContextMenu}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
@@ -825,26 +849,28 @@ const MessageBubble = memo(function MessageBubble({
             </button>
           </div>
         )}
+        {showReactions && <button type="button" aria-label="Закрыть" className="fixed inset-0 z-40 cursor-default" onClick={() => setShowReactions(false)} />}
         {showReactions && (
           <div className={cn(
-            "absolute z-20 -top-10 flex items-center gap-0.5 bg-card border rounded-full shadow-lg px-1.5 py-1",
+            "absolute z-50 -top-10 flex items-center gap-0.5 bg-card border rounded-full shadow-lg px-1.5 py-1",
             msg.is_mine ? "right-0" : "left-0"
           )}>
             {QUICK_REACTIONS.map((emoji) => (
               <button key={emoji} onClick={() => { onReaction(msg.id, emoji, false); setShowReactions(false); setHovered(false) }} className="text-lg hover:scale-125 transition-transform px-0.5">{emoji}</button>
             ))}
             <div className="w-px h-5 bg-border mx-0.5" />
-            <button onClick={() => { setShowEmojiPicker(!showEmojiPicker); setShowReactions(false) }} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-muted"><Plus className="w-4 h-4 text-muted-foreground" /></button>
+            <button onClick={e => openEmojiPicker(e.currentTarget)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-muted"><Plus className="w-4 h-4 text-muted-foreground" /></button>
           </div>
         )}
 
         {/* Full emoji picker */}
-        {showEmojiPicker && (
-          <div className="fixed inset-0 z-50 flex items-end justify-center md:absolute md:inset-auto md:bottom-0 md:left-0 bg-gray-950/30 md:bg-transparent">
-            <div role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+        {showEmojiPicker && emojiAnchor && (
+          <>
+            <button type="button" aria-label="Закрыть" className="fixed inset-0 z-50 cursor-default" onClick={() => { setShowEmojiPicker(false); setHovered(false) }} />
+            <div role="dialog" className="fixed z-50" style={emojiPickerStyle(emojiAnchor)} onKeyDown={e => e.stopPropagation()}>
               <Picker data={emojiData} i18n={language === 'ru' ? emojiI18nRu : undefined} onEmojiSelect={(e: any) => { onReaction(msg.id, e.native, false); setShowEmojiPicker(false); setShowReactions(false); setHovered(false) }} theme={theme} locale={language === 'ru' ? 'ru' : 'en'} previewPosition="none" skinTonePosition="none" maxFrequentRows={1} perLine={8} />
             </div>
-          </div>
+          </>
         )}
         </div>
 

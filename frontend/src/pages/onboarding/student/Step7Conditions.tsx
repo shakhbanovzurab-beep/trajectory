@@ -75,7 +75,7 @@ export default function Step7Conditions({ value, onChange, course }: Props) {
       const [s, e] = COURSE_DATE_HINTS[course]
       onChange({ ...value, practice_start: `${year}-${s}`, practice_end: `${year}-${e}` })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint_disable-next-line react-hooks/exhaustive-deps
   }, [course])
 
   const toggle = (key: 'soft_skills' | 'work_format', slug: string) => {

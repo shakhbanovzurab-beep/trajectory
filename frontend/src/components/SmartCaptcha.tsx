@@ -65,7 +65,7 @@ export function SmartCaptcha({ onToken, resetSignal = 0 }: Props) {
         'error-callback': (err?: unknown) => {
           // Yandex passes an error object/code here. Surface it so we can
           // tell apart key/host/network problems from token expiry.
-          // eslint-disable-next-line no-console
+          // eslint_disable-next-line no-console
           console.warn('[SmartCaptcha] error-callback:', err, 'host=', window.location.hostname)
           if (aliveRef.current) onTokenRef.current(null)
         },

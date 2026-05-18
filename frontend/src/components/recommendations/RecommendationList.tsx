@@ -80,7 +80,7 @@ function VacancyDetailDialog({ vacancyId, open, onClose, ru }: { vacancyId: stri
               </p>
             )}
 
-            {vacancy.key_skills.length > 0 && (
+            {(vacancy.key_skills?.length ?? 0) > 0 && (
               <div className="flex flex-wrap gap-2 pt-2">
                 {vacancy.key_skills.map(skill => (
                   <Badge key={skill} variant="outline">{skill}</Badge>
@@ -216,7 +216,7 @@ export default function RecommendationList({ recommendations, onHide, onHideDire
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  {rec.vacancy.key_skills.map(skill => (
+                  {(rec.vacancy.key_skills ?? []).map(skill => (
                     <Badge key={skill} variant="outline" className="bg-background">
                       {skill}
                     </Badge>

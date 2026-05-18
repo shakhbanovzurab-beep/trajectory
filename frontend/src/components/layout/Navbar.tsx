@@ -233,9 +233,10 @@ function GlobalSearchDropdown() {
             <div className="w-4 h-4 border-2 border-muted-foreground/30 border-t-muted-foreground rounded-full animate-spin" />
           </div>
         ) : !query && (
-          <kbd className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-0.5 rounded border border-border bg-background/80 px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">
-            {IS_MAC ? '⌘' : 'Ctrl'} K
-          </kbd>
+          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-0.5 text-muted-foreground">
+            <kbd className="flex h-[22px] min-w-[22px] items-center justify-center rounded-md border border-border bg-background px-1 text-xs font-medium leading-none">{IS_MAC ? '⌘' : 'Ctrl'}</kbd>
+            <kbd className="flex h-[22px] min-w-[22px] items-center justify-center rounded-md border border-border bg-background px-1 text-xs font-medium leading-none">K</kbd>
+          </span>
         )}
       </div>
 

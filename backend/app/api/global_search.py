@@ -10,6 +10,7 @@ from app.database import get_db
 from app.models.user import User
 from app.models.vacancy import Vacancy
 from app.models.channel import Channel, ChannelMessage
+from app.models.side_job_dispute import SideJobConversation
 from app.models.direct_message import DirectConversation, DirectMessage
 from app.models.shop import ShopProduct
 from app.services.auth_service import get_current_user
@@ -82,11 +83,14 @@ async def _search_people(db: AsyncSession, query: str, user_id: str) -> list[dic
 async def _search_channels(db: AsyncSession, query: str) -> list[dict]:
     ch_r = await db.execute(
         select(Channel.id, Channel.slug, Channel.name, Channel.description)
-        .where(or_(
-            func.lower(Channel.name).contains(query),
-            func.lower(Channel.slug).contains(query),
-            func.lower(Channel.description).contains(query),
-        ))
+        .where(
+            Channel.id.notin_(select(SideJobConversation.channel_id)),
+            or_(
+                func.lower(Channel.name).contains(query),
+                func.lower(Channel.slug).contains(query),
+                func.lower(Channel.description).contains(query),
+            ),
+        )
         .order_by(Channel.sort_order)
         .limit(5)
     )
@@ -108,6 +112,7 @@ async def _search_channel_messages(db: AsyncSession, query: str, user_id: str) -
                 ChannelMessage.visible_only_to_user_id.is_(None),
                 ChannelMessage.visible_only_to_user_id == user_id,
             ),
+            Channel.id.notin_(select(SideJobConversation.channel_id)),
         )
         .order_by(ChannelMessage.created_at.desc())
         .limit(3)
