@@ -6,6 +6,7 @@ import { api, Vacancy } from '@/src/lib/api'
 import { Card } from '@/src/components/ui/card'
 import { Button } from '@/src/components/ui/button'
 import { Input } from '@/src/components/ui/input'
+import { Textarea } from '@/src/components/ui/textarea'
 import { ScrollArea } from '@/src/components/ui/scroll-area'
 import { Avatar, AvatarFallback, AvatarImage } from '@/src/components/ui/avatar'
 import {
@@ -194,6 +195,7 @@ export default function Chat() {
   const setIsStreaming = (v: boolean) => setSt(s => ({ ...s, isStreaming: v }))
   const abortRef = useRef<AbortController | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLTextAreaElement>(null)
 
   const scrollToBottom = useCallback(() => {
     if (scrollRef.current) {
@@ -204,6 +206,13 @@ export default function Chat() {
   useEffect(() => {
     scrollToBottom()
   }, [messages, scrollToBottom])
+
+  useEffect(() => {
+    const el = inputRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(el.scrollHeight, 160)}px`
+  }, [input])
 
   const buildFullMessage = (text: string, vacancy: Vacancy | null): string => {
     if (!vacancy) return text
@@ -444,16 +453,24 @@ ${text}`
               >
                 <Briefcase className="w-4 h-4" />
               </Button>
-              <Input
+              <Textarea
+                ref={inputRef}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    if (input.trim() && !isStreaming) handleSubmit(e)
+                  }
+                }}
                 placeholder={
                   attachedVacancy
                     ? (ru ? 'Задайте вопрос об этой вакансии...' : 'Ask a question about this vacancy...')
                     : (ru ? 'Задайте вопрос о вакансиях, практике и карьере в строительстве...' : 'Ask about vacancies, internships and a construction career...')
                 }
                 disabled={isStreaming}
-                className="flex-1"
+                rows={1}
+                className="flex-1 resize-none min-h-0 max-h-[160px] self-end"
               />
               {isStreaming ? (
                 <Button type="button" size="icon" variant="outline" onClick={handleStop} title={ru ? 'Остановить генерацию' : 'Stop generation'}>
