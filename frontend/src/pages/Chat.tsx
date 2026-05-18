@@ -175,10 +175,10 @@ export default function Chat() {
   const ru = language === 'ru'
 
   const suggestions = [
-    { icon: Briefcase, text: ru ? 'Какие навыки самые востребованные в DS?' : 'What are the most in-demand skills in DS?' },
-    { icon: PenTool, text: ru ? 'Напиши сопроводительное письмо для Junior DS' : 'Write a cover letter for a Junior DS position' },
+    { icon: Briefcase, text: ru ? 'Какие навыки самые востребованные у BIM-моделлера?' : 'What skills are most in demand for a BIM modeller?' },
+    { icon: PenTool, text: ru ? 'Напиши сопроводительное письмо на стажировку проектировщика' : 'Write a cover letter for a designer internship' },
     { icon: FileText, text: ru ? 'Проанализируй мое резюме и дай советы' : 'Analyze my resume and give advice' },
-    { icon: Sparkles, text: ru ? 'Какая средняя зарплата Data Scientist?' : 'What is the average Data Scientist salary?' },
+    { icon: Sparkles, text: ru ? 'Какая средняя зарплата инженера-проектировщика?' : 'What is the average design engineer salary?' },
   ]
 
   const [st, setSt] = useState({ messages: [] as Message[], input: '', attachedVacancy: null as Vacancy | null, pickerOpen: false, isStreaming: false })
@@ -450,7 +450,7 @@ ${text}`
                 placeholder={
                   attachedVacancy
                     ? (ru ? 'Задайте вопрос об этой вакансии...' : 'Ask a question about this vacancy...')
-                    : (ru ? 'Задайте вопрос о вакансиях, карьере в DS...' : 'Ask about vacancies, DS career...')
+                    : (ru ? 'Задайте вопрос о вакансиях, практике и карьере в строительстве...' : 'Ask about vacancies, internships and a construction career...')
                 }
                 disabled={isStreaming}
                 className="flex-1"
