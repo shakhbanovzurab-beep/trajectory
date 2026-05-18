@@ -1,5 +1,6 @@
 """REST API for direct (private) messages between users."""
 
+import asyncio
 import json
 import logging
 import os
@@ -20,6 +21,7 @@ from app.models.direct_message import DirectConversation, DirectMessage, DirectM
 from app.models.channel import PollVote
 from app.services.auth_service import get_current_user
 from app.services import s3_service
+from app.services.push_service import notify_user_push
 from app.config import settings
 from app.utils.rate_limit import limiter
 
@@ -470,6 +472,8 @@ async def send_message(
         },
     )
 
+    _push_dm(user_id, user, req.text.strip())
+
     return resp
 
 
@@ -585,6 +589,20 @@ def _dm_last_text(text: str | None, msg_type: str) -> str:
     return "[файл]"
 
 
+def _push_dm(receiver_id: str, sender: User, body: str) -> None:
+    """Fire a background web-push for an incoming DM (non-blocking).
+
+    The service worker shows it only when no app window is focused, so an
+    active user hears the in-app sound instead of getting a duplicate banner.
+    """
+    asyncio.create_task(notify_user_push(
+        receiver_id,
+        title=sender.name or "Новое сообщение",
+        body=body[:150] or "Новое сообщение",
+        url=f"/messages/{sender.id}",
+    ))
+
+
 @router.post("/messages/{user_id}/upload")
 async def upload_dm_file(
     user_id: str,
@@ -630,6 +648,7 @@ async def upload_dm_file(
     receiver_resp = {**resp, "is_mine": False}
     await manager.send_to_user(user_id, {"type": "new_dm", "conversation_user_id": user.id, "message": receiver_resp})
     await manager.send_to_user(user.id, {"type": "new_dm", "conversation_user_id": user_id, "message": resp})
+    _push_dm(user_id, user, _dm_last_text(text, msg_type))
     return resp
 
 

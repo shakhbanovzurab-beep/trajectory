@@ -46,6 +46,26 @@ async def remove_subscription(
     await db.commit()
 
 
+async def notify_user_push(
+    user_id: str,
+    title: str,
+    body: str,
+    url: str = "/",
+) -> None:
+    """Deliver a push using a fresh DB session.
+
+    Safe for ``asyncio.create_task`` from a request handler: it does not
+    borrow the request's session, which is closed once the response is sent.
+    """
+    from app.database import async_session  # noqa: PLC0415
+
+    try:
+        async with async_session() as db:
+            await send_push_to_user(db, user_id, title, body, url)
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Background push failed user=%s: %s", user_id, exc)
+
+
 async def send_push_to_user(
     db: AsyncSession,
     user_id: str,

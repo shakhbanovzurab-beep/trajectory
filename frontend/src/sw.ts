@@ -91,6 +91,37 @@ interface PushPayload {
   url?: string
 }
 
+async function isAppInForeground(): Promise<boolean> {
+  const windowClients = await self.clients.matchAll({
+    type: 'window',
+    includeUncontrolled: true,
+  })
+  return windowClients.some(
+    (c) => (c as WindowClient).visibilityState === 'visible',
+  )
+}
+
+async function handlePush(payload: PushPayload): Promise<void> {
+  // The app is open and focused — the in-app handler already plays a sound
+  // and updates the badge, so a banner would just duplicate it. Skipping is
+  // safe here: browsers don't penalise a silent push while a window is visible.
+  if (await isAppInForeground()) return
+
+  const title = payload.title ?? 'Траектория'
+  const url = payload.url ?? '/'
+  await self.registration.showNotification(title, {
+    body: payload.body ?? '',
+    icon: '/favicon.svg',
+    badge: '/favicon.svg',
+    data: { url },
+    // Tag per destination so different chats stack, repeats from the same
+    // chat collapse into one notification.
+    tag: `trajectory-push:${url}`,
+    renotify: true,
+    requireInteraction: false,
+  } as NotificationOptions)
+}
+
 self.addEventListener('push', (event: PushEvent) => {
   if (!event.data) return
 
@@ -101,17 +132,7 @@ self.addEventListener('push', (event: PushEvent) => {
     payload = { body: event.data.text() }
   }
 
-  const title = payload.title ?? 'Траектория'
-  const options: NotificationOptions = {
-    body: payload.body ?? '',
-    icon: '/favicon.svg',
-    badge: '/favicon.svg',
-    data: { url: payload.url ?? '/' },
-    tag: 'trajectory-push',
-    requireInteraction: false,
-  }
-
-  event.waitUntil(self.registration.showNotification(title, options))
+  event.waitUntil(handlePush(payload))
 })
 
 // ─── Notification click ───────────────────────────────────────────────────────
