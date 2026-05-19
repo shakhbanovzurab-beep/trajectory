@@ -1,0 +1,47 @@
+# Overlay that adds scraper services to the main docker-compose.yml.
+# Run with:
+#   docker compose -f docker-compose.yml -f scraper/docker-compose.scraper.yml up -d
+#
+# Requires:
+# - `flaresolverr` service from the main compose (reused for Cloudflare fallback)
+# - an external Redis reachable via SCRAPER_REDIS_URL (e.g. managed instance)
+# - an external Postgres reachable via SCRAPER_DATABASE_URL
+# Both Redis and Postgres are intentionally not bundled — the project already
+# uses managed instances for the backend.
+
+services:
+  scraper-worker:
+    build: ./scraper
+    restart: unless-stopped
+    command: ["worker"]
+    env_file: ./scraper/.env
+    depends_on:
+      flaresolverr:
+        condition: service_started
+    expose:
+      - "9100"
+    deploy:
+      replicas: 4
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:9100/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  # One-shot job: applies alembic migrations. Run manually:
+  #   docker compose -f docker-compose.yml -f scraper/docker-compose.scraper.yml \
+  #     run --rm scraper-migrate
+  scraper-migrate:
+    build: ./scraper
+    command: ["migrate"]
+    env_file: ./scraper/.env
+    profiles: ["tools"]
+
+  # One-shot job: enqueues discovery tasks. Run manually:
+  #   docker compose -f docker-compose.yml -f scraper/docker-compose.scraper.yml \
+  #     run --rm scraper-seed
+  scraper-seed:
+    build: ./scraper
+    command: ["seed"]
+    env_file: ./scraper/.env
+    profiles: ["tools"]

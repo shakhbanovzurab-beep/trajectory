@@ -1,0 +1,35 @@
+# Non-secret tunables for the CyberLeninka scraper.
+# Every value here can be overridden by a SCRAPER_* environment variable
+# (nested keys use the __ delimiter, e.g. SCRAPER_HTTP__BASE_DELAY_MS).
+
+base_url: "https://cyberleninka.ru"
+category: "civil-engineering"
+max_category_pages: 3015
+worker_concurrency: 8
+metrics_port: 9100
+
+http:
+  base_delay_ms: 800          # baseline polite delay between requests to a domain
+  jitter_ms: 600              # uniform random jitter added on top of the delay
+  timeout_s: 30.0
+  max_retries: 5
+  backoff_base_s: 2.0         # exponential backoff base
+  backoff_max_s: 120.0
+  per_domain_concurrency: 4   # simultaneous in-flight requests per host
+  flaresolverr_url: "http://flaresolverr:8191"
+  flaresolverr_after_blocks: 2   # consecutive blocks before escalating to FlareSolverr
+  session_max_requests: 60       # retire a session (cookie jar) after this many requests
+  block_statuses: [403, 429, 503]
+
+storage:
+  bucket: "scientific-articles-trajectory"
+  pdf_prefix: "pdf"
+  fulltext_prefix: "fulltext"
+  metadata_prefix: "metadata"
+  index_prefix: "index"
+
+queue:
+  consumer_group: "scrapers"
+  reclaim_idle_ms: 600000     # reclaim a task pending longer than 10 minutes
+  reclaim_interval_s: 120     # how often the reaper sweeps
+  block_ms: 5000              # XREADGROUP block timeout

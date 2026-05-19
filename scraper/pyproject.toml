@@ -1,0 +1,75 @@
+[project]
+name = "cyberleninka-scraper"
+version = "1.0.0"
+description = "Async production-grade scraper of CyberLeninka civil-engineering articles for RAGFlow"
+requires-python = ">=3.12"
+dependencies = [
+  "aiohttp>=3.10.0",
+  "alembic>=1.13.0",
+  "asyncpg>=0.29.0",
+  "boto3>=1.35.0",
+  "httpx[socks]>=0.27.0",
+  "prometheus-client>=0.21.0",
+  "pydantic>=2.8.0",
+  "pydantic-settings>=2.4.0",
+  "pyyaml>=6.0.0",
+  "redis[hiredis]>=5.0.0",
+  "rich>=13.7.0",
+  "selectolax>=0.3.21",
+  "sqlalchemy[asyncio]>=2.0.0",
+  "structlog>=24.4.0",
+  "tenacity>=9.0.0",
+  "typer>=0.12.0",
+  "uvloop>=0.20.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "moto[s3]>=5.0.0",
+  "pytest>=8.0.0",
+  "pytest-asyncio>=0.24.0",
+  "pytest-cov>=5.0.0",
+]
+
+[project.scripts]
+scraper = "scraper.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["scraper*"]
+
+[tool.python-doctor]
+profile = "web"
+suppress = [
+  "bandit/B104",       # 0.0.0.0 bind in metrics_server is intentional (container surface)
+  "bandit/B404",       # subprocess import — used only to invoke the alembic CLI
+  "bandit/B603",       # subprocess call — args are static, not user-supplied
+  "bandit/B607",       # partial executable path `alembic` — resolved from PATH inside the image
+  "structure/no-license",
+  "structure/no-py-typed",
+  "structure/low-test-ratio",   # unit tests cover the pure parsing layer; the rest is I/O-heavy
+]
+
+[tool.python-doctor.per-file-suppress]
+"alembic/**" = ["ruff/F401", "ruff/E402"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+exclude = ["venv", ".venv", "alembic"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "integration: requires a real PostgreSQL, Redis and S3",
+]
