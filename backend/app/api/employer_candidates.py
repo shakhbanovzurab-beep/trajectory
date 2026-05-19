@@ -248,6 +248,17 @@ async def create_invitation(
         },
     )
 
+    import asyncio  # noqa: PLC0415
+
+    from app.services.push_service import notify_user_push  # noqa: PLC0415
+
+    asyncio.create_task(notify_user_push(
+        data.candidate_id,
+        title="Новое приглашение",
+        body=f"{company_name or user.name}: {vacancy_title or 'вакансия'}",
+        url="/invitations",
+    ))
+
     return InterviewInvitationSchema(
         id=invitation.id,
         employer_id=invitation.employer_id,

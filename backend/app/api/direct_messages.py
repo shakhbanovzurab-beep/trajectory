@@ -178,12 +178,14 @@ async def _build_dm_messages_batch(
     ]
 
 
-async def _build_single_dm_message(
-    msg: DirectMessage, sender: User, current_user_id: str, db: AsyncSession,
-) -> dict:
-    """Build a single message response (for send/upload endpoints)."""
-    results = await _build_dm_messages_batch([msg], {msg.sender_id: sender}, current_user_id, db)
-    return results[0]
+def _new_dm_message_dict(msg: DirectMessage, sender: User, current_user_id: str) -> dict:
+    """Build a response for a just-created message — no DB calls.
+
+    A brand-new message has no reactions yet, so the two reaction lookups are
+    skipped entirely. Each skipped query is a full round trip to the managed
+    database, so dropping them noticeably cuts send latency.
+    """
+    return _msg_to_dict(msg, sender, {}, current_user_id)
 
 
 async def _load_msg_for_participant(
@@ -440,9 +442,8 @@ async def send_message(
     conv.last_message_at = func.now()
 
     await db.commit()
-    await db.refresh(msg)
 
-    resp = await _build_single_dm_message(msg, user, user.id, db)
+    resp = _new_dm_message_dict(msg, user, user.id)
     resp["reply_preview"] = None
     if req.reply_to_id:
         rr = await db.execute(select(DirectMessage.text).where(DirectMessage.id == req.reply_to_id))
@@ -639,9 +640,8 @@ async def upload_dm_file(
     conv.last_message_text = _dm_last_text(text, msg_type)
     conv.last_message_at = func.now()
     await db.commit()
-    await db.refresh(msg)
 
-    resp = await _build_single_dm_message(msg, user, user.id, db)
+    resp = _new_dm_message_dict(msg, user, user.id)
     resp["reply_preview"] = None
 
     from app.api.ws import manager

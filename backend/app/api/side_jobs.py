@@ -81,9 +81,11 @@ async def _notify_named_invite(db: AsyncSession, job: SideJob, employer: User) -
     await db.commit()
     from app.api.ws import broadcast_side_job_unread
     await broadcast_side_job_unread(student.id)
-    await push_service.send_push_to_user(
+    await push_service.notify_user_push(
         student.id,
-        {"title": "Вам предложена подработка", "body": job.title, "url": link},
+        title="Вам предложена подработка",
+        body=job.title,
+        url=link,
     )
 
 

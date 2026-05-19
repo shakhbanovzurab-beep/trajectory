@@ -203,6 +203,16 @@ async def _notify_participants(db: AsyncSession, req, user: User, event, invitat
             "type": "new_invitation", "invitation_id": invitation.id, "initiated_by": "employer",
             "vacancy_title": vacancy_title, "company_name": company_name or user.name,
         })
+        import asyncio  # noqa: PLC0415
+
+        from app.services.push_service import notify_user_push  # noqa: PLC0415
+
+        asyncio.create_task(notify_user_push(
+            req.candidate_id,
+            title="Приглашение на собеседование",
+            body=f"{company_name or user.name}: {vacancy_title or event.title}",
+            url="/invitations",
+        ))
 
 
 @router.post("/events")

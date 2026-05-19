@@ -376,6 +376,38 @@ async def broadcast_channel_message(
     }
     await manager.send_to_user(sender_id, payload_mine)
 
+    _push_channel_message(channel_slug, message_data, sender_id)
+
+
+def _channel_push_preview(message_data: dict) -> str:
+    """Short notification body for a channel message."""
+    txt = message_data.get("text")
+    if txt:
+        markers = {"__POLL__": "📊 Опрос", "__LOCATION__": "📍 Местоположение",
+                   "__VACANCY__": "💼 Вакансия"}
+        for prefix, label in markers.items():
+            if txt.startswith(prefix):
+                return label
+        return txt[:120]
+    return {"voice": "🎤 Голосовое сообщение",
+            "video_note": "📹 Видео"}.get(message_data.get("message_type"), "📎 Файл")
+
+
+def _push_channel_message(channel_slug: str, message_data: dict, sender_id: str) -> None:
+    """Fire a background web-push to channel subscribers who haven't muted it.
+
+    The service worker drops the banner for users with the app focused, so an
+    active reader is not notified twice.
+    """
+    from app.services.push_service import notify_channel_push  # noqa: PLC0415
+
+    asyncio.create_task(notify_channel_push(
+        channel_slug,
+        sender_id,
+        message_data.get("sender_name") or "Сообщество",
+        _channel_push_preview(message_data),
+    ))
+
 
 async def broadcast_channel_reaction(channel_slug: str, message_id: int, db):
     from app.models.channel import ChannelMessageReaction

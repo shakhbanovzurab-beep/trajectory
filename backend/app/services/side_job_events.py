@@ -4,7 +4,7 @@ Centralised dispatcher invoked by submission/dispute/escrow services so that
 each lifecycle event reaches users through the same set of channels:
 - in-app notification (`Notification` row, drives the inbox UI)
 - email via `email_service.send_side_job_event`
-- web-push via `push_service.send_push_to_user`
+- web-push via `push_service.notify_users_push`
 """
 
 from __future__ import annotations
@@ -50,12 +50,12 @@ def _send_emails(
 
 
 async def _send_push(user_ids: Iterable[str], title: str, body: str | None, link: str) -> None:
-    payload = {"title": title, "body": body or "", "url": link}
-    for uid in set(user_ids):
-        try:
-            await push_service.send_push_to_user(uid, payload)
-        except Exception as exc:
-            logger.warning("push failed user=%s: %s", uid, exc)
+    try:
+        await push_service.notify_users_push(
+            set(user_ids), title=title, body=body or "", url=link,
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("push failed: %s", exc)
 
 
 async def emit(

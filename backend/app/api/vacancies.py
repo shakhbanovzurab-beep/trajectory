@@ -347,4 +347,15 @@ async def apply_to_vacancy(
         },
     )
 
+    import asyncio  # noqa: PLC0415
+
+    from app.services.push_service import notify_user_push  # noqa: PLC0415
+
+    asyncio.create_task(notify_user_push(
+        vacancy.created_by,
+        title="Новый отклик на вакансию",
+        body=f"{user.name}: {vacancy.title}",
+        url="/employer/invitations",
+    ))
+
     return {"status": "applied"}
