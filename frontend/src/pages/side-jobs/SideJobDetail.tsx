@@ -2,7 +2,9 @@ import { useEffect, useReducer, useState, useCallback } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/src/components/ui/button'
 import { Input } from '@/src/components/ui/input'
-import { AlertTriangle, Calendar, Pencil, RotateCcw, ShieldAlert, User, Users } from 'lucide-react'
+import {
+  AlertTriangle, ArrowLeft, Calendar, Pencil, RotateCcw, ShieldAlert, User, Users,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import {
   sideJobApi,
@@ -28,6 +30,7 @@ import SideJobChat from '@/src/components/side-jobs/SideJobChat'
 import EscrowPanel from '@/src/components/side-jobs/EscrowPanel'
 import ReputationBadge from '@/src/components/side-jobs/ReputationBadge'
 import StudentWalletCard from '@/src/components/side-jobs/StudentWalletCard'
+import OverdueActionPanel from '@/src/components/side-jobs/OverdueActionPanel'
 import { isOverdue } from '@/src/lib/sideJobOverdue'
 import { useAppStore } from '@/src/lib/store'
 
@@ -87,18 +90,12 @@ const PRIMARY_NEXT: Record<SideJobStatus, { label: string; next: SideJobStatus }
   CANCELLED: null,
 }
 
-interface PulseProps {
-  job: SideJob
-  isEmployer: boolean
-  bothSigned: boolean
-  onTransition: (next: SideJobStatus) => Promise<void>
-  onCancel: () => Promise<void>
-  onDispute: () => void
-  onAccept: (discountPct: number) => Promise<void>
+interface AcceptInlineProps {
+  overdue: boolean
+  onAccept: (n: number) => Promise<void>
 }
 
-
-function AcceptInline({ overdue, onAccept }: { overdue: boolean; onAccept: (n: number) => Promise<void> }) {
+function AcceptInline({ overdue, onAccept }: AcceptInlineProps) {
   const [open, setOpen] = useState(false)
   const [pct, setPct] = useState(overdue ? 10 : 0)
   const [busy, setBusy] = useState(false)
@@ -110,26 +107,28 @@ function AcceptInline({ overdue, onAccept }: { overdue: boolean; onAccept: (n: n
 
   return (
     <div className="space-y-1.5">
-      <Button size="sm" className="w-full" onClick={() => fire(0)} disabled={busy}>
-        Принять и выплатить (комиссия 2%)
+      <Button size="sm" className="w-full rounded-xl" onClick={() => fire(0)} disabled={busy}>
+        Принять и выплатить
       </Button>
+      <p className="text-[11px] text-muted-foreground text-center">Комиссия платформы 2%</p>
       {!open ? (
         <button
           type="button"
-          className="text-[11px] text-muted-foreground hover:underline w-full text-center"
+          className="text-[11px] text-muted-foreground hover:text-foreground w-full text-center"
           onClick={() => setOpen(true)}
         >
           Со скидкой за просрочку →
         </button>
       ) : (
-        <div className="space-y-1.5 rounded border bg-muted/30 p-2">
+        <div className="space-y-1.5 rounded-xl bg-muted/40 p-2.5">
           <p className="text-[11px] text-muted-foreground">Скидка за просрочку, %</p>
           <Input
             type="number" min={0} max={100} value={pct}
             onChange={e => setPct(Number(e.target.value || 0))}
+            className="h-8"
           />
           <Button
-            size="sm" variant="outline" className="w-full"
+            size="sm" variant="outline" className="w-full rounded-xl"
             disabled={busy || pct <= 0}
             onClick={() => fire(pct)}
           >
@@ -141,53 +140,80 @@ function AcceptInline({ overdue, onAccept }: { overdue: boolean; onAccept: (n: n
   )
 }
 
+interface PulseProps {
+  job: SideJob
+  isEmployer: boolean
+  bothSigned: boolean
+  hasPrimaryCard: boolean
+  onTransition: (next: SideJobStatus) => Promise<void>
+  onCancel: () => Promise<void>
+  onDispute: () => void
+  onAccept: (discountPct: number) => Promise<void>
+  onJobUpdated: (job: SideJob) => void
+}
 
-function Pulse({ job, isEmployer, bothSigned, onTransition, onCancel, onDispute, onAccept }: PulseProps) {
+function Pulse({
+  job, isEmployer, bothSigned, hasPrimaryCard,
+  onTransition, onCancel, onDispute, onAccept, onJobUpdated,
+}: PulseProps) {
   const primary = PRIMARY_NEXT[job.status]
   const canCancel = !['CLOSED', 'CANCELLED', 'PAID', 'RESOLVED'].includes(job.status)
   const canDispute = ['IN_PROGRESS', 'SUBMITTED', 'REVIEW', 'REVISION', 'ACCEPTED'].includes(job.status)
   const canSendBack = job.status === 'REVIEW' && isEmployer
   const showAccept = job.status === 'REVIEW' && isEmployer
   const overdue = isOverdue(job)
+  const hideStudentControls = hasPrimaryCard && !isEmployer
+  const hideManualPromotion = hasPrimaryCard && isEmployer
+    && ['IN_PROGRESS', 'SUBMITTED'].includes(job.status)
   return (
-    <div className="rounded-lg border bg-card p-4 space-y-3">
-      {overdue && (
-        <div className="flex items-start gap-2 rounded-md border border-red-500/40 bg-red-500/10 text-red-500 p-2 text-xs">
+    <div className="rounded-2xl bg-muted/40 p-4 space-y-3">
+      {overdue && isEmployer && (
+        <OverdueActionPanel job={job} onUpdated={onJobUpdated} />
+      )}
+      {overdue && !isEmployer && (
+        <div className="flex items-start gap-2 rounded-xl bg-amber-50 text-amber-900 p-2.5 text-xs">
           <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-          <p>Дедлайн просрочен — можно принять со скидкой как компенсацию за задержку.</p>
+          <p>Дедлайн просрочен — дождитесь решения работодателя.</p>
         </div>
       )}
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Calendar className="w-3.5 h-3.5" />
-        {job.deadline ? `Дедлайн ${new Date(job.deadline).toLocaleString('ru')}` : 'Без дедлайна'}
+      <div className="space-y-1 text-xs text-muted-foreground">
+        <div className="flex items-center gap-2">
+          <Calendar className="w-3.5 h-3.5" />
+          {job.deadline ? new Date(job.deadline).toLocaleString('ru') : 'Без дедлайна'}
+        </div>
+        <div className="flex items-center gap-2">
+          {job.assignment_kind === 'group' ? <Users className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
+          {job.assignment_kind === 'group' ? 'Групповая задача' : 'Индивидуальная'}
+        </div>
       </div>
-      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        {job.assignment_kind === 'group' ? <Users className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
-        {job.assignment_kind === 'group' ? 'Групповая задача' : 'Индивидуальная задача'}
-      </div>
-      <div className="space-y-1.5 pt-2 border-t">
-        {showAccept && (
+      <div className="space-y-1.5 pt-3 border-t border-border/50">
+        {showAccept && !overdue && (
           <AcceptInline overdue={overdue} onAccept={onAccept} />
         )}
-        {!showAccept && primary && bothSigned && isEmployer && (
-          <Button size="sm" className="w-full" onClick={() => onTransition(primary.next)}>
+        {!showAccept && !hideManualPromotion && primary && bothSigned && isEmployer && (
+          <Button size="sm" className="w-full rounded-xl" onClick={() => onTransition(primary.next)}>
             {primary.label}
           </Button>
         )}
-        {canSendBack && (
-          <Button size="sm" variant="outline" className="w-full" onClick={() => onTransition('REVISION')}>
+        {canSendBack && !overdue && (
+          <Button size="sm" variant="outline" className="w-full rounded-xl" onClick={() => onTransition('REVISION')}>
             <RotateCcw className="w-3.5 h-3.5 mr-1" />На доработку
           </Button>
         )}
         {canDispute && (
-          <Button size="sm" variant="outline" className="w-full" onClick={onDispute}>
+          <Button size="sm" variant="outline" className="w-full rounded-xl" onClick={onDispute}>
             <ShieldAlert className="w-3.5 h-3.5 mr-1" />Открыть спор
           </Button>
         )}
         {canCancel && isEmployer && (
-          <Button size="sm" variant="ghost" className="w-full" onClick={onCancel}>
+          <Button size="sm" variant="ghost" className="w-full rounded-xl text-muted-foreground" onClick={onCancel}>
             Отменить задачу
           </Button>
+        )}
+        {hideStudentControls && (
+          <p className="text-[11px] text-muted-foreground text-center pt-1">
+            Управляйте задачей перетаскиванием карточки на канбане.
+          </p>
         )}
       </div>
     </div>
@@ -214,20 +240,23 @@ function DisputeForm({ jobId, onClose, onCreated }: DisputeFormProps) {
     finally { setBusy(false) }
   }
   return (
-    <div className="rounded-lg border p-3 space-y-2 bg-red-50/40 border-red-200">
-      <p className="text-sm font-medium">Открыть спор</p>
+    <div className="rounded-2xl bg-rose-50/60 p-4 space-y-3">
+      <div className="flex items-center gap-2">
+        <ShieldAlert className="w-4 h-4 text-rose-700" />
+        <p className="text-sm font-medium text-rose-900">Открыть спор</p>
+      </div>
       <textarea
         value={desc}
         onChange={e => setDesc(e.target.value)}
         rows={4}
-        className="w-full rounded-md border border-input bg-background p-2 text-sm"
-        placeholder="Опишите проблему: что не так, чего ждёте от другой стороны"
+        className="w-full rounded-xl bg-white p-3 text-sm placeholder:text-muted-foreground/70 focus:outline-none"
+        placeholder="Что не так и чего вы ждёте от другой стороны?"
       />
       <div className="flex gap-2">
-        <Button size="sm" variant="destructive" onClick={submit} disabled={busy}>
-          Открыть спор
+        <Button size="sm" variant="destructive" className="rounded-xl" onClick={submit} disabled={busy}>
+          Отправить
         </Button>
-        <Button size="sm" variant="ghost" onClick={onClose}>Отмена</Button>
+        <Button size="sm" variant="ghost" className="rounded-xl" onClick={onClose}>Отмена</Button>
       </div>
     </div>
   )
@@ -239,8 +268,8 @@ interface OverviewProps {
 
 function Overview({ job }: OverviewProps) {
   return (
-    <div className="space-y-3">
-      <p className="whitespace-pre-wrap text-sm">{job.description}</p>
+    <div className="space-y-3 max-w-[680px]">
+      <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-foreground/90">{job.description}</p>
       {job.compensation?.note && (
         <p className="text-sm text-muted-foreground italic">К оплате: {job.compensation.note}</p>
       )}
@@ -248,31 +277,60 @@ function Overview({ job }: OverviewProps) {
   )
 }
 
-
 function SideJobSkeleton() {
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-5 animate-pulse">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5 animate-pulse">
       <div className="space-y-3">
-        <div className="h-6 w-1/3 rounded bg-muted" />
+        <div className="h-7 w-1/2 rounded-lg bg-muted/40" />
         <div className="flex gap-2">
-          <div className="h-5 w-20 rounded-full bg-muted" />
-          <div className="h-5 w-20 rounded-full bg-muted" />
-          <div className="h-5 w-20 rounded-full bg-muted" />
+          <div className="h-4 w-16 rounded bg-muted/40" />
+          <div className="h-4 w-16 rounded bg-muted/40" />
         </div>
-        <div className="h-2 w-full rounded bg-muted/60" />
+        <div className="h-1.5 w-full rounded-full bg-muted/40" />
       </div>
-      <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
         <div className="space-y-3">
-          <div className="h-9 w-full rounded bg-muted/60" />
-          <div className="h-32 rounded-lg border bg-muted/30" />
-          <div className="h-24 rounded-lg border bg-muted/30" />
+          <div className="h-9 w-full rounded-xl bg-muted/30" />
+          <div className="h-32 rounded-2xl bg-muted/30" />
         </div>
         <div className="space-y-3">
-          <div className="h-24 rounded-lg border bg-muted/30" />
-          <div className="h-32 rounded-lg border bg-muted/30" />
-          <div className="h-24 rounded-lg border bg-muted/30" />
+          <div className="h-24 rounded-2xl bg-muted/30" />
+          <div className="h-32 rounded-2xl bg-muted/30" />
         </div>
       </div>
+    </div>
+  )
+}
+
+interface SidebarProps {
+  job: SideJob
+  isEmployer: boolean
+  rateeId: string
+  bothSigned: boolean
+  hasPrimaryCard: boolean
+  onTransition: (next: SideJobStatus) => Promise<void>
+  onCancel: () => Promise<void>
+  onDispute: () => void
+  onAccept: (discountPct: number) => Promise<void>
+  onJobUpdated: (job: SideJob) => void
+}
+
+function Sidebar(props: SidebarProps) {
+  const { job, isEmployer, rateeId } = props
+  return (
+    <div className="space-y-3">
+      <BudgetCard job={job} />
+      {rateeId && (
+        <div className="rounded-2xl bg-muted/40 p-4 space-y-2">
+          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+            {isEmployer ? 'Студент' : 'Работодатель'}
+          </p>
+          <ReputationBadge userId={rateeId} variant="full" />
+        </div>
+      )}
+      <EscrowPanel job={job} isEmployer={isEmployer} />
+      {!isEmployer && <StudentWalletCard />}
+      <Pulse {...props} />
     </div>
   )
 }
@@ -358,27 +416,41 @@ export default function SideJobDetail() {
 
   const rateeId = isEmployer ? (job.assigned_student_id ?? '') : job.employer_id
   const isWideTab = tab === 'cards' || tab === 'chat'
+  const hasPrimaryCard = cards.some(c => c.is_primary)
+  const backTo = isEmployer ? '/employer/side-jobs' : '/side-jobs'
 
   return (
-    <div className="max-w-6xl mx-auto p-6 space-y-5">
-      <div className="space-y-2">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5 pb-24 lg:pb-6">
+      <button
+        type="button"
+        onClick={() => navigate(backTo)}
+        className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />К списку
+      </button>
+
+      <header className="space-y-3">
         <div className="flex items-start justify-between gap-3">
-          <div>
-            <h1 className="text-xl font-bold">{job.title}</h1>
-            <div className="flex flex-wrap items-center gap-1.5 mt-1">
+          <div className="space-y-2 min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight leading-tight">{job.title}</h1>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs">
               <StatusPill status={job.status} size="md" />
               <TemplateBadge template={job.template} />
               <ModeBadge mode={job.mode} />
             </div>
           </div>
           {isEmployer && job.status === 'DRAFT' && (
-            <Button size="sm" variant="outline" onClick={() => navigate(`/employer/side-jobs/${id}/edit`)}>
-              <Pencil className="w-3.5 h-3.5 mr-1" />Редактировать
-            </Button>
+            <button
+              type="button"
+              onClick={() => navigate(`/employer/side-jobs/${id}/edit`)}
+              className="shrink-0 inline-flex items-center gap-1.5 px-3 h-8 rounded-xl bg-muted/60 hover:bg-muted text-sm font-medium text-foreground"
+            >
+              <Pencil className="w-3.5 h-3.5" />Изменить
+            </button>
           )}
         </div>
         <TimelineStepper status={job.status} />
-      </div>
+      </header>
 
       {invitation?.status === 'pending' && !isEmployer && (
         <InvitationBanner
@@ -401,16 +473,18 @@ export default function SideJobDetail() {
         <DisputeForm jobId={id} onClose={() => setShowDispute(false)} onCreated={() => { setShowDispute(false); load() }} />
       )}
 
-      <div className={`grid gap-5 ${isWideTab ? 'lg:grid-cols-1' : 'lg:grid-cols-[1fr_280px]'}`}>
+      <div className={`grid gap-6 ${isWideTab ? 'lg:grid-cols-1' : 'lg:grid-cols-[1fr_300px]'}`}>
         <div className="space-y-4 min-w-0">
-          <div className="flex flex-wrap gap-1 border-b">
+          <div className="flex gap-0.5 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 border-b border-border/50">
             {TABS.map(t => (
               <button
                 key={t.key}
                 type="button"
                 onClick={() => setTab(t.key)}
-                className={`px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
-                  tab === t.key ? 'border-primary text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'
+                className={`shrink-0 px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
+                  tab === t.key
+                    ? 'border-foreground text-foreground'
+                    : 'border-transparent text-muted-foreground hover:text-foreground'
                 }`}
               >
                 {t.label}
@@ -443,7 +517,7 @@ export default function SideJobDetail() {
             bothSigned
               ? <SideJobChat jobId={id} selfId={user?.id} />
               : (
-                <p className="text-sm text-muted-foreground rounded-lg border border-dashed p-6 text-center">
+                <p className="text-sm text-muted-foreground rounded-2xl bg-muted/40 p-6 text-center">
                   Чат откроется после подписания НЭП обеими сторонами.
                 </p>
               )
@@ -454,12 +528,15 @@ export default function SideJobDetail() {
               ? <Kanban
                   jobId={id}
                   cards={cards}
+                  currentUserId={user?.id}
+                  overdue={!!job.is_overdue || isOverdue(job)}
+                  canAddCards={!hasPrimaryCard || cards.some(c => !c.is_primary) || isEmployer}
                   onReorder={handleReorder}
                   onCardUpdated={c => dispatch({ type: 'card_updated', card: c })}
                   onCardAdded={c => dispatch({ type: 'card_added', card: c })}
                 />
               : (
-                <p className="text-sm text-muted-foreground rounded-lg border border-dashed p-6 text-center">
+                <p className="text-sm text-muted-foreground rounded-2xl bg-muted/40 p-6 text-center">
                   Канбан-доска откроется после подписания НЭП обеими сторонами.
                 </p>
               )
@@ -467,33 +544,49 @@ export default function SideJobDetail() {
         </div>
 
         {!isWideTab && (
-          <aside className="space-y-3">
-            <BudgetCard job={job} />
-            {rateeId && (
-              <div className="space-y-1">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">
-                  {isEmployer ? 'Студент' : 'Работодатель'}
-                </p>
-                <ReputationBadge userId={rateeId} variant="full" />
+          <aside className="lg:block">
+            <details className="lg:hidden rounded-2xl bg-muted/40 [&_summary]:list-none">
+              <summary className="flex items-center justify-between px-4 py-3 cursor-pointer text-sm font-medium">
+                Бюджет, действия и контрагент
+                <span className="text-muted-foreground text-xs">Показать</span>
+              </summary>
+              <div className="px-3 pb-3 pt-1">
+                <Sidebar
+                  job={job}
+                  isEmployer={isEmployer}
+                  rateeId={rateeId}
+                  bothSigned={bothSigned}
+                  hasPrimaryCard={hasPrimaryCard}
+                  onTransition={transition}
+                  onCancel={cancel}
+                  onDispute={() => setShowDispute(true)}
+                  onAccept={accept}
+                  onJobUpdated={j => dispatch({ type: 'job', job: j })}
+                />
               </div>
-            )}
-            <EscrowPanel job={job} isEmployer={isEmployer} />
-            {!isEmployer && <StudentWalletCard />}
-            <Pulse
-              job={job}
-              isEmployer={isEmployer}
-              bothSigned={bothSigned}
-              onTransition={transition}
-              onCancel={cancel}
-              onDispute={() => setShowDispute(true)}
-              onAccept={accept}
-            />
+            </details>
+            <div className="hidden lg:block">
+              <Sidebar
+                job={job}
+                isEmployer={isEmployer}
+                rateeId={rateeId}
+                bothSigned={bothSigned}
+                hasPrimaryCard={hasPrimaryCard}
+                onTransition={transition}
+                onCancel={cancel}
+                onDispute={() => setShowDispute(true)}
+                onAccept={accept}
+                onJobUpdated={j => dispatch({ type: 'job', job: j })}
+              />
+            </div>
           </aside>
         )}
       </div>
 
       {canRate && !showRating && (
-        <Button variant="outline" onClick={() => setShowRating(true)}>Оставить оценку</Button>
+        <Button variant="outline" className="rounded-xl" onClick={() => setShowRating(true)}>
+          Оставить оценку
+        </Button>
       )}
       {canRate && showRating && (
         <RatingDialog

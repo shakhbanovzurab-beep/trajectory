@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer } from 'react'
 import { Link } from 'react-router-dom'
-import { Plus } from 'lucide-react'
+import { Inbox, Plus } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/src/components/ui/button'
 import { sideJobApi, SideJob } from '@/src/lib/sideJobApi'
@@ -14,7 +14,7 @@ const FILTER_LABELS: Record<FilterKey, string> = {
   PUBLISHED: 'Опубликованы',
   MATCHING: 'Подбор',
   IN_PROGRESS: 'В работе',
-  REVIEW: 'На проверке',
+  REVIEW: 'Проверка',
   CLOSED: 'Завершены',
   CANCELLED: 'Отменены',
 }
@@ -56,38 +56,72 @@ interface BulkBarProps {
 
 function BulkBar(props: BulkBarProps) {
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-2 bg-background border rounded-full px-4 py-2 shadow-lg">
-      <span className="text-sm font-medium mr-2">Выбрано: {props.count}</span>
-      <Button size="sm" variant="outline" onClick={props.onPublish}>Опубликовать</Button>
-      <Button size="sm" variant="outline" onClick={props.onCancel}>Отменить</Button>
-      <Button size="sm" variant="destructive" onClick={props.onDelete}>Удалить</Button>
-      <Button size="sm" variant="ghost" onClick={props.onClear}>✕</Button>
+    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 bg-foreground text-background rounded-2xl px-2 py-1.5 shadow-xl">
+      <span className="text-xs font-medium px-2">Выбрано {props.count}</span>
+      <button
+        type="button"
+        onClick={props.onPublish}
+        className="text-xs font-medium px-3 h-8 rounded-xl hover:bg-background/10"
+      >
+        Опубликовать
+      </button>
+      <button
+        type="button"
+        onClick={props.onCancel}
+        className="text-xs font-medium px-3 h-8 rounded-xl hover:bg-background/10"
+      >
+        Отменить
+      </button>
+      <button
+        type="button"
+        onClick={props.onDelete}
+        className="text-xs font-medium px-3 h-8 rounded-xl text-rose-300 hover:bg-rose-400/15"
+      >
+        Удалить
+      </button>
+      <button
+        type="button"
+        onClick={props.onClear}
+        className="text-xs font-medium w-8 h-8 rounded-xl hover:bg-background/10"
+        aria-label="Очистить"
+      >
+        ✕
+      </button>
     </div>
   )
 }
 
-interface MetricsBarProps {
+interface SummaryProps {
   jobs: SideJob[]
 }
 
-function MetricsBar({ jobs }: MetricsBarProps) {
+function Summary({ jobs }: SummaryProps) {
   const inWork = jobs.filter(j => ['MATCHING', 'IN_PROGRESS', 'REVIEW', 'REVISION', 'SUBMITTED'].includes(j.status)).length
   const disputes = jobs.filter(j => ['DISPUTED', 'ARBITRATION'].includes(j.status)).length
   const closed = jobs.filter(j => ['PAID', 'CLOSED', 'RESOLVED'].includes(j.status)).length
   return (
-    <div className="grid grid-cols-3 gap-3 text-sm">
-      <Metric label="В работе" value={inWork} tone="text-amber-700" />
-      <Metric label="Споры" value={disputes} tone="text-red-700" />
-      <Metric label="Завершены" value={closed} tone="text-emerald-700" />
+    <div className="grid grid-cols-3 gap-2">
+      <SummaryCell label="В работе" value={inWork} dot="bg-amber-500" />
+      <SummaryCell label="Споры" value={disputes} dot="bg-rose-500" />
+      <SummaryCell label="Завершены" value={closed} dot="bg-emerald-500" />
     </div>
   )
 }
 
-function Metric({ label, value, tone }: { label: string; value: number; tone: string }) {
+interface SummaryCellProps {
+  label: string
+  value: number
+  dot: string
+}
+
+function SummaryCell({ label, value, dot }: SummaryCellProps) {
   return (
-    <div className="rounded-lg border bg-card px-3 py-2">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className={`text-lg font-semibold ${tone}`}>{value}</p>
+    <div className="rounded-2xl bg-muted/40 px-3 py-2.5">
+      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+        <span className={`w-1.5 h-1.5 rounded-full ${dot}`} />
+        {label}
+      </div>
+      <p className="text-xl font-semibold tabular-nums mt-0.5">{value}</p>
     </div>
   )
 }
@@ -139,45 +173,60 @@ export default function EmployerSideJobs() {
     }
   }, [state.checked, reload])
 
-  if (state.loading) return <p className="p-6 text-sm text-muted-foreground">Загрузка…</p>
+  if (state.loading) {
+    return (
+      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-3">
+        <div className="h-8 w-48 rounded-lg bg-muted/40 animate-pulse" />
+        <div className="h-20 rounded-2xl bg-muted/40 animate-pulse" />
+        <div className="h-20 rounded-2xl bg-muted/40 animate-pulse" />
+      </div>
+    )
+  }
 
   return (
-    <div className="max-w-3xl mx-auto p-6 space-y-5">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold">Подработки</h1>
-          <p className="text-sm text-muted-foreground">Управление задачами и подбор студентов.</p>
+    <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+      <header className="flex items-start justify-between gap-3">
+        <div className="space-y-1 min-w-0">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Подработки</h1>
+          <p className="text-sm text-muted-foreground">Задачи студентам и подбор исполнителей.</p>
         </div>
-        <Link to="/employer/side-jobs/new">
-          <Button size="sm"><Plus className="w-4 h-4 mr-1" />Создать</Button>
+        <Link to="/employer/side-jobs/new" className="shrink-0">
+          <Button size="sm" className="rounded-xl">
+            <Plus className="w-4 h-4 mr-1" />Создать
+          </Button>
         </Link>
-      </div>
+      </header>
 
-      <MetricsBar jobs={state.jobs} />
+      <Summary jobs={state.jobs} />
 
-      <div className="flex flex-wrap gap-1">
-        {FILTERS.map(f => (
-          <button
-            key={f}
-            onClick={() => dispatch({ type: 'filter', f })}
-            className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-              state.filter === f
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted text-muted-foreground hover:bg-muted/80'
-            }`}
-          >
-            {FILTER_LABELS[f]}
-            {f !== 'all' && (
-              <span className="ml-1 opacity-70">
-                ({state.jobs.filter(j => j.status === f).length})
-              </span>
-            )}
-          </button>
-        ))}
+      <div className="flex gap-1 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+        {FILTERS.map(f => {
+          const active = state.filter === f
+          const count = f === 'all' ? state.jobs.length : state.jobs.filter(j => j.status === f).length
+          return (
+            <button
+              key={f}
+              type="button"
+              onClick={() => dispatch({ type: 'filter', f })}
+              className={`shrink-0 inline-flex items-center gap-1.5 px-3 h-8 rounded-lg text-sm font-medium transition-colors ${
+                active
+                  ? 'bg-foreground text-background'
+                  : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground'
+              }`}
+            >
+              {FILTER_LABELS[f]}
+              {count > 0 && (
+                <span className={`text-[11px] tabular-nums ${active ? 'text-background/70' : 'text-muted-foreground/70'}`}>
+                  {count}
+                </span>
+              )}
+            </button>
+          )
+        })}
       </div>
 
       {visible.length > 1 && (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <label className="flex items-center gap-2 text-xs text-muted-foreground px-3 cursor-pointer w-fit">
           <input
             type="checkbox"
             checked={state.checked.size === visible.length}
@@ -185,21 +234,27 @@ export default function EmployerSideJobs() {
               type: e.target.checked ? 'checkAll' : 'uncheckAll',
               ids: visible.map(j => j.id),
             } as Action)}
-            className="h-4 w-4 cursor-pointer"
+            className="h-3.5 w-3.5 cursor-pointer accent-foreground"
           />
           <span>Выбрать все ({visible.length})</span>
-        </div>
+        </label>
       )}
 
       {!visible.length && (
-        <p className="text-sm text-muted-foreground rounded-lg border border-dashed p-8 text-center">
-          {state.filter === 'all'
-            ? 'Ещё не создано ни одной подработки.'
-            : `Нет подработок со статусом «${STATUS_LABELS[state.filter]}».`}
-        </p>
+        <div className="flex flex-col items-center justify-center text-center py-12 px-4">
+          <span className="flex items-center justify-center w-12 h-12 rounded-2xl bg-muted/60 mb-3">
+            <Inbox className="w-5 h-5 text-muted-foreground" />
+          </span>
+          <p className="text-sm font-medium">
+            {state.filter === 'all' ? 'Ещё нет подработок' : `Нет задач со статусом «${STATUS_LABELS[state.filter]}»`}
+          </p>
+          <p className="text-xs text-muted-foreground mt-1 max-w-xs">
+            Создайте первую — студенты получат уведомление и смогут откликнуться.
+          </p>
+        </div>
       )}
 
-      <div className="space-y-3">
+      <div>
         {visible.map(job => (
           <SideJobRow
             key={job.id}

@@ -1,6 +1,6 @@
 import { useReducer, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowLeft, Check } from 'lucide-react'
 import { Button } from '@/src/components/ui/button'
 import { Input } from '@/src/components/ui/input'
 import { Textarea } from '@/src/components/ui/textarea'
@@ -30,6 +30,8 @@ interface Form {
   payment_rule: PaymentRule
   winner_count: number
   student: StudentHit | null
+  late_fee_pct_per_day: number
+  late_fee_cap_pct: number
 }
 
 type Action =
@@ -51,6 +53,8 @@ const INITIAL: Form = {
   payment_rule: 'single_winner',
   winner_count: 1,
   student: null,
+  late_fee_pct_per_day: 5,
+  late_fee_cap_pct: 30,
 }
 
 function reducer(s: Form, a: Action): Form {
@@ -66,69 +70,92 @@ function reducer(s: Form, a: Action): Form {
 
 const TEMPLATE_KEYS: SideJobTemplate[] = ['drawing', 'calculation', 'fieldwork', 'photo_report', 'general']
 
-interface StepShellProps {
-  step: number
-  total: number
-  title: string
-  hint?: string
-  children: React.ReactNode
-}
-
-function StepShell({ step, total, title, hint, children }: StepShellProps) {
-  return (
-    <div className="space-y-4">
-      <div className="space-y-1">
-        <p className="text-xs uppercase tracking-wide text-muted-foreground">Шаг {step} из {total}</p>
-        <h2 className="text-lg font-semibold">{title}</h2>
-        {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
-      </div>
-      {children}
-    </div>
-  )
-}
+const STEPS = [
+  { n: 1, title: 'Тип задачи', hint: 'Шаблон задаёт формат сдачи и правила проверки.' },
+  { n: 2, title: 'Описание', hint: 'Что нужно сделать, сроки и бюджет.' },
+  { n: 3, title: 'Адресация', hint: 'Кому отправить задачу.' },
+  { n: 4, title: 'Подтверждение', hint: 'Финальная сверка перед публикацией.' },
+] as const
 
 interface StepProps {
   form: Form
   dispatch: React.Dispatch<Action>
 }
 
+function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="text-sm font-medium text-foreground">{label}</span>
+      {children}
+      {hint && <span className="block text-[11px] text-muted-foreground">{hint}</span>}
+    </label>
+  )
+}
+
+interface ChoiceProps {
+  active: boolean
+  onClick: () => void
+  children: React.ReactNode
+}
+
+function Choice({ active, onClick, children }: ChoiceProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex-1 min-w-fit px-3 h-9 rounded-xl text-sm font-medium transition-colors ${
+        active
+          ? 'bg-foreground text-background'
+          : 'bg-muted/50 text-foreground/70 hover:bg-muted/80 hover:text-foreground'
+      }`}
+    >
+      {children}
+    </button>
+  )
+}
+
 function StepTemplate({ form, dispatch }: StepProps) {
   return (
-    <StepShell step={1} total={4} title="Тип задачи" hint="Шаблон определит формат сдачи и правила проверки.">
-      <div className="grid gap-2 sm:grid-cols-2">
-        {TEMPLATE_KEYS.map(t => (
+    <div className="grid gap-2 sm:grid-cols-2">
+      {TEMPLATE_KEYS.map(t => {
+        const active = form.template === t
+        return (
           <button
             key={t}
             type="button"
             onClick={() => dispatch({ type: 'set', field: 'template', value: t })}
-            className={`rounded-lg border-2 p-3 text-left transition-colors ${
-              form.template === t ? 'border-primary bg-primary/5' : 'border-transparent bg-muted/40 hover:bg-muted'
+            className={`rounded-2xl p-3.5 text-left transition-all ${
+              active
+                ? 'bg-foreground/5 ring-1 ring-foreground/20'
+                : 'bg-muted/30 hover:bg-muted/60'
             }`}
           >
-            <TemplateBadge template={t} variant="card" className="border-none p-0 bg-transparent" />
+            <TemplateBadge template={t} variant="card" />
           </button>
-        ))}
-      </div>
-    </StepShell>
+        )
+      })}
+    </div>
   )
 }
 
 function StepDescription({ form, dispatch }: StepProps) {
   return (
-    <StepShell step={2} total={4} title="Описание и бюджет">
-      <Field label="Название *">
+    <div className="space-y-4">
+      <Field label="Название">
         <Input
           value={form.title}
           onChange={e => dispatch({ type: 'set', field: 'title', value: e.target.value })}
           placeholder="Например: расчёт сметы для гражданского объекта"
+          className="rounded-xl"
         />
       </Field>
-      <Field label="Описание задачи *">
+      <Field label="Описание задачи">
         <Textarea
           rows={5}
           value={form.description}
           onChange={e => dispatch({ type: 'set', field: 'description', value: e.target.value })}
           placeholder="Что нужно сделать, какие материалы предоставлены, формат сдачи."
+          className="rounded-xl"
         />
       </Field>
       <div className="grid grid-cols-2 gap-3">
@@ -138,7 +165,8 @@ function StepDescription({ form, dispatch }: StepProps) {
             inputMode="numeric"
             value={form.total_budget}
             onChange={e => dispatch({ type: 'set', field: 'total_budget', value: e.target.value })}
-            placeholder="например 5000"
+            placeholder="5000"
+            className="rounded-xl"
           />
         </Field>
         <Field label="Дедлайн">
@@ -146,142 +174,175 @@ function StepDescription({ form, dispatch }: StepProps) {
             type="datetime-local"
             value={form.deadline}
             onChange={e => dispatch({ type: 'set', field: 'deadline', value: e.target.value })}
+            className="rounded-xl"
           />
         </Field>
       </div>
-      <Field label="Комментарий к оплате (опционально)">
+      <Field label="Комментарий к оплате" hint="Опционально">
         <Input
           value={form.note}
           onChange={e => dispatch({ type: 'set', field: 'note', value: e.target.value })}
           placeholder="После сдачи, на карту, по договору…"
+          className="rounded-xl"
         />
       </Field>
-    </StepShell>
+      <LateFeeFields form={form} dispatch={dispatch} />
+    </div>
   )
 }
 
-function ModeBtn({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function LateFeeFields({ form, dispatch }: StepProps) {
+  const [open, setOpen] = useState(false)
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1"
+      >
+        Штрафы за просрочку
+        <span className="text-muted-foreground/60">
+          ({form.late_fee_pct_per_day}% / день, до {form.late_fee_cap_pct}%)
+        </span>
+      </button>
+    )
+  }
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex-1 py-2 rounded-lg border-2 text-sm font-medium transition-colors ${
-        active ? 'border-primary bg-primary/5' : 'border-transparent bg-muted/50 hover:bg-muted'
-      }`}
-    >
-      {children}
-    </button>
+    <div className="rounded-2xl bg-muted/40 p-3.5 space-y-3">
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="% в день">
+          <Input
+            type="number" min={0} max={100} step={0.5}
+            value={form.late_fee_pct_per_day}
+            onChange={e => dispatch({
+              type: 'set', field: 'late_fee_pct_per_day', value: Number(e.target.value || 0),
+            })}
+            className="rounded-xl bg-background"
+          />
+        </Field>
+        <Field label="Максимум, %">
+          <Input
+            type="number" min={0} max={100} step={1}
+            value={form.late_fee_cap_pct}
+            onChange={e => dispatch({
+              type: 'set', field: 'late_fee_cap_pct', value: Number(e.target.value || 0),
+            })}
+            className="rounded-xl bg-background"
+          />
+        </Field>
+      </div>
+      <p className="text-[11px] text-muted-foreground">
+        При просрочке из выплаты вычтется {form.late_fee_pct_per_day}% × дней (не более {form.late_fee_cap_pct}%).
+      </p>
+    </div>
   )
 }
 
 function StepTargeting({ form, dispatch }: StepProps) {
   return (
-    <StepShell step={3} total={4} title="Кому отправляем">
-      <Field label="Адресация">
-        <div className="flex gap-2">
-          <ModeBtn active={form.mode === 'named'} onClick={() => dispatch({ type: 'mode', mode: 'named' })}>
+    <div className="space-y-4">
+      <Field label="Кому отправить">
+        <div className="flex gap-1.5">
+          <Choice active={form.mode === 'named'} onClick={() => dispatch({ type: 'mode', mode: 'named' })}>
             Конкретному
-          </ModeBtn>
-          <ModeBtn active={form.mode === 'open'} onClick={() => dispatch({ type: 'mode', mode: 'open' })}>
+          </Choice>
+          <Choice active={form.mode === 'open'} onClick={() => dispatch({ type: 'mode', mode: 'open' })}>
             Всем
-          </ModeBtn>
-          <ModeBtn active={form.mode === 'broadcast'} onClick={() => dispatch({ type: 'mode', mode: 'broadcast' })}>
+          </Choice>
+          <Choice active={form.mode === 'broadcast'} onClick={() => dispatch({ type: 'mode', mode: 'broadcast' })}>
             Конкурс
-          </ModeBtn>
+          </Choice>
         </div>
       </Field>
 
       {form.mode === 'named' && (
-        <Field label="Студент *">
+        <Field label="Студент">
           <StudentPicker selected={form.student} onSelect={s => dispatch({ type: 'student', student: s })} />
         </Field>
       )}
 
       {form.mode === 'open' && (
-        <p className="text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground rounded-2xl bg-muted/40 px-4 py-3">
           Задача будет видна всем студентам. Кто откликнется первым и подойдёт — тот и берётся в работу.
         </p>
       )}
 
-      {form.mode === 'broadcast' && (
-        <BroadcastSettings form={form} dispatch={dispatch} />
-      )}
+      {form.mode === 'broadcast' && <BroadcastSettings form={form} dispatch={dispatch} />}
 
       <Field label="Формат выполнения">
-        <div className="flex gap-2">
-          <ModeBtn
+        <div className="flex gap-1.5">
+          <Choice
             active={form.assignment_kind === 'individual'}
             onClick={() => dispatch({ type: 'set', field: 'assignment_kind', value: 'individual' })}
           >
             Индивидуально
-          </ModeBtn>
-          <ModeBtn
+          </Choice>
+          <Choice
             active={form.assignment_kind === 'group'}
             onClick={() => dispatch({ type: 'set', field: 'assignment_kind', value: 'group' })}
           >
             Группой
-          </ModeBtn>
+          </Choice>
         </div>
       </Field>
-    </StepShell>
+    </div>
   )
 }
 
 function BroadcastSettings({ form, dispatch }: StepProps) {
   return (
-    <div className="space-y-3 rounded-lg border bg-muted/20 p-3">
+    <div className="rounded-2xl bg-muted/40 p-4 space-y-4">
       <Field label="Как выбираем исполнителя">
-        <div className="flex flex-wrap gap-2">
-          <ModeBtn
+        <div className="flex flex-wrap gap-1.5">
+          <Choice
             active={form.selection_mode === 'first_come'}
             onClick={() => dispatch({ type: 'set', field: 'selection_mode', value: 'first_come' })}
           >
             Первый отклик
-          </ModeBtn>
-          <ModeBtn
+          </Choice>
+          <Choice
             active={form.selection_mode === 'manual_pick'}
             onClick={() => dispatch({ type: 'set', field: 'selection_mode', value: 'manual_pick' })}
           >
             По заявкам
-          </ModeBtn>
-          <ModeBtn
+          </Choice>
+          <Choice
             active={form.selection_mode === 'contest'}
             onClick={() => dispatch({ type: 'set', field: 'selection_mode', value: 'contest' })}
           >
-            По работам (конкурс)
-          </ModeBtn>
+            Конкурс работ
+          </Choice>
         </div>
       </Field>
       <Field label="Правило оплаты">
-        <div className="flex flex-wrap gap-2">
-          <ModeBtn
+        <div className="flex flex-wrap gap-1.5">
+          <Choice
             active={form.payment_rule === 'single_winner'}
             onClick={() => dispatch({ type: 'set', field: 'payment_rule', value: 'single_winner' })}
           >
             Победителю
-          </ModeBtn>
-          <ModeBtn
+          </Choice>
+          <Choice
             active={form.payment_rule === 'split_top_n'}
             onClick={() => dispatch({ type: 'set', field: 'payment_rule', value: 'split_top_n' })}
           >
-            Разделить между топ-N
-          </ModeBtn>
-          <ModeBtn
+            Топ-N
+          </Choice>
+          <Choice
             active={form.payment_rule === 'equal_all_accepted'}
             onClick={() => dispatch({ type: 'set', field: 'payment_rule', value: 'equal_all_accepted' })}
           >
-            Поровну всем принятым
-          </ModeBtn>
+            Поровну
+          </Choice>
         </div>
       </Field>
       {form.payment_rule === 'split_top_n' && (
         <Field label="Сколько победителей">
           <Input
-            type="number"
-            min={2}
-            max={50}
+            type="number" min={2} max={50}
             value={form.winner_count}
             onChange={e => dispatch({ type: 'set', field: 'winner_count', value: Number(e.target.value || 1) })}
+            className="rounded-xl bg-background"
           />
         </Field>
       )}
@@ -292,14 +353,8 @@ function BroadcastSettings({ form, dispatch }: StepProps) {
 function StepTerms({ form }: StepProps) {
   const meta = TEMPLATES[form.template] ?? TEMPLATES.general
   return (
-    <StepShell
-      step={4}
-      total={4}
-      title="Условия и НЭП"
-      hint="После создания вам и студенту нужно будет подписать соглашение через одноразовый код (НЭП по ФЗ-63)."
-    >
-      <div className="rounded-lg border bg-muted/20 p-3 text-sm space-y-1">
-        <p className="font-medium">Сводка</p>
+    <div className="space-y-4">
+      <div className="rounded-2xl bg-muted/40 p-4 space-y-2 text-sm">
         <SummaryRow label="Шаблон" value={meta.label} />
         <SummaryRow label="Название" value={form.title || '—'} />
         <SummaryRow label="Бюджет" value={form.total_budget ? `${form.total_budget} ${form.currency}` : '—'} />
@@ -307,24 +362,31 @@ function StepTerms({ form }: StepProps) {
         <SummaryRow label="Адресация" value={modeText(form)} />
         <SummaryRow label="Формат" value={form.assignment_kind === 'group' ? 'Группой' : 'Индивидуально'} />
       </div>
+      <div className="rounded-2xl bg-sky-50/60 px-4 py-3 text-xs text-sky-900 space-y-1">
+        <p className="font-medium">Подписание НЭП</p>
+        <p className="text-sky-900/80">
+          После создания вам и студенту нужно подписать соглашение через одноразовый код (ФЗ-63).
+          Чат и канбан откроются после двусторонней подписи.
+        </p>
+      </div>
       <p className="text-xs text-muted-foreground">
-        Требования к сдаче: {meta.hint}
+        Формат сдачи: {meta.hint}
       </p>
-    </StepShell>
+    </div>
   )
 }
 
 function modeText(form: Form): string {
-  if (form.mode === 'named') return form.student ? `Именная · ${form.student.name}` : 'Именная (студент не выбран)'
+  if (form.mode === 'named') return form.student ? `Именная · ${form.student.name}` : 'Именная (не выбран)'
   if (form.mode === 'open') return 'Всем студентам, первый откликнувшийся'
-  return `Конкурс · ${form.selection_mode} · ${form.payment_rule}`
+  return `Конкурс · ${form.selection_mode}`
 }
 
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="text-right">{value}</span>
+      <span className="text-muted-foreground text-xs">{label}</span>
+      <span className="text-right text-foreground/90 truncate">{value}</span>
     </div>
   )
 }
@@ -352,7 +414,13 @@ interface CreatePayload {
   currency: string
   deadline: string | null
   student_id: string | null
-  compensation: { amount: number | null; currency: string; note: string | null }
+  compensation: {
+    amount: number | null
+    currency: string
+    note: string | null
+    late_fee_pct_per_day: number
+    late_fee_cap_pct: number
+  }
 }
 
 function buildPayload(form: Form): CreatePayload {
@@ -370,17 +438,54 @@ function buildPayload(form: Form): CreatePayload {
     currency: form.currency,
     deadline: form.deadline || null,
     student_id: form.mode === 'named' ? form.student?.id ?? null : null,
-    compensation: { amount, currency: form.currency, note: form.note || null },
+    compensation: {
+      amount, currency: form.currency, note: form.note || null,
+      late_fee_pct_per_day: form.late_fee_pct_per_day,
+      late_fee_cap_pct: form.late_fee_cap_pct,
+    },
   }
 }
 
-function Field({ label, children }: { label: string; children: React.ReactNode }) {
+interface ProgressProps {
+  step: number
+  onJump: (n: number) => void
+}
+
+function Progress({ step, onJump }: ProgressProps) {
   return (
-    <div className="space-y-1.5">
-      <span className="text-sm font-medium block">{label}</span>
-      {children}
-    </div>
+    <ol className="flex items-center gap-1.5">
+      {STEPS.map(s => {
+        const done = s.n < step
+        const active = s.n === step
+        return (
+          <li key={s.n} className="flex-1">
+            <button
+              type="button"
+              onClick={() => done && onJump(s.n)}
+              disabled={!done}
+              className={`block w-full h-1 rounded-full transition-colors ${
+                done ? 'bg-foreground cursor-pointer' : active ? 'bg-foreground/50' : 'bg-muted'
+              }`}
+              aria-label={`Шаг ${s.n}: ${s.title}`}
+            />
+          </li>
+        )
+      })}
+    </ol>
   )
+}
+
+interface StepBodyProps {
+  step: number
+  form: Form
+  dispatch: React.Dispatch<Action>
+}
+
+function StepBody({ step, form, dispatch }: StepBodyProps) {
+  if (step === 1) return <StepTemplate form={form} dispatch={dispatch} />
+  if (step === 2) return <StepDescription form={form} dispatch={dispatch} />
+  if (step === 3) return <StepTargeting form={form} dispatch={dispatch} />
+  return <StepTerms form={form} dispatch={dispatch} />
 }
 
 export default function EmployerSideJobForm() {
@@ -411,31 +516,53 @@ export default function EmployerSideJobForm() {
     }
   }
 
+  const currentStep = STEPS[step - 1]
+
   return (
-    <div className="max-w-2xl mx-auto p-6 space-y-6">
-      <div className="space-y-1">
-        <h1 className="text-xl font-bold">Новая подработка</h1>
-        <p className="text-sm text-muted-foreground">4 шага: шаблон → описание → адресация → подтверждение.</p>
-      </div>
+    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 pb-28 sm:pb-6 space-y-6">
+      <button
+        type="button"
+        onClick={() => navigate('/employer/side-jobs')}
+        className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />К списку
+      </button>
 
-      {step === 1 && <StepTemplate form={form} dispatch={dispatch} />}
-      {step === 2 && <StepDescription form={form} dispatch={dispatch} />}
-      {step === 3 && <StepTargeting form={form} dispatch={dispatch} />}
-      {step === 4 && <StepTerms form={form} dispatch={dispatch} />}
+      <header className="space-y-3">
+        <div className="space-y-1">
+          <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+            Шаг {step} из {STEPS.length}
+          </p>
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">{currentStep.title}</h1>
+          <p className="text-sm text-muted-foreground">{currentStep.hint}</p>
+        </div>
+        <Progress step={step} onJump={setStep} />
+      </header>
 
-      <div className="flex items-center justify-between pt-2">
-        <Button variant="ghost" size="sm" onClick={() => setStep(s => Math.max(1, s - 1))} disabled={step === 1}>
-          <ChevronLeft className="w-4 h-4 mr-1" />Назад
-        </Button>
-        {step < 4 ? (
-          <Button size="sm" onClick={next}>
-            Дальше<ChevronRight className="w-4 h-4 ml-1" />
+      <StepBody step={step} form={form} dispatch={dispatch} />
+
+      <div className="fixed inset-x-0 bottom-0 sm:static z-40 bg-background/95 backdrop-blur sm:bg-transparent border-t sm:border-0 border-border/50">
+        <div className="max-w-2xl mx-auto px-4 sm:px-0 py-3 sm:py-0 flex items-center justify-between gap-3">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="rounded-xl"
+            onClick={() => setStep(s => Math.max(1, s - 1))}
+            disabled={step === 1}
+          >
+            Назад
           </Button>
-        ) : (
-          <Button size="sm" onClick={submit} disabled={saving}>
-            {saving ? 'Создание…' : 'Создать задачу'}
-          </Button>
-        )}
+          {step < 4 ? (
+            <Button size="sm" className="rounded-xl" onClick={next}>
+              Дальше
+            </Button>
+          ) : (
+            <Button size="sm" className="rounded-xl" onClick={submit} disabled={saving}>
+              <Check className="w-4 h-4 mr-1" />
+              {saving ? 'Создание…' : 'Создать задачу'}
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   )

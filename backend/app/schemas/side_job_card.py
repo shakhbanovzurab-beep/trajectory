@@ -51,6 +51,8 @@ class CardOut(BaseModel):
     time_estimate_minutes: int | None
     time_spent_minutes: int
     documentation_section: str | None
+    is_primary: bool = False
+    assignee_id: str | None = None
     created_by: str
     created_at: datetime
     updated_at: datetime

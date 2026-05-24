@@ -93,6 +93,7 @@ class UserResponse(BaseModel):
     pro_until: datetime | None = None
     oauth_provider: str | None = None
     pro_free: bool = False
+    side_jobs_blocked_until: datetime | None = None
 
 
 class UserUpdateRequest(BaseModel):

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from scraper.db.repositories import ArticleRepo, CheckpointRepo
 from scraper.enums import TaskKind
-from scraper.exceptions import FetchError
 from scraper.logging_setup import get_logger
 from scraper.models.task import TaskPayload
 from scraper.observability.metrics import metrics
@@ -23,7 +22,19 @@ class PdfStage:
         slug = payload.dedup_key
         category = str(payload.context.get("category", self._ctx.settings.category))
         response = await self._ctx.client.get(payload.url, expect="pdf")
-        _verify_pdf(response.content)
+
+        # Validate PDF magic header; skip if invalid (HTML error page, redirect, etc.)
+        if not response.content.startswith(b"%PDF"):
+            logger.warning(
+                "pdf.invalid",
+                slug=slug,
+                content_size=len(response.content),
+                content_preview=response.content[:50].decode("utf-8", errors="ignore"),
+            )
+            metrics.s3_uploads_total.labels(artifact="pdf", status="invalid").inc()
+            await self._ctx.dedup.mark(slug, TaskKind.DOWNLOAD_PDF)  # Skip this slug
+            return
+
         year = await self._year(slug)
         s3_key = await self._ctx.storage.put_pdf(slug, year, category, response.content)
         metrics.s3_uploads_total.labels(artifact="pdf", status="ok").inc()
@@ -49,7 +60,4 @@ class PdfStage:
         await self._ctx.storage.append_index(entry, worker_id=self._ctx.worker_id)
 
 
-def _verify_pdf(payload: bytes) -> None:
-    """Raise if the downloaded blob is not a PDF — guards against HTML error pages."""
-    if not payload.startswith(b"%PDF"):
-        raise FetchError("expected PDF magic header, got something else")
+

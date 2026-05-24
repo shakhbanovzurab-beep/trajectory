@@ -19,7 +19,7 @@ export default function ModeBadge({ mode, className }: Props) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] text-muted-foreground',
+        'inline-flex items-center gap-1 text-[11px] text-muted-foreground',
         className,
       )}
     >

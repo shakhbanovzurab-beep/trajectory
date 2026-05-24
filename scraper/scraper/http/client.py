@@ -94,9 +94,15 @@ class AntiBotClient:
 
     async def _attempt(self, url: str, expect: Literal["html", "pdf"]) -> FetchResponse:
         """One retry attempt. Selects transport, makes the call, classifies the response."""
+        import asyncio
         domain = urlparse(url).hostname or ""
         attempt = _Attempt(url=url, domain=domain, expect=expect)
         await self._throttle.wait(domain)
+        
+        # PDF downloads are more likely to trigger blocks — add extra delay
+        if expect == "pdf":
+            await asyncio.sleep(0.5)
+        
         async with self._limiter.slot(domain):
             return await self._run_once(attempt)
 

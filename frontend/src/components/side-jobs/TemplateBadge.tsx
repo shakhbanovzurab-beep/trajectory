@@ -28,10 +28,12 @@ export default function TemplateBadge({ template, variant = 'pill', className }:
 
   if (variant === 'card') {
     return (
-      <div className={cn('flex items-start gap-3 rounded-lg border p-3', className)}>
-        <Icon className="w-5 h-5 mt-0.5 text-primary" />
-        <div className="space-y-0.5">
-          <p className="text-sm font-medium">{meta.label}</p>
+      <div className={cn('flex items-start gap-3', className)}>
+        <span className="flex items-center justify-center w-9 h-9 rounded-xl bg-muted/60 text-foreground/70 shrink-0">
+          <Icon className="w-4 h-4" />
+        </span>
+        <div className="space-y-0.5 min-w-0">
+          <p className="text-sm font-medium leading-tight">{meta.label}</p>
           <p className="text-xs text-muted-foreground">{meta.hint}</p>
         </div>
       </div>
@@ -41,7 +43,7 @@ export default function TemplateBadge({ template, variant = 'pill', className }:
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border bg-background px-2 py-0.5 text-[11px] text-muted-foreground',
+        'inline-flex items-center gap-1 text-[11px] text-muted-foreground',
         className,
       )}
     >

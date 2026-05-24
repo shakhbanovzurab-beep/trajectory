@@ -26,6 +26,8 @@ class CompensationInfo(BaseModel):
     amount: int | None = None
     currency: str = "RUB"
     note: str | None = None
+    late_fee_pct_per_day: float = Field(5.0, ge=0, le=100)
+    late_fee_cap_pct: float = Field(30.0, ge=0, le=100)
 
 
 class SubmissionRequirementsModel(BaseModel):
@@ -95,21 +97,44 @@ class SideJobOut(BaseModel):
     risk_score: int
     terms_version: str
     assigned_student_id: str | None
+    overdue_at: datetime | None = None
+    late_breach_count: int = 0
+    student_archived_at: datetime | None = None
     created_at: datetime
     updated_at: datetime
     is_overdue: bool = False
+    late_fee_pct: float = 0.0
 
     @field_validator('is_overdue', mode='before')
     @classmethod
     def _compute_overdue(cls, v: Any, info) -> bool:
         data = info.data
-        deadline = data.get('deadline')
         status = data.get('status')
-        if deadline is None or status not in _OVERDUE_STATUSES:
+        if status not in _OVERDUE_STATUSES:
+            return False
+        overdue_at = data.get('overdue_at')
+        if overdue_at is not None:
+            return True
+        deadline = data.get('deadline')
+        if deadline is None:
             return False
         from datetime import datetime as _dt, timezone as _tz
         ref = deadline if deadline.tzinfo else deadline.replace(tzinfo=_tz.utc)
         return ref < _dt.now(_tz.utc)
+
+    @field_validator('late_fee_pct', mode='before')
+    @classmethod
+    def _compute_late_fee_pct(cls, v: Any, info) -> float:
+        data = info.data
+        if not data.get('is_overdue'):
+            return 0.0
+        from app.services.side_job_late_fee import calc_late_fee_pct
+        from types import SimpleNamespace
+        snap = SimpleNamespace(
+            overdue_at=data.get('overdue_at') or data.get('deadline'),
+            compensation=data.get('compensation') or {},
+        )
+        return calc_late_fee_pct(snap)
 
 
 class TransitionRequest(BaseModel):
@@ -120,6 +145,16 @@ class AcceptOptions(BaseModel):
     discount_pct: float = Field(0, ge=0, le=100)
     new_deadline: datetime | None = None
     note: str | None = Field(None, max_length=500)
+
+
+OverdueAction = Literal["accept_with_compensation", "request_revision", "refuse"]
+
+
+class OverdueActionRequest(BaseModel):
+    action: OverdueAction
+    custom_discount_pct: float | None = Field(None, ge=0, le=100)
+    revision_note: str | None = Field(None, max_length=500)
+    new_deadline: datetime | None = None
 
 
 class InvitationOut(BaseModel):

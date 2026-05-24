@@ -59,3 +59,18 @@ def can_dispute(status: str) -> bool:
 
 def can_submit(status: str) -> bool:
     return status in SUBMISSION_OPEN_STATUSES
+
+
+def is_overdue(job) -> bool:
+    return job.overdue_at is not None and job.status not in TERMINAL_STATUSES
+
+
+def overdue_locks_student(job) -> bool:
+    return is_overdue(job)
+
+
+INTELLECTUAL_TEMPLATES = {"drawing", "calculation"}
+
+
+def is_intellectual(job) -> bool:
+    return job.template in INTELLECTUAL_TEMPLATES

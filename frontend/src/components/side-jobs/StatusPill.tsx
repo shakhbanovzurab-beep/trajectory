@@ -4,7 +4,7 @@ import { cn } from '@/src/lib/utils'
 export const STATUS_LABELS: Record<SideJobStatus, string> = {
   DRAFT: 'Черновик',
   PUBLISHED: 'Опубликована',
-  MATCHING: 'Подбор исполнителя',
+  MATCHING: 'Подбор',
   IN_PROGRESS: 'В работе',
   SUBMITTED: 'Сдана',
   REVIEW: 'На проверке',
@@ -18,21 +18,21 @@ export const STATUS_LABELS: Record<SideJobStatus, string> = {
   RESOLVED: 'Разрешено',
 }
 
-const STATUS_TONE: Record<SideJobStatus, string> = {
-  DRAFT: 'bg-muted text-muted-foreground',
-  PUBLISHED: 'bg-blue-50 text-blue-700 border-blue-200',
-  MATCHING: 'bg-blue-50 text-blue-700 border-blue-200',
-  IN_PROGRESS: 'bg-amber-50 text-amber-700 border-amber-200',
-  SUBMITTED: 'bg-violet-50 text-violet-700 border-violet-200',
-  REVIEW: 'bg-violet-50 text-violet-700 border-violet-200',
-  REVISION: 'bg-orange-50 text-orange-700 border-orange-200',
-  ACCEPTED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  PAID: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-  CLOSED: 'bg-emerald-100 text-emerald-900 border-emerald-300',
-  CANCELLED: 'bg-rose-50 text-rose-700 border-rose-200',
-  DISPUTED: 'bg-red-50 text-red-700 border-red-200',
-  ARBITRATION: 'bg-red-100 text-red-800 border-red-300',
-  RESOLVED: 'bg-teal-50 text-teal-700 border-teal-200',
+const STATUS_DOT: Record<SideJobStatus, string> = {
+  DRAFT: 'bg-slate-400',
+  PUBLISHED: 'bg-sky-500',
+  MATCHING: 'bg-sky-500',
+  IN_PROGRESS: 'bg-amber-500',
+  SUBMITTED: 'bg-violet-500',
+  REVIEW: 'bg-violet-500',
+  REVISION: 'bg-orange-500',
+  ACCEPTED: 'bg-emerald-500',
+  PAID: 'bg-emerald-500',
+  CLOSED: 'bg-emerald-600',
+  CANCELLED: 'bg-rose-500',
+  DISPUTED: 'bg-red-500',
+  ARBITRATION: 'bg-red-600',
+  RESOLVED: 'bg-teal-500',
 }
 
 interface Props {
@@ -42,16 +42,18 @@ interface Props {
 }
 
 export default function StatusPill({ status, size = 'sm', className }: Props) {
+  const dotClass = STATUS_DOT[status] ?? STATUS_DOT.DRAFT
+  const label = STATUS_LABELS[status] ?? status
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border font-medium whitespace-nowrap',
-        STATUS_TONE[status] ?? STATUS_TONE.DRAFT,
-        size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs',
+        'inline-flex items-center gap-1.5 font-medium text-foreground/80 whitespace-nowrap',
+        size === 'sm' ? 'text-[11px]' : 'text-xs',
         className,
       )}
     >
-      {STATUS_LABELS[status] ?? status}
+      <span className={cn('rounded-full', dotClass, size === 'sm' ? 'w-1.5 h-1.5' : 'w-2 h-2')} />
+      {label}
     </span>
   )
 }

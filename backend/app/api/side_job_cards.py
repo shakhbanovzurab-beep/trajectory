@@ -2,18 +2,41 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.models.user import User
-from app.services.auth_service import get_current_user
-from app.services import side_job_service as job_svc
 from app.services import side_job_card_service as card_svc
+from app.services import side_job_service as job_svc
+from app.services import side_job_state as state
+from app.services.auth_service import get_current_user
 from app.schemas.side_job_card import (
     CardCreate, CardUpdate, CardOut, CardReorder,
     FileCreate, FileOut, CommentCreate, CommentOut, LogEntry,
 )
+
+
+async def _apply_primary_drag(db: AsyncSession, job, card, user: User, target_column: str) -> None:
+    """When student drags the primary card, drive job FSM accordingly."""
+    if not card.is_primary:
+        return
+    is_owner = user.id == job.assigned_student_id or user.id == card.assignee_id
+    if not is_owner:
+        raise HTTPException(403, "Главную карточку перемещает только исполнитель")
+    if state.is_overdue(job):
+        raise HTTPException(409, "Подработка просрочена — требуется решение работодателя")
+    if target_column == "done":
+        if job.status == "IN_PROGRESS":
+            await job_svc.transition(db, job, "SUBMITTED")
+        if not state.is_intellectual(job) and job.status == "SUBMITTED":
+            await job_svc.transition(db, job, "REVIEW")
+        return
+    if target_column in ("todo", "in_progress"):
+        if job.status == "REVISION":
+            await job_svc.transition(db, job, "IN_PROGRESS")
+        elif job.status in ("SUBMITTED", "REVIEW"):
+            raise HTTPException(409, "Работа уже сдана — дождитесь решения работодателя")
 
 router = APIRouter(prefix="/side-jobs/{job_id}/cards", tags=["side-job-cards"])
 
@@ -84,6 +107,8 @@ async def reorder_card(
 ) -> object:
     job = await job_svc.get_job_or_404(db, job_id)
     await job_svc.assert_access(db, job, user)
+    card_for_check = await card_svc.get_card_or_404(db, body.card_id, job_id)
+    await _apply_primary_drag(db, job, card_for_check, user, body.column_name)
     card = await card_svc.reorder_card(db, job_id, user.id, body)
     await db.commit()
     await db.refresh(card)

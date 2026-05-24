@@ -13,6 +13,7 @@ from app.models.side_job import SideJob, SideJobHandshake, SideJobInvitation
 from app.models.side_job_assignment import SideJobAssignee
 from app.models.user import User
 from app.services import digital_signature_service as sig
+from app.services import side_job_card_service
 from app.services import side_job_events
 from app.services.digital_signature_service import SigningContext
 from app.services.cache_service import cache_delete, cache_get, cache_set
@@ -114,6 +115,10 @@ async def _auto_start_when_both_signed(db: AsyncSession, job: SideJob) -> None:
     await _ensure_assignee(db, job)
     job.status = "IN_PROGRESS"
     job.updated_at = datetime.now(timezone.utc)
+    await side_job_card_service.ensure_primary_card(
+        db, job, actor_id=job.employer_id,
+        assignee_id=job.assigned_student_id,
+    )
 
 
 async def _other_party_id(db: AsyncSession, job: SideJob, party: str) -> str | None:

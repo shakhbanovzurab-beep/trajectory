@@ -68,6 +68,8 @@ async def update_card(
         if col not in VALID_COLUMNS:
             raise HTTPException(400, f"Invalid column: {col}")
         if col != card.column_name:
+            if card.is_primary:
+                raise HTTPException(400, "Главную карточку двигайте перетаскиванием")
             card.column_name = col
             card.position = await _tail_position(db, card.side_job_id, col)
     if "checklist" in updates:
@@ -98,7 +100,75 @@ async def reorder_card(
 
 
 async def delete_card(db: AsyncSession, card: SideJobCard) -> None:
+    if card.is_primary:
+        raise HTTPException(400, "Главную карточку задачи нельзя удалить")
     await db.delete(card)
+
+
+async def get_primary_card(
+    db: AsyncSession,
+    side_job_id: str,
+    assignee_id: str | None = None,
+) -> SideJobCard | None:
+    stmt = select(SideJobCard).where(
+        SideJobCard.side_job_id == side_job_id,
+        SideJobCard.is_primary.is_(True),
+    )
+    if assignee_id is not None:
+        stmt = stmt.where(SideJobCard.assignee_id == assignee_id)
+    return (await db.execute(stmt)).scalar_one_or_none()
+
+
+async def ensure_primary_card(
+    db: AsyncSession,
+    job,
+    actor_id: str,
+    *,
+    assignee_id: str | None = None,
+) -> SideJobCard:
+    """Idempotently create a single primary card per (job, assignee)."""
+    existing = await get_primary_card(db, job.id, assignee_id)
+    if existing is not None:
+        return existing
+    position = await _tail_position(db, job.id, "todo")
+    card = SideJobCard(
+        side_job_id=job.id,
+        column_name="todo",
+        position=position,
+        title=job.title,
+        description=job.description,
+        checklist=[],
+        deadline=job.deadline,
+        documentation_section=job.documentation_section,
+        is_primary=True,
+        assignee_id=assignee_id,
+        created_by=actor_id,
+    )
+    db.add(card)
+    await db.flush()
+    await _log(db, card.id, actor_id, "primary_created", {"assignee_id": assignee_id})
+    return card
+
+
+async def sync_primary_column(
+    db: AsyncSession,
+    job,
+    target_column: str,
+    actor_id: str,
+    *,
+    assignee_id: str | None = None,
+) -> SideJobCard | None:
+    """Move the primary card to a column (used by FSM feedback, e.g. REVISION→todo)."""
+    if target_column not in VALID_COLUMNS:
+        raise HTTPException(400, f"Invalid column: {target_column}")
+    card = await get_primary_card(db, job.id, assignee_id)
+    if card is None or card.column_name == target_column:
+        return card
+    card.column_name = target_column
+    card.position = await _tail_position(db, job.id, target_column)
+    card.updated_at = datetime.now(timezone.utc)
+    await _log(db, card.id, actor_id, "primary_synced", {"column": target_column})
+    return card
 
 
 async def add_file(

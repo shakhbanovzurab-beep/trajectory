@@ -1,4 +1,3 @@
-import { Wallet } from 'lucide-react'
 import { SideJob } from '@/src/lib/sideJobApi'
 
 const RULE_LABEL: Record<string, string> = {
@@ -12,7 +11,8 @@ function formatBudget(job: SideJob): string {
   if (total == null || total === '') return 'Не указан'
   const num = typeof total === 'string' ? Number(total) : total
   if (Number.isNaN(num)) return String(total)
-  return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(num) + ' ' + (job.currency || 'RUB')
+  return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(num)
+    + ' ' + (job.currency || 'RUB')
 }
 
 interface Props {
@@ -21,18 +21,16 @@ interface Props {
 
 export default function BudgetCard({ job }: Props) {
   const ruleLabel = RULE_LABEL[job.payment_rule] ?? job.payment_rule
-  const winners = job.payment_rule === 'split_top_n' ? `· ${job.winner_count} победителя(ей)` : ''
+  const winners = job.payment_rule === 'split_top_n' ? ` · ${job.winner_count} победителя(ей)` : ''
   return (
-    <div className="rounded-lg border bg-card p-4 space-y-2">
-      <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wide">
-        <Wallet className="w-3.5 h-3.5" />Бюджет
-      </div>
-      <p className="text-lg font-semibold">{formatBudget(job)}</p>
-      <p className="text-xs text-muted-foreground">
-        {ruleLabel} {winners}
-      </p>
+    <div className="rounded-2xl bg-muted/40 px-4 py-3 space-y-1">
+      <p className="text-[11px] uppercase tracking-wide text-muted-foreground">Бюджет</p>
+      <p className="text-xl font-semibold tracking-tight">{formatBudget(job)}</p>
+      <p className="text-xs text-muted-foreground">{ruleLabel}{winners}</p>
       {job.compensation?.note && (
-        <p className="text-xs text-muted-foreground italic">{job.compensation.note}</p>
+        <p className="text-xs text-muted-foreground italic pt-1 border-t border-border/40 mt-1">
+          {job.compensation.note}
+        </p>
       )}
     </div>
   )

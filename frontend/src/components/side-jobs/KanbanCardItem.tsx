@@ -1,16 +1,19 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { KanbanCard } from '@/src/lib/sideJobApi'
-import { GripVertical, Clock } from 'lucide-react'
+import { GripVertical, Clock, Pin } from 'lucide-react'
+import { cn } from '@/src/lib/utils'
 
 interface Props {
   card: KanbanCard
   onOpen: (card: KanbanCard) => void
+  locked?: boolean
 }
 
-export default function KanbanCardItem({ card, onOpen }: Props) {
+export default function KanbanCardItem({ card, onOpen, locked = false }: Props) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: card.id,
+    disabled: locked,
   })
 
   const style = {
@@ -27,7 +30,12 @@ export default function KanbanCardItem({ card, onOpen }: Props) {
       style={style}
       role="button"
       tabIndex={0}
-      className="bg-background rounded-lg border p-3 shadow-sm cursor-pointer hover:border-primary/40 transition-colors"
+      title={locked ? 'Требуется решение работодателя' : undefined}
+      className={cn(
+        'bg-background rounded-2xl border p-3 shadow-sm transition-colors',
+        locked ? 'cursor-not-allowed opacity-70' : 'cursor-pointer hover:border-primary/40',
+        card.is_primary && 'border-primary/50 ring-1 ring-primary/20 bg-primary/[0.03]',
+      )}
       onClick={() => onOpen(card)}
       onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && onOpen(card)}
     >
@@ -35,12 +43,21 @@ export default function KanbanCardItem({ card, onOpen }: Props) {
         <button
           {...attributes}
           {...listeners}
-          className="mt-0.5 text-muted-foreground hover:text-foreground cursor-grab"
+          disabled={locked}
+          className={cn(
+            'mt-0.5 text-muted-foreground hover:text-foreground',
+            locked ? 'cursor-not-allowed' : 'cursor-grab',
+          )}
           onClick={e => e.stopPropagation()}
         >
-          <GripVertical className="w-3.5 h-3.5" />
+          {card.is_primary ? <Pin className="w-3.5 h-3.5" /> : <GripVertical className="w-3.5 h-3.5" />}
         </button>
         <div className="flex-1 min-w-0">
+          {card.is_primary && (
+            <span className="inline-flex items-center text-[10px] font-semibold text-primary uppercase tracking-wide mb-0.5">
+              Главная задача
+            </span>
+          )}
           <p className="text-sm font-medium leading-tight line-clamp-2">{card.title}</p>
           {card.checklist.length > 0 && (
             <p className="text-xs text-muted-foreground mt-1">

@@ -41,6 +41,8 @@ export interface CompensationInfo {
   amount: number | null
   currency: string
   note: string | null
+  late_fee_pct_per_day?: number
+  late_fee_cap_pct?: number
 }
 
 export interface SubmissionRequirements {
@@ -75,9 +77,13 @@ export interface SideJob {
   risk_score: number
   terms_version: string
   assigned_student_id: string | null
+  overdue_at?: string | null
+  late_breach_count?: number
+  student_archived_at?: string | null
   created_at: string
   updated_at: string
   is_overdue?: boolean
+  late_fee_pct?: number
 }
 
 interface AcceptOptions {
@@ -203,6 +209,8 @@ export interface KanbanCard {
   time_estimate_minutes: number | null
   time_spent_minutes: number
   documentation_section: string | null
+  is_primary: boolean
+  assignee_id: string | null
   created_by: string
   created_at: string
   updated_at: string
@@ -271,8 +279,8 @@ interface EscrowTransaction {
 }
 
 export const sideJobApi = {
-  list: (role = 'all') =>
-    fetchSJ<SideJob[]>(`/side-jobs?role=${role}`),
+  list: (role = 'all', opts?: { includeArchived?: boolean }) =>
+    fetchSJ<SideJob[]>(`/side-jobs?role=${role}${opts?.includeArchived ? '&include_archived=true' : ''}`),
 
   get: (id: string) =>
     fetchSJ<SideJob>(`/side-jobs/${id}`),
@@ -288,6 +296,20 @@ export const sideJobApi = {
 
   accept: (id: string, opts: AcceptOptions = {}) =>
     fetchSJ<SideJob>(`/side-jobs/${id}/accept`, { method: 'POST', ...body({ discount_pct: opts.discount_pct ?? 0, new_deadline: opts.new_deadline ?? null, note: opts.note ?? null }) }),
+
+  overdueAction: (id: string, data: {
+    action: 'accept_with_compensation' | 'request_revision' | 'refuse'
+    custom_discount_pct?: number | null
+    revision_note?: string | null
+    new_deadline?: string | null
+  }) =>
+    fetchSJ<SideJob>(`/side-jobs/${id}/overdue-action`, { method: 'POST', ...body(data) }),
+
+  studentArchive: (id: string) =>
+    fetchSJ<SideJob>(`/side-jobs/${id}/student-archive`, { method: 'POST' }),
+
+  studentUnarchive: (id: string) =>
+    fetchSJ<SideJob>(`/side-jobs/${id}/student-unarchive`, { method: 'POST' }),
 
   remove: (id: string) =>
     fetchSJ<void>(`/side-jobs/${id}`, { method: 'DELETE' }),

@@ -30,15 +30,20 @@ After doctor checks pass, run `/security-review` to check for vulnerabilities. F
 
 ## Git Workflow
 
-Repository: `shakhbanov/trajectory` (private)
+Repositories (mirrored, both private):
+- GitHub: `origin` → `shakhbanov/trajectory`
+- GitLab: `gitlab` → `x-trajectory/trajectory` на `trajectory.gitlab.yandexcloud.net`
 
 ### When the user says "Принято"
 
-This is a command to commit all current changes and push directly to `main`. Follow these steps:
+This is a command to commit all current changes and push directly to `main` **в оба remote**. Follow these steps:
 
 1. Stage all changed files
 2. Commit with a clear message describing the changes
-3. Push to `origin main`
+3. Push to `origin main` (GitHub)
+4. Push to `gitlab main` (GitLab Yandex Cloud)
+
+Если пуш в один из remote упал — сообщить пользователю и не пытаться форс-пушить.
 
 ### Commit messages
 - Use clear, descriptive messages focused on "why" not "what"

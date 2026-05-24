@@ -61,5 +61,7 @@ class User(Base):
     telegram = Column(String(64), nullable=True)
     consent_data_processing_at = Column(DateTime(timezone=True), nullable=True)
     consent_data_processing_ip = Column(String(45), nullable=True)
+    late_breach_total = Column(Integer, nullable=False, server_default="0")
+    side_jobs_blocked_until = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())

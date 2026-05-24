@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from sqlalchemy import String, Text, Integer, JSON, DateTime, ForeignKey, Index
+from sqlalchemy import String, Text, Integer, JSON, Boolean, DateTime, ForeignKey, Index
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -27,6 +27,10 @@ class SideJobCard(Base):
     time_estimate_minutes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     time_spent_minutes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     documentation_section: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    is_primary: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    assignee_id: Mapped[str | None] = mapped_column(
+        String, ForeignKey("users.id", ondelete="CASCADE"), nullable=True
+    )
     created_by: Mapped[str] = mapped_column(
         String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
     )

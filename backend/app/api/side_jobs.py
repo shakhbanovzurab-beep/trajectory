@@ -14,6 +14,7 @@ from app.schemas.side_job import (
     AcceptOptions,
     BulkActionRequest,
     InvitationOut,
+    OverdueActionRequest,
     RatingCreate,
     RatingOut,
     SideJobCreate,
@@ -119,6 +120,7 @@ def _build_all_filter(user_id: str):
 @router.get("", response_model=list[SideJobOut])
 async def list_jobs(
     role: str = Query("all", pattern="^(all|employer|student)$"),
+    include_archived: bool = Query(False),
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> list[SideJob]:
@@ -127,6 +129,8 @@ async def list_jobs(
         stmt = stmt.where(SideJob.employer_id == user.id)
     elif role == "student":
         stmt = stmt.where(_build_student_filter(user.id))
+        if not include_archived:
+            stmt = stmt.where(SideJob.student_archived_at.is_(None))
     else:
         stmt = stmt.where(_build_all_filter(user.id))
     rows = await db.execute(stmt.order_by(SideJob.created_at.desc()))
@@ -211,6 +215,59 @@ async def accept_job(
     await svc.accept_with_options(
         db, job, discount_pct=body.discount_pct, new_deadline=body.new_deadline,
     )
+    await db.commit()
+    await db.refresh(job)
+    return job
+
+
+@router.post("/{job_id}/overdue-action", response_model=SideJobOut)
+async def do_overdue_action(
+    job_id: str,
+    body: OverdueActionRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> SideJob:
+    job = await svc.get_job_or_404(db, job_id)
+    svc.assert_employer(job, user.id, getattr(user, "is_admin", False))
+    await svc.overdue_action(
+        db, job,
+        action=body.action,
+        custom_discount_pct=body.custom_discount_pct,
+        revision_note=body.revision_note,
+        new_deadline=body.new_deadline,
+    )
+    await db.commit()
+    await db.refresh(job)
+    return job
+
+
+@router.post("/{job_id}/student-archive", response_model=SideJobOut)
+async def student_archive_job(
+    job_id: str,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> SideJob:
+    job = await svc.get_job_or_404(db, job_id)
+    assignee = await svc.is_assignee(db, job_id, user.id)
+    if job.assigned_student_id != user.id and not assignee:
+        raise HTTPException(403, "Архивировать может только исполнитель")
+    await svc.student_archive(db, job, archived=True)
+    await db.commit()
+    await db.refresh(job)
+    return job
+
+
+@router.post("/{job_id}/student-unarchive", response_model=SideJobOut)
+async def student_unarchive_job(
+    job_id: str,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> SideJob:
+    job = await svc.get_job_or_404(db, job_id)
+    assignee = await svc.is_assignee(db, job_id, user.id)
+    if job.assigned_student_id != user.id and not assignee:
+        raise HTTPException(403, "Архивировать может только исполнитель")
+    await svc.student_archive(db, job, archived=False)
     await db.commit()
     await db.refresh(job)
     return job

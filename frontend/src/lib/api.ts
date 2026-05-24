@@ -212,6 +212,7 @@ export interface UserProfile {
   pro_until?: string | null
   oauth_provider?: string | null
   pro_free?: boolean
+  side_jobs_blocked_until?: string | null
 }
 
 function getAuthHeaders(): HeadersInit {

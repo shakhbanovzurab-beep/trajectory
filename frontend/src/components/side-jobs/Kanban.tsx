@@ -42,6 +42,9 @@ interface ColumnProps {
   meta: ColumnMeta
   cards: KanbanCard[]
   activeId: number | null
+  overdue: boolean
+  canAdd: boolean
+  isOwner: (card: KanbanCard) => boolean
   onOpen: (card: KanbanCard) => void
   onAdded: (card: KanbanCard) => void
 }
@@ -111,7 +114,7 @@ function ColumnAddRow({ jobId, column, onAdded }: { jobId: string; column: Colum
 }
 
 
-function Column({ jobId, meta, cards, activeId, onOpen, onAdded }: ColumnProps) {
+function Column({ jobId, meta, cards, activeId, overdue, canAdd, isOwner, onOpen, onAdded }: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: `col:${meta.id}` })
   return (
     <div className="flex flex-col w-80 shrink-0">
@@ -123,20 +126,25 @@ function Column({ jobId, meta, cards, activeId, onOpen, onAdded }: ColumnProps) 
       <div
         ref={setNodeRef}
         className={cn(
-          'flex-1 rounded-lg border bg-muted/20 p-2 space-y-2 min-h-[60vh] transition-colors',
+          'flex-1 rounded-2xl border bg-muted/20 p-2 space-y-2 min-h-[60vh] transition-colors',
           meta.accent,
           isOver && activeId !== null ? 'bg-muted/50 border-primary/50' : '',
         )}
       >
         <SortableContext items={cards.map(c => c.id)} strategy={verticalListSortingStrategy}>
           {cards.map(card => (
-            <KanbanCardItem key={card.id} card={card} onOpen={onOpen} />
+            <KanbanCardItem
+              key={card.id}
+              card={card}
+              onOpen={onOpen}
+              locked={card.is_primary && overdue && isOwner(card)}
+            />
           ))}
         </SortableContext>
         {cards.length === 0 && activeId === null && (
           <p className="text-[11px] text-muted-foreground text-center py-6">Перетащите карточку сюда</p>
         )}
-        <ColumnAddRow jobId={jobId} column={meta.id} onAdded={onAdded} />
+        {canAdd && <ColumnAddRow jobId={jobId} column={meta.id} onAdded={onAdded} />}
       </div>
     </div>
   )
@@ -146,9 +154,13 @@ function Column({ jobId, meta, cards, activeId, onOpen, onAdded }: ColumnProps) 
 interface Props {
   jobId: string
   cards: KanbanCard[]
+  currentUserId: string | undefined
+  overdue: boolean
+  canAddCards: boolean
   onReorder: (cardId: number, column: Column, beforeId?: number, afterId?: number) => Promise<void>
   onCardUpdated: (card: KanbanCard) => void
   onCardAdded: (card: KanbanCard) => void
+  onPrimaryMoved?: (column: Column, card: KanbanCard) => void
 }
 
 
@@ -161,11 +173,17 @@ function resolveColumn(overId: string | number, cards: KanbanCard[]): Column | n
 }
 
 
-export default function Kanban({ jobId, cards, onReorder, onCardUpdated, onCardAdded }: Props) {
+export default function Kanban({
+  jobId, cards, currentUserId, overdue, canAddCards,
+  onReorder, onCardUpdated, onCardAdded, onPrimaryMoved,
+}: Props) {
   const [activeId, setActiveId] = useState<number | null>(null)
   const [openCard, setOpenCard] = useState<KanbanCard | null>(null)
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
+
+  const isOwner = (card: KanbanCard): boolean =>
+    !!currentUserId && (card.assignee_id === currentUserId || (card.is_primary && !card.assignee_id))
 
   const byCol = (col: Column) =>
     cards.filter(c => c.column_name === col).sort((a, b) => a.position - b.position)
@@ -178,6 +196,10 @@ export default function Kanban({ jobId, cards, onReorder, onCardUpdated, onCardA
     if (!over) return
     const card = cards.find(c => c.id === active.id)
     if (!card) return
+    if (card.is_primary && overdue && isOwner(card)) {
+      toast.error('Подработка просрочена — требуется решение работодателя')
+      return
+    }
     const targetCol = resolveColumn(over.id, cards)
     if (!targetCol) return
     if (active.id === over.id && targetCol === card.column_name) return
@@ -188,6 +210,9 @@ export default function Kanban({ jobId, cards, onReorder, onCardUpdated, onCardA
     const beforeId = overIdx >= 0 ? colCards[overIdx - 1]?.id : colCards[colCards.length - 1]?.id
     const afterId = overIdx >= 0 ? colCards[overIdx]?.id : undefined
     await onReorder(card.id, targetCol, beforeId, afterId)
+    if (card.is_primary && onPrimaryMoved && targetCol !== card.column_name) {
+      onPrimaryMoved(targetCol, card)
+    }
   }
 
   const activeCard = cards.find(c => c.id === activeId)
@@ -208,6 +233,9 @@ export default function Kanban({ jobId, cards, onReorder, onCardUpdated, onCardA
               meta={meta}
               cards={byCol(meta.id)}
               activeId={activeId}
+              overdue={overdue}
+              canAdd={canAddCards}
+              isOwner={isOwner}
               onOpen={setOpenCard}
               onAdded={onCardAdded}
             />
