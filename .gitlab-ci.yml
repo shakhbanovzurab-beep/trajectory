@@ -20,8 +20,9 @@ stages:
 
 variables:
   APP_DIR: /home/trajectory/app
-  COMPOSE_PROJECT_NAME: trajectory
   # GitLab runner НЕ клонирует репо в свой workspace — мы сами обновляем APP_DIR.
+  # Project name compose берёт из имени директории ($APP_DIR == .../app → "app"),
+  # чтобы CI и ручной запуск работали с одним и тем же стеком контейнеров.
   GIT_STRATEGY: none
 
 # ---- VALIDATE ---------------------------------------------------------------
@@ -64,7 +65,8 @@ deploy:prod:
     # 6. Trim dangling images so disk doesn't fill up over time.
     - docker image prune -f
   after_script:
-    - docker compose --env-file .env ps
+    # `after_script` starts in a fresh shell — cd back to APP_DIR explicitly.
+    - cd /home/trajectory/app && docker compose --env-file .env ps
 
 # ---- VERIFY -----------------------------------------------------------------
 # Smoke-test: SSL живой и backend отвечает.

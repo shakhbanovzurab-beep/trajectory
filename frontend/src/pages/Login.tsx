@@ -18,16 +18,24 @@ type Role = 'applicant' | 'employer'
 const TG_BOT_ID = '8673796151'
 const TG_WIDGET_SRC = 'https://oauth.telegram.org/js/telegram-login.js?5'
 
-// Inject the Telegram Login library if it isn't already present. The script is
-// also referenced from index.html, but a stale service-worker-cached index can
-// omit it — loading it here (from a fresh chunk) keeps Telegram login working.
-function ensureTelegramWidget(): void {
-  if ((window as any).Telegram?.Login) return
-  if (document.querySelector(`script[src="${TG_WIDGET_SRC}"]`)) return
-  const script = document.createElement('script')
-  script.src = TG_WIDGET_SRC
-  script.async = true
-  document.head.appendChild(script)
+// Inject the Telegram Login library if it isn't already present, and wait
+// until window.Telegram.Login is callable. Returns false when oauth.telegram.org
+// is unreachable (e.g. blocked by an ISP) so the caller can show a fallback.
+function ensureTelegramWidget(): Promise<boolean> {
+  if ((window as any).Telegram?.Login) return Promise.resolve(true)
+  const existing = document.querySelector<HTMLScriptElement>(`script[src="${TG_WIDGET_SRC}"]`)
+  const script = existing ?? Object.assign(document.createElement('script'), {
+    src: TG_WIDGET_SRC,
+    async: true,
+  })
+  if (!existing) document.head.appendChild(script)
+  return new Promise<boolean>(resolve => {
+    if ((window as any).Telegram?.Login) { resolve(true); return }
+    const timer = window.setTimeout(() => resolve(false), 5000)
+    const finish = (ok: boolean) => { window.clearTimeout(timer); resolve(ok) }
+    script.addEventListener('load', () => finish(Boolean((window as any).Telegram?.Login)), { once: true })
+    script.addEventListener('error', () => finish(false), { once: true })
+  })
 }
 
 const T = {
@@ -213,7 +221,7 @@ export default function Login() {
     localStorage.setItem('trajectory-lang', lang)
   }, [lang])
 
-  useEffect(() => { ensureTelegramWidget() }, [])
+  useEffect(() => { void ensureTelegramWidget() }, [])
 
   // Auto-focus first code input when verify step shows
   useEffect(() => {
@@ -431,14 +439,14 @@ export default function Login() {
     }
   }
 
-  const proceedTelegramLogin = () => {
-    ensureTelegramWidget()
+  const proceedTelegramLogin = async () => {
+    const ready = await ensureTelegramWidget()
     const tgLogin = (window as any).Telegram?.Login
     const botId = Number((import.meta.env.VITE_TELEGRAM_BOT_ID as string | undefined) || TG_BOT_ID)
-    if (!tgLogin || !botId) {
-      console.error('[Telegram] login widget unavailable', {
-        telegram: (window as any).Telegram, botId,
-      })
+    if (!ready || !tgLogin || !botId) {
+      // Expected when an ISP blocks oauth.telegram.org — keep it as warn,
+      // not error, so it doesn't pollute Sentry / DevTools.
+      console.warn('[Telegram] login widget unavailable (oauth.telegram.org unreachable?)')
       toast.error(t.error)
       return
     }

@@ -28,6 +28,37 @@ If the score drops below 100, fix the issues before considering the task complet
 
 After doctor checks pass, run `/security-review` to check for vulnerabilities. Fix any critical or high-severity findings before considering the task complete.
 
+## Infrastructure
+
+Two environments running the same `docker-compose.yml` (IP вынесен в `${SERVER_IP}` из `.env`):
+
+### Dev — где идёт разработка
+- Host: `root@intensesapphire` (Aeza VPS)
+- Public IP: `193.233.232.246`
+- Path: `/root/trajectory`
+- Здесь пишем код и делаем коммиты
+
+### Prod — Yandex Cloud, российский сервер
+- Host: `trajectory@93.77.169.5` (`compute-vm-4-8-100-ssd-trajectory`)
+- Public IP: `93.77.169.5`
+- Path: `/home/trajectory/app`
+- Domain: `https://x-trajectory.ru` (SSL от Let's Encrypt, auto-renew через сервис `certbot` в compose)
+- Service user: `trajectory` (в группе `docker`)
+- GitLab Runner: self-hosted, tag `trajectory-prod`, executor `shell`, работает от юзера `trajectory`
+
+### CI/CD
+- Файл: `.gitlab-ci.yml` в корне репо
+- Триггер: push в `main` (любой remote — GitHub или GitLab триггерит pipeline в GitLab)
+- Pipeline: `validate:compose` → `deploy:prod` → `verify:smoke`
+- Деплой делает на проде в `/home/trajectory/app`: `git reset --hard $SHA` → `docker compose build --pull` → `alembic upgrade head` → `docker compose up -d --remove-orphans` → `nginx -s reload`
+- Smoke-test: `curl https://x-trajectory.ru/api/health/live`
+
+### Что НЕ в git и лежит только на серверах
+- `.env` файлы (`/.env`, `backend/.env`, `frontend/.env`, `scraper/.env`) — секреты, переносим вручную через `scp`
+- `backend/certs/yandex-ca.pem` — публичный CA Yandex Cloud для TLS-Postgres/Redis. На проде качаем командой: `curl -fsSL https://storage.yandexcloud.net/cloud-certs/CA.pem -o backend/certs/yandex-ca.pem`
+- `backend/certs/yandex-master-sa-key.json` — приватный SA-ключ, переносим вручную
+- `certbot/conf/` — Let's Encrypt сертификаты
+
 ## Git Workflow
 
 Repositories (mirrored, both private):

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
-import { Play } from 'lucide-react'
+import { Play, VideoOff } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { cn } from '@/src/lib/utils'
 import { useAppStore } from '@/src/lib/store'
 
@@ -28,6 +29,21 @@ export function VideoNoteBubble({
   const [currentTime, setCurrentTime] = useState(0)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const animRef = useRef<number>(0)
+
+  // 0-byte uploads (interrupted writes to S3) make <video> spam 416 in the
+  // console. Probe with HEAD and hide the player if Content-Length is 0.
+  const { data: probe } = useQuery({
+    queryKey: ['videonote-probe', videoUrl],
+    queryFn: async () => {
+      const r = await fetch(videoUrl, { method: 'HEAD' })
+      return r.ok ? r.headers.get('content-length') : null
+    },
+    enabled: Boolean(videoUrl),
+    staleTime: Infinity,
+    gcTime: 5 * 60 * 1000,
+    retry: false,
+  })
+  const isUnavailable = probe === '0'
 
   const trackProgress = () => {
     const v = videoRef.current
@@ -63,7 +79,15 @@ export function VideoNoteBubble({
 
   return (
     <div className="flex flex-col items-start gap-1">
-      <div className="relative cursor-pointer group" role="button" tabIndex={0} aria-label="Play video" onClick={togglePlayback} onKeyDown={e => e.key === 'Enter' && togglePlayback()}>
+      <div
+        className={cn("relative group", !isUnavailable && "cursor-pointer")}
+        role="button"
+        tabIndex={isUnavailable ? -1 : 0}
+        aria-label="Play video"
+        aria-disabled={isUnavailable}
+        onClick={isUnavailable ? undefined : togglePlayback}
+        onKeyDown={e => !isUnavailable && e.key === 'Enter' && togglePlayback()}
+      >
         <div style={{ width: SIZE, height: SIZE }} className="relative">
           <svg className="absolute inset-0 -rotate-90 w-full h-full" viewBox={`0 0 ${SIZE} ${SIZE}`}>
             <circle cx={SIZE / 2} cy={SIZE / 2} r={RING_RADIUS} fill="none" stroke={isOwn ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--muted))'} strokeWidth="3" />
@@ -72,19 +96,33 @@ export function VideoNoteBubble({
             )}
           </svg>
 
-          {/* eslint_disable-next-line */}
-          <video
-            ref={videoRef}
-            src={videoUrl}
-            poster={thumbnail || undefined}
-            playsInline
-            {...{ 'webkit-playsinline': '' } as any}
-            preload="metadata"
-            className="absolute inset-[3px] rounded-full object-cover bg-gray-950"
-            style={{ width: SIZE - 6, height: SIZE - 6, transform: 'scaleX(-1)' }}
-          />
+          {!isUnavailable && (
+            // eslint_disable-next-line
+            <video
+              ref={videoRef}
+              src={videoUrl}
+              poster={thumbnail || undefined}
+              playsInline
+              {...{ 'webkit-playsinline': '' } as any}
+              preload="metadata"
+              className="absolute inset-[3px] rounded-full object-cover bg-gray-950"
+              style={{ width: SIZE - 6, height: SIZE - 6, transform: 'scaleX(-1)' }}
+            />
+          )}
 
-          {!isPlaying && (
+          {isUnavailable && (
+            <div
+              className="absolute inset-[3px] rounded-full bg-muted flex flex-col items-center justify-center gap-2 text-muted-foreground"
+              style={{ width: SIZE - 6, height: SIZE - 6 }}
+            >
+              <VideoOff className="w-8 h-8" />
+              <span className="text-[11px] px-4 text-center">
+                {language === 'ru' ? 'Видео недоступно' : 'Video unavailable'}
+              </span>
+            </div>
+          )}
+
+          {!isPlaying && !isUnavailable && (
             <div className="absolute inset-[3px] rounded-full bg-black/30 flex items-center justify-center transition-opacity group-hover:bg-black/40">
               <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
                 <Play className="w-5 h-5 text-white ml-0.5" fill="white" />
@@ -100,7 +138,7 @@ export function VideoNoteBubble({
           </div>
 
           {/* Transcribe button */}
-          {onTranscribe && (() => {
+          {onTranscribe && !isUnavailable && (() => {
             const isBusy = isTranscribing || isTranslating
             return (
               <div className="absolute top-2 right-2">
