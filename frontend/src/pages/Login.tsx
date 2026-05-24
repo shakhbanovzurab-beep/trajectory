@@ -19,8 +19,9 @@ const TG_BOT_ID = '8673796151'
 const TG_WIDGET_SRC = 'https://oauth.telegram.org/js/telegram-login.js?5'
 
 // Inject the Telegram Login library if it isn't already present, and wait
-// until window.Telegram.Login is callable. Returns false when oauth.telegram.org
-// is unreachable (e.g. blocked by an ISP) so the caller can show a fallback.
+// until the script either loads (window.Telegram.Login becomes callable) or
+// errors out (network/CSP). Resolves as fast as the browser allows — no
+// artificial timeout.
 function ensureTelegramWidget(): Promise<boolean> {
   if ((window as any).Telegram?.Login) return Promise.resolve(true)
   const existing = document.querySelector<HTMLScriptElement>(`script[src="${TG_WIDGET_SRC}"]`)
@@ -31,10 +32,8 @@ function ensureTelegramWidget(): Promise<boolean> {
   if (!existing) document.head.appendChild(script)
   return new Promise<boolean>(resolve => {
     if ((window as any).Telegram?.Login) { resolve(true); return }
-    const timer = window.setTimeout(() => resolve(false), 5000)
-    const finish = (ok: boolean) => { window.clearTimeout(timer); resolve(ok) }
-    script.addEventListener('load', () => finish(Boolean((window as any).Telegram?.Login)), { once: true })
-    script.addEventListener('error', () => finish(false), { once: true })
+    script.addEventListener('load', () => resolve(Boolean((window as any).Telegram?.Login)), { once: true })
+    script.addEventListener('error', () => resolve(false), { once: true })
   })
 }
 
