@@ -79,13 +79,17 @@ verify:smoke:
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
   script:
-    - for i in 1 2 3 4 5 6 7 8 9 10; do
-        if curl -fsS --max-time 5 https://x-trajectory.ru/ -o /dev/null; then
-          echo "✓ HTTPS root reachable";
-          break;
-        fi;
-        echo "waiting for nginx... ($i/10)";
-        sleep 3;
+    # Single retry loop on /api/health/live — это сразу проверяет и nginx,
+    # и backend (а backend стартует ~30-60s: 2 uvicorn workers, db schema
+    # ensure_* шаги, Redis pub/sub). 24 попытки × 5s = до 2 минут ожидания.
+    - |
+      for i in $(seq 1 24); do
+        if curl -fsS --max-time 5 https://x-trajectory.ru/api/health/live; then
+          echo " ✓ deploy verified ($i attempt)"
+          exit 0
+        fi
+        echo "waiting for backend... ($i/24)"
+        sleep 5
       done
-    - curl -fsS --max-time 10 https://x-trajectory.ru/api/health/live
-    - echo "✓ deploy verified"
+      echo "✗ backend did not become healthy in 2 minutes"
+      exit 1
