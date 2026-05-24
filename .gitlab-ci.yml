@@ -1,0 +1,86 @@
+###############################################################################
+# Trajectory CI/CD — деплой на prod-сервер 93.77.169.5
+#
+# Runner: self-hosted shell-executor на 93.77.169.5, тег `trajectory-prod`,
+# работает от юзера `trajectory` (в группе `docker`).
+# Рабочая директория сервера: /home/trajectory/app  (постоянная копия репо).
+# Pipeline переключает её на актуальный коммит main и пересобирает compose.
+#
+# `.env` файлы НЕ хранятся в репо — они залиты на сервер один раз вручную:
+#   /home/trajectory/app/.env                  (SERVER_IP и т.п.)
+#   /home/trajectory/app/backend/.env
+#   /home/trajectory/app/frontend/.env
+#   /home/trajectory/app/scraper/.env
+###############################################################################
+
+stages:
+  - validate
+  - deploy
+  - verify
+
+variables:
+  APP_DIR: /home/trajectory/app
+  COMPOSE_PROJECT_NAME: trajectory
+  # GitLab runner НЕ клонирует репо в свой workspace — мы сами обновляем APP_DIR.
+  GIT_STRATEGY: none
+
+# ---- VALIDATE ---------------------------------------------------------------
+# Лёгкая проверка, что compose-конфиг валиден до того, как лезть в деплой.
+validate:compose:
+  stage: validate
+  tags: [trajectory-prod]
+  script:
+    - cd "$APP_DIR"
+    - git fetch --prune --depth=1 origin "$CI_COMMIT_REF_NAME"
+    - git checkout --detach "$CI_COMMIT_SHA"
+    - docker compose --env-file .env config -q
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+# ---- DEPLOY -----------------------------------------------------------------
+deploy:prod:
+  stage: deploy
+  tags: [trajectory-prod]
+  environment:
+    name: production
+    url: https://x-trajectory.ru
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - cd "$APP_DIR"
+    # 1. Sync code to the deployed commit (hard reset — workdir is ephemeral).
+    - git fetch --prune origin main
+    - git reset --hard "$CI_COMMIT_SHA"
+    # 2. Build images with --pull so base images stay fresh.
+    - docker compose --env-file .env build --pull
+    # 3. Apply DB migrations BEFORE swapping containers.
+    #    Backend container has alembic + drivers; run it one-shot.
+    - docker compose --env-file .env run --rm --no-deps backend alembic upgrade head
+    # 4. Roll the stack. --remove-orphans drops services deleted from compose.
+    - docker compose --env-file .env up -d --remove-orphans
+    # 5. Reload nginx inside the frontend container (in case of config-only changes).
+    - docker compose --env-file .env exec -T frontend nginx -t && docker compose --env-file .env exec -T frontend nginx -s reload || true
+    # 6. Trim dangling images so disk doesn't fill up over time.
+    - docker image prune -f
+  after_script:
+    - docker compose --env-file .env ps
+
+# ---- VERIFY -----------------------------------------------------------------
+# Smoke-test: SSL живой и backend отвечает.
+verify:smoke:
+  stage: verify
+  tags: [trajectory-prod]
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+  script:
+    - for i in 1 2 3 4 5 6 7 8 9 10; do
+        if curl -fsS --max-time 5 https://x-trajectory.ru/ -o /dev/null; then
+          echo "✓ HTTPS root reachable";
+          break;
+        fi;
+        echo "waiting for nginx... ($i/10)";
+        sleep 3;
+      done
+    - curl -fsS --max-time 10 https://x-trajectory.ru/api/health/live
+    - echo "✓ deploy verified"

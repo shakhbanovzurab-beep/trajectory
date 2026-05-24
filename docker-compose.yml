@@ -76,7 +76,7 @@ services:
     volumes:
       - ./livekit/livekit.yaml:/etc/livekit.yaml:ro
       - ./certbot/conf:/etc/letsencrypt:ro
-    command: --config /etc/livekit.yaml --node-ip 193.233.232.246
+    command: --config /etc/livekit.yaml --node-ip ${SERVER_IP:?SERVER_IP must be set in .env}
     ports:
       - "7881:7881"
       - "50100-50200:50100-50200/udp"
@@ -94,8 +94,8 @@ services:
     command:
       - -n
       - --realm=x-trajectory.ru
-      - --external-ip=193.233.232.246
-      - --relay-ip=193.233.232.246
+      - --external-ip=${SERVER_IP:?SERVER_IP must be set in .env}
+      - --relay-ip=${SERVER_IP:?SERVER_IP must be set in .env}
       - --listening-ip=0.0.0.0
       - --listening-port=3478
       - --tls-listening-port=5349
