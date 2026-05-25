@@ -57,10 +57,16 @@ export default function EmployerSidebar() {
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="flex items-center justify-center w-9 h-9 rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground transition-colors shrink-0"
-              title={ru ? 'Свернуть' : 'Collapse'}
+              aria-label={ru ? 'Свернуть боковую панель' : 'Collapse sidebar'}
+              className="group/toggle relative flex items-center justify-center w-10 h-10 rounded-2xl hover:bg-muted transition-all duration-200 shrink-0"
             >
-              <PanelLeftClose className="w-4 h-4" />
+              <PanelLeftClose
+                className="w-[18px] h-[18px] text-muted-foreground opacity-0 scale-90 transition-all duration-200 group-hover/toggle:opacity-100 group-hover/toggle:scale-100 group-hover/toggle:text-foreground"
+                strokeWidth={1.75}
+              />
+              <span className="pointer-events-none absolute top-full mt-2 right-0 whitespace-nowrap rounded-xl bg-foreground text-background px-3.5 py-2 text-[12px] font-medium opacity-0 -translate-y-1 group-hover/toggle:opacity-100 group-hover/toggle:translate-y-0 transition-all duration-150 shadow-lg z-50">
+                {ru ? 'Свернуть боковую панель' : 'Collapse sidebar'}
+              </span>
             </button>
           </>
         ) : (
