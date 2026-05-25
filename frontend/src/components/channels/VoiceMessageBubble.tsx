@@ -42,41 +42,56 @@ export function VoiceMessageBubble({
     return () => cancelAnimationFrame(animRef.current)
   }, [])
 
-  const durationRef = useRef(duration)
+  const durationRef = useRef(Math.max(duration || 0, actualDuration || 0))
+
+  const resolveDuration = (audio: HTMLAudioElement): number => {
+    const fromAudio = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0
+    const fromSeekable = audio.seekable && audio.seekable.length > 0
+      ? audio.seekable.end(audio.seekable.length - 1) : 0
+    const fromProps = isFinite(duration) && duration > 0 ? duration : 0
+    return Math.max(fromAudio, fromSeekable, fromProps, durationRef.current)
+  }
 
   useEffect(() => {
-    durationRef.current = actualDuration
-  }, [actualDuration])
+    durationRef.current = Math.max(durationRef.current, actualDuration || 0, duration || 0)
+  }, [actualDuration, duration])
 
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
     let fixed = false
-    const onMeta = () => {
-      if (isFinite(audio.duration) && audio.duration > 0) {
-        durationRef.current = audio.duration
-        setActualDuration(audio.duration)
-        return
+    const apply = () => {
+      const real = resolveDuration(audio)
+      if (real > 0 && real > durationRef.current) {
+        durationRef.current = real
+        setActualDuration(real)
       }
-      // WebM-blob от MediaRecorder часто отдаёт duration=Infinity.
-      // Хак: seek в очень дальнее время заставляет браузер пересчитать
-      // реальную длительность через событие durationchange.
-      if (!fixed) {
+    }
+    const onMeta = () => {
+      apply()
+      // WebM-blob от MediaRecorder часто отдаёт audio.duration=Infinity
+      // или заниженное значение. Seek в очень дальнее время вынуждает
+      // браузер пересчитать длительность через `durationchange`.
+      if (!fixed && (audio.duration === Infinity || !isFinite(audio.duration))) {
         fixed = true
-        const onTimeUpdate = () => {
-          audio.removeEventListener('timeupdate', onTimeUpdate)
-          audio.currentTime = 0
+        const onTu = () => {
+          audio.removeEventListener('timeupdate', onTu)
+          apply()
+          try { audio.currentTime = 0 } catch { /* noop */ }
         }
-        audio.addEventListener('timeupdate', onTimeUpdate)
+        audio.addEventListener('timeupdate', onTu)
         try { audio.currentTime = 1e101 } catch { /* noop */ }
       }
     }
     audio.addEventListener('loadedmetadata', onMeta)
     audio.addEventListener('durationchange', onMeta)
+    audio.addEventListener('canplay', apply)
     return () => {
       audio.removeEventListener('loadedmetadata', onMeta)
       audio.removeEventListener('durationchange', onMeta)
+      audio.removeEventListener('canplay', apply)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const trackProgress = () => {
@@ -85,7 +100,14 @@ export function VoiceMessageBubble({
     const update = () => {
       if (audio.paused) return
       setCurrentTime(audio.currentTime)
-      const live = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : durationRef.current
+      // Если за время воспроизведения нашли более длинную оценку
+      // (например seekable.end вырос) — подхватываем.
+      const real = resolveDuration(audio)
+      if (real > durationRef.current) {
+        durationRef.current = real
+        setActualDuration(real)
+      }
+      const live = Math.max(durationRef.current, audio.currentTime)
       setProgress(live > 0 ? Math.min(1, audio.currentTime / live) : 0)
       animRef.current = requestAnimationFrame(update)
     }
