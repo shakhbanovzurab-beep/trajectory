@@ -185,20 +185,10 @@ export default function StudentSideJobs() {
   const blockedUntil = user?.side_jobs_blocked_until ?? null
   const isBlocked = !!blockedUntil && new Date(blockedUntil).getTime() > Date.now()
   const empty = EMPTY_MESSAGES[tab]
-  const firstName = user?.name?.split(' ')[0] ?? 'Привет'
 
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-6">
-        <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
-          <div className="space-y-1">
-            <p className="text-[12px] text-muted-foreground font-medium">{firstName}, добро пожаловать.</p>
-            <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight text-foreground leading-tight">
-              Подработки
-            </h1>
-          </div>
-        </header>
-
         {isBlocked && (
           <div className="flex items-start gap-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/30 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />

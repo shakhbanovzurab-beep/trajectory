@@ -1,20 +1,6 @@
-import { useEffect, useReducer } from 'react'
+import { useEffect, useMemo, useReducer } from 'react'
+import { Building2, FileText, HandCoins, Search, Sparkles, TrendingUp } from 'lucide-react'
 import { toast } from 'sonner'
-import { Button } from '@/src/components/ui/button'
-import { Input } from '@/src/components/ui/input'
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from '@/src/components/ui/tabs'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/src/components/ui/select'
 import {
   CompanyCard,
   internshipsApi,
@@ -30,6 +16,7 @@ import { useTr } from '@/src/lib/internshipsT'
 import StudentAgreementsList from './_StudentAgreementsList'
 
 type SortKey = 'match' | 'rating' | 'name'
+type Tab = 'companies' | 'applications' | 'agreements'
 
 interface State {
   period: InternshipPeriod | null
@@ -40,6 +27,7 @@ interface State {
   sort: SortKey
   paidOnly: boolean
   loading: boolean
+  tab: Tab
 }
 
 type Action =
@@ -48,6 +36,7 @@ type Action =
   | { type: 'sort'; v: SortKey }
   | { type: 'paid'; v: boolean }
   | { type: 'loading'; v: boolean }
+  | { type: 'tab'; v: Tab }
 
 const INITIAL: State = {
   period: null,
@@ -58,6 +47,7 @@ const INITIAL: State = {
   sort: 'match',
   paidOnly: false,
   loading: true,
+  tab: 'companies',
 }
 
 function reducer(state: State, action: Action): State {
@@ -72,10 +62,43 @@ function reducer(state: State, action: Action): State {
       return { ...state, paidOnly: action.v }
     case 'loading':
       return { ...state, loading: action.v }
+    case 'tab':
+      return { ...state, tab: action.v }
     default:
       return state
   }
 }
+
+
+interface StatProps {
+  label: string
+  value: string
+  hint?: string
+  icon: typeof Sparkles
+  tone: 'amber' | 'violet' | 'emerald'
+}
+
+const TONE_BG: Record<StatProps['tone'], string> = {
+  amber: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+  violet: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
+  emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
+}
+
+function StatCard({ label, value, hint, icon: Icon, tone }: StatProps) {
+  return (
+    <div className="rounded-2xl border border-border/70 bg-card p-5 hover:border-border transition-colors">
+      <div className="flex items-center justify-between">
+        <p className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">{label}</p>
+        <span className={`flex items-center justify-center w-7 h-7 rounded-lg ${TONE_BG[tone]}`}>
+          <Icon className="w-3.5 h-3.5" />
+        </span>
+      </div>
+      <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">{value}</p>
+      {hint && <p className="text-[12px] text-muted-foreground mt-0.5">{hint}</p>}
+    </div>
+  )
+}
+
 
 export default function StudentInternshipsHub() {
   const t = useTr()
@@ -139,61 +162,136 @@ export default function StudentInternshipsHub() {
     c.name.toLowerCase().includes(state.search.toLowerCase()),
   )
 
+  const metrics = useMemo(() => ({
+    companies: state.companies.length,
+    applications: state.applications.filter(a => a.status === 'pending' || a.status === 'accepted').length,
+    agreements: state.agreements.filter(a => a.status === 'active' || a.status === 'pending_signatures').length,
+  }), [state.companies, state.applications, state.agreements])
+
+  const counters: Record<Tab, number> = {
+    companies: state.companies.length,
+    applications: state.applications.length,
+    agreements: state.agreements.length,
+  }
+
+  const TABS: { key: Tab; label: string }[] = [
+    { key: 'companies', label: t('tab_companies') },
+    { key: 'applications', label: t('tab_applications') },
+    { key: 'agreements', label: t('tab_agreements') },
+  ]
+
   return (
-    <div className="p-6 space-y-6 max-w-5xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold">{t('hub_student_title')}</h1>
-        <p className="text-sm text-muted-foreground">{t('hub_student_sub')}</p>
-      </div>
-      <PeriodBanner period={state.period} />
-      <Tabs defaultValue="companies">
-        <TabsList>
-          <TabsTrigger value="companies">{t('tab_companies')}</TabsTrigger>
-          <TabsTrigger value="applications">{t('tab_applications')}</TabsTrigger>
-          <TabsTrigger value="agreements">{t('tab_agreements')}</TabsTrigger>
-        </TabsList>
-        <TabsContent value="companies" className="space-y-3">
-          <div className="flex flex-wrap gap-2 items-center">
-            <Input
-              value={state.search}
-              onChange={(e) => dispatch({ type: 'search', v: e.target.value })}
-              placeholder={t('filter_skill')}
-              className="max-w-xs"
-            />
-            <Select
-              value={state.sort}
-              onValueChange={(v) => dispatch({ type: 'sort', v: v as SortKey })}
-            >
-              <SelectTrigger className="w-44">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="match">{t('sort_match')}</SelectItem>
-                <SelectItem value="rating">{t('sort_rating')}</SelectItem>
-                <SelectItem value="name">{t('sort_name')}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Button
-              size="sm"
-              variant={state.paidOnly ? 'default' : 'outline'}
-              onClick={() => dispatch({ type: 'paid', v: !state.paidOnly })}
-            >
-              {t('filter_paid_only')}
-            </Button>
-          </div>
-          {state.loading && filtered.length === 0 ? (
-            <CardsSkeleton />
-          ) : filtered.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('empty_companies')}</p>
-          ) : (
-            <div className="grid gap-3 md:grid-cols-2">
-              {filtered.map((c) => (
-                <CompanyCardItem key={c.user_id} card={c} />
-              ))}
+    <div className="min-h-screen bg-background">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-6">
+        <PeriodBanner period={state.period} />
+
+        <div className="grid gap-3 sm:grid-cols-3">
+          <StatCard
+            label={t('tab_companies')}
+            value={String(metrics.companies)}
+            hint="доступно для отклика"
+            icon={Building2}
+            tone="amber"
+          />
+          <StatCard
+            label={t('tab_applications')}
+            value={String(metrics.applications)}
+            hint="активные заявки"
+            icon={FileText}
+            tone="violet"
+          />
+          <StatCard
+            label={t('tab_agreements')}
+            value={String(metrics.agreements)}
+            hint="действующих договоров"
+            icon={HandCoins}
+            tone="emerald"
+          />
+        </div>
+
+        <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-background/80 backdrop-blur-md space-y-3">
+          {state.tab === 'companies' && (
+            <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
+              <div className="relative">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  value={state.search}
+                  onChange={(e) => dispatch({ type: 'search', v: e.target.value })}
+                  placeholder={t('filter_skill')}
+                  className="w-full h-11 pl-10 pr-3 rounded-xl bg-card border border-border/70 placeholder:text-muted-foreground text-[14px] text-foreground focus:outline-none focus:border-border transition-colors"
+                />
+              </div>
+              <select
+                value={state.sort}
+                onChange={(e) => dispatch({ type: 'sort', v: e.target.value as SortKey })}
+                className="h-11 px-3 rounded-xl bg-card border border-border/70 text-[14px] text-foreground focus:outline-none focus:border-border transition-colors"
+              >
+                <option value="match">{t('sort_match')}</option>
+                <option value="rating">{t('sort_rating')}</option>
+                <option value="name">{t('sort_name')}</option>
+              </select>
+              <button
+                type="button"
+                onClick={() => dispatch({ type: 'paid', v: !state.paidOnly })}
+                className={`h-11 px-4 rounded-xl text-[13px] font-medium transition-colors ${
+                  state.paidOnly
+                    ? 'bg-foreground text-background'
+                    : 'bg-card border border-border/70 text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {t('filter_paid_only')}
+              </button>
             </div>
           )}
-        </TabsContent>
-        <TabsContent value="applications">
+
+          <div className="flex gap-1 overflow-x-auto -mx-2 px-2">
+            {TABS.map(tt => {
+              const active = state.tab === tt.key
+              return (
+                <button
+                  key={tt.key}
+                  type="button"
+                  onClick={() => dispatch({ type: 'tab', v: tt.key })}
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-[13px] font-medium transition-all ${
+                    active
+                      ? 'bg-foreground text-background shadow-sm'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  }`}
+                >
+                  {tt.label}
+                  {counters[tt.key] > 0 && (
+                    <span className={`text-[11px] tabular-nums font-normal ${active ? 'text-background/70' : 'text-muted-foreground/70'}`}>
+                      {counters[tt.key]}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        {state.tab === 'companies' && (
+          state.loading && filtered.length === 0
+            ? <CardsSkeleton />
+            : filtered.length === 0
+              ? (
+                <div className="flex flex-col items-center justify-center text-center py-16 px-4 rounded-2xl border border-border/70 bg-card">
+                  <span className="flex items-center justify-center w-12 h-12 rounded-2xl bg-muted mb-4">
+                    <Building2 className="w-5 h-5 text-muted-foreground" />
+                  </span>
+                  <p className="text-[15px] font-medium text-foreground">{t('empty_companies')}</p>
+                </div>
+              )
+              : (
+                <div className="grid gap-3 md:grid-cols-2">
+                  {filtered.map((c) => (
+                    <CompanyCardItem key={c.user_id} card={c} />
+                  ))}
+                </div>
+              )
+        )}
+
+        {state.tab === 'applications' && (
           <ApplicationsList
             items={state.applications}
             viewerRole="student"
@@ -201,14 +299,15 @@ export default function StudentInternshipsHub() {
             onReject={rejectInvite}
             onWithdraw={withdraw}
           />
-        </TabsContent>
-        <TabsContent value="agreements">
+        )}
+
+        {state.tab === 'agreements' && (
           <StudentAgreementsList
             items={state.agreements}
             onChanged={() => location.reload()}
           />
-        </TabsContent>
-      </Tabs>
+        )}
+      </div>
     </div>
   )
 }
