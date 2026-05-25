@@ -4,8 +4,8 @@ import {
   Briefcase,
   Sparkles,
   BarChart3,
-  ChevronLeft,
-  ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
   Bot,
   Heart,
   Mail,
@@ -19,7 +19,6 @@ import { useAppStore } from '@/src/lib/store'
 import Logo from './Logo'
 import { useWsNotifStore } from '@/src/lib/useWebSocket'
 import { cn } from '@/src/lib/utils'
-import { Button } from '@/src/components/ui/button'
 import SidebarBadge from './SidebarBadge'
 
 export default function Sidebar() {
@@ -57,11 +56,34 @@ export default function Sidebar() {
       "fixed left-0 top-0 h-full bg-card border-r z-50 transition-all duration-300 hidden lg:flex flex-col",
       sidebarOpen ? "w-64" : "w-20"
     )}>
-      <div className="h-16 flex items-center justify-center border-b">
+      <div className={cn(
+        "border-b",
+        sidebarOpen ? "h-16 px-4 flex items-center justify-between" : "py-4 flex flex-col items-center gap-2",
+      )}>
         {sidebarOpen ? (
-          <Logo className="h-7" />
+          <>
+            <Logo className="h-7" />
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              className="flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+              title={language === 'ru' ? 'Свернуть' : 'Collapse'}
+            >
+              <PanelLeftClose className="w-4 h-4" />
+            </button>
+          </>
         ) : (
-          <Logo icon className="h-8 w-8" />
+          <>
+            <Logo icon className="h-8 w-8" />
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+              title={language === 'ru' ? 'Открыть' : 'Open'}
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+            </button>
+          </>
         )}
       </div>
 
@@ -114,16 +136,6 @@ export default function Sidebar() {
       </nav>
 
 
-      <div className="p-4 border-t">
-        <Button
-          variant="ghost"
-          size="icon"
-          className="w-full flex justify-center"
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-        >
-          {sidebarOpen ? <ChevronLeft className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
-        </Button>
-      </div>
     </aside>
   )
 }

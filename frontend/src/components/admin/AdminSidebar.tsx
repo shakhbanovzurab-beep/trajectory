@@ -5,9 +5,8 @@ import {
   Briefcase,
   RefreshCw,
   Settings,
-  ChevronLeft,
-  ChevronRight,
-  Shield,
+  PanelLeftClose,
+  PanelLeftOpen,
   ArrowLeft,
   BarChart3,
   MessageSquare,
@@ -24,7 +23,6 @@ import {
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import { cn } from '@/src/lib/utils'
-import { Button } from '@/src/components/ui/button'
 import Logo from '@/src/components/layout/Logo'
 
 const menuItems = [
@@ -55,14 +53,55 @@ export default function AdminSidebar() {
       "fixed left-0 top-0 h-full bg-card border-r z-50 transition-all duration-300 hidden lg:flex flex-col",
       sidebarOpen ? "w-64" : "w-20"
     )}>
-      <div className="h-16 flex items-center px-6">
+      <div className={cn(
+        "border-b",
+        sidebarOpen ? "h-16 px-4 flex items-center justify-between gap-2" : "py-4 flex flex-col items-center gap-2",
+      )}>
         {sidebarOpen ? (
-          <div className="relative inline-flex items-end min-w-0">
-            <Logo className="h-6 shrink-0" />
-            <span className="text-[11px] text-muted-foreground whitespace-nowrap leading-none absolute -top-1.5 right-0 translate-x-full ml-0.5">Админ-панель</span>
-          </div>
+          <>
+            <div className="relative inline-flex items-end min-w-0">
+              <Logo className="h-6 shrink-0" />
+              <span className="text-[11px] text-muted-foreground whitespace-nowrap leading-none absolute -top-1.5 right-0 translate-x-full ml-0.5">Админ-панель</span>
+            </div>
+            <div className="flex items-center gap-0.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                className="flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
+              >
+                {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                className="flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                title="Свернуть"
+              >
+                <PanelLeftClose className="w-4 h-4" />
+              </button>
+            </div>
+          </>
         ) : (
-          <Logo className="h-6" icon />
+          <>
+            <Logo className="h-6" icon />
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+              title="Открыть"
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              className="flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+              title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+          </>
         )}
       </div>
 
@@ -101,22 +140,6 @@ export default function AdminSidebar() {
         </button>
       </div>
 
-      <div className="p-4 border-t flex items-center justify-between">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-        >
-          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-        >
-          {sidebarOpen ? <ChevronLeft className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
-        </Button>
-      </div>
     </aside>
   )
 }

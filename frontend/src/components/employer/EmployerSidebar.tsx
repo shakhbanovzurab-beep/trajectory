@@ -7,8 +7,8 @@ import {
   CalendarDays,
   Bot,
   HardDrive,
-  ChevronLeft,
-  ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
   Sparkles,
   Hammer,
   GraduationCap,
@@ -16,7 +16,6 @@ import {
 import { useAppStore } from '@/src/lib/store'
 import { useWsNotifStore } from '@/src/lib/useWebSocket'
 import { cn } from '@/src/lib/utils'
-import { Button } from '@/src/components/ui/button'
 import Logo from '@/src/components/layout/Logo'
 
 export default function EmployerSidebar() {
@@ -43,16 +42,39 @@ export default function EmployerSidebar() {
       "fixed left-0 top-0 h-full bg-card border-r z-50 transition-all duration-300 hidden lg:flex flex-col",
       sidebarOpen ? "w-64" : "w-20"
     )}>
-      <div className="h-16 flex items-center px-6">
+      <div className={cn(
+        "border-b",
+        sidebarOpen ? "h-16 px-4 flex items-center justify-between gap-2" : "py-4 flex flex-col items-center gap-2",
+      )}>
         {sidebarOpen ? (
-          <div className="relative inline-flex items-end min-w-0">
-            <Logo className="h-6 shrink-0" />
-            <span className="text-[11px] text-muted-foreground whitespace-nowrap leading-none absolute -top-1.5 right-0 translate-x-full ml-0.5">
-              {ru ? 'Работодатель' : 'Employer'}
-            </span>
-          </div>
+          <>
+            <div className="relative inline-flex items-end min-w-0">
+              <Logo className="h-6 shrink-0" />
+              <span className="text-[11px] text-muted-foreground whitespace-nowrap leading-none absolute -top-1.5 right-0 translate-x-full ml-0.5">
+                {ru ? 'Работодатель' : 'Employer'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              className="flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors shrink-0"
+              title={ru ? 'Свернуть' : 'Collapse'}
+            >
+              <PanelLeftClose className="w-4 h-4" />
+            </button>
+          </>
         ) : (
-          <Logo className="h-6" icon />
+          <>
+            <Logo className="h-6" icon />
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+              title={ru ? 'Открыть' : 'Open'}
+            >
+              <PanelLeftOpen className="w-4 h-4" />
+            </button>
+          </>
         )}
       </div>
 
@@ -92,11 +114,6 @@ export default function EmployerSidebar() {
         })}
       </nav>
 
-      <div className="p-4 border-t flex justify-end">
-        <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(!sidebarOpen)}>
-          {sidebarOpen ? <ChevronLeft className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
-        </Button>
-      </div>
     </aside>
   )
 }
