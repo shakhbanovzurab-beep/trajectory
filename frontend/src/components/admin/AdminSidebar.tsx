@@ -54,8 +54,8 @@ export default function AdminSidebar() {
       sidebarOpen ? "w-64" : "w-20"
     )}>
       <div className={cn(
-        "border-b",
-        sidebarOpen ? "h-16 px-4 flex items-center justify-between gap-2" : "py-4 flex flex-col items-center gap-2",
+        "border-b h-16 flex items-center",
+        sidebarOpen ? "px-4 justify-between gap-2" : "justify-center",
       )}>
         {sidebarOpen ? (
           <>
@@ -67,7 +67,7 @@ export default function AdminSidebar() {
               <button
                 type="button"
                 onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                className="flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                className="flex items-center justify-center w-9 h-9 rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
                 title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
               >
                 {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -75,7 +75,7 @@ export default function AdminSidebar() {
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
-                className="flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                className="flex items-center justify-center w-9 h-9 rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
                 title="Свернуть"
               >
                 <PanelLeftClose className="w-4 h-4" />
@@ -83,25 +83,18 @@ export default function AdminSidebar() {
             </div>
           </>
         ) : (
-          <>
-            <Logo className="h-6" icon />
-            <button
-              type="button"
-              onClick={() => setSidebarOpen(true)}
-              className="flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
-              title="Открыть"
-            >
-              <PanelLeftOpen className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-              className="flex items-center justify-center w-9 h-9 rounded-full text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
-              title={theme === 'dark' ? 'Светлая тема' : 'Тёмная тема'}
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-          </>
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Открыть боковую панель"
+            className="group relative flex items-center justify-center w-10 h-10 rounded-xl hover:bg-accent transition-colors"
+          >
+            <Logo icon className="h-6 transition-opacity group-hover:opacity-0" />
+            <PanelLeftOpen className="absolute w-4 h-4 text-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+            <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-foreground text-background px-3 py-1.5 text-[12px] font-medium opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shadow-md">
+              Открыть боковую панель
+            </span>
+          </button>
         )}
       </div>
 
