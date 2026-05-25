@@ -56,8 +56,8 @@ export default function Sidebar() {
       sidebarOpen ? "w-64" : "w-20"
     )}>
       <div className={cn(
-        "border-b",
-        sidebarOpen ? "h-16 px-4 flex items-center justify-between" : "h-16 flex items-center justify-center",
+        "border-b relative h-16 flex items-center",
+        sidebarOpen ? "px-4 justify-center" : "justify-center",
       )}>
         {sidebarOpen ? (
           <>
@@ -66,7 +66,7 @@ export default function Sidebar() {
               type="button"
               onClick={() => setSidebarOpen(false)}
               aria-label={language === 'ru' ? 'Свернуть боковую панель' : 'Collapse sidebar'}
-              className="group/toggle relative flex items-center justify-center w-10 h-10 rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+              className="group/toggle absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
             >
               <PanelIdleIcon className="w-5 h-5 transition-opacity duration-150 group-hover/toggle:opacity-0" />
               <PanelCloseIcon className="absolute w-5 h-5 opacity-0 transition-opacity duration-150 group-hover/toggle:opacity-100 text-foreground" />
