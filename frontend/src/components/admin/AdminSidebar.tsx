@@ -87,11 +87,13 @@ export default function AdminSidebar() {
             type="button"
             onClick={() => setSidebarOpen(true)}
             aria-label="Открыть боковую панель"
-            className="group relative flex items-center justify-center w-10 h-10 rounded-xl hover:bg-accent transition-colors"
+            className="group relative flex items-center justify-center w-11 h-11"
           >
-            <Logo icon className="h-6 transition-opacity group-hover:opacity-0" />
-            <PanelLeftOpen className="absolute w-4 h-4 text-foreground opacity-0 transition-opacity group-hover:opacity-100" />
-            <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-lg bg-foreground text-background px-3 py-1.5 text-[12px] font-medium opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shadow-md">
+            <Logo icon className="h-6 transition-all duration-200 group-hover:opacity-0 group-hover:scale-90" />
+            <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-muted border border-border/60 shadow-sm opacity-0 scale-90 transition-all duration-200 group-hover:opacity-100 group-hover:scale-100">
+              <PanelLeftOpen className="w-[18px] h-[18px] text-foreground" strokeWidth={1.75} />
+            </span>
+            <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-xl bg-foreground text-background px-3.5 py-2 text-[12px] font-medium opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 shadow-lg z-50">
               Открыть боковую панель
             </span>
           </button>
