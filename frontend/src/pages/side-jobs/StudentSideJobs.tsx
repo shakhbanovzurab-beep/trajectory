@@ -112,22 +112,22 @@ interface StatProps {
 }
 
 const TONE_BG: Record<StatProps['tone'], string> = {
-  amber: 'bg-amber-50 text-amber-700',
-  violet: 'bg-violet-50 text-violet-700',
-  emerald: 'bg-emerald-50 text-emerald-700',
+  amber: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',
+  violet: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300',
+  emerald: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300',
 }
 
 function StatCard({ label, value, hint, icon: Icon, tone }: StatProps) {
   return (
-    <div className="rounded-2xl border border-zinc-200/70 bg-white p-5 hover:border-zinc-300 transition-colors">
+    <div className="rounded-2xl border border-border/70 bg-card p-5 hover:border-border transition-colors">
       <div className="flex items-center justify-between">
-        <p className="text-[11px] uppercase tracking-wide text-zinc-500 font-medium">{label}</p>
+        <p className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">{label}</p>
         <span className={`flex items-center justify-center w-7 h-7 rounded-lg ${TONE_BG[tone]}`}>
           <Icon className="w-3.5 h-3.5" />
         </span>
       </div>
-      <p className="mt-2 text-2xl font-semibold tracking-tight text-zinc-900 tabular-nums">{value}</p>
-      {hint && <p className="text-[12px] text-zinc-500 mt-0.5">{hint}</p>}
+      <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">{value}</p>
+      {hint && <p className="text-[12px] text-muted-foreground mt-0.5">{hint}</p>}
     </div>
   )
 }
@@ -188,23 +188,23 @@ export default function StudentSideJobs() {
   const firstName = user?.name?.split(' ')[0] ?? 'Привет'
 
   return (
-    <div className="min-h-screen bg-zinc-50/40">
+    <div className="min-h-screen bg-background">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-6">
         <header className="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
           <div className="space-y-1">
-            <p className="text-[12px] text-zinc-500 font-medium">{firstName}, добро пожаловать.</p>
-            <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight text-zinc-900 leading-tight">
+            <p className="text-[12px] text-muted-foreground font-medium">{firstName}, добро пожаловать.</p>
+            <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-tight text-foreground leading-tight">
               Подработки
             </h1>
           </div>
         </header>
 
         {isBlocked && (
-          <div className="flex items-start gap-3 rounded-2xl bg-amber-50 border border-amber-200/60 px-4 py-3 text-sm text-amber-900">
+          <div className="flex items-start gap-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/30 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
             <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
             <div className="space-y-0.5">
               <p className="font-medium">Приём новых подработок временно ограничен</p>
-              <p className="text-xs text-amber-800/80">
+              <p className="text-xs text-amber-800/80 dark:text-amber-200/80">
                 До {new Date(blockedUntil!).toLocaleDateString('ru')} · повторные нарушения дедлайнов.
               </p>
             </div>
@@ -235,14 +235,14 @@ export default function StudentSideJobs() {
           />
         </div>
 
-        <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-zinc-50/40 backdrop-blur-md space-y-3">
+        <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-background/80 backdrop-blur-md space-y-3">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               value={query}
               onChange={e => dispatch({ type: 'query', query: e.target.value })}
               placeholder="Поиск по названию или описанию"
-              className="w-full h-11 pl-10 pr-3 rounded-xl bg-white border border-zinc-200/80 placeholder:text-zinc-400 text-[14px] focus:outline-none focus:border-zinc-400 transition-colors"
+              className="w-full h-11 pl-10 pr-3 rounded-xl bg-card border border-border/70 placeholder:text-muted-foreground text-[14px] text-foreground focus:outline-none focus:border-border transition-colors"
             />
           </div>
 
@@ -256,13 +256,13 @@ export default function StudentSideJobs() {
                   onClick={() => dispatch({ type: 'tab', tab: t.key })}
                   className={`shrink-0 inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg text-[13px] font-medium transition-all ${
                     active
-                      ? 'bg-zinc-900 text-white shadow-sm'
-                      : 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900'
+                      ? 'bg-foreground text-background shadow-sm'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   }`}
                 >
                   {t.label}
                   {counters[t.key] > 0 && (
-                    <span className={`text-[11px] tabular-nums font-normal ${active ? 'text-white/70' : 'text-zinc-400'}`}>
+                    <span className={`text-[11px] tabular-nums font-normal ${active ? 'text-background/70' : 'text-muted-foreground/70'}`}>
                       {counters[t.key]}
                     </span>
                   )}
@@ -274,25 +274,25 @@ export default function StudentSideJobs() {
 
         {state.loading && jobs.length === 0 && (
           <div className="grid gap-3 sm:grid-cols-2 animate-pulse">
-            <div className="h-32 rounded-2xl bg-white border border-zinc-200/60" />
-            <div className="h-32 rounded-2xl bg-white border border-zinc-200/60" />
-            <div className="h-32 rounded-2xl bg-white border border-zinc-200/60" />
-            <div className="h-32 rounded-2xl bg-white border border-zinc-200/60" />
+            <div className="h-32 rounded-2xl bg-card border border-border/60" />
+            <div className="h-32 rounded-2xl bg-card border border-border/60" />
+            <div className="h-32 rounded-2xl bg-card border border-border/60" />
+            <div className="h-32 rounded-2xl bg-card border border-border/60" />
           </div>
         )}
 
         {!state.loading && !visible.length && (
-          <div className="flex flex-col items-center justify-center text-center py-16 px-4 rounded-2xl border border-zinc-200/70 bg-white">
-            <span className="flex items-center justify-center w-12 h-12 rounded-2xl bg-zinc-100 mb-4">
-              <Inbox className="w-5 h-5 text-zinc-500" />
+          <div className="flex flex-col items-center justify-center text-center py-16 px-4 rounded-2xl border border-border/70 bg-card">
+            <span className="flex items-center justify-center w-12 h-12 rounded-2xl bg-muted mb-4">
+              <Inbox className="w-5 h-5 text-muted-foreground" />
             </span>
-            <p className="text-[15px] font-medium text-zinc-900">{empty.title}</p>
-            <p className="text-[13px] text-zinc-500 mt-1 max-w-sm leading-relaxed">{empty.hint}</p>
+            <p className="text-[15px] font-medium text-foreground">{empty.title}</p>
+            <p className="text-[13px] text-muted-foreground mt-1 max-w-sm leading-relaxed">{empty.hint}</p>
             {empty.cta?.tab && (
               <button
                 type="button"
                 onClick={() => dispatch({ type: 'tab', tab: empty.cta!.tab! })}
-                className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-zinc-900 text-white text-[13px] font-medium hover:bg-zinc-800 transition-colors"
+                className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-foreground text-background text-[13px] font-medium hover:bg-foreground/90 transition-colors"
               >
                 {empty.cta.label}
               </button>
@@ -300,7 +300,7 @@ export default function StudentSideJobs() {
             {empty.cta?.to && (
               <Link
                 to={empty.cta.to}
-                className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-zinc-900 text-white text-[13px] font-medium hover:bg-zinc-800 transition-colors"
+                className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-foreground text-background text-[13px] font-medium hover:bg-foreground/90 transition-colors"
               >
                 {empty.cta.label}
               </Link>

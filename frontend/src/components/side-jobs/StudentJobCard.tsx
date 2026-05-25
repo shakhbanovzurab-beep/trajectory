@@ -24,10 +24,10 @@ function deadlineLabel(deadline: string | null): { text: string; tone: string } 
   const d = new Date(deadline)
   const days = Math.ceil((d.getTime() - Date.now()) / 86400000)
   const text = d.toLocaleDateString('ru', { day: 'numeric', month: 'short' })
-  if (days < 0) return { text: `Просрочен · ${text}`, tone: 'text-rose-600' }
-  if (days === 0) return { text: `Сегодня`, tone: 'text-amber-600' }
-  if (days <= 2) return { text: `Через ${days}д · ${text}`, tone: 'text-amber-600' }
-  return { text, tone: 'text-zinc-500' }
+  if (days < 0) return { text: `Просрочен · ${text}`, tone: 'text-rose-600 dark:text-rose-400' }
+  if (days === 0) return { text: `Сегодня`, tone: 'text-amber-600 dark:text-amber-400' }
+  if (days <= 2) return { text: `Через ${days}д · ${text}`, tone: 'text-amber-600 dark:text-amber-400' }
+  return { text, tone: 'text-muted-foreground' }
 }
 
 export default function StudentJobCard({ job, onArchive }: Props) {
@@ -41,7 +41,7 @@ export default function StudentJobCard({ job, onArchive }: Props) {
         <button
           type="button"
           onClick={e => { e.preventDefault(); e.stopPropagation(); onArchive!(job.id) }}
-          className="absolute top-3 right-3 z-10 p-1.5 rounded-md text-zinc-500 hover:text-rose-700 hover:bg-rose-50 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+          className="absolute top-3 right-3 z-10 p-1.5 rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
           title="Удалить из списка"
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -49,27 +49,27 @@ export default function StudentJobCard({ job, onArchive }: Props) {
       )}
       <Link
         to={`/side-jobs/${job.id}`}
-        className="flex flex-col h-full rounded-2xl border border-zinc-200/70 bg-white p-5 hover:border-zinc-300 hover:shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all"
+        className="flex flex-col h-full rounded-2xl border border-border/70 bg-card p-5 hover:border-border hover:shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-all"
       >
         <div className="flex items-center justify-between gap-3 mb-2">
           <StatusPill status={job.status} />
           {overdue && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
               <AlertTriangle className="w-3 h-3" />Просрочено
             </span>
           )}
         </div>
-        <h3 className="font-semibold text-[15px] leading-snug text-zinc-900 line-clamp-2 mb-1.5">
+        <h3 className="font-semibold text-[15px] leading-snug text-foreground line-clamp-2 mb-1.5">
           {job.title}
         </h3>
-        <p className="text-[13px] text-zinc-500 leading-relaxed line-clamp-2 mb-4">{job.description}</p>
+        <p className="text-[13px] text-muted-foreground leading-relaxed line-clamp-2 mb-4">{job.description}</p>
 
         <div className="mt-auto flex items-end justify-between gap-3">
           <div className="space-y-1.5 min-w-0">
             <div className="flex items-center gap-1.5 flex-wrap">
               <TemplateBadge template={job.template} />
               {job.assignment_kind === 'group' && (
-                <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500 px-2 py-0.5 rounded-md bg-zinc-100">
+                <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground px-2 py-0.5 rounded-md bg-muted">
                   <Users className="w-3 h-3" />Группа
                 </span>
               )}
@@ -81,7 +81,7 @@ export default function StudentJobCard({ job, onArchive }: Props) {
             )}
           </div>
           {budget && (
-            <span className="text-[16px] font-semibold text-zinc-900 tabular-nums shrink-0">{budget}</span>
+            <span className="text-[16px] font-semibold text-foreground tabular-nums shrink-0">{budget}</span>
           )}
         </div>
       </Link>
