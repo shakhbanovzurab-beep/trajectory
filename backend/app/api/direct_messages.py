@@ -531,19 +531,55 @@ def _transcode_to_mp4(input_bytes: bytes, is_audio_only: bool):
                 logger.debug("Failed to remove temp file %s", p, exc_info=exc)
 
 
-async def _read_and_transcode_dm(file: UploadFile, message_type: str) -> tuple[bytes, str, str]:
+def _probe_duration_seconds_dm(input_bytes: bytes, suffix: str = ".webm") -> int | None:
+    """ffprobe-based real duration (seconds). Avoids trusting client setInterval timer."""
+    path = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as fh:
+            fh.write(input_bytes)
+            path = fh.name
+        cmd = [
+            "ffprobe", "-v", "error", "-show_entries", "format=duration",
+            "-of", "default=noprint_wrappers=1:nokey=1", path,
+        ]
+        result = subprocess.run(cmd, capture_output=True, timeout=15)
+        if result.returncode != 0:
+            return None
+        raw = result.stdout.decode(errors="replace").strip()
+        if not raw or raw.upper() == "N/A":
+            return None
+        return max(1, round(float(raw)))
+    except Exception as exc:
+        logger.debug("ffprobe failed (dm): %s", exc)
+        return None
+    finally:
+        if path:
+            try:
+                os.unlink(path)
+            except Exception as exc:
+                logger.debug("Failed to remove temp file %s", path, exc_info=exc)
+
+
+async def _read_and_transcode_dm(
+    file: UploadFile, message_type: str,
+) -> tuple[bytes, str, str, int | None]:
     content = await file.read()
     if len(content) > 20 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="File too large (max 20MB)")
     filename = file.filename or "file"
     content_type = file.content_type or "application/octet-stream"
+    probed: int | None = None
+    if message_type in ("voice", "video_note"):
+        probed = _probe_duration_seconds_dm(
+            content, ".webm" if "webm" in content_type else ".mp4",
+        )
     if message_type in ("voice", "video_note") and "webm" in content_type:
         is_audio = message_type == "voice"
         transcoded = _transcode_to_mp4(content, is_audio)
         if transcoded:
             content, content_type = transcoded
             filename = os.path.splitext(filename)[0] + (".m4a" if is_audio else ".mp4")
-    return content, filename, content_type
+    return content, filename, content_type, probed
 
 
 async def _upload_dm_to_s3(content: bytes, filename: str, content_type: str, conv_id, message_type: str, thumbnail) -> tuple[str, str | None]:
@@ -625,14 +661,15 @@ async def upload_dm_file(
         raise HTTPException(status_code=404, detail="User not found")
 
     conv = await _get_or_create_conversation(db, user.id, user_id)
-    content, filename, content_type = await _read_and_transcode_dm(file, message_type)
+    content, filename, content_type, probed_duration = await _read_and_transcode_dm(file, message_type)
     s3_key, thumbnail_s3_key = await _upload_dm_to_s3(content, filename, content_type, conv.id, message_type, thumbnail)
 
     msg_type = message_type if message_type in ("voice", "video_note") else "text"
+    effective_duration = probed_duration if probed_duration else duration
     msg = DirectMessage(
         conversation_id=conv.id, sender_id=user.id, text=text.strip() if text else None,
         message_type=msg_type, file_url=s3_key, file_name=filename, file_size=len(content),
-        file_content_type=content_type, duration=duration,
+        file_content_type=content_type, duration=effective_duration,
         waveform_data=waveform_data if waveform_data else None,
         thumbnail_url=thumbnail_s3_key, reply_to_id=reply_to_id,
     )
