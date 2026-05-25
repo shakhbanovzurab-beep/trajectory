@@ -42,12 +42,33 @@ export function VoiceMessageBubble({
     return () => cancelAnimationFrame(animRef.current)
   }, [])
 
+  const durationRef = useRef(duration)
+
+  useEffect(() => {
+    durationRef.current = actualDuration
+  }, [actualDuration])
+
   useEffect(() => {
     const audio = audioRef.current
     if (!audio) return
+    let fixed = false
     const onMeta = () => {
       if (isFinite(audio.duration) && audio.duration > 0) {
+        durationRef.current = audio.duration
         setActualDuration(audio.duration)
+        return
+      }
+      // WebM-blob от MediaRecorder часто отдаёт duration=Infinity.
+      // Хак: seek в очень дальнее время заставляет браузер пересчитать
+      // реальную длительность через событие durationchange.
+      if (!fixed) {
+        fixed = true
+        const onTimeUpdate = () => {
+          audio.removeEventListener('timeupdate', onTimeUpdate)
+          audio.currentTime = 0
+        }
+        audio.addEventListener('timeupdate', onTimeUpdate)
+        try { audio.currentTime = 1e101 } catch { /* noop */ }
       }
     }
     audio.addEventListener('loadedmetadata', onMeta)
@@ -64,8 +85,8 @@ export function VoiceMessageBubble({
     const update = () => {
       if (audio.paused) return
       setCurrentTime(audio.currentTime)
-      const d = audio.duration && isFinite(audio.duration) ? audio.duration : duration
-      setProgress(d > 0 ? audio.currentTime / d : 0)
+      const live = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : durationRef.current
+      setProgress(live > 0 ? Math.min(1, audio.currentTime / live) : 0)
       animRef.current = requestAnimationFrame(update)
     }
     update()
@@ -94,7 +115,7 @@ export function VoiceMessageBubble({
   const isBusy = isTranscribing || isTranslating
 
   return (
-    <div className="w-[260px]">
+    <div className="w-full max-w-[260px] min-w-[200px]">
       {/* Hidden audio element for mobile compatibility */}
       <audio
         ref={audioRef}
