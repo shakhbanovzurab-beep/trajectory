@@ -34,11 +34,28 @@ export function VoiceMessageBubble({
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [progress, setProgress] = useState(0)
+  const [actualDuration, setActualDuration] = useState(duration)
   const audioRef = useRef<HTMLAudioElement>(null)
   const animRef = useRef<number>(0)
 
   useEffect(() => {
     return () => cancelAnimationFrame(animRef.current)
+  }, [])
+
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+    const onMeta = () => {
+      if (isFinite(audio.duration) && audio.duration > 0) {
+        setActualDuration(audio.duration)
+      }
+    }
+    audio.addEventListener('loadedmetadata', onMeta)
+    audio.addEventListener('durationchange', onMeta)
+    return () => {
+      audio.removeEventListener('loadedmetadata', onMeta)
+      audio.removeEventListener('durationchange', onMeta)
+    }
   }, [])
 
   const trackProgress = () => {
@@ -102,7 +119,7 @@ export function VoiceMessageBubble({
         </button>
 
         {/* Waveform */}
-        <div className="flex-1 flex items-center gap-[2px] h-7 overflow-hidden">
+        <div className="flex-1 min-w-0 flex items-center gap-[2px] h-7 overflow-hidden">
           {bars.map((amp, bi) => {
             const barProgress = bi / bars.length
             const isPlayed = barProgress <= progress
@@ -150,7 +167,7 @@ export function VoiceMessageBubble({
       {/* Duration */}
       <div className="flex items-center justify-between mt-1 px-1">
         <span className={cn("text-[11px] font-mono tabular-nums", isOwn ? "text-primary-foreground/40" : "text-muted-foreground")}>
-          {isPlaying ? formatTime(currentTime) : formatTime(duration)}
+          {isPlaying ? formatTime(currentTime) : formatTime(actualDuration)}
         </span>
       </div>
 

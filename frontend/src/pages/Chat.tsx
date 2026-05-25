@@ -463,11 +463,7 @@ ${text}`
                     if (input.trim() && !isStreaming) handleSubmit(e)
                   }
                 }}
-                placeholder={
-                  attachedVacancy
-                    ? (ru ? 'Задайте вопрос об этой вакансии...' : 'Ask a question about this vacancy...')
-                    : (ru ? 'Задайте вопрос о вакансиях, практике и карьере в строительстве...' : 'Ask about vacancies, internships and a construction career...')
-                }
+                placeholder={ru ? 'Задайте свой вопрос…' : 'Ask your question…'}
                 disabled={isStreaming}
                 rows={1}
                 className="flex-1 resize-none min-h-0 max-h-[160px] self-end"
