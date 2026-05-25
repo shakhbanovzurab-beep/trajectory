@@ -1,7 +1,7 @@
-import { useState, useEffect, useRef } from 'react'
 import { Play, Pause } from 'lucide-react'
 import { cn } from '@/src/lib/utils'
 import { useAppStore } from '@/src/lib/store'
+import { useAudioPlayer } from '@/src/lib/audioPlayerStore'
 
 interface VoiceMessageBubbleProps {
   audioUrl: string
@@ -15,6 +15,7 @@ interface VoiceMessageBubbleProps {
 }
 
 const formatTime = (seconds: number) => {
+  if (!isFinite(seconds) || seconds < 0) return '0:00'
   const mins = Math.floor(seconds / 60)
   const secs = Math.floor(seconds % 60)
   return `${mins}:${secs.toString().padStart(2, '0')}`
@@ -31,138 +32,60 @@ export function VoiceMessageBubble({
   onTranscribe,
 }: VoiceMessageBubbleProps) {
   const { language } = useAppStore()
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [currentTime, setCurrentTime] = useState(0)
-  const [progress, setProgress] = useState(0)
-  const [actualDuration, setActualDuration] = useState(duration)
-  const audioRef = useRef<HTMLAudioElement>(null)
-  const animRef = useRef<number>(0)
+  const {
+    track, isPlaying, currentTime, duration: globalDur,
+    load, togglePlay, requestSeek,
+  } = useAudioPlayer()
 
-  useEffect(() => {
-    return () => cancelAnimationFrame(animRef.current)
-  }, [])
-
-  const durationRef = useRef(Math.max(duration || 0, actualDuration || 0))
-
-  const resolveDuration = (audio: HTMLAudioElement): number => {
-    const fromAudio = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0
-    const fromSeekable = audio.seekable && audio.seekable.length > 0
-      ? audio.seekable.end(audio.seekable.length - 1) : 0
-    const fromProps = isFinite(duration) && duration > 0 ? duration : 0
-    return Math.max(fromAudio, fromSeekable, fromProps, durationRef.current)
-  }
-
-  useEffect(() => {
-    durationRef.current = Math.max(durationRef.current, actualDuration || 0, duration || 0)
-  }, [actualDuration, duration])
-
-  useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
-    let fixed = false
-    const apply = () => {
-      const real = resolveDuration(audio)
-      if (real > 0 && real > durationRef.current) {
-        durationRef.current = real
-        setActualDuration(real)
-      }
-    }
-    const onMeta = () => {
-      apply()
-      // WebM-blob от MediaRecorder часто отдаёт audio.duration=Infinity
-      // или заниженное значение. Seek в очень дальнее время вынуждает
-      // браузер пересчитать длительность через `durationchange`.
-      if (!fixed && (audio.duration === Infinity || !isFinite(audio.duration))) {
-        fixed = true
-        const onTu = () => {
-          audio.removeEventListener('timeupdate', onTu)
-          apply()
-          try { audio.currentTime = 0 } catch { /* noop */ }
-        }
-        audio.addEventListener('timeupdate', onTu)
-        try { audio.currentTime = 1e101 } catch { /* noop */ }
-      }
-    }
-    audio.addEventListener('loadedmetadata', onMeta)
-    audio.addEventListener('durationchange', onMeta)
-    audio.addEventListener('canplay', apply)
-    return () => {
-      audio.removeEventListener('loadedmetadata', onMeta)
-      audio.removeEventListener('durationchange', onMeta)
-      audio.removeEventListener('canplay', apply)
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const trackProgress = () => {
-    const audio = audioRef.current
-    if (!audio) return
-    const update = () => {
-      if (audio.paused) return
-      setCurrentTime(audio.currentTime)
-      // Если за время воспроизведения нашли более длинную оценку
-      // (например seekable.end вырос) — подхватываем.
-      const real = resolveDuration(audio)
-      if (real > durationRef.current) {
-        durationRef.current = real
-        setActualDuration(real)
-      }
-      const live = Math.max(durationRef.current, audio.currentTime)
-      setProgress(live > 0 ? Math.min(1, audio.currentTime / live) : 0)
-      animRef.current = requestAnimationFrame(update)
-    }
-    update()
-  }
+  const isMine = track?.src === audioUrl
+  const playing = isMine && isPlaying
+  const effectiveDur = isMine && globalDur > 0 ? globalDur : duration
+  const progress = isMine && effectiveDur > 0 ? Math.min(1, currentTime / effectiveDur) : 0
+  const displayTime = isMine && playing ? currentTime : effectiveDur
 
   const togglePlayback = () => {
-    const audio = audioRef.current
-    if (!audio) return
-    if (isPlaying) {
-      audio.pause()
-      cancelAnimationFrame(animRef.current)
-      setIsPlaying(false)
-    } else {
-      audio.play().then(() => { setIsPlaying(true); trackProgress() }).catch(() => {})
+    if (!isMine) {
+      load({
+        id: audioUrl,
+        src: audioUrl,
+        title: language === 'ru' ? 'Голосовое сообщение' : 'Voice message',
+        duration: duration,
+      })
+      return
     }
-  }
-
-  const handleEnded = () => {
-    setIsPlaying(false)
-    setProgress(0)
-    setCurrentTime(0)
-    cancelAnimationFrame(animRef.current)
+    togglePlay()
   }
 
   const bars = waveformData.length > 0 ? waveformData : new Array(40).fill(0.1)
   const isBusy = isTranscribing || isTranslating
 
+  const onWaveClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!isMine || effectiveDur <= 0) return
+    const rect = e.currentTarget.getBoundingClientRect()
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
+    requestSeek(ratio * effectiveDur)
+  }
+
   return (
     <div className="w-full max-w-[260px] min-w-[200px]">
-      {/* Hidden audio element for mobile compatibility */}
-      <audio
-        ref={audioRef}
-        src={audioUrl}
-        preload="metadata"
-        onEnded={handleEnded}
-      />
-
       <div className="flex items-center gap-3">
-        {/* Play button */}
         <button
+          type="button"
           onClick={togglePlayback}
           className={cn(
-            "w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90",
-            isOwn ? "bg-primary-foreground/20 text-primary-foreground" : "bg-primary/10 text-primary"
+            'w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90',
+            isOwn ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-primary/10 text-primary',
           )}
         >
-          {isPlaying
+          {playing
             ? <Pause className="w-4 h-4" strokeWidth={2.5} fill="currentColor" />
-            : <Play className="w-4 h-4 ml-0.5" strokeWidth={2.5} fill="currentColor" />
-          }
+            : <Play className="w-4 h-4 ml-0.5" strokeWidth={2.5} fill="currentColor" />}
         </button>
 
-        {/* Waveform */}
-        <div className="flex-1 min-w-0 flex items-center gap-[2px] h-7 overflow-hidden">
+        <div
+          className="flex-1 min-w-0 flex items-center gap-[2px] h-7 overflow-hidden cursor-pointer"
+          onClick={onWaveClick}
+        >
           {bars.map((amp, bi) => {
             const barProgress = bi / bars.length
             const isPlayed = barProgress <= progress
@@ -181,7 +104,6 @@ export function VoiceMessageBubble({
           })}
         </div>
 
-        {/* Transcribe button with spinner */}
         {onTranscribe && (
           <div className="relative shrink-0">
             {isBusy && (
@@ -191,12 +113,13 @@ export function VoiceMessageBubble({
               </svg>
             )}
             <button
+              type="button"
               onClick={(e) => { e.stopPropagation(); onTranscribe() }}
               className={cn(
-                "w-7 h-7 rounded-lg flex items-center justify-center transition-all active:scale-90",
+                'w-7 h-7 rounded-lg flex items-center justify-center transition-all active:scale-90',
                 transcription
-                  ? (isOwn ? "bg-primary-foreground/30 text-primary-foreground" : "bg-primary/20 text-primary")
-                  : (isOwn ? "bg-primary-foreground/10 text-primary-foreground/60 hover:bg-primary-foreground/20" : "bg-primary/5 text-primary/40 hover:bg-primary/10")
+                  ? (isOwn ? 'bg-primary-foreground/30 text-primary-foreground' : 'bg-primary/20 text-primary')
+                  : (isOwn ? 'bg-primary-foreground/10 text-primary-foreground/60 hover:bg-primary-foreground/20' : 'bg-primary/5 text-primary/40 hover:bg-primary/10'),
               )}
               title={transcription ? (language === 'ru' ? 'Скрыть текст' : 'Hide text') : (language === 'ru' ? 'Расшифровать' : 'Transcribe')}
               disabled={isBusy}
@@ -207,24 +130,22 @@ export function VoiceMessageBubble({
         )}
       </div>
 
-      {/* Duration */}
       <div className="flex items-center justify-between mt-1 px-1">
-        <span className={cn("text-[11px] font-mono tabular-nums", isOwn ? "text-primary-foreground/40" : "text-muted-foreground")}>
-          {isPlaying ? formatTime(currentTime) : formatTime(actualDuration)}
+        <span className={cn('text-[11px] font-mono tabular-nums', isOwn ? 'text-primary-foreground/40' : 'text-muted-foreground')}>
+          {formatTime(displayTime)}
         </span>
       </div>
 
-      {/* Transcription text */}
       {isTranscribing && (
-        <div className={cn("mt-2 pt-2 border-t", isOwn ? "border-primary-foreground/10" : "border-border")}>
-          <span className={cn("text-[12px] italic", isOwn ? "text-primary-foreground/50" : "text-muted-foreground")}>
+        <div className={cn('mt-2 pt-2 border-t', isOwn ? 'border-primary-foreground/10' : 'border-border')}>
+          <span className={cn('text-[12px] italic', isOwn ? 'text-primary-foreground/50' : 'text-muted-foreground')}>
             {language === 'ru' ? 'Расшифровка...' : 'Transcribing...'}
           </span>
         </div>
       )}
       {transcription && !isTranscribing && (
-        <div className={cn("mt-2 pt-2 border-t", isOwn ? "border-primary-foreground/10" : "border-border")}>
-          <p className={cn("text-[13px] leading-relaxed break-words", isOwn ? "text-primary-foreground/80" : "text-foreground/70")}>
+        <div className={cn('mt-2 pt-2 border-t', isOwn ? 'border-primary-foreground/10' : 'border-border')}>
+          <p className={cn('text-[13px] leading-relaxed break-words', isOwn ? 'text-primary-foreground/80' : 'text-foreground/70')}>
             {transcription}
           </p>
         </div>
