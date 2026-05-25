@@ -4,8 +4,6 @@ import {
   Briefcase,
   Sparkles,
   BarChart3,
-  PanelLeftClose,
-  PanelLeftOpen,
   Bot,
   Heart,
   Mail,
@@ -17,6 +15,7 @@ import {
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import Logo from './Logo'
+import { PanelOpenIcon, PanelIdleIcon, PanelCloseIcon } from './PanelIcons'
 import { useWsNotifStore } from '@/src/lib/useWebSocket'
 import { cn } from '@/src/lib/utils'
 import SidebarBadge from './SidebarBadge'
@@ -67,13 +66,11 @@ export default function Sidebar() {
               type="button"
               onClick={() => setSidebarOpen(false)}
               aria-label={language === 'ru' ? 'Свернуть боковую панель' : 'Collapse sidebar'}
-              className="group/toggle relative flex items-center justify-center w-10 h-10 rounded-2xl hover:bg-muted transition-all duration-200"
+              className="group/toggle relative flex items-center justify-center w-10 h-10 rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
             >
-              <PanelLeftClose
-                className="w-[18px] h-[18px] text-muted-foreground opacity-0 scale-90 transition-all duration-200 group-hover/toggle:opacity-100 group-hover/toggle:scale-100 group-hover/toggle:text-foreground"
-                strokeWidth={1.75}
-              />
-              <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-xl bg-foreground text-background px-3.5 py-2 text-[12px] font-medium opacity-0 translate-x-1 group-hover/toggle:opacity-100 group-hover/toggle:translate-x-0 transition-all duration-150 shadow-lg z-50">
+              <PanelIdleIcon className="w-5 h-5 transition-opacity duration-150 group-hover/toggle:opacity-0" />
+              <PanelCloseIcon className="absolute w-5 h-5 opacity-0 transition-opacity duration-150 group-hover/toggle:opacity-100 text-foreground" />
+              <span className="pointer-events-none absolute top-full mt-2 right-0 whitespace-nowrap rounded-xl bg-foreground text-background px-3.5 py-2 text-[12px] font-medium opacity-0 -translate-y-1 group-hover/toggle:opacity-100 group-hover/toggle:translate-y-0 transition-all duration-150 shadow-lg z-50">
                 {language === 'ru' ? 'Свернуть боковую панель' : 'Collapse sidebar'}
               </span>
             </button>
@@ -87,7 +84,7 @@ export default function Sidebar() {
           >
             <Logo icon className="h-8 w-8 transition-all duration-200 group-hover:opacity-0 group-hover:scale-90" />
             <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-muted border border-border/60 shadow-sm opacity-0 scale-90 transition-all duration-200 group-hover:opacity-100 group-hover:scale-100">
-              <PanelLeftOpen className="w-[18px] h-[18px] text-foreground" strokeWidth={1.75} />
+              <PanelOpenIcon className="w-5 h-5 text-foreground" />
             </span>
             <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-xl bg-foreground text-background px-3.5 py-2 text-[12px] font-medium opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 shadow-lg z-50">
               {language === 'ru' ? 'Открыть боковую панель' : 'Open sidebar'}
