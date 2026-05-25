@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
 import { Play, VideoOff } from 'lucide-react'
-import { useQuery } from '@tanstack/react-query'
 import { cn } from '@/src/lib/utils'
 import { useAppStore } from '@/src/lib/store'
 
@@ -27,23 +26,12 @@ export function VideoNoteBubble({
   const { language } = useAppStore()
   const [isPlaying, setIsPlaying] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
+  // <video> sets `error` when src returns 0 bytes (broken upload) or any
+  // other unplayable response. Hides the player on failure — no cross-origin
+  // fetch needed, so no CORS preflight to S3.
+  const [isUnavailable, setIsUnavailable] = useState(false)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const animRef = useRef<number>(0)
-
-  // 0-byte uploads (interrupted writes to S3) make <video> spam 416 in the
-  // console. Probe with HEAD and hide the player if Content-Length is 0.
-  const { data: probe } = useQuery({
-    queryKey: ['videonote-probe', videoUrl],
-    queryFn: async () => {
-      const r = await fetch(videoUrl, { method: 'HEAD' })
-      return r.ok ? r.headers.get('content-length') : null
-    },
-    enabled: Boolean(videoUrl),
-    staleTime: Infinity,
-    gcTime: 5 * 60 * 1000,
-    retry: false,
-  })
-  const isUnavailable = probe === '0'
 
   const trackProgress = () => {
     const v = videoRef.current
@@ -67,6 +55,7 @@ export function VideoNoteBubble({
   }
 
   useEffect(() => {
+    setIsUnavailable(false)
     const v = videoRef.current
     if (!v) return
     const handleEnded = () => { setIsPlaying(false); setCurrentTime(0); cancelAnimationFrame(animRef.current) }
@@ -105,9 +94,12 @@ export function VideoNoteBubble({
               playsInline
               {...{ 'webkit-playsinline': '' } as any}
               preload="metadata"
+              onError={() => setIsUnavailable(true)}
               className="absolute inset-[3px] rounded-full object-cover bg-gray-950"
               style={{ width: SIZE - 6, height: SIZE - 6, transform: 'scaleX(-1)' }}
-            />
+            >
+              <track kind="captions" />
+            </video>
           )}
 
           {isUnavailable && (
