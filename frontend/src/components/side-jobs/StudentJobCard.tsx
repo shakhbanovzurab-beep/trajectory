@@ -24,7 +24,7 @@ function deadlineLabel(deadline: string | null): { text: string; tone: string } 
   const d = new Date(deadline)
   const days = Math.ceil((d.getTime() - Date.now()) / 86400000)
   const text = d.toLocaleDateString('ru', { day: 'numeric', month: 'short' })
-  if (days < 0) return { text: `Просрочен · ${text}`, tone: 'text-rose-600 dark:text-rose-400' }
+  if (days < 0) return { text: `Просрочен · ${text}`, tone: 'text-rose-600 dark:text-amber-400' }
   if (days === 0) return { text: `Сегодня`, tone: 'text-amber-600 dark:text-amber-400' }
   if (days <= 2) return { text: `Через ${days}д · ${text}`, tone: 'text-amber-600 dark:text-amber-400' }
   return { text, tone: 'text-muted-foreground' }
@@ -41,7 +41,7 @@ export default function StudentJobCard({ job, onArchive }: Props) {
         <button
           type="button"
           onClick={e => { e.preventDefault(); e.stopPropagation(); onArchive!(job.id) }}
-          className="absolute top-3 right-3 z-10 p-1.5 rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/15 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
+          className="absolute top-3 right-3 z-10 p-1.5 rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:text-amber-300 dark:hover:bg-amber-500/15 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
           title="Удалить из списка"
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -54,7 +54,7 @@ export default function StudentJobCard({ job, onArchive }: Props) {
         <div className="flex items-center justify-between gap-3 mb-2">
           <StatusPill status={job.status} />
           {overdue && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-rose-400">
+            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-amber-400">
               <AlertTriangle className="w-3 h-3" />Просрочено
             </span>
           )}

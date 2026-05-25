@@ -22,7 +22,7 @@ const OP_LABEL: Record<EscrowItem['op_type'], string> = {
 const STATUS_TONE: Record<EscrowItem['status'], string> = {
   pending: 'text-amber-600 bg-amber-50 border-amber-200',
   succeeded: 'text-emerald-700 bg-emerald-50 border-emerald-200',
-  failed: 'text-red-700 bg-red-50 border-red-200',
+  failed: 'text-red-700 bg-red-50 border-red-200 dark:text-amber-300 dark:bg-amber-500/10 dark:border-amber-500/30',
 }
 
 const STATUS_LABEL: Record<EscrowItem['status'], string> = {

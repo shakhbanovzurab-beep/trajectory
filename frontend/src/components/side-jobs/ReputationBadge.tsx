@@ -86,7 +86,7 @@ export default function ReputationBadge({ userId, variant = 'compact', className
         <MetricChip icon={Clock} label="В срок" value={pct(info.on_time_rate)} tone="text-emerald-600" />
         <MetricChip
           icon={ShieldAlert} label="Споры" value={pct(info.dispute_lost_rate)}
-          tone={info.dispute_lost_rate > 0.1 ? 'text-red-600' : 'text-muted-foreground'}
+          tone={info.dispute_lost_rate > 0.1 ? 'text-red-600 dark:text-amber-400' : 'text-muted-foreground'}
         />
         <MetricChip icon={Star} label="Закрыто" value={String(info.closed_count)} tone="text-muted-foreground" />
       </div>

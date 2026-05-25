@@ -29,9 +29,9 @@ const STATUS_DOT: Record<SideJobStatus, string> = {
   ACCEPTED: 'bg-emerald-500',
   PAID: 'bg-emerald-500',
   CLOSED: 'bg-emerald-600',
-  CANCELLED: 'bg-rose-500',
-  DISPUTED: 'bg-red-500',
-  ARBITRATION: 'bg-red-600',
+  CANCELLED: 'bg-rose-500 dark:bg-amber-500',
+  DISPUTED: 'bg-red-500 dark:bg-amber-500',
+  ARBITRATION: 'bg-red-600 dark:bg-amber-600',
   RESOLVED: 'bg-teal-500',
 }
 

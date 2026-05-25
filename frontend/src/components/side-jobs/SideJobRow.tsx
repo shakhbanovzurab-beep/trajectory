@@ -62,7 +62,7 @@ export default function SideJobRow({ job, checked, onCheck, onDelete, onPublish 
             <span className="text-muted-foreground">До {deadline}</span>
           )}
           {isOverdue(job) && (
-            <span className="inline-flex items-center gap-0.5 text-rose-600 font-medium">
+            <span className="inline-flex items-center gap-0.5 text-rose-600 dark:text-amber-400 font-medium">
               <AlertTriangle className="w-3 h-3" />Просрочено
             </span>
           )}
@@ -89,7 +89,7 @@ export default function SideJobRow({ job, checked, onCheck, onDelete, onPublish 
             <button
               type="button"
               onClick={() => onDelete(job.id)}
-              className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-rose-600"
+              className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-rose-600 dark:hover:text-amber-400"
               title="Удалить"
             >
               <Trash2 className="w-3.5 h-3.5" />

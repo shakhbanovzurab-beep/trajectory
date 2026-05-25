@@ -42,7 +42,7 @@ export default function TimelineStepper({ status }: Props) {
         <div
           className={cn(
             'absolute inset-y-0 left-0 transition-all',
-            isCancelled ? 'bg-rose-400/60' : isDispute ? 'bg-red-400' : 'bg-emerald-500',
+            isCancelled ? 'bg-rose-400/60 dark:bg-amber-400/60' : isDispute ? 'bg-red-400 dark:bg-amber-400' : 'bg-emerald-500',
           )}
           style={{ width: `${progress}%` }}
         />
@@ -69,12 +69,12 @@ export default function TimelineStepper({ status }: Props) {
         })}
       </ol>
       {isDispute && (
-        <p className="text-[11px] text-red-700 bg-red-50 rounded-md px-2 py-1 inline-flex">
+        <p className="text-[11px] text-red-700 bg-red-50 dark:text-amber-300 dark:bg-amber-500/10 rounded-md px-2 py-1 inline-flex">
           Открыт спор · {status === 'ARBITRATION' ? 'арбитраж администратора' : 'обсуждение сторон'}
         </p>
       )}
       {isCancelled && (
-        <p className="text-[11px] text-rose-700 bg-rose-50 rounded-md px-2 py-1 inline-flex">
+        <p className="text-[11px] text-rose-700 bg-rose-50 dark:text-amber-300 dark:bg-amber-500/10 rounded-md px-2 py-1 inline-flex">
           Задача отменена
         </p>
       )}

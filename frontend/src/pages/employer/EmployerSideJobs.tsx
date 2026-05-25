@@ -110,7 +110,7 @@ function BulkBar(props: BulkBarProps) {
       <button
         type="button"
         onClick={props.onDelete}
-        className="text-xs font-medium px-3 h-8 rounded-xl text-rose-300 hover:bg-rose-400/15"
+        className="text-xs font-medium px-3 h-8 rounded-xl text-rose-300 dark:text-amber-300 hover:bg-rose-400/15 dark:hover:bg-amber-400/15"
       >
         Удалить
       </button>

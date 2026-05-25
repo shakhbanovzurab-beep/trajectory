@@ -170,7 +170,7 @@ export default function OverdueActionPanel({ job, onUpdated }: Props) {
         )}
 
         <Button
-          size="sm" variant="ghost" className="w-full text-red-600 hover:text-red-700"
+          size="sm" variant="ghost" className="w-full text-red-600 hover:text-red-700 dark:text-amber-400 dark:hover:text-amber-300"
           disabled={state.busy}
           onClick={onRefuse}
         >

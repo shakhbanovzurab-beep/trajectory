@@ -240,16 +240,16 @@ function DisputeForm({ jobId, onClose, onCreated }: DisputeFormProps) {
     finally { setBusy(false) }
   }
   return (
-    <div className="rounded-2xl bg-rose-50/60 p-4 space-y-3">
+    <div className="rounded-2xl bg-rose-50/60 dark:bg-amber-500/10 p-4 space-y-3">
       <div className="flex items-center gap-2">
-        <ShieldAlert className="w-4 h-4 text-rose-700" />
-        <p className="text-sm font-medium text-rose-900">Открыть спор</p>
+        <ShieldAlert className="w-4 h-4 text-rose-700 dark:text-amber-300" />
+        <p className="text-sm font-medium text-rose-900 dark:text-amber-200">Открыть спор</p>
       </div>
       <textarea
         value={desc}
         onChange={e => setDesc(e.target.value)}
         rows={4}
-        className="w-full rounded-xl bg-white p-3 text-sm placeholder:text-muted-foreground/70 focus:outline-none"
+        className="w-full rounded-xl bg-white dark:bg-card p-3 text-sm placeholder:text-muted-foreground/70 focus:outline-none"
         placeholder="Что не так и чего вы ждёте от другой стороны?"
       />
       <div className="flex gap-2">
