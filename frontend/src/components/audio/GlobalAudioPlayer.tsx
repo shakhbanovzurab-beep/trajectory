@@ -19,11 +19,20 @@ export default function GlobalAudioPlayer() {
   } = useAudioPlayer()
 
   const audioRef = useRef<HTMLAudioElement>(null)
+  const fixedRef = useRef(false)
   const [muted, setMuted] = useState(false)
+
+  const resolveDuration = (audio: HTMLAudioElement, fallback: number): number => {
+    const fromAudio = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0
+    const fromSeekable = audio.seekable && audio.seekable.length > 0
+      ? audio.seekable.end(audio.seekable.length - 1) : 0
+    return Math.max(fromAudio, fromSeekable, fallback, audio.currentTime)
+  }
 
   useEffect(() => {
     const audio = audioRef.current
     if (!audio || !track) return
+    fixedRef.current = false
     audio.src = track.src
     audio.load()
   }, [track?.id])
@@ -76,10 +85,33 @@ export default function GlobalAudioPlayer() {
           ref={audioRef}
           preload="metadata"
           onLoadedMetadata={(e) => {
-            const d = e.currentTarget.duration
-            if (isFinite(d) && d > 0) setDuration(d)
+            const audio = e.currentTarget
+            const real = resolveDuration(audio, track?.duration ?? 0)
+            if (real > 0) setDuration(real)
+            // WebM-blob от MediaRecorder часто даёт duration=Infinity или
+            // заниженное значение. Хак: seek в очень дальнее время
+            // вынуждает браузер пересчитать длительность.
+            if (!fixedRef.current && (audio.duration === Infinity || !isFinite(audio.duration))) {
+              fixedRef.current = true
+              const onTu = () => {
+                audio.removeEventListener('timeupdate', onTu)
+                const fixed = resolveDuration(audio, track?.duration ?? 0)
+                if (fixed > 0) setDuration(fixed)
+                try { audio.currentTime = 0 } catch { /* noop */ }
+              }
+              audio.addEventListener('timeupdate', onTu)
+              try { audio.currentTime = 1e101 } catch { /* noop */ }
+            }
           }}
-          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+          onDurationChange={(e) => {
+            const real = resolveDuration(e.currentTarget, track?.duration ?? 0)
+            if (real > 0) setDuration(real)
+          }}
+          onTimeUpdate={(e) => {
+            setCurrentTime(e.currentTarget.currentTime)
+            const real = resolveDuration(e.currentTarget, track?.duration ?? 0)
+            if (real > 0) setDuration(real)
+          }}
           onEnded={() => { setIsPlaying(false); setCurrentTime(0) }}
         />
         <div className="px-3 sm:px-4 py-2.5 flex items-center gap-2.5 sm:gap-3">
