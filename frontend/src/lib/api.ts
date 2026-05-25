@@ -1266,7 +1266,8 @@ export const api = {
 
   uploadDMVoice: async (userId: string, audioBlob: Blob, duration: number, waveformData: number[], replyToId?: number): Promise<DMMessage> => {
     const formData = new FormData();
-    formData.append('file', audioBlob, 'voice.webm');
+    const ext = audioBlob.type.includes('mp4') ? 'mp4' : 'webm';
+    formData.append('file', audioBlob, `voice.${ext}`);
     formData.append('message_type', 'voice');
     formData.append('duration', duration.toString());
     formData.append('waveform_data', JSON.stringify(waveformData));
@@ -1283,7 +1284,8 @@ export const api = {
 
   uploadDMVideoNote: async (userId: string, videoBlob: Blob, duration: number, thumbnailDataUrl: string, replyToId?: number): Promise<DMMessage> => {
     const formData = new FormData();
-    formData.append('file', videoBlob, 'videonote.webm');
+    const ext = videoBlob.type.includes('mp4') ? 'mp4' : 'webm';
+    formData.append('file', videoBlob, `videonote.${ext}`);
     formData.append('message_type', 'video_note');
     formData.append('duration', duration.toString());
     if (replyToId) formData.append('reply_to_id', replyToId.toString());
