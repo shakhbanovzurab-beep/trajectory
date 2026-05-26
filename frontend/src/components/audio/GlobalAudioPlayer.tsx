@@ -95,7 +95,7 @@ export default function GlobalAudioPlayer({ variant = 'inline' }: Props) {
         type="button"
         onClick={cycleRate}
         className={cn(
-          'shrink-0 h-7 px-1.5 rounded-md text-[10px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors tabular-nums',
+          'shrink-0 h-7 px-1.5 rounded-md items-center justify-center text-[10px] font-medium leading-none text-muted-foreground hover:text-foreground hover:bg-muted transition-colors tabular-nums',
           variant === 'bar' ? 'inline-flex' : 'hidden sm:inline-flex',
         )}
       >

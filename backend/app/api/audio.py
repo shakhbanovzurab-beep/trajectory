@@ -31,9 +31,9 @@ async def get_audio_duration(
     safe = _safe_key(key)
     path = None
     try:
-        client, bucket = s3_service._client_and_bucket()
-        obj = client.get_object(Bucket=bucket, Key=safe)
-        body = obj["Body"].read()
+        # get_file_content имеет fallback на legacy Timeweb bucket — старые
+        # сообщения там, новые — в Yandex Cloud.
+        body, _ct = s3_service.get_file_content(safe)
         with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as fh:
             fh.write(body)
             path = fh.name

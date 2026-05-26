@@ -73,13 +73,13 @@ async def _refix(model, label: str) -> int:
         )
         messages = list(rows.scalars())
         logger.info("%s: %d candidates", label, len(messages))
-        client, bucket = s3_service._client_and_bucket()
         for msg in messages:
             if not msg.file_url:
                 continue
             try:
-                obj = client.get_object(Bucket=bucket, Key=msg.file_url)
-                body = obj["Body"].read()
+                # get_file_content имеет fallback на legacy bucket (Timeweb),
+                # старые сообщения лежат там, новые — в Yandex Cloud.
+                body, _ct = s3_service.get_file_content(msg.file_url)
             except Exception as exc:
                 logger.warning("%s id=%s s3 fetch failed: %s", label, msg.id, exc)
                 continue
