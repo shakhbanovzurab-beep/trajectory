@@ -26,6 +26,7 @@ from app.api.channels import router as channels_router
 from app.api.channel_features import router as channel_features_router
 from app.api.channel_membership import router as channel_membership_router
 from app.api.direct_messages import router as dm_router
+from app.api.dm_relations import router as dm_relations_router
 from app.api.ws import router as ws_router
 from app.api.global_search import router as global_search_router
 from app.api.analytics_tracking import router as analytics_tracking_router
@@ -61,6 +62,7 @@ from app.api.side_job_assignees import router as side_job_assignees_router
 from app.api.side_job_submissions import router as side_job_submissions_router
 from app.api.side_job_disputes import router as side_job_disputes_router
 from app.api.side_job_chat import router as side_job_chat_router
+from app.api.audio import router as audio_router
 from app.api.side_job_uploads import router as side_job_uploads_router
 from app.api.admin_side_jobs import router as admin_side_jobs_router
 from app.api.wallet import router as wallet_router
@@ -78,6 +80,7 @@ from app.api.internships.chat import router as internship_chat_router
 api_router = APIRouter()
 
 api_router.include_router(health_router)
+api_router.include_router(audio_router)
 api_router.include_router(ws_router)
 api_router.include_router(global_search_router)
 api_router.include_router(auth_router)
@@ -105,6 +108,7 @@ api_router.include_router(channels_router, dependencies=[Depends(require_pro)])
 api_router.include_router(channel_features_router, dependencies=[Depends(require_pro)])
 api_router.include_router(channel_membership_router, dependencies=[Depends(require_pro)])
 api_router.include_router(dm_router, dependencies=[Depends(require_pro)])
+api_router.include_router(dm_relations_router, dependencies=[Depends(require_pro)])
 api_router.include_router(analytics_tracking_router)
 api_router.include_router(calendar_router)
 api_router.include_router(ai_proxy_router)

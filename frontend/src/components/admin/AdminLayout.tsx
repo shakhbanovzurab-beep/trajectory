@@ -8,6 +8,7 @@ import Logo from '../layout/Logo'
 import { Button } from '@/src/components/ui/button'
 import { Sun, Moon } from 'lucide-react'
 import GlobalAudioPlayer from '@/src/components/audio/GlobalAudioPlayer'
+import AudioEngine from '@/src/components/audio/AudioEngine'
 
 export default function AdminLayout() {
   const { sidebarOpen, theme, setTheme } = useAppStore()
@@ -38,7 +39,7 @@ export default function AdminLayout() {
         </main>
       </div>
       {isMobile && <AdminMobileMenu />}
-      <GlobalAudioPlayer />
+      <AudioEngine />
     </div>
   )
 }
