@@ -35,6 +35,29 @@ export default function GlobalAudioPlayer() {
     fixedRef.current = false
     audio.src = track.src
     audio.load()
+
+    // Точная длительность через Web Audio API — единственный надёжный способ
+    // для WebM-blob, где audio.duration часто врёт или = Infinity.
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await fetch(track.src)
+        const buffer = await res.arrayBuffer()
+        const Ctx: typeof AudioContext = (window as unknown as { AudioContext: typeof AudioContext; webkitAudioContext?: typeof AudioContext })
+          .AudioContext
+          ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+          ?? null as unknown as typeof AudioContext
+        if (!Ctx) return
+        const ctx = new Ctx()
+        const decoded = await ctx.decodeAudioData(buffer.slice(0))
+        if (!cancelled && decoded.duration > 0) {
+          setDuration(decoded.duration)
+        }
+        try { await ctx.close() } catch { /* noop */ }
+      } catch { /* fallback на event-based duration */ }
+    })()
+
+    return () => { cancelled = true }
   }, [track?.id])
 
   useEffect(() => {
