@@ -1,21 +1,21 @@
 import type { SVGProps } from 'react'
 
-/** Двойная галочка прочтения в стиле Telegram: две идентичные V-шки,
- *  смещённые диагонально (+8, −6), без пересечений. Левый луч 4×4, правый
- *  «хвост» 6×6, обе со скатами ±1. */
+/** Двойная галочка прочтения: две идентичные V-шки с длинным правым «хвостом»
+ *  (левый луч 4×4, правый 9×9, скат ±1). Задняя смещена диагонально (+6, −4)
+ *  и пересекает переднюю в точке (12,12) — классический «X»-узел. */
 export function DoubleCheckIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={2}
+      strokeWidth={2.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       {...props}
     >
-      <path d="M3 14 L7 18 L13 12" />
-      <path d="M11 8 L15 12 L21 6" />
+      <path d="M3 13 L7 17 L16 8" />
+      <path d="M9 9 L13 13 L22 4" />
     </svg>
   )
 }
