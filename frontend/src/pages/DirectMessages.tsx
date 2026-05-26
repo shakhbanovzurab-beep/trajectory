@@ -358,7 +358,7 @@ function DeleteConvModal({ userName, onConfirm, onCancel, language }: {
   const [forAll, setForAll] = useState(false)
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" role="button" tabIndex={0} aria-label="Close" onClick={onCancel} onKeyDown={e => e.key === 'Enter' && onCancel()}>
-      <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+      <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5 dark:border dark:border-white/10" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
         <h3 className="font-semibold text-base text-center mb-4">
           {language === 'ru' ? 'Удалить выбранный чат?' : 'Delete this chat?'}
         </h3>
@@ -388,7 +388,7 @@ function DeleteConvModal({ userName, onConfirm, onCancel, language }: {
           <Button variant="outline" className="flex-1" onClick={onCancel}>
             {language === 'ru' ? 'Отмена' : 'Cancel'}
           </Button>
-          <Button className="flex-1 bg-red-500 hover:bg-red-600 text-white" onClick={() => onConfirm(forAll)}>
+          <Button className="flex-1 bg-red-500 hover:bg-red-600 text-white dark:bg-yellow-500 dark:hover:bg-yellow-600 dark:text-black" onClick={() => onConfirm(forAll)}>
             {language === 'ru' ? 'Удалить' : 'Delete'}
           </Button>
         </div>
@@ -404,12 +404,12 @@ function BlockConfirmModal({ userName, onConfirm, onCancel, language }: {
   const t = T[language as keyof typeof T] ?? T.en
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" role="button" tabIndex={0} aria-label="Close" onClick={onCancel} onKeyDown={e => e.key === 'Enter' && onCancel()}>
-      <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+      <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5 dark:border dark:border-white/10" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
         <h3 className="font-semibold text-base text-center mb-2">{t.blockTitle(userName)}</h3>
         <p className="text-xs text-muted-foreground text-center mb-5">{t.blockHint}</p>
         <div className="flex gap-3">
           <Button variant="outline" className="flex-1" onClick={onCancel}>{t.cancel}</Button>
-          <Button className="flex-1 bg-red-500 hover:bg-red-600 text-white" onClick={onConfirm}>{t.blockBtn}</Button>
+          <Button className="flex-1 bg-red-500 hover:bg-red-600 text-white dark:bg-yellow-500 dark:hover:bg-yellow-600 dark:text-black" onClick={onConfirm}>{t.blockBtn}</Button>
         </div>
       </div>
     </div>
@@ -452,7 +452,7 @@ function UserInfoModal({ userId, fallbackName, fallbackAvatar, onClose, language
   return (
     <>
       <div className="fixed inset-0 z-50 bg-black/60 flex items-center md:items-center justify-center" role="button" tabIndex={0} aria-label="Close" onClick={onClose} onKeyDown={e => e.key === 'Enter' && onClose()}>
-        <div className="bg-card md:rounded-2xl shadow-2xl w-full md:max-w-md md:my-4 max-h-screen md:max-h-[90vh] flex flex-col overflow-hidden" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+        <div className="bg-card md:rounded-2xl shadow-2xl w-full md:max-w-md md:my-4 max-h-screen md:max-h-[90vh] flex flex-col overflow-hidden dark:border dark:border-white/10" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
           {/* Sticky header */}
           <div className="flex justify-between items-center px-4 h-12 border-b shrink-0 bg-card/95 backdrop-blur">
             <h3 className="font-semibold text-base">{t.profileTitle}</h3>
@@ -689,7 +689,7 @@ function UserSearchModal({ onSelect, onClose }: { onSelect: (user: DMSearchUser)
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center pt-20" role="button" tabIndex={0} aria-label="Close" onClick={onClose} onKeyDown={e => e.key === 'Enter' && onClose()}>
-      <div className="bg-card rounded-xl shadow-2xl w-full max-w-md mx-4" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+      <div className="bg-card rounded-xl shadow-2xl w-full max-w-md mx-4 dark:border dark:border-white/10" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
         <div className="p-4 border-b">
           <div className="flex items-center gap-2">
             <Search className="w-4 h-4 text-muted-foreground" />
