@@ -5,7 +5,7 @@ import { useAppStore } from '@/src/lib/store'
 import { useAudioPlayer } from '@/src/lib/audioPlayerStore'
 import { downsampleWaveform, generateWaveformBars } from '@/src/lib/audioWaveform'
 
-const BAR_COUNT = 26
+const BAR_COUNT = 18
 
 interface VoiceMessageBubbleProps {
   audioUrl: string
@@ -100,7 +100,7 @@ export function VoiceMessageBubble({
         </button>
 
         <div
-          className="flex-1 min-w-0 flex items-center gap-[3px] h-9 cursor-pointer"
+          className="flex-1 min-w-0 flex items-center gap-1 h-11 cursor-pointer"
           onClick={onWaveClick}
         >
           {bars.map((amp, bi) => {
@@ -116,8 +116,8 @@ export function VoiceMessageBubble({
                     : (isOwn ? 'bg-primary-foreground/40' : 'bg-muted-foreground/40'),
                 )}
                 style={{
-                  height: `${Math.round(Math.min(1, Math.max(0.22, amp)) * 100)}%`,
-                  minHeight: 3,
+                  height: `${Math.round(Math.min(1, Math.max(0.28, amp)) * 100)}%`,
+                  minHeight: 4,
                 }}
               />
             )
