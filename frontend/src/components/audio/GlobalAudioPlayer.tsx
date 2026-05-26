@@ -17,7 +17,7 @@ interface Props {
 }
 
 /** UI for the global player. Audio element lives in <AudioEngine />.
- *  - 'inline': компактный pill, ставится в navbar между поиском и темой (desktop).
+ *  - 'inline': компактный pill в navbar (desktop).
  *  - 'bar':    полноширинная полоса под header (mobile).
  */
 export default function GlobalAudioPlayer({ variant = 'inline' }: Props) {
@@ -43,38 +43,60 @@ export default function GlobalAudioPlayer({ variant = 'inline' }: Props) {
     setRate(RATES[(idx + 1) % RATES.length])
   }
 
-  const wrapper = variant === 'bar'
-    ? 'lg:hidden flex w-full items-center gap-2 h-12 px-3 bg-card border-b border-border/60 sticky top-14 z-30'
-    : 'hidden lg:flex flex-1 min-w-0 max-w-md mx-2 items-center gap-2 h-10 px-3 rounded-xl bg-muted/40 border border-border/60'
+  const isBar = variant === 'bar'
 
   return (
-    <div className={wrapper}>
+    <div
+      className={cn(
+        'group/player items-center transition-all duration-300 ease-out',
+        isBar
+          ? 'lg:hidden flex w-full h-12 px-3 gap-3 bg-background/70 backdrop-blur-xl backdrop-saturate-150 border-b border-border/40 sticky top-14 z-30'
+          : [
+              'hidden lg:flex flex-1 min-w-0 max-w-md mx-2 h-10 pl-1 pr-1.5 gap-2.5',
+              'rounded-full bg-background/55 backdrop-blur-xl backdrop-saturate-150',
+              'ring-1 ring-border/50 hover:ring-border/80',
+              'shadow-[0_1px_2px_rgba(0,0,0,0.04),0_10px_24px_-14px_rgba(0,0,0,0.18)]',
+              'dark:shadow-[0_1px_2px_rgba(0,0,0,0.4),0_10px_24px_-12px_rgba(0,0,0,0.6)]',
+            ],
+      )}
+    >
       <button
         type="button"
         onClick={togglePlay}
         aria-label={isPlaying ? 'Пауза' : 'Воспроизвести'}
-        className="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0 hover:bg-primary/90 transition-colors"
+        className={cn(
+          'rounded-full bg-foreground text-background flex items-center justify-center shrink-0',
+          'shadow-[0_2px_8px_-2px_rgba(0,0,0,0.3),inset_0_-1px_0_rgba(0,0,0,0.1)]',
+          'dark:shadow-[0_2px_8px_-2px_rgba(255,255,255,0.18),inset_0_1px_0_rgba(255,255,255,0.15)]',
+          'transition-transform duration-200 ease-out',
+          'hover:scale-[1.06] active:scale-[0.94]',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+          isBar ? 'size-9' : 'size-8',
+        )}
       >
         {isPlaying
-          ? <Pause className="w-3 h-3" fill="currentColor" />
-          : <Play className="w-3 h-3 ml-0.5" fill="currentColor" />}
+          ? <Pause className={cn(isBar ? 'size-3.5' : 'size-3')} fill="currentColor" />
+          : <Play className={cn('ml-[1.5px]', isBar ? 'size-3.5' : 'size-3')} fill="currentColor" />}
       </button>
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between gap-1">
+      <div className="flex-1 min-w-0 flex flex-col gap-[5px]">
+        <div className="flex items-center justify-between gap-2 leading-none">
           <p className={cn(
-            'font-medium text-foreground truncate',
-            variant === 'bar' ? 'text-[13px]' : 'text-[11px] hidden sm:block',
+            'font-medium text-foreground/85 truncate tracking-tight',
+            isBar ? 'text-[13px]' : 'text-[11.5px] hidden sm:block',
           )}>
             {track.title}
           </p>
           <span className={cn(
-            'text-muted-foreground tabular-nums shrink-0 ml-auto',
-            variant === 'bar' ? 'text-[11px]' : 'text-[10px]',
+            'tabular-nums shrink-0 ml-auto font-medium leading-none',
+            isBar ? 'text-[11px]' : 'text-[10px]',
           )}>
-            {formatTime(currentTime)} / {formatTime(duration)}
+            <span className="text-foreground/75">{formatTime(currentTime)}</span>
+            <span className="mx-1 text-muted-foreground/50">/</span>
+            <span className="text-muted-foreground/80">{formatTime(duration)}</span>
           </span>
         </div>
+
         <div
           role="slider"
           aria-valuenow={pct}
@@ -82,47 +104,58 @@ export default function GlobalAudioPlayer({ variant = 'inline' }: Props) {
           aria-valuemax={100}
           tabIndex={0}
           onClick={onSeekBar}
-          className="mt-0.5 h-1 rounded-full bg-muted cursor-pointer overflow-hidden"
+          className="group/bar relative h-3 -my-1 flex items-center cursor-pointer"
         >
+          <div className="relative h-[3px] w-full rounded-full bg-foreground/[0.09] dark:bg-foreground/[0.14] overflow-hidden transition-[height] duration-150 group-hover/bar:h-[4px]">
+            <div
+              className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-foreground/85 to-foreground transition-[width] duration-100 ease-linear"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
           <div
-            className="h-full bg-primary transition-[width] duration-100"
-            style={{ width: `${pct}%` }}
+            className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 size-2.5 rounded-full bg-foreground shadow-[0_0_0_2px_hsl(var(--background)),0_2px_4px_rgba(0,0,0,0.2)] opacity-0 scale-50 group-hover/bar:opacity-100 group-hover/bar:scale-100 transition-all duration-150"
+            style={{ left: `${pct}%` }}
           />
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={cycleRate}
-        className={cn(
-          'shrink-0 h-7 px-1.5 rounded-md items-center justify-center text-[10px] font-medium leading-none text-muted-foreground hover:text-foreground hover:bg-muted transition-colors tabular-nums',
-          variant === 'bar' ? 'inline-flex' : 'hidden sm:inline-flex',
-        )}
-      >
-        {playbackRate}x
-      </button>
-      <button
-        type="button"
-        onClick={() => setMuted((v) => !v)}
-        aria-label={muted ? 'Включить звук' : 'Выключить звук'}
-        className={cn(
-          'shrink-0 w-7 h-7 rounded-md items-center justify-center transition-colors',
-          variant === 'bar' ? 'flex' : 'hidden sm:flex',
-          muted
-            ? 'text-rose-600 hover:bg-rose-50 dark:text-amber-400 dark:hover:bg-amber-500/15'
-            : 'text-muted-foreground hover:text-foreground hover:bg-muted',
-        )}
-      >
-        {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
-      </button>
-      <button
-        type="button"
-        onClick={stop}
-        aria-label="Закрыть плеер"
-        className="shrink-0 w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-      >
-        <X className="w-3.5 h-3.5" />
-      </button>
+      <div className={cn('flex items-center shrink-0', isBar ? 'gap-1' : 'gap-0.5')}>
+        <button
+          type="button"
+          onClick={cycleRate}
+          aria-label={`Скорость ${playbackRate}x`}
+          className={cn(
+            'h-7 min-w-9 px-2 rounded-full items-center justify-center text-[10.5px] font-semibold leading-none tabular-nums',
+            'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.06]',
+            'active:scale-95 transition-all duration-150',
+            isBar ? 'inline-flex' : 'hidden sm:inline-flex',
+          )}
+        >
+          {playbackRate}×
+        </button>
+        <button
+          type="button"
+          onClick={() => setMuted((v) => !v)}
+          aria-label={muted ? 'Включить звук' : 'Выключить звук'}
+          className={cn(
+            'size-7 rounded-full items-center justify-center transition-all duration-150 active:scale-95',
+            isBar ? 'flex' : 'hidden sm:flex',
+            muted
+              ? 'text-rose-500 hover:bg-rose-500/10 dark:text-amber-400 dark:hover:bg-amber-500/15'
+              : 'text-muted-foreground hover:text-foreground hover:bg-foreground/[0.06]',
+          )}
+        >
+          {muted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
+        </button>
+        <button
+          type="button"
+          onClick={stop}
+          aria-label="Закрыть плеер"
+          className="size-7 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-foreground/[0.06] active:scale-95 transition-all duration-150"
+        >
+          <X className="size-3.5" />
+        </button>
+      </div>
     </div>
   )
 }
