@@ -27,6 +27,7 @@ import {
 } from '@/src/components/ui/popover'
 import { Avatar, AvatarFallback, AvatarImage } from '@/src/components/ui/avatar'
 import { cn } from '@/src/lib/utils'
+import GlobalAudioPlayer from '@/src/components/audio/GlobalAudioPlayer'
 
 const READ_KEY = 'trajectory-employer-read-notifs'
 const DISMISSED_KEY = 'trajectory-employer-dismissed-notifs'
@@ -304,6 +305,7 @@ export default function EmployerNavbar() {
   return (
     <header className="hidden lg:flex h-16 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40 px-6 items-center justify-between gap-4">
       <EmployerGlobalSearch />
+      <GlobalAudioPlayer />
       <div className="flex items-center gap-2">
       {/* Dark mode */}
       <Button

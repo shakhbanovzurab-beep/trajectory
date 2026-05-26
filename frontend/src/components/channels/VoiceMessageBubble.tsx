@@ -39,7 +39,10 @@ export function VoiceMessageBubble({
 
   const isMine = track?.src === audioUrl
   const playing = isMine && isPlaying
-  const effectiveDur = isMine && globalDur > 0 ? globalDur : duration
+  // Берём максимум всех источников — defends from server-stored too-low duration.
+  const effectiveDur = isMine
+    ? Math.max(globalDur, duration, currentTime)
+    : duration
   const progress = isMine && effectiveDur > 0 ? Math.min(1, currentTime / effectiveDur) : 0
   const displayTime = isMine && playing ? currentTime : effectiveDur
 

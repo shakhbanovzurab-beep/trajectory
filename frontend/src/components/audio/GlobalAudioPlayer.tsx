@@ -79,108 +79,102 @@ export default function GlobalAudioPlayer() {
   }
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-[60] flex justify-center pointer-events-none">
-      <div className="pointer-events-auto m-2 sm:m-3 w-full max-w-3xl rounded-2xl border border-border/70 bg-card/95 backdrop-blur shadow-lg">
-        <audio
-          ref={audioRef}
-          preload="metadata"
-          onLoadedMetadata={(e) => {
-            const audio = e.currentTarget
-            const real = resolveDuration(audio, track?.duration ?? 0)
-            if (real > 0) setDuration(real)
-            // WebM-blob от MediaRecorder часто даёт duration=Infinity или
-            // заниженное значение. Хак: seek в очень дальнее время
-            // вынуждает браузер пересчитать длительность.
-            if (!fixedRef.current && (audio.duration === Infinity || !isFinite(audio.duration))) {
-              fixedRef.current = true
-              const onTu = () => {
-                audio.removeEventListener('timeupdate', onTu)
-                const fixed = resolveDuration(audio, track?.duration ?? 0)
-                if (fixed > 0) setDuration(fixed)
-                try { audio.currentTime = 0 } catch { /* noop */ }
-              }
-              audio.addEventListener('timeupdate', onTu)
-              try { audio.currentTime = 1e101 } catch { /* noop */ }
+    <div className="flex flex-1 min-w-0 max-w-md mx-2 items-center gap-2 h-10 px-3 rounded-xl bg-muted/40 border border-border/60">
+      <audio
+        ref={audioRef}
+        preload="metadata"
+        onLoadedMetadata={(e) => {
+          const audio = e.currentTarget
+          const real = resolveDuration(audio, track?.duration ?? 0)
+          if (real > 0) setDuration(real)
+          if (!fixedRef.current && (audio.duration === Infinity || !isFinite(audio.duration))) {
+            fixedRef.current = true
+            const onTu = () => {
+              audio.removeEventListener('timeupdate', onTu)
+              const fixed = resolveDuration(audio, track?.duration ?? 0)
+              if (fixed > 0) setDuration(fixed)
+              try { audio.currentTime = 0 } catch { /* noop */ }
             }
-          }}
-          onDurationChange={(e) => {
-            const real = resolveDuration(e.currentTarget, track?.duration ?? 0)
-            if (real > 0) setDuration(real)
-          }}
-          onTimeUpdate={(e) => {
-            setCurrentTime(e.currentTarget.currentTime)
-            const real = resolveDuration(e.currentTarget, track?.duration ?? 0)
-            if (real > 0) setDuration(real)
-          }}
-          onEnded={() => { setIsPlaying(false); setCurrentTime(0) }}
-        />
-        <div className="px-3 sm:px-4 py-2.5 flex items-center gap-2.5 sm:gap-3">
-          <button
-            type="button"
-            onClick={togglePlay}
-            aria-label={isPlaying ? 'Пауза' : 'Воспроизвести'}
-            className="w-9 h-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0 hover:bg-primary/90 transition-colors"
-          >
-            {isPlaying
-              ? <Pause className="w-4 h-4" fill="currentColor" />
-              : <Play className="w-4 h-4 ml-0.5" fill="currentColor" />}
-          </button>
+            audio.addEventListener('timeupdate', onTu)
+            try { audio.currentTime = 1e101 } catch { /* noop */ }
+          }
+        }}
+        onDurationChange={(e) => {
+          const real = resolveDuration(e.currentTarget, track?.duration ?? 0)
+          if (real > 0) setDuration(real)
+        }}
+        onTimeUpdate={(e) => {
+          setCurrentTime(e.currentTarget.currentTime)
+          const real = resolveDuration(e.currentTarget, track?.duration ?? 0)
+          if (real > 0) setDuration(real)
+        }}
+        onEnded={() => { setIsPlaying(false); setCurrentTime(0) }}
+      />
 
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between gap-2">
-              <p className="text-[13px] font-medium text-foreground truncate">{track.title}</p>
-              <span className="text-[11px] text-muted-foreground tabular-nums shrink-0">
-                {formatTime(currentTime)} / {formatTime(duration)}
-              </span>
-            </div>
-            <div
-              role="slider"
-              aria-valuenow={pct}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              tabIndex={0}
-              onClick={onSeekBar}
-              className="mt-1.5 h-1.5 rounded-full bg-muted cursor-pointer overflow-hidden"
-            >
-              <div
-                className="h-full bg-primary transition-[width] duration-100"
-                style={{ width: `${pct}%` }}
-              />
-            </div>
-          </div>
+      <button
+        type="button"
+        onClick={togglePlay}
+        aria-label={isPlaying ? 'Пауза' : 'Воспроизвести'}
+        className="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0 hover:bg-primary/90 transition-colors"
+      >
+        {isPlaying
+          ? <Pause className="w-3 h-3" fill="currentColor" />
+          : <Play className="w-3 h-3 ml-0.5" fill="currentColor" />}
+      </button>
 
-          <button
-            type="button"
-            onClick={cycleRate}
-            className="hidden sm:inline-flex shrink-0 h-8 px-2 rounded-lg text-[12px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-          >
-            {playbackRate}x
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              const audio = audioRef.current
-              if (audio) audio.muted = !audio.muted
-              setMuted((v) => !v)
-            }}
-            aria-label={muted ? 'Включить звук' : 'Выключить звук'}
-            className={cn(
-              'shrink-0 w-8 h-8 rounded-lg flex items-center justify-center transition-colors',
-              muted ? 'text-rose-600 hover:bg-rose-50 dark:text-amber-400 dark:hover:bg-amber-500/15' : 'text-muted-foreground hover:text-foreground hover:bg-muted',
-            )}
-          >
-            {muted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-          </button>
-          <button
-            type="button"
-            onClick={stop}
-            aria-label="Закрыть плеер"
-            className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-[11px] font-medium text-foreground truncate">{track.title}</p>
+          <span className="text-[10px] text-muted-foreground tabular-nums shrink-0">
+            {formatTime(currentTime)} / {formatTime(duration)}
+          </span>
+        </div>
+        <div
+          role="slider"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          tabIndex={0}
+          onClick={onSeekBar}
+          className="mt-0.5 h-1 rounded-full bg-muted cursor-pointer overflow-hidden"
+        >
+          <div
+            className="h-full bg-primary transition-[width] duration-100"
+            style={{ width: `${pct}%` }}
+          />
         </div>
       </div>
+
+      <button
+        type="button"
+        onClick={cycleRate}
+        className="shrink-0 h-7 px-1.5 rounded-md text-[10px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors tabular-nums"
+      >
+        {playbackRate}x
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          const audio = audioRef.current
+          if (audio) audio.muted = !audio.muted
+          setMuted((v) => !v)
+        }}
+        aria-label={muted ? 'Включить звук' : 'Выключить звук'}
+        className={cn(
+          'shrink-0 w-7 h-7 rounded-md flex items-center justify-center transition-colors',
+          muted ? 'text-rose-600 hover:bg-rose-50 dark:text-amber-400 dark:hover:bg-amber-500/15' : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+        )}
+      >
+        {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+      </button>
+      <button
+        type="button"
+        onClick={stop}
+        aria-label="Закрыть плеер"
+        className="shrink-0 w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+      >
+        <X className="w-3.5 h-3.5" />
+      </button>
     </div>
   )
 }

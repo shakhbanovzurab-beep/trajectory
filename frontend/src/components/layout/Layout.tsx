@@ -3,7 +3,6 @@ import { Outlet } from 'react-router-dom'
 import Sidebar from './Sidebar'
 import Navbar from './Navbar'
 import MobileMenu from './MobileMenu'
-import GlobalAudioPlayer from '@/src/components/audio/GlobalAudioPlayer'
 import { useAppStore } from '@/src/lib/store'
 import { cn } from '@/src/lib/utils'
 import { useGlobalWs, useWsNotifStore } from '@/src/lib/useWebSocket'
@@ -55,7 +54,6 @@ export default function Layout() {
           <Outlet />
         </main>
       </div>
-      <GlobalAudioPlayer />
     </div>
   )
 }

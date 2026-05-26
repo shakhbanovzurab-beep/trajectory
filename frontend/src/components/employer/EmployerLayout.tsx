@@ -7,7 +7,6 @@ import { useAppStore } from '@/src/lib/store'
 import { cn } from '@/src/lib/utils'
 import { useGlobalWs } from '@/src/lib/useWebSocket'
 import { useIsMobile } from '@/src/lib/useMediaQuery'
-import GlobalAudioPlayer from '@/src/components/audio/GlobalAudioPlayer'
 
 export default function EmployerLayout() {
   const { sidebarOpen } = useAppStore()
@@ -28,7 +27,6 @@ export default function EmployerLayout() {
         </main>
       </div>
       {isMobile && <EmployerMobileMenu />}
-      <GlobalAudioPlayer />
     </div>
   )
 }

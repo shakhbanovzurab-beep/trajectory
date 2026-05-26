@@ -22,6 +22,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from '@/src/components/ui/avatar'
 import { cn, safeOpenInNewTab } from '@/src/lib/utils'
 import Logo from './Logo'
+import GlobalAudioPlayer from '@/src/components/audio/GlobalAudioPlayer'
 
 const READ_STORAGE_KEY = 'trajectory-read-notifications'
 const DISMISSED_STORAGE_KEY = 'trajectory-dismissed-notifications'
@@ -557,6 +558,8 @@ export default function Navbar() {
 
         <GlobalSearchDropdown />
       </div>
+
+      <GlobalAudioPlayer />
 
       <div className="flex items-center space-x-2 md:space-x-4">
         <Button

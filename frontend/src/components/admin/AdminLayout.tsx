@@ -21,8 +21,9 @@ export default function AdminLayout() {
         sidebarOpen ? "lg:pl-64" : "lg:pl-20"
       )}>
         {/* Mobile top header */}
-        <header className="lg:hidden sticky top-0 z-40 bg-card border-b h-14 flex items-center justify-between px-4 shrink-0">
+        <header className="lg:hidden sticky top-0 z-40 bg-card border-b h-14 flex items-center justify-between px-4 shrink-0 gap-2">
           <Logo className="h-5" />
+          <GlobalAudioPlayer />
           <Button
             variant="ghost"
             size="icon"
