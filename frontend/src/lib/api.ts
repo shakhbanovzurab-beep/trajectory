@@ -96,6 +96,16 @@ export interface DMUserPublic {
   location: string | null
   username: string | null
   role: 'student' | 'employer' | 'admin'
+  github: string | null
+  linkedin: string | null
+  university: string | null
+  course: number | null
+  onboarding: {
+    desired_direction?: string
+    experience_level?: string
+    goals?: string[]
+    pain_points?: string[]
+  } | null
 }
 
 export interface DMMessage {

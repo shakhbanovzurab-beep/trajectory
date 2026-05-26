@@ -204,4 +204,9 @@ async def get_public_user_info(
         "location": target.location,
         "username": target.username,
         "role": role,
+        "github": target.github,
+        "linkedin": target.linkedin,
+        "university": target.university,
+        "course": target.course,
+        "onboarding": target.onboarding,
     }

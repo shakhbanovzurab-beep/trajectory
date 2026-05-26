@@ -18,7 +18,9 @@ import {
   FileText, Download, Scale,
   Camera, File, BarChart3, Briefcase, MapPin, ChevronDown,
   MoreVertical, Info, BellOff, Bell, Ban,
+  User as UserIcon, GraduationCap, Github, Linkedin,
 } from 'lucide-react'
+import { getOnboardingLabels } from '@/src/lib/onboardingLabels'
 import {
   DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator,
 } from '@/src/components/ui/dropdown-menu'
@@ -414,18 +416,21 @@ function BlockConfirmModal({ userName, onConfirm, onCancel, language }: {
   )
 }
 
-// ---------- User Info Modal ----------
+// ---------- User Info Modal (Telegram-style) ----------
 function UserInfoModal({ userId, fallbackName, fallbackAvatar, onClose, language }: {
   userId: string; fallbackName: string; fallbackAvatar: string | null; onClose: () => void; language: string
 }) {
   const t = T[language as keyof typeof T] ?? T.en
+  const labels = getOnboardingLabels(language)
   const [data, setData] = useState<DMUserPublic | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [avatarViewer, setAvatarViewer] = useState(false)
   useEffect(() => {
     api.getDMUserPublic(userId)
       .then(setData)
       .catch((e) => setError(e?.message || t.profileUnavailable))
   }, [userId, t])
+
   const name = data?.name || fallbackName
   const avatar = data?.avatar_url || fallbackAvatar
   const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
@@ -434,44 +439,154 @@ function UserInfoModal({ userId, fallbackName, fallbackAvatar, onClose, language
     : data.role === 'employer' ? t.roleEmployer
     : data.role === 'admin' ? t.roleAdmin
     : t.roleStudent
+  const tags = [
+    ...(data?.onboarding?.desired_direction ? [labels[data.onboarding.desired_direction] || data.onboarding.desired_direction] : []),
+    ...(data?.onboarding?.experience_level ? [labels[data.onboarding.experience_level] || data.onboarding.experience_level] : []),
+  ]
+  const goals = (data?.onboarding?.goals || []).map(g => labels[g] || g)
+  const pains = (data?.onboarding?.pain_points || []).map(p => labels[p] || p)
+  const courseLabel = data?.course
+    ? (language === 'ru' ? `${data.course} курс` : `Year ${data.course}`)
+    : ''
+
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" role="button" tabIndex={0} aria-label="Close" onClick={onClose} onKeyDown={e => e.key === 'Enter' && onClose()}>
-      <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
-        <div className="flex justify-between items-center mb-4">
-          <h3 className="font-semibold text-base">{t.profileTitle}</h3>
-          <Button variant="ghost" size="icon" className="size-7" onClick={onClose}><X className="size-4" /></Button>
-        </div>
-        {error ? (
-          <p className="text-sm text-center text-muted-foreground py-6">{error}</p>
-        ) : (
-          <div className="flex flex-col items-center gap-3">
-            <Avatar className="size-20">
-              {avatar && <AvatarImage src={avatar} />}
-              <AvatarFallback className="text-lg">{initials}</AvatarFallback>
-            </Avatar>
-            <div className="text-center">
-              <p className="font-semibold text-base">{name}</p>
-              {data?.username && <p className="text-xs text-muted-foreground">@{data.username}</p>}
-            </div>
-            <div className="w-full mt-2 space-y-2 text-sm">
-              {roleLabel && <InfoRow label={language === 'ru' ? 'Роль' : 'Role'} value={roleLabel} />}
-              {data?.job_title && <InfoRow label={language === 'ru' ? 'Должность' : 'Job title'} value={data.job_title} />}
-              {data?.location && <InfoRow label={language === 'ru' ? 'Город' : 'Location'} value={data.location} />}
-            </div>
+    <>
+      <div className="fixed inset-0 z-50 bg-black/60 flex items-center md:items-center justify-center" role="button" tabIndex={0} aria-label="Close" onClick={onClose} onKeyDown={e => e.key === 'Enter' && onClose()}>
+        <div className="bg-card md:rounded-2xl shadow-2xl w-full md:max-w-md md:my-4 max-h-screen md:max-h-[90vh] flex flex-col overflow-hidden" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+          {/* Sticky header */}
+          <div className="flex justify-between items-center px-4 h-12 border-b shrink-0 bg-card/95 backdrop-blur">
+            <h3 className="font-semibold text-base">{t.profileTitle}</h3>
+            <Button variant="ghost" size="icon" className="size-8" onClick={onClose}><X className="size-4" /></Button>
           </div>
-        )}
+
+          {error ? (
+            <p className="text-sm text-center text-muted-foreground py-12 px-6">{error}</p>
+          ) : (
+            <div className="overflow-y-auto flex-1">
+              {/* Big avatar — click to view */}
+              <button
+                type="button"
+                className="relative w-full aspect-square bg-muted overflow-hidden block focus:outline-none"
+                onClick={() => { if (avatar) setAvatarViewer(true) }}
+                aria-label={avatar ? (language === 'ru' ? 'Открыть фото' : 'View photo') : name}
+                disabled={!avatar}
+              >
+                {avatar ? (
+                  <img src={avatar} alt={name} className="w-full h-full object-cover" />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/30 to-primary/10">
+                    <span className="text-6xl font-bold text-primary/80">{initials}</span>
+                  </div>
+                )}
+                {/* Name overlay */}
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-5 py-4 text-left">
+                  <p className="text-white font-semibold text-xl leading-tight">{name}</p>
+                  {data?.username && <p className="text-white/80 text-sm">@{data.username}</p>}
+                </div>
+              </button>
+
+              {/* Info sections */}
+              <div className="px-4 py-3 space-y-4">
+                {(data?.job_title || data?.location || roleLabel) && (
+                  <ProfileSection title={language === 'ru' ? 'О себе' : 'About'}>
+                    {roleLabel && <ProfileRow icon={<UserIcon className="size-4" />} label={language === 'ru' ? 'Роль' : 'Role'} value={roleLabel} />}
+                    {data?.job_title && <ProfileRow icon={<Briefcase className="size-4" />} label={language === 'ru' ? 'Должность' : 'Job title'} value={data.job_title} />}
+                    {data?.location && <ProfileRow icon={<MapPin className="size-4" />} label={language === 'ru' ? 'Город' : 'Location'} value={data.location} />}
+                  </ProfileSection>
+                )}
+
+                {(data?.university || data?.course) && (
+                  <ProfileSection title={language === 'ru' ? 'Образование' : 'Education'}>
+                    {data?.university && <ProfileRow icon={<GraduationCap className="size-4" />} label={language === 'ru' ? 'Вуз' : 'University'} value={data.university} />}
+                    {courseLabel && <ProfileRow icon={<GraduationCap className="size-4" />} label={language === 'ru' ? 'Курс' : 'Year'} value={courseLabel} />}
+                  </ProfileSection>
+                )}
+
+                {(data?.github || data?.linkedin) && (
+                  <ProfileSection title={language === 'ru' ? 'Контакты' : 'Links'}>
+                    {data?.github && <ProfileLinkRow icon={<Github className="size-4" />} label="GitHub" href={normalizeLink(data.github, 'github.com')} value={data.github} />}
+                    {data?.linkedin && <ProfileLinkRow icon={<Linkedin className="size-4" />} label="LinkedIn" href={normalizeLink(data.linkedin, 'linkedin.com')} value={data.linkedin} />}
+                  </ProfileSection>
+                )}
+
+                {(tags.length > 0 || goals.length > 0 || pains.length > 0) && (
+                  <ProfileSection title={language === 'ru' ? 'Карьера' : 'Career'}>
+                    {tags.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 px-3">
+                        {tags.map(tag => <Badge key={tag} variant="secondary" className="text-xs">{tag}</Badge>)}
+                      </div>
+                    )}
+                    {goals.length > 0 && (
+                      <div className="px-3 mt-2">
+                        <p className="text-[11px] text-muted-foreground mb-1.5">{language === 'ru' ? 'Цели' : 'Goals'}</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {goals.map(g => <Badge key={g} variant="outline" className="text-xs">{g}</Badge>)}
+                        </div>
+                      </div>
+                    )}
+                    {pains.length > 0 && (
+                      <div className="px-3 mt-2">
+                        <p className="text-[11px] text-muted-foreground mb-1.5">{language === 'ru' ? 'Сложности' : 'Pain points'}</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {pains.map(p => <Badge key={p} variant="outline" className="text-xs">{p}</Badge>)}
+                        </div>
+                      </div>
+                    )}
+                  </ProfileSection>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {avatarViewer && avatar && (
+        <MediaViewer
+          items={[{ url: avatar, type: 'image', name }]}
+          onClose={() => setAvatarViewer(false)}
+        />
+      )}
+    </>
+  )
+}
+
+function ProfileSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <p className="text-[11px] uppercase tracking-wider text-muted-foreground px-3 mb-1.5">{title}</p>
+      <div className="bg-muted/40 rounded-xl py-1">{children}</div>
+    </div>
+  )
+}
+
+function ProfileRow({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+  return (
+    <div className="flex items-start gap-3 px-3 py-2">
+      <span className="text-muted-foreground mt-0.5 shrink-0">{icon}</span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium truncate">{value}</p>
+        <p className="text-[11px] text-muted-foreground">{label}</p>
       </div>
     </div>
   )
 }
 
-function InfoRow({ label, value }: { label: string; value: string }) {
+function ProfileLinkRow({ icon, label, value, href }: { icon: React.ReactNode; label: string; value: string; href: string }) {
   return (
-    <div className="flex justify-between gap-3 py-1.5 border-b border-border/40 last:border-0">
-      <span className="text-muted-foreground shrink-0">{label}</span>
-      <span className="text-right truncate">{value}</span>
-    </div>
+    <a href={href} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 px-3 py-2 hover:bg-muted/60 rounded-lg transition-colors">
+      <span className="text-muted-foreground mt-0.5 shrink-0">{icon}</span>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium truncate text-primary">{value}</p>
+        <p className="text-[11px] text-muted-foreground">{label}</p>
+      </div>
+    </a>
   )
+}
+
+function normalizeLink(value: string, host: string): string {
+  if (/^https?:\/\//i.test(value)) return value
+  if (value.includes(host)) return `https://${value.replace(/^\/+/, '')}`
+  return `https://${host}/${value.replace(/^\/+|^@/g, '')}`
 }
 
 // ---------- Conversation List ----------
@@ -1247,11 +1362,11 @@ function ChatArea({
                 ? <><Bell className="size-4 mr-2" />{t.unmute}</>
                 : <><BellOff className="size-4 mr-2" />{t.mute}</>}
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={onToggleBlock} className={isBlockedByMe ? '' : 'text-red-500 focus:text-red-500'}>
+            <DropdownMenuItem onClick={onToggleBlock} className={isBlockedByMe ? '' : 'text-red-500 focus:text-red-500 dark:text-yellow-400 dark:focus:text-yellow-400'}>
               <Ban className="size-4 mr-2" />{isBlockedByMe ? t.unblock : t.block}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onDeleteChat} className="text-red-500 focus:text-red-500">
+            <DropdownMenuItem onClick={onDeleteChat} className="text-red-500 focus:text-red-500 dark:text-yellow-400 dark:focus:text-yellow-400">
               <Trash2 className="size-4 mr-2" />{t.deleteChat}
             </DropdownMenuItem>
           </DropdownMenuContent>
