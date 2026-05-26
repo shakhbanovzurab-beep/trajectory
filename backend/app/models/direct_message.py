@@ -50,3 +50,25 @@ class DirectMessageReaction(Base):
     created_at = Column(DateTime, server_default=func.now())
 
     __table_args__ = (UniqueConstraint("message_id", "user_id", "emoji", name="uq_dm_reaction_user_emoji"),)
+
+
+class DirectConversationMute(Base):
+    __tablename__ = "direct_conversation_mutes"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    other_user_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+
+    __table_args__ = (UniqueConstraint("user_id", "other_user_id", name="uq_dm_mute_pair"),)
+
+
+class UserBlock(Base):
+    __tablename__ = "user_blocks"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    blocker_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    blocked_id = Column(String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+
+    __table_args__ = (UniqueConstraint("blocker_id", "blocked_id", name="uq_user_block_pair"),)

@@ -17,7 +17,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.utils.sql import escape_like
 from app.models.user import User
-from app.models.direct_message import DirectConversation, DirectMessage, DirectMessageReaction
+from app.models.direct_message import (
+    DirectConversation,
+    DirectMessage,
+    DirectMessageReaction,
+    DirectConversationMute,
+    UserBlock,
+)
+from app.api.dm_relations import ensure_can_dm, should_push_dm, fetch_block_sets
 from app.models.channel import PollVote
 from app.services.auth_service import get_current_user
 from app.services import s3_service
@@ -210,6 +217,21 @@ async def _load_msg_for_participant(
 # ---------- Endpoints ----------
 
 
+async def _fetch_conv_unread(
+    db: AsyncSession, conv_ids: list[int], user_id: str,
+) -> dict[int, int]:
+    r = await db.execute(
+        select(DirectMessage.conversation_id, func.count(DirectMessage.id))
+        .where(
+            DirectMessage.conversation_id.in_(conv_ids),
+            DirectMessage.sender_id != user_id,
+            DirectMessage.is_read == False,
+        )
+        .group_by(DirectMessage.conversation_id)
+    )
+    return dict(r.fetchall())
+
+
 @router.get("/conversations")
 async def list_conversations(
     user: User = Depends(get_current_user),
@@ -226,32 +248,24 @@ async def list_conversations(
         .order_by(DirectConversation.last_message_at.desc().nullslast())
     )
     active_convs = r.scalars().all()
-
-    # Collect other_ids
-    other_ids: set[str] = set()
-    for conv in active_convs:
-        oid = conv.user2_id if conv.user1_id == user.id else conv.user1_id
-        other_ids.add(oid)
-
     if not active_convs:
         return []
 
-    # Batch: fetch all other users in one query
+    other_ids = {(c.user2_id if c.user1_id == user.id else c.user1_id) for c in active_convs}
     users_r = await db.execute(select(User).where(User.id.in_(list(other_ids))))
     users_map = {u.id: u for u in users_r.scalars().all()}
 
-    # Batch: unread counts per conversation in one query
-    conv_ids = [c.id for c in active_convs]
-    unread_r = await db.execute(
-        select(DirectMessage.conversation_id, func.count(DirectMessage.id))
-        .where(
-            DirectMessage.conversation_id.in_(conv_ids),
-            DirectMessage.sender_id != user.id,
-            DirectMessage.is_read == False,
+    unread_map = await _fetch_conv_unread(db, [c.id for c in active_convs], user.id)
+
+    muted_r = await db.execute(
+        select(DirectConversationMute.other_user_id).where(
+            DirectConversationMute.user_id == user.id,
+            DirectConversationMute.other_user_id.in_(list(other_ids)),
         )
-        .group_by(DirectMessage.conversation_id)
     )
-    unread_map = dict(unread_r.fetchall())
+    muted_set = {row[0] for row in muted_r.fetchall()}
+
+    i_blocked, blocked_me = await fetch_block_sets(db, user.id, list(other_ids))
 
     result = []
     for conv in active_convs:
@@ -259,6 +273,7 @@ async def list_conversations(
         other = users_map.get(oid)
         if not other:
             continue
+        is_muted = oid in muted_set
         result.append({
             "id": conv.id,
             "user_id": other.id,
@@ -267,7 +282,10 @@ async def list_conversations(
             "user_job_title": other.job_title,
             "last_message": conv.last_message_text,
             "last_message_at": conv.last_message_at.isoformat() if conv.last_message_at else None,
-            "unread_count": unread_map.get(conv.id, 0),
+            "unread_count": 0 if is_muted else unread_map.get(conv.id, 0),
+            "is_muted": is_muted,
+            "is_blocked_by_me": oid in i_blocked,
+            "is_blocked_by_them": oid in blocked_me,
         })
 
     return result
@@ -333,6 +351,18 @@ async def search_users(
     """Search users by name to start a conversation."""
     r = await db.execute(select(User).where(User.id != user.id, User.name.ilike(f"%{escape_like(q)}%")).limit(20))
     users = r.scalars().all()
+    if not users:
+        return []
+    found_ids = [u.id for u in users]
+    block_r = await db.execute(
+        select(UserBlock.blocker_id, UserBlock.blocked_id).where(
+            or_(
+                and_(UserBlock.blocker_id == user.id, UserBlock.blocked_id.in_(found_ids)),
+                and_(UserBlock.blocked_id == user.id, UserBlock.blocker_id.in_(found_ids)),
+            )
+        )
+    )
+    blocked_ids = {b if b != user.id else a for a, b in block_r.fetchall()}
     return [
         {
             "id": u.id,
@@ -340,7 +370,7 @@ async def search_users(
             "avatar_url": u.avatar_url,
             "job_title": u.job_title,
         }
-        for u in users
+        for u in users if u.id not in blocked_ids
     ]
 
 
@@ -426,6 +456,8 @@ async def send_message(
     target = target_r.scalar_one_or_none()
     if not target:
         raise HTTPException(status_code=404, detail="User not found")
+
+    await ensure_can_dm(db, user.id, user_id)
 
     conv = await _get_or_create_conversation(db, user.id, user_id)
 
@@ -632,12 +664,17 @@ def _push_dm(receiver_id: str, sender: User, body: str) -> None:
     The service worker shows it only when no app window is focused, so an
     active user hears the in-app sound instead of getting a duplicate banner.
     """
-    asyncio.create_task(notify_user_push(
-        receiver_id,
-        title=sender.name or "Новое сообщение",
-        body=body[:150] or "Новое сообщение",
-        url=f"/messages/{sender.id}",
-    ))
+    async def _runner() -> None:
+        if not await should_push_dm(receiver_id, sender.id):
+            return
+        await notify_user_push(
+            receiver_id,
+            title=sender.name or "Новое сообщение",
+            body=body[:150] or "Новое сообщение",
+            url=f"/messages/{sender.id}",
+        )
+
+    asyncio.create_task(_runner())
 
 
 @router.post("/messages/{user_id}/upload")
@@ -659,6 +696,8 @@ async def upload_dm_file(
     target = (await db.execute(select(User).where(User.id == user_id))).scalar_one_or_none()
     if not target:
         raise HTTPException(status_code=404, detail="User not found")
+
+    await ensure_can_dm(db, user.id, user_id)
 
     conv = await _get_or_create_conversation(db, user.id, user_id)
     content, filename, content_type, probed_duration = await _read_and_transcode_dm(file, message_type)

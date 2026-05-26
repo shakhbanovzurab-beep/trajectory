@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { GroupedVirtuoso } from 'react-virtuoso'
-import { api, DMConversation, DMMessage, DMSearchUser } from '@/src/lib/api'
+import { api, DMConversation, DMMessage, DMSearchUser, DMUserPublic } from '@/src/lib/api'
 import { useAppStore } from '@/src/lib/store'
 import { isProUser, ProLockedView } from '@/src/components/ProGate'
 import { useWs, useWsNotifStore, setActiveDMUser, WsMessage } from '@/src/lib/useWebSocket'
@@ -17,7 +17,11 @@ import {
   Search, MessageCircle, ArrowLeft, Mic, Video, SmilePlus, Plus,
   FileText, Download, Scale,
   Camera, File, BarChart3, Briefcase, MapPin, ChevronDown,
+  MoreVertical, Info, BellOff, Bell, Ban,
 } from 'lucide-react'
+import {
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator,
+} from '@/src/components/ui/dropdown-menu'
 import { NeuroLawyerChat } from '@/src/components/channels/NeuroLawyerChat'
 import Picker from '@emoji-mart/react'
 import emojiData from '@emoji-mart/data'
@@ -88,6 +92,27 @@ const T = {
     loading: 'Загрузка...',
     send: 'Отправить',
     noMessagesConv: 'Нет сообщений',
+    info: 'Информация',
+    mute: 'Без уведомления',
+    unmute: 'Включить уведомления',
+    block: 'Заблокировать',
+    unblock: 'Разблокировать',
+    deleteChat: 'Удалить чат',
+    blockTitle: (name: string) => `Заблокировать ${name}?`,
+    blockHint: 'Пользователь не сможет писать вам и видеть ваш профиль.',
+    blockBtn: 'Заблокировать',
+    blockedByMeBanner: 'Вы заблокировали пользователя',
+    blockedByThemBanner: 'Вы не можете писать этому пользователю',
+    profileTitle: 'Информация',
+    profileUnavailable: 'Профиль недоступен',
+    roleStudent: 'Студент',
+    roleEmployer: 'Работодатель',
+    roleAdmin: 'Администратор',
+    muteOn: 'Уведомления отключены',
+    muteOff: 'Уведомления включены',
+    blockOn: 'Пользователь заблокирован',
+    blockOff: 'Пользователь разблокирован',
+    chatMenu: 'Меню чата',
   },
   en: {
     messages: 'Messages',
@@ -125,6 +150,27 @@ const T = {
     loading: 'Loading...',
     send: 'Send',
     noMessagesConv: 'No messages',
+    info: 'Information',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    block: 'Block',
+    unblock: 'Unblock',
+    deleteChat: 'Delete chat',
+    blockTitle: (name: string) => `Block ${name}?`,
+    blockHint: 'They will not be able to message you or see your profile.',
+    blockBtn: 'Block',
+    blockedByMeBanner: 'You have blocked this user',
+    blockedByThemBanner: 'You cannot message this user',
+    profileTitle: 'Information',
+    profileUnavailable: 'Profile unavailable',
+    roleStudent: 'Student',
+    roleEmployer: 'Employer',
+    roleAdmin: 'Administrator',
+    muteOn: 'Notifications muted',
+    muteOff: 'Notifications enabled',
+    blockOn: 'User blocked',
+    blockOff: 'User unblocked',
+    chatMenu: 'Chat menu',
   },
 }
 
@@ -277,7 +323,10 @@ function SwipeableConvRow({
         </Avatar>
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between">
-            <span className="font-medium text-sm truncate">{conv.user_name}</span>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="font-medium text-sm truncate">{conv.user_name}</span>
+              {conv.is_muted && <BellOff className="size-3 text-muted-foreground shrink-0" aria-label="muted" />}
+            </div>
             {conv.last_message_at && (
               <span className="text-[10px] text-muted-foreground shrink-0 ml-2">
                 {formatTime(conv.last_message_at, language)}
@@ -342,6 +391,85 @@ function DeleteConvModal({ userName, onConfirm, onCancel, language }: {
           </Button>
         </div>
       </div>
+    </div>
+  )
+}
+
+// ---------- Block Confirmation Modal ----------
+function BlockConfirmModal({ userName, onConfirm, onCancel, language }: {
+  userName: string; onConfirm: () => void; onCancel: () => void; language: string
+}) {
+  const t = T[language as keyof typeof T] ?? T.en
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" role="button" tabIndex={0} aria-label="Close" onClick={onCancel} onKeyDown={e => e.key === 'Enter' && onCancel()}>
+      <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+        <h3 className="font-semibold text-base text-center mb-2">{t.blockTitle(userName)}</h3>
+        <p className="text-xs text-muted-foreground text-center mb-5">{t.blockHint}</p>
+        <div className="flex gap-3">
+          <Button variant="outline" className="flex-1" onClick={onCancel}>{t.cancel}</Button>
+          <Button className="flex-1 bg-red-500 hover:bg-red-600 text-white" onClick={onConfirm}>{t.blockBtn}</Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ---------- User Info Modal ----------
+function UserInfoModal({ userId, fallbackName, fallbackAvatar, onClose, language }: {
+  userId: string; fallbackName: string; fallbackAvatar: string | null; onClose: () => void; language: string
+}) {
+  const t = T[language as keyof typeof T] ?? T.en
+  const [data, setData] = useState<DMUserPublic | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    api.getDMUserPublic(userId)
+      .then(setData)
+      .catch((e) => setError(e?.message || t.profileUnavailable))
+  }, [userId, t])
+  const name = data?.name || fallbackName
+  const avatar = data?.avatar_url || fallbackAvatar
+  const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
+  const roleLabel = !data
+    ? ''
+    : data.role === 'employer' ? t.roleEmployer
+    : data.role === 'admin' ? t.roleAdmin
+    : t.roleStudent
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" role="button" tabIndex={0} aria-label="Close" onClick={onClose} onKeyDown={e => e.key === 'Enter' && onClose()}>
+      <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="font-semibold text-base">{t.profileTitle}</h3>
+          <Button variant="ghost" size="icon" className="size-7" onClick={onClose}><X className="size-4" /></Button>
+        </div>
+        {error ? (
+          <p className="text-sm text-center text-muted-foreground py-6">{error}</p>
+        ) : (
+          <div className="flex flex-col items-center gap-3">
+            <Avatar className="size-20">
+              {avatar && <AvatarImage src={avatar} />}
+              <AvatarFallback className="text-lg">{initials}</AvatarFallback>
+            </Avatar>
+            <div className="text-center">
+              <p className="font-semibold text-base">{name}</p>
+              {data?.username && <p className="text-xs text-muted-foreground">@{data.username}</p>}
+            </div>
+            <div className="w-full mt-2 space-y-2 text-sm">
+              {roleLabel && <InfoRow label={language === 'ru' ? 'Роль' : 'Role'} value={roleLabel} />}
+              {data?.job_title && <InfoRow label={language === 'ru' ? 'Должность' : 'Job title'} value={data.job_title} />}
+              {data?.location && <InfoRow label={language === 'ru' ? 'Город' : 'Location'} value={data.location} />}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between gap-3 py-1.5 border-b border-border/40 last:border-0">
+      <span className="text-muted-foreground shrink-0">{label}</span>
+      <span className="text-right truncate">{value}</span>
     </div>
   )
 }
@@ -911,13 +1039,18 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
 })
 
 // ---------- Chat Area ----------
+type DMRelation = { muted: boolean; blockedByMe: boolean; blockedByThem: boolean }
+
 function ChatArea({
-  targetUserId, targetUserName, targetUserAvatar, messages, hasMore, loading,
+  targetUserId, targetUserName, targetUserAvatar, relation,
+  messages, hasMore, loading,
   onSend, onFileUpload, onVoiceSend, onVideoSend, onDelete, onReaction, onTranscribe, onTranslate, onReply, onLoadMore, onBack,
+  onShowInfo, onToggleMute, onToggleBlock, onDeleteChat,
 }: {
   targetUserId: string
   targetUserName: string
   targetUserAvatar: string | null
+  relation: DMRelation
   messages: DMMessage[]
   hasMore: boolean
   loading: boolean
@@ -932,7 +1065,12 @@ function ChatArea({
   onReply: (msg: DMMessage) => void
   onLoadMore: () => void
   onBack: () => void
+  onShowInfo: () => void
+  onToggleMute: () => void
+  onToggleBlock: () => void
+  onDeleteChat: () => void
 }) {
+  const { muted: isMuted, blockedByMe: isBlockedByMe, blockedByThem: isBlockedByThem } = relation
   const { language, theme } = useAppStore()
   const [cs, setCs] = useState({
     text: '',
@@ -950,6 +1088,7 @@ function ChatArea({
     unreadInChat: 0,
   })
   const { text, replyTo, recordingMode, mediaMode, showPlusMenu, showPollCreate, showVacancyPicker, showLocationPicker, pendingVacancy, showInputEmoji, showScrollDown, unreadInChat } = cs
+  const t = T[language as keyof typeof T] ?? T.en
   const setShowScrollDown = (v: boolean) => setCs(s => ({ ...s, showScrollDown: v }))
   const setUnreadInChat = (v: number | ((p: number) => number)) => setCs(s => ({ ...s, unreadInChat: typeof v === 'function' ? v(s.unreadInChat) : v }))
   const setText = (v: string) => setCs(s => ({ ...s, text: v }))
@@ -1089,9 +1228,34 @@ function ChatArea({
           {targetUserAvatar && <AvatarImage src={targetUserAvatar} />}
           <AvatarFallback className="text-xs">{initials}</AvatarFallback>
         </Avatar>
-        <div className="flex-1 min-w-0">
+        <div className="flex-1 min-w-0 flex items-center gap-1.5">
           <h3 className="font-semibold text-sm truncate">{targetUserName}</h3>
+          {isMuted && <BellOff className="size-3.5 text-muted-foreground shrink-0" aria-label={t.muteOn} />}
         </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="size-8" aria-label={t.chatMenu}>
+              <MoreVertical className="size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-52">
+            <DropdownMenuItem onClick={onShowInfo}>
+              <Info className="size-4 mr-2" />{t.info}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onToggleMute}>
+              {isMuted
+                ? <><Bell className="size-4 mr-2" />{t.unmute}</>
+                : <><BellOff className="size-4 mr-2" />{t.mute}</>}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={onToggleBlock} className={isBlockedByMe ? '' : 'text-red-500 focus:text-red-500'}>
+              <Ban className="size-4 mr-2" />{isBlockedByMe ? t.unblock : t.block}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={onDeleteChat} className="text-red-500 focus:text-red-500">
+              <Trash2 className="size-4 mr-2" />{t.deleteChat}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {/* Messages */}
@@ -1170,6 +1334,14 @@ function ChatArea({
         )}
       </div>
 
+      {(isBlockedByMe || isBlockedByThem) ? (
+        <div className="border-t p-4 bg-muted/30 flex items-center justify-center gap-2">
+          <Ban className="size-4 text-muted-foreground" />
+          <p className="text-sm text-center text-muted-foreground">
+            {isBlockedByMe ? t.blockedByMeBanner : t.blockedByThemBanner}
+          </p>
+        </div>
+      ) : (<>
       {/* Reply bar */}
       {replyTo && (
         <div className="px-4 py-2 bg-muted/50 border-t flex items-center gap-2">
@@ -1347,6 +1519,8 @@ function ChatArea({
         </div>
       )}
 
+      </>)}
+
       {cs.mediaViewer && (
         <MediaViewer
           items={[cs.mediaViewer]}
@@ -1382,8 +1556,13 @@ export default function DirectMessages() {
     activeUserName: '', activeUserAvatar: null as string | null,
     loading: false, showSearch: false, convsLoading: !cache.convsLoaded,
     deleteTarget: null as DMConversation | null,
+    showInfoFor: null as string | null,
+    blockConfirmFor: null as { user_id: string; user_name: string } | null,
   })
-  const { activeUserId, activeUserName, activeUserAvatar, loading, showSearch, convsLoading, deleteTarget } = st
+  const { activeUserId, activeUserName, activeUserAvatar, loading, showSearch, convsLoading, deleteTarget, showInfoFor, blockConfirmFor } = st
+  const t = T[language as keyof typeof T] ?? T.en
+  const setShowInfoFor = (v: string | null) => setSt(s => ({ ...s, showInfoFor: v }))
+  const setBlockConfirmFor = (v: { user_id: string; user_name: string } | null) => setSt(s => ({ ...s, blockConfirmFor: v }))
   const conversations = cache.conversations
   const messages = activeUserId ? (cache.dmMessages[activeUserId] || []) : []
   const hasMore = activeUserId ? (cache.dmHasMore[activeUserId] ?? true) : true
@@ -1591,6 +1770,48 @@ export default function DirectMessages() {
       toast.error(language === 'ru' ? 'Ошибка удаления' : 'Delete failed')
     }
     setDeleteTarget(null)
+  }
+
+  const activeConv = activeUserId ? conversations.find(c => c.user_id === activeUserId) : null
+
+  const handleToggleMute = async () => {
+    if (!activeUserId || !activeConv) return
+    const next = !activeConv.is_muted
+    try {
+      if (next) await api.muteDMConversation(activeUserId)
+      else await api.unmuteDMConversation(activeUserId)
+      setConversations(prev => prev.map(c => c.user_id === activeUserId ? { ...c, is_muted: next, unread_count: next ? 0 : c.unread_count } : c))
+      toast.success(next ? t.muteOn : t.muteOff)
+    } catch {
+      toast.error(language === 'ru' ? 'Ошибка' : 'Error')
+    }
+  }
+
+  const handleToggleBlock = async () => {
+    if (!activeUserId || !activeConv) return
+    if (activeConv.is_blocked_by_me) {
+      try {
+        await api.unblockDMUser(activeUserId)
+        setConversations(prev => prev.map(c => c.user_id === activeUserId ? { ...c, is_blocked_by_me: false } : c))
+        toast.success(t.blockOff)
+      } catch {
+        toast.error(language === 'ru' ? 'Ошибка' : 'Error')
+      }
+    } else {
+      setBlockConfirmFor({ user_id: activeUserId, user_name: activeConv.user_name })
+    }
+  }
+
+  const confirmBlock = async () => {
+    if (!blockConfirmFor) return
+    try {
+      await api.blockDMUser(blockConfirmFor.user_id)
+      setConversations(prev => prev.map(c => c.user_id === blockConfirmFor.user_id ? { ...c, is_blocked_by_me: true } : c))
+      toast.success(t.blockOn)
+    } catch {
+      toast.error(language === 'ru' ? 'Ошибка' : 'Error')
+    }
+    setBlockConfirmFor(null)
   }
 
   const handleLoadMore = async () => {
@@ -1814,6 +2035,23 @@ export default function DirectMessages() {
           language={language}
         />
       )}
+      {showInfoFor && (
+        <UserInfoModal
+          userId={showInfoFor}
+          fallbackName={activeConv?.user_name || activeUserName}
+          fallbackAvatar={activeConv?.user_avatar || activeUserAvatar}
+          onClose={() => setShowInfoFor(null)}
+          language={language}
+        />
+      )}
+      {blockConfirmFor && (
+        <BlockConfirmModal
+          userName={blockConfirmFor.user_name}
+          onConfirm={confirmBlock}
+          onCancel={() => setBlockConfirmFor(null)}
+          language={language}
+        />
+      )}
 
       {/* Conversation list */}
       <div className={cn("w-full md:w-80 md:border-r shrink-0 md:block", activeUserId ? "hidden md:block" : "block")}>
@@ -1837,6 +2075,11 @@ export default function DirectMessages() {
               targetUserId={activeUserId!}
               targetUserName={activeUserName}
               targetUserAvatar={activeUserAvatar}
+              relation={{
+                muted: !!activeConv?.is_muted,
+                blockedByMe: !!activeConv?.is_blocked_by_me,
+                blockedByThem: !!activeConv?.is_blocked_by_them,
+              }}
               messages={messages}
               hasMore={hasMore}
               loading={loading}
@@ -1851,6 +2094,10 @@ export default function DirectMessages() {
               onReply={handleReply}
               onLoadMore={handleLoadMore}
               onBack={() => { setActiveUserId(null); navigate('/messages', { replace: true }) }}
+              onShowInfo={() => setShowInfoFor(activeUserId!)}
+              onToggleMute={handleToggleMute}
+              onToggleBlock={handleToggleBlock}
+              onDeleteChat={() => activeConv && setDeleteTarget(activeConv)}
             />
           </div>
         ) : (

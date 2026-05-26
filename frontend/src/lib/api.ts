@@ -83,6 +83,19 @@ export interface DMConversation {
   last_message: string | null
   last_message_at: string | null
   unread_count: number
+  is_muted?: boolean
+  is_blocked_by_me?: boolean
+  is_blocked_by_them?: boolean
+}
+
+export interface DMUserPublic {
+  id: string
+  name: string
+  avatar_url: string | null
+  job_title: string | null
+  location: string | null
+  username: string | null
+  role: 'student' | 'employer' | 'admin'
 }
 
 export interface DMMessage {
@@ -1340,6 +1353,31 @@ export const api = {
     const data = await response.json();
     if (!response.ok) throw new Error(data?.detail || 'Translation failed');
     return data;
+  },
+
+  blockDMUser: async (userId: string): Promise<void> => {
+    const r = await fetch(`/api/dm/block/${userId}`, { method: 'POST', headers: getAuthHeaders() });
+    if (!r.ok) throw new Error('Не удалось заблокировать');
+  },
+  unblockDMUser: async (userId: string): Promise<void> => {
+    const r = await fetch(`/api/dm/block/${userId}`, { method: 'DELETE', headers: getAuthHeaders() });
+    if (!r.ok) throw new Error('Не удалось разблокировать');
+  },
+  muteDMConversation: async (userId: string): Promise<void> => {
+    const r = await fetch(`/api/dm/mute/${userId}`, { method: 'POST', headers: getAuthHeaders() });
+    if (!r.ok) throw new Error('Не удалось отключить уведомления');
+  },
+  unmuteDMConversation: async (userId: string): Promise<void> => {
+    const r = await fetch(`/api/dm/mute/${userId}`, { method: 'DELETE', headers: getAuthHeaders() });
+    if (!r.ok) throw new Error('Не удалось включить уведомления');
+  },
+  getDMUserPublic: async (userId: string): Promise<DMUserPublic> => {
+    const r = await fetch(`/api/dm/users/${userId}/public`, { headers: getAuthHeaders() });
+    if (!r.ok) {
+      const data = await r.json().catch(() => null);
+      throw new Error(data?.detail || 'Не удалось загрузить профиль');
+    }
+    return r.json();
   },
 
   // ── Calendar ──
