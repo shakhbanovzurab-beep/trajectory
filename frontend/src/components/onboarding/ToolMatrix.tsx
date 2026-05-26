@@ -39,7 +39,7 @@ export default function ToolMatrix({ values, onChange, families }: Props) {
           onClick={() => setShowAll(true)}
           className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1.5"
         >
-          <ChevronDown className="w-4 h-4" />
+          <ChevronDown className="size-4" />
           Показать все инструменты
         </button>
       )}
@@ -47,7 +47,7 @@ export default function ToolMatrix({ values, onChange, families }: Props) {
         <FamilyBlock key={family} family={family} items={items} values={values} setLevel={setLevel} />
       ))}
       <p className="text-xs text-muted-foreground">
-        Нажмите на уровень. Повторное нажатие — сброс. Отмечайте только знакомые инструменты.
+        Нажмите на уровень. Повторное нажатие: сброс. Отмечайте только знакомые инструменты.
       </p>
     </div>
   )
@@ -120,7 +120,7 @@ function ToolRow({ tool, level, setLevel }: RowProps) {
             onClick={() => setLevel(tool.slug, opt.value)}
             title={opt.label}
             className={cn(
-              'w-7 h-7 text-xs rounded font-medium transition-colors',
+              'size-7 text-xs rounded font-medium transition-colors',
               level >= opt.value
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-background text-muted-foreground hover:bg-muted',

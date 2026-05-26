@@ -40,8 +40,8 @@ function ProviderToggle({ value, onChange }: { value: CloudProvider; onChange: (
 
 function StatusBadge({ ok }: { ok: boolean }) {
   return ok
-    ? <Badge className="bg-green-500/10 text-green-600 border-green-200"><CheckCircle className="w-3 h-3 mr-1" />Настроен</Badge>
-    : <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />Не настроен</Badge>
+    ? <Badge className="bg-green-500/10 text-green-600 border-green-200"><CheckCircle className="size-3 mr-1" />Настроен</Badge>
+    : <Badge variant="destructive"><XCircle className="size-3 mr-1" />Не настроен</Badge>
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -57,8 +57,8 @@ function StorageCard({ cfg, draft, set }: { cfg: CloudConfig; draft: Draft; set:
   const provider = draft.storage_provider ?? cfg.storage_provider
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0">
-        <CardTitle className="flex items-center gap-2 text-base"><Cloud className="w-4 h-4" />Объектное хранилище</CardTitle>
+      <CardHeader className="flex flex-row items-center justify-between gap-y-0">
+        <CardTitle className="flex items-center gap-2 text-base"><Cloud className="size-4" />Объектное хранилище</CardTitle>
         <ProviderToggle value={provider} onChange={v => set({ storage_provider: v })} />
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
@@ -111,8 +111,8 @@ function CacheCard({ cfg, draft, set }: { cfg: CloudConfig; draft: Draft; set: (
   const provider = draft.cache_provider ?? cfg.cache_provider
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0">
-        <CardTitle className="flex items-center gap-2 text-base"><Cloud className="w-4 h-4" />Кэш (Redis / Valkey)</CardTitle>
+      <CardHeader className="flex flex-row items-center justify-between gap-y-0">
+        <CardTitle className="flex items-center gap-2 text-base"><Cloud className="size-4" />Кэш (Redis / Valkey)</CardTitle>
         <ProviderToggle value={provider} onChange={v => set({ cache_provider: v })} />
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
@@ -140,12 +140,12 @@ function DbCard({ cfg, draft, set }: { cfg: CloudConfig; draft: Draft; set: (pat
   const provider = draft.db_provider ?? cfg.db_provider
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0">
-        <CardTitle className="flex items-center gap-2 text-base"><Cloud className="w-4 h-4" />База данных (PostgreSQL)</CardTitle>
+      <CardHeader className="flex flex-row items-center justify-between gap-y-0">
+        <CardTitle className="flex items-center gap-2 text-base"><Cloud className="size-4" />База данных (PostgreSQL)</CardTitle>
         <ProviderToggle value={provider} onChange={v => set({ db_provider: v })} />
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
-        <p className="text-xs text-amber-600">Активный коннект к БД задаётся через DATABASE_URL в .env. Здесь — целевая конфигурация для следующего рестарта.</p>
+        <p className="text-xs text-amber-600">Активный коннект к БД задаётся через DATABASE_URL в .env. Здесь: целевая конфигурация для следующего рестарта.</p>
         <Row label="Host"><Input defaultValue={cfg.yc_pg_host ?? ''} onChange={e => set({ yc_pg_host: e.target.value })} placeholder="c-...mdb.yandexcloud.net" /></Row>
         <Row label="Port"><Input type="number" defaultValue={cfg.yc_pg_port ?? 6432} onChange={e => set({ yc_pg_port: Number(e.target.value) })} /></Row>
         <Row label="Database"><Input defaultValue={cfg.yc_pg_database ?? ''} onChange={e => set({ yc_pg_database: e.target.value })} /></Row>
@@ -197,7 +197,7 @@ export default function CloudInfrastructureSection() {
         <Button variant="outline" size="sm" disabled={!dirty} onClick={() => runTest('storage')}>Тест S3</Button>
         <Button variant="outline" size="sm" disabled={!dirty} onClick={() => runTest('cache')}>Тест Redis/Valkey</Button>
         <Button size="sm" disabled={!dirty || save.isPending} onClick={() => save.mutate(draft)} className="gap-2">
-          <Save className="w-4 h-4" />
+          <Save className="size-4" />
           {save.isPending ? 'Сохраняем…' : 'Сохранить'}
         </Button>
       </div>

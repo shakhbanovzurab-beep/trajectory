@@ -1,15 +1,6 @@
 import ToolMatrix from '@/src/components/onboarding/ToolMatrix'
 import { trackForDirection } from '@/src/lib/constructionTracks'
-
-export interface Step4State {
-  tool_levels: Record<string, number>
-}
-
-export const STEP4_INITIAL: Step4State = { tool_levels: {} }
-
-export function step4IsValid(s: Step4State): boolean {
-  return Object.keys(s.tool_levels).length > 0
-}
+import type { Step4State } from './Step4ToolMatrix.state'
 
 interface Props {
   value: Step4State

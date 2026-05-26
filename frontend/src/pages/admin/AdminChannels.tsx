@@ -19,11 +19,15 @@ import emojiData from '@emoji-mart/data'
 import emojiI18nRu from '@emoji-mart/data/i18n/ru.json'
 import { VoiceMessageBubble } from '@/src/components/channels/VoiceMessageBubble'
 import { VideoNoteBubble } from '@/src/components/channels/VideoNoteBubble'
-import { MarkdownMessage, hasMarkdown } from '@/src/components/channels/MarkdownMessage'
+import { MarkdownMessage } from '@/src/components/channels/MarkdownMessage'
+import { hasMarkdown } from '@/src/components/channels/markdownUtils'
 import VacancyPickerModal from '@/src/components/channels/VacancyPickerModal'
-import VacancyCard, { decodeVacancyCard, encodeVacancyCard, VacancyCardData } from '@/src/components/channels/VacancyCard'
-import PollCard, { decodePoll, encodePoll } from '@/src/components/channels/PollCard'
-import LocationCard, { decodeLocation, encodeLocation } from '@/src/components/channels/LocationCard'
+import VacancyCard from '@/src/components/channels/VacancyCard'
+import { decodeVacancyCard, encodeVacancyCard, type VacancyCardData } from '@/src/components/channels/VacancyCard.codec'
+import PollCard from '@/src/components/channels/PollCard'
+import { decodePoll, encodePoll } from '@/src/components/channels/PollCard.codec'
+import LocationCard from '@/src/components/channels/LocationCard'
+import { decodeLocation, encodeLocation } from '@/src/components/channels/LocationCard.codec'
 import PollCreateModal from '@/src/components/channels/PollCreateModal'
 import LocationPickerModal from '@/src/components/channels/LocationPickerModal'
 import MediaViewer from '@/src/components/channels/MediaViewer'
@@ -137,21 +141,21 @@ function AdminChannelList({
           const isActive = ch.slug === activeSlug
           const unread = unreadChannels[ch.slug] || 0
           return (
-            <button key={ch.slug} onClick={() => onSelect(ch.slug)} className={cn(
+            <button type="button" key={ch.slug} onClick={() => onSelect(ch.slug)} className={cn(
               "w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/50",
               isActive && "bg-accent",
             )}>
               <div className={cn(
-                "w-10 h-10 rounded-lg flex items-center justify-center shrink-0",
+                "size-10 rounded-lg flex items-center justify-center shrink-0",
                 isActive ? "bg-primary text-primary-foreground" : "bg-muted",
               )}>
-                <Icon className="w-5 h-5" />
+                <Icon className="size-5" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between">
                   <span className={cn("font-medium text-sm truncate flex items-center gap-1", isActive && "text-foreground")}>
                     {ch.name}
-                    {ch.admin_only && <Lock className="w-3 h-3 opacity-50" />}
+                    {ch.admin_only && <Lock className="size-3 opacity-50" />}
                   </span>
                   {ch.last_message_at && (
                     <span className="text-[10px] text-muted-foreground ml-2">{formatTime(ch.last_message_at)}</span>
@@ -197,42 +201,42 @@ function AdminCtxMenu({
     <div ref={ref} style={{ position: 'fixed', left: Math.max(8, cx), top: Math.max(8, cy), zIndex: 50 }}
       className="bg-card border rounded-xl shadow-xl py-1.5 min-w-[190px] animate-in zoom-in-95 duration-100"
     >
-      <button onClick={() => { onReply(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent">
-        <Reply className="w-4 h-4 text-muted-foreground" /> Ответить
+      <button type="button" onClick={() => { onReply(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent">
+        <Reply className="size-4 text-muted-foreground" /> Ответить
       </button>
       {(msg.text || msg.message_type === 'voice' || msg.message_type === 'video_note') && (
-        <button onClick={() => { onTranslate(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent">
-          <Languages className="w-4 h-4 text-muted-foreground" />
+        <button type="button" onClick={() => { onTranslate(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent">
+          <Languages className="size-4 text-muted-foreground" />
           {msg._translated ? 'Показать оригинал' : 'Перевести'}
         </button>
       )}
       {msg.text && (
-        <button onClick={() => { onCopy(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent">
-          <Copy className="w-4 h-4 text-muted-foreground" /> Копировать
+        <button type="button" onClick={() => { onCopy(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent">
+          <Copy className="size-4 text-muted-foreground" /> Копировать
         </button>
       )}
       {msg.is_mine && msg.text && (
-        <button onClick={() => { onEdit(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent">
-          <Pencil className="w-4 h-4 text-muted-foreground" /> Редактировать
+        <button type="button" onClick={() => { onEdit(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent">
+          <Pencil className="size-4 text-muted-foreground" /> Редактировать
         </button>
       )}
       {!isBot && (
         <>
           <div className="border-t my-1" />
           {isBanned ? (
-            <button onClick={() => { onUnban(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent text-green-600">
-              <ShieldCheck className="w-4 h-4" /> Разблокировать
+            <button type="button" onClick={() => { onUnban(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent text-green-600">
+              <ShieldCheck className="size-4" /> Разблокировать
             </button>
           ) : (
-            <button onClick={() => { onBan(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent text-orange-500">
-              <ShieldBan className="w-4 h-4" /> Заблокировать
+            <button type="button" onClick={() => { onBan(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent text-orange-500">
+              <ShieldBan className="size-4" /> Заблокировать
             </button>
           )}
         </>
       )}
       <div className="border-t my-1" />
-      <button onClick={() => { onDelete(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent text-destructive">
-        <Trash2 className="w-4 h-4" /> Удалить
+      <button type="button" onClick={() => { onDelete(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent text-destructive">
+        <Trash2 className="size-4" /> Удалить
       </button>
     </div>
   )
@@ -360,7 +364,7 @@ function AdminMsgBubble({
           />
         )}
         {!isOwn && (
-          <Avatar className="w-8 h-8 mt-1 shrink-0">
+          <Avatar className="size-8 mt-1 shrink-0">
             {msg.sender_avatar && <AvatarImage src={msg.sender_avatar} />}
             <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
           </Avatar>
@@ -409,7 +413,7 @@ function AdminMsgBubble({
         />
       )}
       {!isOwn && (
-        <Avatar className="w-8 h-8 mt-1 shrink-0">
+        <Avatar className="size-8 mt-1 shrink-0">
           {msg.sender_avatar && <AvatarImage src={msg.sender_avatar} />}
           <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
         </Avatar>
@@ -498,10 +502,10 @@ function AdminMsgBubble({
               {!isVoice && msg.file_url && msg.file_content_type && isVideoFile && (
                 <button type="button" className="block mt-1 cursor-pointer relative group"
                   onClick={() => onMediaOpen?.({ url: msg.file_url!, type: 'video', name: msg.file_name || undefined })}>
-                  <video src={msg.file_url} className="rounded-lg max-w-full max-h-[300px] object-cover" muted preload="metadata" />
+                  <video src={msg.file_url} className="rounded-lg max-w-full max-h-[300px] object-cover" muted preload="metadata" ><track kind="captions" /></video>
                   <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-lg group-hover:bg-black/30 transition-colors">
-                    <div className="w-10 h-10 rounded-full bg-white/80 flex items-center justify-center">
-                      <div className="w-0 h-0 border-t-[6px] border-b-[6px] border-l-[10px] border-transparent border-l-black/70 ml-0.5" />
+                    <div className="size-10 rounded-full bg-white/80 flex items-center justify-center">
+                      <div className="size-0 border-t-[6px] border-b-[6px] border-l-[10px] border-transparent border-l-black/70 ml-0.5" />
                     </div>
                   </div>
                 </button>
@@ -511,12 +515,12 @@ function AdminMsgBubble({
                   className={cn("flex items-center gap-2 mt-1 p-2 rounded-lg transition-colors",
                     isOwn ? "bg-primary-foreground/10 hover:bg-primary-foreground/20" : "bg-background/50 hover:bg-background/80"
                   )}>
-                  <FileText className="w-5 h-5 shrink-0" />
+                  <FileText className="size-5 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium truncate">{msg.file_name}</p>
                     <p className="text-[10px] opacity-60">{fmtSize(msg.file_size)}</p>
                   </div>
-                  <Download className="w-4 h-4 opacity-60" />
+                  <Download className="size-4 opacity-60" />
                 </a>
               )}
               <p className={cn("text-[10px] mt-1 text-right", isOwn ? "text-primary-foreground/60" : "text-muted-foreground")}>
@@ -533,12 +537,17 @@ function AdminMsgBubble({
 
 // ---------- Inline editor ----------
 
-import { forwardRef } from 'react'
+interface InlineEditorProps {
+  text: string
+  isOwn: boolean
+  onChange: (t: string) => void
+  onConfirm: () => void
+  onCancel: () => void
+  ref?: React.Ref<HTMLTextAreaElement>
+}
 
-const InlineEditor = forwardRef<HTMLTextAreaElement, {
-  text: string; isOwn: boolean
-  onChange: (t: string) => void; onConfirm: () => void; onCancel: () => void
-}>(({ text, isOwn, onChange, onConfirm, onCancel }, ref) => (
+function InlineEditor({ text, isOwn, onChange, onConfirm, onCancel, ref }: InlineEditorProps) {
+  return (
   <div className="flex flex-col gap-1.5">
     <textarea
       ref={ref} value={text}
@@ -554,19 +563,19 @@ const InlineEditor = forwardRef<HTMLTextAreaElement, {
       rows={Math.min(text.split('\n').length + 1, 6)}
     />
     <div className="flex items-center gap-1.5 justify-end">
-      <button onClick={onCancel}
+      <button type="button" onClick={onCancel}
         className={cn("px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors",
           isOwn ? "text-primary-foreground/60 hover:bg-primary-foreground/10" : "text-muted-foreground hover:bg-muted"
         )}>Отмена</button>
-      <button onClick={onConfirm}
+      <button type="button" onClick={onConfirm}
         className={cn("px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors",
           isOwn ? "bg-primary-foreground/20 text-primary-foreground hover:bg-primary-foreground/30"
             : "bg-primary/10 text-primary hover:bg-primary/20"
         )}>Сохранить</button>
     </div>
   </div>
-))
-InlineEditor.displayName = 'InlineEditor'
+  )
+}
 
 // ---------- Reaction bar (shared between bubble types) ----------
 
@@ -582,9 +591,9 @@ function ReactionBar({
     <>
       {bs.hovered && !bs.showReactions && (
         <div className={cn("absolute z-20 top-0", isOwn ? "-left-9" : "-right-9")}>
-          <button onClick={() => set({ showReactions: true })}
-            className="w-7 h-7 rounded-full bg-card border shadow-md flex items-center justify-center hover:bg-accent">
-            <SmilePlus className="w-4 h-4 text-muted-foreground" />
+          <button type="button" onClick={() => set({ showReactions: true })}
+            className="size-7 rounded-full bg-card border shadow-md flex items-center justify-center hover:bg-accent">
+            <SmilePlus className="size-4 text-muted-foreground" />
           </button>
         </div>
       )}
@@ -593,13 +602,13 @@ function ReactionBar({
           isOwn ? "right-0" : "left-0"
         )}>
           {QUICK_REACTIONS.map(e => (
-            <button key={e} onClick={() => { onReaction(msg.id, e, false); set({ showReactions: false, hovered: false }) }}
+            <button type="button" key={e} onClick={() => { onReaction(msg.id, e, false); set({ showReactions: false, hovered: false }) }}
               className="text-lg hover:scale-125 transition-transform px-0.5">{e}</button>
           ))}
           <div className="w-px h-5 bg-border mx-0.5" />
-          <button onClick={() => set({ showPicker: true, showReactions: false })}
-            className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-muted">
-            <Plus className="w-4 h-4 text-muted-foreground" />
+          <button type="button" onClick={() => set({ showPicker: true, showReactions: false })}
+            className="size-7 flex items-center justify-center rounded-full hover:bg-muted">
+            <Plus className="size-4 text-muted-foreground" />
           </button>
         </div>
       )}
@@ -614,7 +623,7 @@ function ReactionBar({
       {msg.reactions.length > 0 && (
         <div className={cn("flex flex-wrap gap-1 mt-1", isOwn && "justify-end")}>
           {msg.reactions.map(r => (
-            <button key={r.emoji} onClick={() => onReaction(msg.id, r.emoji, r.reacted)}
+            <button type="button" key={r.emoji} onClick={() => onReaction(msg.id, r.emoji, r.reacted)}
               className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs border transition-colors",
                 r.reacted ? "bg-primary/10 border-primary/30 text-primary" : "bg-muted border-transparent hover:border-border"
               )}>
@@ -682,16 +691,16 @@ function ChannelAdminPanel({ channelId, onClose }: { channelId: number; onClose:
         role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-4 border-b shrink-0">
           <h3 className="font-semibold flex items-center gap-2">
-            <Crown className="w-4 h-4 text-yellow-500" /> Админы канала
+            <Crown className="size-4 text-yellow-500" /> Админы канала
           </h3>
-          <button onClick={onClose} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-muted">
-            <X className="w-4 h-4" />
+          <button type="button" onClick={onClose} className="size-7 flex items-center justify-center rounded-full hover:bg-muted">
+            <X className="size-4" />
           </button>
         </div>
 
         {st.loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+            <Loader2 className="size-6 animate-spin text-muted-foreground" />
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto">
@@ -700,17 +709,17 @@ function ChannelAdminPanel({ channelId, onClose }: { channelId: number; onClose:
                 <p className="text-xs font-medium text-muted-foreground mb-2">Текущие админы</p>
                 {st.admins.map(a => (
                   <div key={a.user_id} className="flex items-center gap-3 py-2">
-                    <Avatar className="w-8 h-8">
+                    <Avatar className="size-8">
                       {a.avatar_url && <AvatarImage src={a.avatar_url} />}
                       <AvatarFallback className="text-[10px]">{a.name.slice(0, 2).toUpperCase()}</AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{a.name}</p>
                       <p className="text-[10px] text-muted-foreground">
-                        <Crown className="w-3 h-3 inline text-yellow-500 mr-0.5" /> Админ канала
+                        <Crown className="size-3 inline text-yellow-500 mr-0.5" /> Админ канала
                       </p>
                     </div>
-                    <button onClick={() => handleRemove(a.user_id)}
+                    <button type="button" onClick={() => handleRemove(a.user_id)}
                       className="text-xs text-red-500 hover:underline shrink-0">Снять</button>
                   </div>
                 ))}
@@ -719,7 +728,7 @@ function ChannelAdminPanel({ channelId, onClose }: { channelId: number; onClose:
             <div className="px-5 py-3 border-t">
               <p className="text-xs font-medium text-muted-foreground mb-2">Назначить админа</p>
               <div className="relative mb-3">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                 <input value={st.search} onChange={e => setSt(s => ({ ...s, search: e.target.value }))}
                   placeholder="Поиск по имени..."
                   className="w-full bg-muted rounded-lg pl-9 pr-3 py-2 text-sm outline-none" />
@@ -729,7 +738,7 @@ function ChannelAdminPanel({ channelId, onClose }: { channelId: number; onClose:
               )}
               {filtered.slice(0, 20).map(m => (
                 <div key={m.user_id} className="flex items-center gap-3 py-2">
-                  <Avatar className="w-8 h-8">
+                  <Avatar className="size-8">
                     {m.avatar_url && <AvatarImage src={m.avatar_url} />}
                     <AvatarFallback className="text-[10px]">{m.name.slice(0, 2).toUpperCase()}</AvatarFallback>
                   </Avatar>
@@ -737,7 +746,7 @@ function ChannelAdminPanel({ channelId, onClose }: { channelId: number; onClose:
                     <p className="text-sm font-medium truncate">{m.name}</p>
                     <p className="text-[10px] text-muted-foreground">{m.message_count} сообщ.</p>
                   </div>
-                  <button onClick={() => handleAssign(m.user_id)}
+                  <button type="button" onClick={() => handleAssign(m.user_id)}
                     className="text-xs text-primary hover:underline shrink-0">Назначить</button>
                 </div>
               ))}
@@ -765,10 +774,10 @@ function BroadcastBlockBtn({ channelId }: { channelId: number }) {
     }
   }
   return (
-    <button onClick={toggle} title={blocked ? 'Разблокировать трансляцию' : 'Заблокировать трансляцию'}
-      className={cn("w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors shrink-0",
+    <button type="button" onClick={toggle} title={blocked ? 'Разблокировать трансляцию' : 'Заблокировать трансляцию'}
+      className={cn("size-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors shrink-0",
         blocked ? "text-red-500" : "text-muted-foreground")}>
-      <Radio className="w-4 h-4" />
+      <Radio className="size-4" />
     </button>
   )
 }
@@ -886,23 +895,23 @@ function AdminChatArea({
     <div className="flex flex-col h-full">
       <div className="h-14 flex items-center gap-3 px-4 border-b shrink-0">
         {onBack && (
-          <button onClick={onBack} className="md:hidden w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted -ml-1">
-            <ChevronLeft className="w-5 h-5" />
+          <button type="button" onClick={onBack} className="md:hidden size-8 flex items-center justify-center rounded-full hover:bg-muted -ml-1">
+            <ChevronLeft className="size-5" />
           </button>
         )}
-        <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
-          <Icon className="w-5 h-5 text-primary" />
+        <div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center">
+          <Icon className="size-5 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-sm flex items-center gap-1.5">
             {channel.name}
-            {channel.admin_only && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+            {channel.admin_only && <Lock className="size-3.5 text-muted-foreground" />}
           </h3>
           <p className="text-[11px] text-primary font-medium">Отвечаете от имени «Траектории»</p>
         </div>
-        <button onClick={() => set({ showAdminPanel: true })} title="Админы канала"
-          className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors shrink-0 text-muted-foreground">
-          <Crown className="w-4 h-4" />
+        <button type="button" onClick={() => set({ showAdminPanel: true })} title="Админы канала"
+          className="size-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors shrink-0 text-muted-foreground">
+          <Crown className="size-4" />
         </button>
         <BroadcastBlockBtn channelId={channel.id} />
       </div>
@@ -951,7 +960,7 @@ function AdminChatArea({
       <div ref={scrollRef} className="flex-1 overflow-y-auto relative" onScroll={handleScroll}>
         {loading && messages.length === 0 && (
           <div className="flex items-center justify-center h-full">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+            <div className="animate-spin rounded-full size-8 border-b-2 border-primary" />
           </div>
         )}
         {hasMore && messages.length > 0 && (
@@ -963,7 +972,7 @@ function AdminChatArea({
         )}
         {!loading && messages.length === 0 && (
           <div className="flex flex-col items-center justify-center h-full text-center px-4">
-            <Hash className="w-12 h-12 mx-auto mb-4 opacity-20" />
+            <Hash className="size-12 mx-auto mb-4 opacity-20" />
             <p className="text-sm text-muted-foreground">Нет сообщений</p>
           </div>
         )}
@@ -991,7 +1000,7 @@ function AdminChatArea({
       {showScrollDown && (
         <div className="absolute bottom-24 right-6 z-10">
           <Button size="icon" variant="secondary" className="rounded-full shadow-lg" onClick={scrollToBottom}>
-            <ChevronDown className="w-5 h-5" />
+            <ChevronDown className="size-5" />
           </Button>
         </div>
       )}
@@ -1002,25 +1011,25 @@ function AdminChatArea({
             <div key={`${file.name}-${file.size}`} className="relative group shrink-0">
               {isImageMime(file.type) ? (
                 <img src={URL.createObjectURL(file)} alt={file.name}
-                  className="w-16 h-16 rounded-lg object-cover border border-border" />
+                  className="size-16 rounded-lg object-cover border border-border" />
               ) : (
-                <div className="w-16 h-16 rounded-lg bg-muted border border-border flex flex-col items-center justify-center gap-1 px-1">
-                  <FileText className="w-5 h-5 text-muted-foreground shrink-0" />
+                <div className="size-16 rounded-lg bg-muted border border-border flex flex-col items-center justify-center gap-1 px-1">
+                  <FileText className="size-5 text-muted-foreground shrink-0" />
                   <span className="text-[9px] text-muted-foreground text-center break-all leading-tight line-clamp-2">{file.name}</span>
                 </div>
               )}
-              <button
+              <button type="button"
                 onClick={() => setPendingFiles(prev => prev.filter((_, j) => j !== i))}
-                className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-destructive flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute -top-1.5 -right-1.5 size-4 rounded-full bg-destructive flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
               >
-                <X className="w-2.5 h-2.5 text-white" />
+                <X className="size-2.5 text-white" />
               </button>
             </div>
           ))}
           {pendingFiles.length < 10 && (
-            <button onClick={() => fileInputRef.current?.click()}
-              className="w-16 h-16 rounded-lg border-2 border-dashed border-border flex items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-colors shrink-0">
-              <Paperclip className="w-5 h-5" />
+            <button type="button" onClick={() => fileInputRef.current?.click()}
+              className="size-16 rounded-lg border-2 border-dashed border-border flex items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-colors shrink-0">
+              <Paperclip className="size-5" />
             </button>
           )}
         </div>
@@ -1028,26 +1037,26 @@ function AdminChatArea({
 
       {pendingVacancy && (
         <div className="flex items-center gap-2 px-4 py-2 border-t bg-muted/30">
-          <Briefcase className="w-4 h-4 text-primary shrink-0" />
+          <Briefcase className="size-4 text-primary shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-xs font-medium text-primary truncate">{pendingVacancy.title}</p>
             <p className="text-xs text-muted-foreground truncate">{pendingVacancy.company}</p>
           </div>
-          <button onClick={() => set({ pendingVacancy: null })} className="p-1 hover:bg-muted rounded shrink-0">
-            <X className="w-3.5 h-3.5" />
+          <button type="button" onClick={() => set({ pendingVacancy: null })} className="p-1 hover:bg-muted rounded shrink-0">
+            <X className="size-3.5" />
           </button>
         </div>
       )}
 
       {replyTo && (
         <div className="flex items-center gap-2 px-4 py-2 border-t bg-muted/30">
-          <Reply className="w-4 h-4 text-primary shrink-0" />
+          <Reply className="size-4 text-primary shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-xs font-medium text-primary">{replyTo.sender_name}</p>
             <p className="text-xs text-muted-foreground truncate">{replyTo.text || '[файл]'}</p>
           </div>
-          <button onClick={() => set({ replyTo: null })} className="p-1 hover:bg-muted rounded">
-            <X className="w-3.5 h-3.5" />
+          <button type="button" onClick={() => set({ replyTo: null })} className="p-1 hover:bg-muted rounded">
+            <X className="size-3.5" />
           </button>
         </div>
       )}
@@ -1141,31 +1150,31 @@ function AdminChatArea({
             />
             <div className="flex items-center gap-1">
               <div className="relative">
-                <Button variant="ghost" size="icon" className="shrink-0 h-[38px] w-[38px] [&_svg]:!size-5"
+                <Button variant="ghost" size="icon" className="shrink-0 size-[38px] [&_svg]:!size-5"
                   onClick={() => set({ showPlusMenu: !showPlusMenu })}>
-                  <Plus className={cn("w-5 h-5 text-muted-foreground transition-transform", showPlusMenu && "rotate-45")} />
+                  <Plus className={cn("size-5 text-muted-foreground transition-transform", showPlusMenu && "rotate-45")} />
                 </Button>
                 {showPlusMenu && (
                   <div className="absolute bottom-full left-0 mb-2 w-52 bg-popover border rounded-xl shadow-lg z-50 overflow-hidden">
-                    <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                    <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                       onClick={() => { set({ showPlusMenu: false }); photoInputRef.current?.click() }}>
-                      <Camera className="w-4 h-4 text-blue-500" /> Фото и видео
+                      <Camera className="size-4 text-blue-500" /> Фото и видео
                     </button>
-                    <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                    <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                       onClick={() => { set({ showPlusMenu: false }); fileInputRef.current?.click() }}>
-                      <File className="w-4 h-4 text-green-500" /> Файл
+                      <File className="size-4 text-green-500" /> Файл
                     </button>
-                    <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                    <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                       onClick={() => { set({ showPlusMenu: false, showPollCreate: true }) }}>
-                      <BarChart3 className="w-4 h-4 text-violet-500" /> Опрос
+                      <BarChart3 className="size-4 text-violet-500" /> Опрос
                     </button>
-                    <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                    <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                       onClick={() => { set({ showPlusMenu: false, showVacancyPicker: true }) }}>
-                      <Briefcase className="w-4 h-4 text-orange-500" /> Вакансия
+                      <Briefcase className="size-4 text-orange-500" /> Вакансия
                     </button>
-                    <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                    <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                       onClick={() => { set({ showPlusMenu: false, showLocationPicker: true }) }}>
-                      <MapPin className="w-4 h-4 text-red-500" /> Местоположение
+                      <MapPin className="size-4 text-red-500" /> Местоположение
                     </button>
                   </div>
                 )}
@@ -1182,18 +1191,18 @@ function AdminChatArea({
                 />
                 <button type="button" onClick={() => set({ showPicker: !showPicker })}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground">
-                  <Smile className="w-5 h-5" />
+                  <Smile className="size-5" />
                 </button>
               </div>
               {text.trim() || pendingVacancy || pendingFiles.length > 0 ? (
-                <Button size="icon" className="shrink-0 h-[38px] w-[38px] rounded-xl" onClick={handleSend}>
-                  <Send className="w-4 h-4" />
+                <Button size="icon" className="shrink-0 size-[38px] rounded-xl" onClick={handleSend}>
+                  <Send className="size-4" />
                 </Button>
               ) : (
-                <Button variant="ghost" size="icon" className="shrink-0 h-[38px] w-[38px]"
+                <Button variant="ghost" size="icon" className="shrink-0 size-[38px]"
                   title={cp.mediaMode === 'mic' ? 'Голосовое (2x — видеокружок)' : 'Видеокружок (2x — голосовое)'}
                   onClick={handleMediaClick}>
-                  {cp.mediaMode === 'mic' ? <Mic className="w-5 h-5 text-muted-foreground" /> : <Video className="w-5 h-5 text-muted-foreground" />}
+                  {cp.mediaMode === 'mic' ? <Mic className="size-5 text-muted-foreground" /> : <Video className="size-5 text-muted-foreground" />}
                 </Button>
               )}
             </div>
@@ -1355,7 +1364,10 @@ export default function AdminChannels() {
         if (m.id !== msgId) return m
         let reactions = [...m.reactions]
         if (reacted) {
-          reactions = reactions.map(r => r.emoji === emoji ? { ...r, count: r.count - 1, reacted: false } : r).filter(r => r.count > 0)
+          reactions = reactions.flatMap(r => {
+            const next = r.emoji === emoji ? { ...r, count: r.count - 1, reacted: false } : r
+            return next.count > 0 ? [next] : []
+          })
         } else {
           const ex = reactions.find(r => r.emoji === emoji)
           if (ex) reactions = reactions.map(r => r.emoji === emoji ? { ...r, count: r.count + 1, reacted: true } : r)
@@ -1433,7 +1445,7 @@ export default function AdminChannels() {
   if (st.channelsLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <div className="animate-spin rounded-full size-8 border-b-2 border-primary" />
       </div>
     )
   }
@@ -1484,7 +1496,7 @@ export default function AdminChannels() {
         ) : (
           <div className="flex items-center justify-center h-full text-muted-foreground">
             <div className="text-center">
-              <Hash className="w-12 h-12 mx-auto mb-4 opacity-20" />
+              <Hash className="size-12 mx-auto mb-4 opacity-20" />
               <p>Выберите канал</p>
             </div>
           </div>

@@ -14,8 +14,8 @@ interface HistoryItem {
 function NeuroLawyerHeader({ ru }: { ru: boolean }) {
   return (
     <div className="h-14 flex items-center gap-3 px-4 border-b shrink-0">
-      <div className="w-9 h-9 rounded-full bg-violet-500/20 flex items-center justify-center shrink-0">
-        <Scale className="w-5 h-5 text-violet-500" />
+      <div className="size-9 rounded-full bg-violet-500/20 flex items-center justify-center shrink-0">
+        <Scale className="size-5 text-violet-500" />
       </div>
       <div className="flex-1 min-w-0">
         <h3 className="font-semibold text-sm flex items-center gap-1.5">
@@ -33,8 +33,8 @@ function NeuroLawyerHeader({ ru }: { ru: boolean }) {
 function FileBubble({ name }: { name: string }) {
   return (
     <div className="flex items-center gap-2 bg-white/10 rounded-xl px-3 py-2 mb-1.5 max-w-[220px]">
-      <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
-        <FileText className="w-4 h-4" />
+      <div className="size-8 rounded-lg bg-white/20 flex items-center justify-center shrink-0">
+        <FileText className="size-4" />
       </div>
       <span className="text-xs font-medium truncate">{name}</span>
     </div>
@@ -55,7 +55,7 @@ function NeuroLawyerMessageList({ messages, streaming, ru, endRef, onStop, onRet
     return (
       <div className="flex-1 flex items-center justify-center p-6 text-center">
         <div>
-          <Scale className="w-12 h-12 mx-auto mb-4 text-violet-400 opacity-40" />
+          <Scale className="size-12 mx-auto mb-4 text-violet-400 opacity-40" />
           <p className="text-sm text-muted-foreground">
             {ru ? 'Задайте вопрос о трудовом праве РФ' : 'Ask a question about Russian labor law'}
           </p>
@@ -74,12 +74,12 @@ function NeuroLawyerMessageList({ messages, streaming, ru, endRef, onStop, onRet
         return (
           <div key={m.id} className={cn('flex gap-3', m.role === 'user' && 'flex-row-reverse')}>
             <div className={cn(
-              'w-7 h-7 rounded-full flex items-center justify-center shrink-0 mt-0.5',
+              'size-7 rounded-full flex items-center justify-center shrink-0 mt-0.5',
               m.role === 'user' ? 'bg-primary/20' : 'bg-violet-500/20',
             )}>
               {m.role === 'user'
                 ? <span className="text-[10px] font-bold text-primary">Вы</span>
-                : <Bot className="w-4 h-4 text-violet-500" />}
+                : <Bot className="size-4 text-violet-500" />}
             </div>
             <div className="flex flex-col max-w-[75%]">
               <div className={cn(
@@ -90,9 +90,9 @@ function NeuroLawyerMessageList({ messages, streaming, ru, endRef, onStop, onRet
                 {m.role === 'assistant' && isEmpty && isLastAssistant && streaming
                   ? (
                     <div className="flex items-center gap-1 h-5">
-                      <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse [animation-delay:0ms]" />
-                      <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse [animation-delay:150ms]" />
-                      <span className="w-2 h-2 rounded-full bg-violet-400 animate-pulse [animation-delay:300ms]" />
+                      <span className="size-2 rounded-full bg-violet-400 animate-pulse [animation-delay:0ms]" />
+                      <span className="size-2 rounded-full bg-violet-400 animate-pulse [animation-delay:150ms]" />
+                      <span className="size-2 rounded-full bg-violet-400 animate-pulse [animation-delay:300ms]" />
                     </div>
                   )
                   : m.role === 'assistant'
@@ -109,7 +109,7 @@ function NeuroLawyerMessageList({ messages, streaming, ru, endRef, onStop, onRet
                   onClick={onRetry}
                   className="flex items-center gap-1.5 mt-1.5 self-start text-[11px] text-muted-foreground hover:text-foreground transition-colors px-1.5 py-1 rounded hover:bg-muted"
                 >
-                  <RefreshCw className="w-3 h-3" />
+                  <RefreshCw className="size-3" />
                   <span>{ru ? 'Попробовать ещё раз' : 'Try again'}</span>
                 </button>
               )}
@@ -125,7 +125,7 @@ function NeuroLawyerMessageList({ messages, streaming, ru, endRef, onStop, onRet
 function FilePreview({ file, onRemove }: { file: File; onRemove: () => void }) {
   return (
     <div className="flex items-center gap-2 bg-violet-500/10 rounded-lg px-3 py-1.5 text-xs text-violet-700 dark:text-violet-300 mb-2">
-      <Paperclip className="w-3.5 h-3.5 shrink-0" />
+      <Paperclip className="size-3.5 shrink-0" />
       <span className="truncate max-w-[200px]">{file.name}</span>
       <button
         type="button"
@@ -133,7 +133,7 @@ function FilePreview({ file, onRemove }: { file: File; onRemove: () => void }) {
         className="ml-auto shrink-0 hover:text-red-500 transition-colors"
         aria-label="Удалить файл"
       >
-        <X className="w-3.5 h-3.5" />
+        <X className="size-3.5" />
       </button>
     </div>
   )
@@ -189,7 +189,7 @@ function NeuroLawyerInput({ text, streaming, ru, file, onTextChange, onSend, onS
           aria-label={ru ? 'Прикрепить файл' : 'Attach file'}
           className="shrink-0 text-muted-foreground hover:text-violet-500 transition-colors disabled:opacity-40"
         >
-          <Paperclip className="w-4 h-4" />
+          <Paperclip className="size-4" />
         </button>
         <input
           ref={fileRef}
@@ -215,9 +215,9 @@ function NeuroLawyerInput({ text, streaming, ru, file, onTextChange, onSend, onS
               type="button"
               onClick={onStop}
               aria-label={ru ? 'Остановить' : 'Stop'}
-              className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center bg-red-500 text-white transition-all hover:bg-red-600 active:scale-95"
+              className="shrink-0 size-7 rounded-full flex items-center justify-center bg-red-500 text-white transition-all hover:bg-red-600 active:scale-95"
             >
-              <Square className="w-3 h-3 fill-current" />
+              <Square className="size-3 fill-current" />
             </button>
           )
           : (
@@ -226,14 +226,14 @@ function NeuroLawyerInput({ text, streaming, ru, file, onTextChange, onSend, onS
               disabled={!canSend}
               onClick={onSend}
               aria-label={ru ? 'Отправить' : 'Send'}
-              className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center bg-violet-600 text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed hover:bg-violet-700 active:scale-95"
+              className="shrink-0 size-7 rounded-full flex items-center justify-center bg-violet-600 text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed hover:bg-violet-700 active:scale-95"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="size-3.5" />
             </button>
           )}
       </div>
       <p className="text-[10px] text-muted-foreground/70 flex items-center justify-center gap-1">
-        <AlertCircle className="w-3 h-3 shrink-0" />
+        <AlertCircle className="size-3 shrink-0" />
         {ru
           ? 'Информация носит справочный характер. При серьёзных вопросах обратитесь к юристу.'
           : 'For informational purposes only. Consult a lawyer for serious matters.'}

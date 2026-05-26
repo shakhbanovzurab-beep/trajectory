@@ -2,34 +2,7 @@ import { Input } from '@/src/components/ui/input'
 import SelectableGrid from '@/src/components/onboarding/SelectableGrid'
 import MultiSelectGrid from '@/src/components/onboarding/MultiSelectGrid'
 import { positionTypes, objectTypes, workFormats } from '@/src/lib/catalogues/construction'
-
-export interface BasicsState {
-  title: string
-  company: string
-  description: string
-  position_type: string | null
-  object_types: string[]
-  work_format: string[]
-}
-
-export const BASICS_INITIAL: BasicsState = {
-  title: '',
-  company: '',
-  description: '',
-  position_type: null,
-  object_types: [],
-  work_format: [],
-}
-
-export function basicsIsValid(s: BasicsState): boolean {
-  return (
-    s.title.trim().length >= 2 &&
-    s.company.trim().length >= 1 &&
-    s.description.trim().length >= 10 &&
-    !!s.position_type &&
-    s.work_format.length > 0
-  )
-}
+import type { BasicsState } from './BasicsSection.state'
 
 const POS_OPTIONS = positionTypes
 const OBJ_OPTIONS = objectTypes

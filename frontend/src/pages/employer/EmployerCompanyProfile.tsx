@@ -163,7 +163,7 @@ export default function EmployerCompanyProfile() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <div className="animate-spin rounded-full size-8 border-b-2 border-primary" />
       </div>
     )
   }
@@ -174,7 +174,7 @@ export default function EmployerCompanyProfile() {
         <h1 className="text-2xl font-bold">{t.pageTitle}</h1>
         {!editing && !isNew && (
           <Button variant="outline" size="sm" onClick={() => setSt(s => ({ ...s, editing: true }))}>
-            <Pencil className="w-4 h-4 mr-2" />
+            <Pencil className="size-4 mr-2" />
             {t.edit}
           </Button>
         )}
@@ -188,16 +188,16 @@ export default function EmployerCompanyProfile() {
         <CardContent className="flex items-center gap-6">
           <div className="relative group">
             {logoPreview ? (
-              <img src={logoPreview} alt={t.logoAlt} className="w-20 h-20 rounded-lg object-contain bg-muted" />
+              <img src={logoPreview} alt={t.logoAlt} className="size-20 rounded-lg object-contain bg-muted" />
             ) : profile?.logo_url ? (
-              <img src={profile.logo_url} alt={t.logoAlt} className="w-20 h-20 rounded-lg object-contain bg-muted" />
+              <img src={profile.logo_url} alt={t.logoAlt} className="size-20 rounded-lg object-contain bg-muted" />
             ) : (
-              <div className="w-20 h-20 rounded-lg bg-muted flex items-center justify-center">
-                <Building2 className="w-8 h-8 text-muted-foreground" />
+              <div className="size-20 rounded-lg bg-muted flex items-center justify-center">
+                <Building2 className="size-8 text-muted-foreground" />
               </div>
             )}
             <label className="absolute inset-0 rounded-lg bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer">
-              <Camera className="w-5 h-5 text-white" />
+              <Camera className="size-5 text-white" />
               <input type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
             </label>
           </div>
@@ -205,7 +205,7 @@ export default function EmployerCompanyProfile() {
             <Label htmlFor="logo-upload" className="cursor-pointer">
               <Button variant="outline" size="sm" asChild>
                 <span>
-                  <Upload className="w-4 h-4 mr-2" />
+                  <Upload className="size-4 mr-2" />
                   {t.uploadLogo}
                 </span>
               </Button>
@@ -233,7 +233,7 @@ export default function EmployerCompanyProfile() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {website && (
                 <div className="flex items-center gap-2 text-sm">
-                  <Globe className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <Globe className="size-4 text-muted-foreground shrink-0" />
                   <a
                     href={website.startsWith('http') ? website : `https://${website}`}
                     target="_blank"
@@ -246,19 +246,19 @@ export default function EmployerCompanyProfile() {
               )}
               {industry && (
                 <div className="flex items-center gap-2 text-sm">
-                  <Briefcase className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <Briefcase className="size-4 text-muted-foreground shrink-0" />
                   <span>{industry}</span>
                 </div>
               )}
               {employeeCount && (
                 <div className="flex items-center gap-2 text-sm">
-                  <Users className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <Users className="size-4 text-muted-foreground shrink-0" />
                   <span>{employeeCount} {t.employees}</span>
                 </div>
               )}
               {city && (
                 <div className="flex items-center gap-2 text-sm">
-                  <MapPin className="w-4 h-4 text-muted-foreground shrink-0" />
+                  <MapPin className="size-4 text-muted-foreground shrink-0" />
                   <span>{city}</span>
                 </div>
               )}
@@ -321,12 +321,12 @@ export default function EmployerCompanyProfile() {
               <div className="flex justify-end gap-2 pt-4">
                 {!isNew && (
                   <Button type="button" variant="ghost" onClick={handleCancel}>
-                    <X className="w-4 h-4 mr-2" />
+                    <X className="size-4 mr-2" />
                     {t.cancel}
                   </Button>
                 )}
                 <Button type="submit" disabled={saving || !companyName}>
-                  <Save className="w-4 h-4 mr-2" />
+                  <Save className="size-4 mr-2" />
                   {saving ? t.saving : isNew ? t.createProfile : t.save}
                 </Button>
               </div>
@@ -338,7 +338,7 @@ export default function EmployerCompanyProfile() {
       {/* Success toast */}
       {saved && (
         <div className="fixed bottom-6 right-6 flex items-center gap-2 bg-green-500 text-white px-4 py-2.5 rounded-lg shadow-lg text-sm font-medium z-50">
-          <Check className="w-4 h-4" />
+          <Check className="size-4" />
           {t.profileSaved}
         </div>
       )}

@@ -102,7 +102,7 @@ export default function AdminUsers() {
 
       <div className="flex items-center gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
           <Input
             placeholder="Поиск по имени, email..."
             className="pl-9"
@@ -160,41 +160,41 @@ export default function AdminUsers() {
                       <td className="p-3 text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-8 w-8">
-                              <MoreHorizontal className="w-4 h-4" />
+                            <Button variant="ghost" size="icon" className="size-8">
+                              <MoreHorizontal className="size-4" />
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem onClick={() => navigate(`/admin/users/${user.id}`)}>
-                              <Eye className="w-4 h-4 mr-2" />
+                              <Eye className="size-4 mr-2" />
                               Подробнее
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onClick={() => blockMutation.mutate({ id: user.id, blocked: !user.is_blocked })}
                             >
                               {user.is_blocked ? (
-                                <><ShieldCheck className="w-4 h-4 mr-2" />Разблокировать</>
+                                <><ShieldCheck className="size-4 mr-2" />Разблокировать</>
                               ) : (
-                                <><ShieldBan className="w-4 h-4 mr-2" />Заблокировать</>
+                                <><ShieldBan className="size-4 mr-2" />Заблокировать</>
                               )}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onClick={() => setChannelAdminTarget(user)}
                             >
-                              <Crown className="w-4 h-4 mr-2" />
+                              <Crown className="size-4 mr-2" />
                               Назначить админом канала
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               onClick={() => employerMutation.mutate({ id: user.id, isEmployer: !user.is_employer })}
                             >
-                              <Building2 className="w-4 h-4 mr-2" />
+                              <Building2 className="size-4 mr-2" />
                               {user.is_employer ? 'Снять роль работодателя' : 'Назначить работодателем'}
                             </DropdownMenuItem>
                             <DropdownMenuItem
                               className="text-destructive"
                               onClick={() => setDeleteTarget(user)}
                             >
-                              <Trash2 className="w-4 h-4 mr-2" />
+                              <Trash2 className="size-4 mr-2" />
                               Удалить
                             </DropdownMenuItem>
                           </DropdownMenuContent>
@@ -255,7 +255,7 @@ export default function AdminUsers() {
           </p>
           {channelsQuery.isLoading ? (
             <div className="flex justify-center py-6">
-              <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+              <Loader2 className="size-6 animate-spin text-muted-foreground" />
             </div>
           ) : (
             <div className="space-y-1 max-h-64 overflow-y-auto">
@@ -269,7 +269,7 @@ export default function AdminUsers() {
                     channelId: ch.id, userId: channelAdminTarget.id,
                   })}
                 >
-                  <Crown className="w-4 h-4 mr-2 text-amber-500" />
+                  <Crown className="size-4 mr-2 text-amber-500" />
                   {ch.name}
                   <span className="ml-auto text-xs text-muted-foreground">#{ch.slug}</span>
                 </Button>

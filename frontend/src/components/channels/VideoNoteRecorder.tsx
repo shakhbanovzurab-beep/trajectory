@@ -233,35 +233,35 @@ export function VideoNoteRecorder({ onSend, onCancel }: VideoNoteRecorderProps) 
     <div className="flex flex-col items-center gap-3 animate-in fade-in zoom-in-95 duration-300 py-2">
       {/* Circular video with progress ring */}
       <div className="relative" style={{ width: VIEW_SIZE, height: VIEW_SIZE }}>
-        <svg className="absolute inset-0 -rotate-90 w-full h-full" viewBox={`0 0 ${VIEW_SIZE} ${VIEW_SIZE}`}>
+        <svg className="absolute inset-0 -rotate-90 size-full" viewBox={`0 0 ${VIEW_SIZE} ${VIEW_SIZE}`}>
           <circle cx={VIEW_SIZE / 2} cy={VIEW_SIZE / 2} r={RING_RADIUS} fill="none" stroke="hsl(var(--muted))" strokeWidth="3" />
           <circle cx={VIEW_SIZE / 2} cy={VIEW_SIZE / 2} r={RING_RADIUS} fill="none" stroke="hsl(var(--primary))" strokeWidth="3" strokeLinecap="round" strokeDasharray={RING_CIRCUMFERENCE} strokeDashoffset={dashOffset} className="transition-[stroke-dashoffset] duration-1000 ease-linear" />
         </svg>
 
         {recordingState !== 'stopped' && (
-          <video ref={videoPreviewRef} autoPlay muted playsInline className="absolute inset-[3px] rounded-full object-cover bg-gray-950" style={{ width: VIEW_SIZE - 6, height: VIEW_SIZE - 6, transform: 'scaleX(-1)' }} />
+          <video ref={videoPreviewRef} autoPlay muted playsInline className="absolute inset-[3px] rounded-full object-cover bg-gray-950" style={{ width: VIEW_SIZE - 6, height: VIEW_SIZE - 6, transform: 'scaleX(-1)' }} ><track kind="captions" /></video>
         )}
 
         {recordingState === 'stopped' && previewUrl && (
-          <video ref={playbackVideoRef} src={previewUrl} playsInline loop onClick={togglePreview} className="absolute inset-[3px] rounded-full object-cover bg-gray-950 cursor-pointer" style={{ width: VIEW_SIZE - 6, height: VIEW_SIZE - 6, transform: 'scaleX(-1)' }} />
+          <video ref={playbackVideoRef} src={previewUrl} playsInline loop onClick={togglePreview} className="absolute inset-[3px] rounded-full object-cover bg-gray-950 cursor-pointer" style={{ width: VIEW_SIZE - 6, height: VIEW_SIZE - 6, transform: 'scaleX(-1)' }} ><track kind="captions" /></video>
         )}
 
         {recordingState === 'recording' && (
           <div className="absolute top-3 right-3">
-            <div className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
+            <div className="size-2.5 rounded-full bg-red-500 animate-pulse" />
           </div>
         )}
 
         {recordingState === 'paused' && (
           <div className="absolute inset-[3px] rounded-full bg-black/40 flex items-center justify-center">
-            <div className="w-3 h-3 rounded-full bg-primary" />
+            <div className="size-3 rounded-full bg-primary" />
           </div>
         )}
 
         {recordingState === 'stopped' && !isPreviewPlaying && (
           <div className="absolute inset-[3px] rounded-full bg-black/30 flex items-center justify-center cursor-pointer" role="button" tabIndex={0} aria-label="Play preview" onClick={togglePreview} onKeyDown={e => e.key === 'Enter' && togglePreview()}>
-            <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
-              <Play className="w-5 h-5 text-white ml-0.5" fill="white" />
+            <div className="size-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+              <Play className="size-5 text-white ml-0.5" fill="white" />
             </div>
           </div>
         )}
@@ -274,22 +274,22 @@ export function VideoNoteRecorder({ onSend, onCancel }: VideoNoteRecorderProps) 
 
       {/* Controls */}
       <div className="flex items-center gap-4">
-        <button onClick={handleDelete} className="p-2.5 text-destructive hover:text-destructive/80 transition-all active:scale-90">
-          <Trash2 className="w-5 h-5" />
+        <button type="button" onClick={handleDelete} className="p-2.5 text-destructive hover:text-destructive/80 transition-all active:scale-90">
+          <Trash2 className="size-5" />
         </button>
 
         {recordingState === 'stopped' ? (
-          <button onClick={togglePreview} className="p-2.5 text-muted-foreground hover:text-foreground transition-all active:scale-90">
-            {isPreviewPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+          <button type="button" onClick={togglePreview} className="p-2.5 text-muted-foreground hover:text-foreground transition-all active:scale-90">
+            {isPreviewPlaying ? <Pause className="size-5" /> : <Play className="size-5" />}
           </button>
         ) : (
-          <button onClick={recordingState === 'recording' ? handlePause : handleResume} className="p-2.5 text-muted-foreground hover:text-foreground transition-all active:scale-90">
-            {recordingState === 'recording' ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
+          <button type="button" onClick={recordingState === 'recording' ? handlePause : handleResume} className="p-2.5 text-muted-foreground hover:text-foreground transition-all active:scale-90">
+            {recordingState === 'recording' ? <Pause className="size-5" /> : <Play className="size-5" />}
           </button>
         )}
 
-        <button onClick={handleSend} className="w-11 h-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center transition-all active:scale-90 shadow-lg">
-          <Send className="w-5 h-5" />
+        <button type="button" onClick={handleSend} className="size-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center transition-all active:scale-90 shadow-lg">
+          <Send className="size-5" />
         </button>
       </div>
     </div>

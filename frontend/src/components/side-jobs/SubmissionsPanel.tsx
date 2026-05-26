@@ -47,7 +47,7 @@ function statusHint(job: SideJob, isEmployer: boolean, bothSigned: boolean): str
 function StatusBanner({ text }: { text: string }) {
   return (
     <div className="flex items-start gap-2 rounded-lg border border-blue-500/20 bg-blue-500/5 p-3 text-sm">
-      <Info className="w-4 h-4 mt-0.5 text-blue-500 shrink-0" />
+      <Info className="size-4 mt-0.5 text-blue-500 shrink-0" />
       <p>{text}</p>
     </div>
   )
@@ -63,7 +63,7 @@ export default function SubmissionsPanel({ job, isEmployer, canSubmit, bothSigne
     const list = await sideJobApi.listSubmissions(job.id)
     setSubs(list)
     const attLists = await Promise.all(
-      list.filter(s => s.is_final).map(s => sideJobApi.submissionAttachments(job.id, s.id).catch(() => [])),
+      list.flatMap(s => s.is_final ? [sideJobApi.submissionAttachments(job.id, s.id).catch(() => [])] : []),
     )
     setAtts(attLists.flat())
     setLoading(false)

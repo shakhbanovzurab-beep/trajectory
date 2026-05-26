@@ -1,5 +1,5 @@
 import {
-  useEffect, useRef, useCallback, forwardRef, useImperativeHandle, useReducer, useState,
+  useEffect, useRef, useCallback, useImperativeHandle, useReducer, useState,
 } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkMath from 'remark-math'
@@ -167,10 +167,10 @@ function ColorWidthSelector({ s, dispatch }: ColorWidthSelectorProps) {
 
   return (
     <div className="relative">
-      <button
+      <button type="button"
         onClick={() => setOpen(o => !o)}
         className={cn(
-          'flex items-center justify-center w-8 h-8 rounded transition-colors',
+          'flex items-center justify-center size-8 rounded transition-colors',
           open ? 'bg-white/20' : 'hover:bg-white/10',
         )}
         title="Цвет и толщина"
@@ -195,7 +195,7 @@ function ColorWidthSelector({ s, dispatch }: ColorWidthSelectorProps) {
             {/* Color swatches */}
             <div className="flex gap-1.5 flex-wrap">
               {COLORS.map(c => (
-                <button
+                <button type="button"
                   key={c}
                   title={c}
                   onClick={() => dispatch({ type: 'SET_COLOR', color: c })}
@@ -213,7 +213,7 @@ function ColorWidthSelector({ s, dispatch }: ColorWidthSelectorProps) {
             {/* Stroke width previews in selected color */}
             <div className="flex items-center gap-1">
               {WIDTHS.map(([w]) => (
-                <button
+                <button type="button"
                   key={w}
                   onClick={() => {
                     dispatch({ type: 'SET_WIDTH', width: w })
@@ -287,13 +287,13 @@ function TextCardView({ card, isEditing, onEdit, onUpdate, onConfirm, onRemove }
               </div>
             )}
             <div className="flex justify-end gap-1 mt-0.5">
-              <button
+              <button type="button"
                 onClick={onRemove}
                 className="text-[11px] px-2 py-0.5 rounded text-red-400 hover:bg-red-500/10"
               >
                 Удалить
               </button>
-              <button
+              <button type="button"
                 onClick={onConfirm}
                 className="text-[11px] px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white"
               >
@@ -304,9 +304,9 @@ function TextCardView({ card, isEditing, onEdit, onUpdate, onConfirm, onRemove }
         ) : (
           <div className="relative px-3 py-2 text-sm text-white" onDoubleClick={onEdit}>
             <MarkdownRender content={card.content || '_пусто_'} />
-            <button
+            <button type="button"
               onClick={onRemove}
-              className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 bg-red-500 text-white rounded-full w-4 h-4 flex items-center justify-center text-[10px] transition-opacity"
+              className="absolute -top-2 -right-2 opacity-0 group-hover:opacity-100 bg-red-500 text-white rounded-full size-4 flex items-center justify-center text-[10px] transition-opacity"
             >
               ×
             </button>
@@ -340,8 +340,7 @@ interface Props {
   isMobile: boolean
 }
 
-const WhiteboardPanel = forwardRef<WhiteboardPanelHandle, Props>(
-  ({ onClose, onBroadcast, onShareBoard, isMobile }, ref) => {
+function WhiteboardPanel({ onClose, onBroadcast, onShareBoard, isMobile, ref }: Props & { ref?: React.Ref<WhiteboardPanelHandle> }) {
     const [s, dispatch] = useReducer(reducer, INIT)
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const strokesRef = useRef<WbStroke[]>([])
@@ -563,7 +562,7 @@ const WhiteboardPanel = forwardRef<WhiteboardPanelHandle, Props>(
           {/* Canvas */}
           <canvas
             ref={canvasRef}
-            className="absolute inset-0 w-full h-full touch-none"
+            className="absolute inset-0 size-full touch-none"
             style={{ cursor }}
             onClick={onCanvasClick}
             onMouseDown={onPointerStart}
@@ -590,11 +589,10 @@ const WhiteboardPanel = forwardRef<WhiteboardPanelHandle, Props>(
               </div>
             ))}
           </div>
-        </div>
       </div>
-    )
-  },
-)
+    </div>
+  )
+}
 
 WhiteboardPanel.displayName = 'WhiteboardPanel'
 export default WhiteboardPanel
@@ -623,30 +621,30 @@ function WbToolbar({ s, dispatch, onUndo, onClear, onShare, onClose }: ToolbarPr
         active={s.tool === 'pen'}
         onClick={() => dispatch({ type: 'SET_TOOL', tool: 'pen' })}
         title="Карандаш"
-        icon={<Pencil className="w-3.5 h-3.5" />}
+        icon={<Pencil className="size-3.5" />}
       />
       <ToolBtn
         active={s.tool === 'eraser'}
         onClick={() => dispatch({ type: 'SET_TOOL', tool: 'eraser' })}
         title="Ластик"
-        icon={<Eraser className="w-3.5 h-3.5" />}
+        icon={<Eraser className="size-3.5" />}
       />
       <ToolBtn
         active={s.tool === 'text'}
         onClick={() => dispatch({ type: 'SET_TOOL', tool: 'text' })}
         title="Текст / Markdown"
-        icon={<Type className="w-3.5 h-3.5" />}
+        icon={<Type className="size-3.5" />}
       />
 
       <div className="w-px h-4 bg-white/10 mx-0.5" />
 
       {/* Actions */}
-      <ToolBtn onClick={onUndo} title="Отменить" icon={<Undo2 className="w-3.5 h-3.5" />} />
+      <ToolBtn onClick={onUndo} title="Отменить" icon={<Undo2 className="size-3.5" />} />
       <ToolBtn
         onClick={onClear}
         title="Очистить"
         className="hover:text-red-400"
-        icon={<Trash2 className="w-3.5 h-3.5" />}
+        icon={<Trash2 className="size-3.5" />}
       />
 
       <div className="w-px h-4 bg-white/10 mx-0.5" />
@@ -658,8 +656,8 @@ function WbToolbar({ s, dispatch, onUndo, onClear, onShare, onClose }: ToolbarPr
         onClick={onShare}
         title={s.sharingBoard ? 'Остановить демонстрацию' : 'Демонстрация доски'}
         icon={s.sharingBoard
-          ? <MonitorOff className="w-3.5 h-3.5" />
-          : <MonitorUp className="w-3.5 h-3.5" />}
+          ? <MonitorOff className="size-3.5" />
+          : <MonitorUp className="size-3.5" />}
       />
 
       {/* Fullscreen */}
@@ -668,17 +666,17 @@ function WbToolbar({ s, dispatch, onUndo, onClear, onShare, onClose }: ToolbarPr
         onClick={() => dispatch({ type: 'TOGGLE_FULLSCREEN' })}
         title={s.fullscreen ? 'Свернуть' : 'Развернуть'}
         icon={s.fullscreen
-          ? <Minimize2 className="w-3.5 h-3.5" />
-          : <Maximize2 className="w-3.5 h-3.5" />}
+          ? <Minimize2 className="size-3.5" />
+          : <Maximize2 className="size-3.5" />}
       />
 
       {/* Close */}
-      <button
+      <button type="button"
         onClick={onClose}
         className="ml-auto p-1 rounded text-white/30 hover:text-white/70 transition-colors"
         title="Закрыть"
       >
-        <X className="w-4 h-4" />
+        <X className="size-4" />
       </button>
     </div>
   )
@@ -697,7 +695,7 @@ interface ToolBtnProps {
 
 function ToolBtn({ icon, onClick, title, active, accent, className }: ToolBtnProps) {
   return (
-    <button
+    <button type="button"
       onClick={onClick}
       title={title}
       className={cn(

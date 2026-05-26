@@ -4,15 +4,18 @@ import { toast } from 'sonner'
 import { Card, CardContent } from '@/src/components/ui/card'
 import { Button } from '@/src/components/ui/button'
 
-import BasicsSection, {
-  BASICS_INITIAL, basicsIsValid, BasicsState,
-} from './construction-vacancy/BasicsSection'
-import RequirementsSection, {
-  REQUIREMENTS_INITIAL, requirementsIsValid, RequirementsState,
-} from './construction-vacancy/RequirementsSection'
-import ScheduleSection, {
-  SCHEDULE_INITIAL, scheduleIsValid, ScheduleState,
-} from './construction-vacancy/ScheduleSection'
+import BasicsSection from './construction-vacancy/BasicsSection'
+import {
+  BASICS_INITIAL, basicsIsValid, type BasicsState,
+} from './construction-vacancy/BasicsSection.state'
+import RequirementsSection from './construction-vacancy/RequirementsSection'
+import {
+  REQUIREMENTS_INITIAL, requirementsIsValid, type RequirementsState,
+} from './construction-vacancy/RequirementsSection.state'
+import ScheduleSection from './construction-vacancy/ScheduleSection'
+import {
+  SCHEDULE_INITIAL, scheduleIsValid, type ScheduleState,
+} from './construction-vacancy/ScheduleSection.state'
 import { constructionVacancyApi, ConstructionVacancyPayload } from '@/src/lib/constructionVacancyApi'
 
 interface State {

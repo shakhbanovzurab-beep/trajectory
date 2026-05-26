@@ -10,7 +10,7 @@ import { Skeleton } from '@/src/components/ui/skeleton'
 import { initTracker, trackPageView } from '@/src/lib/tracker'
 import { preloadChatData } from '@/src/lib/chatCache'
 import { useReducedMotion } from '@/src/lib/useReducedMotion'
-import { isProUser } from '@/src/components/ProGate'
+import { isProUser } from '@/src/components/ProGate.utils'
 import HasbullahEasterEgg from '@/src/components/HasbullahEasterEgg'
 
 // Lazy-loaded pages — each becomes its own chunk
@@ -120,7 +120,7 @@ function RequireEmployer({ children }: { children: React.ReactNode }) {
 
 function RouteTracker() {
   const location = useLocation()
-  useEffect(() => { trackPageView(location.pathname) }, [location.pathname])
+  useEffect(() => { trackPageView(location.pathname) }, [location])
   return null
 }
 

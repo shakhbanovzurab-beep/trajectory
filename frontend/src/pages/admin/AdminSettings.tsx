@@ -15,8 +15,8 @@ import CloudInfrastructureSection from './sections/CloudInfrastructureSection'
 
 function StatusBadge({ ok, yesLabel = 'Настроен', noLabel = 'Не настроен' }: { ok: boolean; yesLabel?: string; noLabel?: string }) {
   return ok
-    ? <Badge className="bg-green-500/10 text-green-600 border-green-200"><CheckCircle className="w-3 h-3 mr-1" />{yesLabel}</Badge>
-    : <Badge variant="destructive"><XCircle className="w-3 h-3 mr-1" />{noLabel}</Badge>
+    ? <Badge className="bg-green-500/10 text-green-600 border-green-200"><CheckCircle className="size-3 mr-1" />{yesLabel}</Badge>
+    : <Badge variant="destructive"><XCircle className="size-3 mr-1" />{noLabel}</Badge>
 }
 
 function PriceInput({ label, value, onChange, suffix }: {
@@ -84,8 +84,8 @@ function PricingSection() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CreditCard className="w-5 h-5" />
-            B2C — Подписки соискателей
+            <CreditCard className="size-5" />
+            B2C: Подписки соискателей
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -99,8 +99,8 @@ function PricingSection() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Building2 className="w-5 h-5" />
-            B2B — Подписки работодателей
+            <Building2 className="size-5" />
+            B2B: Подписки работодателей
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -113,7 +113,7 @@ function PricingSection() {
       {changed && (
         <div className="flex justify-end">
           <Button onClick={handleSave} disabled={mutation.isPending} className="gap-2">
-            <Save className="w-4 h-4" />
+            <Save className="size-4" />
             {mutation.isPending ? 'Сохраняем…' : 'Сохранить цены'}
           </Button>
         </div>
@@ -160,7 +160,7 @@ export default function AdminSettings() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Mail className="w-5 h-5" />SMTP (Email)</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Mail className="size-5" />SMTP (Email)</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex justify-between items-center">
@@ -180,7 +180,7 @@ export default function AdminSettings() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Key className="w-5 h-5" />API ключи</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Key className="size-5" />API ключи</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex justify-between items-center">
@@ -196,7 +196,7 @@ export default function AdminSettings() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Database className="w-5 h-5" />База данных</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Database className="size-5" />База данных</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex justify-between items-center">
@@ -212,7 +212,7 @@ export default function AdminSettings() {
 
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Clock className="w-5 h-5" />Парсер</CardTitle>
+            <CardTitle className="flex items-center gap-2"><Clock className="size-5" />Парсер</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex justify-between">
@@ -229,7 +229,7 @@ export default function AdminSettings() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Trash2 className="w-5 h-5" />Управление кэшем</CardTitle>
+          <CardTitle className="flex items-center gap-2"><Trash2 className="size-5" />Управление кэшем</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-between">

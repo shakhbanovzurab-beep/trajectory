@@ -30,25 +30,25 @@ export default function LiveStreamControls({
         <>
           <ControlBtn
             active={audioOn}
-            icon={audioOn ? <Mic className="w-5 h-5" /> : <MicOff className="w-5 h-5 text-red-500" />}
+            icon={audioOn ? <Mic className="size-5" /> : <MicOff className="size-5 text-red-500" />}
             onClick={onToggleAudio}
           />
           <ControlBtn
             active={videoOn}
-            icon={videoOn ? <Video className="w-5 h-5" /> : <VideoOff className="w-5 h-5 text-muted-foreground" />}
+            icon={videoOn ? <Video className="size-5" /> : <VideoOff className="size-5 text-muted-foreground" />}
             onClick={onToggleVideo}
           />
           <ControlBtn
             active={screenSharing}
-            icon={screenSharing ? <MonitorOff className="w-5 h-5 text-primary" /> : <MonitorUp className="w-5 h-5" />}
+            icon={screenSharing ? <MonitorOff className="size-5 text-primary" /> : <MonitorUp className="size-5" />}
             onClick={onToggleScreenShare}
           />
-          <button
+          <button type="button"
             onClick={onEndStream}
-            className="w-12 h-12 rounded-full bg-red-500 flex items-center justify-center hover:bg-red-600 transition-colors"
+            className="size-12 rounded-full bg-red-500 flex items-center justify-center hover:bg-red-600 transition-colors"
             title={ru ? 'Завершить эфир' : 'End stream'}
           >
-            <Phone className="w-5 h-5 text-white rotate-[135deg]" />
+            <Phone className="size-5 text-white rotate-[135deg]" />
           </button>
         </>
       )}
@@ -57,11 +57,11 @@ export default function LiveStreamControls({
         <>
           <ControlBtn
             active={handRaised}
-            icon={<Hand className={cn("w-5 h-5", handRaised && "text-yellow-500")} />}
+            icon={<Hand className={cn("size-5", handRaised && "text-yellow-500")} />}
             onClick={onRaiseHand}
             title={ru ? 'Поднять руку' : 'Raise hand'}
           />
-          <button
+          <button type="button"
             onClick={onLeave}
             className="px-4 py-2 rounded-full bg-muted text-sm font-medium hover:bg-muted/80 transition-colors"
           >
@@ -77,11 +77,11 @@ function ControlBtn({ active, icon, onClick, title }: {
   active: boolean; icon: React.ReactNode; onClick: () => void; title?: string
 }) {
   return (
-    <button
+    <button type="button"
       onClick={onClick}
       title={title}
       className={cn(
-        "w-12 h-12 rounded-full flex items-center justify-center transition-colors",
+        "size-12 rounded-full flex items-center justify-center transition-colors",
         active ? "bg-muted hover:bg-muted/80" : "bg-muted/60 hover:bg-muted/80",
       )}
     >

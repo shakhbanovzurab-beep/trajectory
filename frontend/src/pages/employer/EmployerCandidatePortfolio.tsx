@@ -147,11 +147,11 @@ export default function EmployerCandidatePortfolio() {
     return (
       <div className="space-y-4">
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-          <ArrowLeft className="w-4 h-4 mr-1" />
+          <ArrowLeft className="size-4 mr-1" />
           {ru ? 'Назад' : 'Back'}
         </Button>
         <div className="flex flex-col items-center justify-center py-24 text-center gap-4">
-          <HardDrive className="w-12 h-12 text-muted-foreground opacity-40" />
+          <HardDrive className="size-12 text-muted-foreground opacity-40" />
           <p className="text-muted-foreground text-sm max-w-md">{error}</p>
         </div>
       </div>
@@ -162,7 +162,7 @@ export default function EmployerCandidatePortfolio() {
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-3">
         <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-          <ArrowLeft className="w-4 h-4 mr-1" />
+          <ArrowLeft className="size-4 mr-1" />
           {ru ? 'Назад' : 'Back'}
         </Button>
         {stats && (
@@ -176,7 +176,7 @@ export default function EmployerCandidatePortfolio() {
         {crumbs.map((c, i) => (
           <span key={c.id ?? c.name} className="flex items-center gap-1">
             {i > 0 && <span className="text-muted-foreground">/</span>}
-            <button
+            <button type="button"
               className={`hover:underline ${i === crumbs.length - 1 ? 'font-medium' : 'text-muted-foreground'}`}
               onClick={() => navCrumb(i)}
             >
@@ -190,7 +190,7 @@ export default function EmployerCandidatePortfolio() {
         <p className="text-sm text-muted-foreground">{ru ? 'Загрузка...' : 'Loading...'}</p>
       ) : files.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-24 text-center gap-3">
-          <FolderOpen className="w-10 h-10 text-muted-foreground opacity-40" />
+          <FolderOpen className="size-10 text-muted-foreground opacity-40" />
           <p className="text-muted-foreground text-sm">{ru ? 'В этой папке пусто' : 'This folder is empty'}</p>
         </div>
       ) : (
@@ -213,9 +213,9 @@ export default function EmployerCandidatePortfolio() {
                 >
                   <td className="p-3 flex items-center gap-2">
                     {f.is_folder ? (
-                      <Folder className="w-4 h-4 text-blue-500" />
+                      <Folder className="size-4 text-blue-500" />
                     ) : (
-                      <FileText className="w-4 h-4 text-muted-foreground" />
+                      <FileText className="size-4 text-muted-foreground" />
                     )}
                     <span>{f.name}</span>
                   </td>
@@ -229,10 +229,10 @@ export default function EmployerCandidatePortfolio() {
                     {!f.is_folder && (
                       <div className="flex gap-1 justify-end">
                         <Button variant="ghost" size="icon" onClick={() => previewFile(f)} title={ru ? 'Просмотр' : 'Preview'}>
-                          <Eye className="w-4 h-4" />
+                          <Eye className="size-4" />
                         </Button>
                         <Button variant="ghost" size="icon" onClick={() => downloadFile(f)} title={ru ? 'Скачать' : 'Download'}>
-                          <Download className="w-4 h-4" />
+                          <Download className="size-4" />
                         </Button>
                       </div>
                     )}

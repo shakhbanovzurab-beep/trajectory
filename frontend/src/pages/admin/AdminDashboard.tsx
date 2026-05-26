@@ -77,7 +77,7 @@ export default function AdminDashboard() {
                   <p className="text-2xl font-bold mt-1">{kpi.value}</p>
                   <p className="text-xs text-muted-foreground mt-1">{kpi.sub}</p>
                 </div>
-                <kpi.icon className={`w-8 h-8 ${kpi.color} opacity-40`} />
+                <kpi.icon className={`size-8 ${kpi.color} opacity-40`} />
               </div>
             </CardContent>
           </Card>
@@ -116,7 +116,7 @@ export default function AdminDashboard() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center gap-2">
-              <div className={`w-3 h-3 rounded-full ${parserColor}`} />
+              <div className={`size-3 rounded-full ${parserColor}`} />
               <span className="font-medium capitalize">{ps.status}</span>
             </div>
             <div className="space-y-2 text-sm">
@@ -145,7 +145,7 @@ export default function AdminDashboard() {
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Cpu className="w-5 h-5 text-muted-foreground" />
+              <Cpu className="size-5 text-muted-foreground" />
               Расход токенов за 30 дней (₽)
             </CardTitle>
           </CardHeader>
@@ -175,7 +175,7 @@ export default function AdminDashboard() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Cpu className="w-5 h-5 text-muted-foreground" />
+              <Cpu className="size-5 text-muted-foreground" />
               Итого за 30 дней
             </CardTitle>
           </CardHeader>
@@ -183,14 +183,14 @@ export default function AdminDashboard() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-blue-500" />
+                  <div className="size-3 rounded-full bg-blue-500" />
                   <span className="text-sm">DeepSeek</span>
                 </div>
                 <span className="font-semibold">{deepseekTotal.toFixed(2)} ₽</span>
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full bg-emerald-500" />
+                  <div className="size-3 rounded-full bg-emerald-500" />
                   <span className="text-sm">GPT-4o</span>
                 </div>
                 <span className="font-semibold">{gpt4oTotal.toFixed(2)} ₽</span>

@@ -79,7 +79,7 @@ function VacancyPickerDialog({ open, onClose, onSelect, ru }: {
           <DialogTitle>{ru ? 'Прикрепить вакансию' : 'Attach vacancy'}</DialogTitle>
         </DialogHeader>
         <div className="relative">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
           <Input
             placeholder={ru ? 'Поиск по названию, компании...' : 'Search by title, company...'}
             className="pl-9"
@@ -98,7 +98,7 @@ function VacancyPickerDialog({ open, onClose, onSelect, ru }: {
             <p className="text-sm text-muted-foreground p-3">{ru ? 'Загрузка...' : 'Loading...'}</p>
           )}
           {allVacancies.map((v) => (
-            <button
+            <button type="button"
               key={v.id}
               onClick={() => { onSelect(v); onClose() }}
               className="w-full text-left p-3 rounded-lg border hover:bg-accent transition-colors"
@@ -106,11 +106,11 @@ function VacancyPickerDialog({ open, onClose, onSelect, ru }: {
               <p className="font-medium text-sm">{v.title}</p>
               <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
                 <span className="flex items-center gap-1">
-                  <Building2 className="w-3 h-3" />
+                  <Building2 className="size-3" />
                   {v.company}
                 </span>
                 <span className="flex items-center gap-1">
-                  <MapPin className="w-3 h-3" />
+                  <MapPin className="size-3" />
                   {v.area}
                 </span>
                 {(v.salary_from || v.salary_to) && (
@@ -146,7 +146,7 @@ function AttachedVacancyBadge({ vacancy, onRemove, ru }: { vacancy: Vacancy; onR
 
   return (
     <div className="flex items-start gap-2 p-2.5 rounded-lg border bg-muted/40 text-sm">
-      <Briefcase className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+      <Briefcase className="size-4 text-primary mt-0.5 shrink-0" />
       <div className="flex-1 min-w-0">
         <p className="font-medium truncate">{vacancy.title}</p>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -156,8 +156,8 @@ function AttachedVacancyBadge({ vacancy, onRemove, ru }: { vacancy: Vacancy; onR
         </div>
       </div>
       {onRemove && (
-        <button onClick={onRemove} className="text-muted-foreground hover:text-destructive shrink-0">
-          <X className="w-4 h-4" />
+        <button type="button" onClick={onRemove} className="text-muted-foreground hover:text-destructive shrink-0">
+          <X className="size-4" />
         </button>
       )}
     </div>
@@ -345,9 +345,9 @@ ${text}`
       <Card className="flex-1 flex flex-col overflow-hidden rounded-none border-0">
         <ScrollArea className="flex-1 p-4 md:p-6" ref={scrollRef}>
           {messages.length === 0 ? (
-            <div className="h-full flex flex-col items-center justify-center space-y-6 py-12">
+            <div className="h-full flex flex-col items-center justify-center gap-y-6 py-12">
               <div className="p-4 bg-primary/10 rounded-full">
-                <Bot className="w-12 h-12 text-primary" />
+                <Bot className="size-12 text-primary" />
               </div>
               <div className="text-center space-y-2">
                 <h2 className="text-xl font-semibold">
@@ -361,7 +361,7 @@ ${text}`
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-lg">
                 {suggestions.map((s) => (
-                  <button
+                  <button type="button"
                     key={s.text}
                     onClick={() => sendMessage(s.text)}
                     className={cn(
@@ -369,7 +369,7 @@ ${text}`
                       "hover:bg-accent hover:border-primary/30"
                     )}
                   >
-                    <s.icon className="w-4 h-4 text-primary shrink-0" />
+                    <s.icon className="size-4 text-primary shrink-0" />
                     <span>{s.text}</span>
                   </button>
                 ))}
@@ -379,14 +379,14 @@ ${text}`
             <div className="space-y-6 max-w-4xl mx-auto">
               {messages.map((msg, i) => (
                 <div key={msg.id ?? `${msg.role}-${i}`} className={cn("flex gap-3", msg.role === 'user' && "flex-row-reverse")}>
-                  <Avatar className="w-8 h-8 shrink-0 mt-1">
+                  <Avatar className="size-8 shrink-0 mt-1">
                     {msg.role === 'user' && user?.avatar_url ? (
                       <AvatarImage src={user.avatar_url} />
                     ) : null}
                     <AvatarFallback className={cn(
                       msg.role === 'assistant' ? "bg-primary/10 text-primary" : "bg-muted"
                     )}>
-                      {msg.role === 'assistant' ? <Bot className="w-4 h-4" /> : initials}
+                      {msg.role === 'assistant' ? <Bot className="size-4" /> : initials}
                     </AvatarFallback>
                   </Avatar>
                   <div className={cn("flex flex-col min-w-0 flex-1", msg.role === 'user' && "items-end")}>
@@ -399,7 +399,7 @@ ${text}`
                       {msg.role === 'user' && msg.attachedVacancy && (
                         <div className="mb-2 p-2 rounded bg-primary-foreground/10 text-primary-foreground">
                           <div className="flex items-center gap-1.5 text-xs font-medium">
-                            <Briefcase className="w-3 h-3" />
+                            <Briefcase className="size-3" />
                             {msg.attachedVacancy.title}
                           </div>
                           <div className="text-xs opacity-80 mt-0.5">
@@ -421,12 +421,12 @@ ${text}`
                       )}
                     </div>
                     {msg.role === 'assistant' && i === messages.length - 1 && !isStreaming && msg.content && canRegenerate && (
-                      <button
+                      <button type="button"
                         onClick={handleRegenerate}
                         className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors px-1.5 py-1 rounded hover:bg-muted mt-1 self-start"
                         title={ru ? 'Перегенерировать' : 'Regenerate'}
                       >
-                        <RefreshCw className="w-3 h-3" />
+                        <RefreshCw className="size-3" />
                         <span>{ru ? 'Попробовать ещё раз' : 'Try again'}</span>
                       </button>
                     )}
@@ -451,7 +451,7 @@ ${text}`
                 disabled={isStreaming}
                 title={ru ? 'Прикрепить вакансию' : 'Attach vacancy'}
               >
-                <Briefcase className="w-4 h-4" />
+                <Briefcase className="size-4" />
               </Button>
               <Textarea
                 ref={inputRef}
@@ -470,11 +470,11 @@ ${text}`
               />
               {isStreaming ? (
                 <Button type="button" size="icon" variant="outline" onClick={handleStop} title={ru ? 'Остановить генерацию' : 'Stop generation'}>
-                  <Square className="w-3.5 h-3.5 fill-current" />
+                  <Square className="size-3.5 fill-current" />
                 </Button>
               ) : (
                 <Button type="submit" size="icon" disabled={!input.trim()}>
-                  <Send className="w-4 h-4" />
+                  <Send className="size-4" />
                 </Button>
               )}
             </form>

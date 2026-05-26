@@ -219,7 +219,7 @@ export default function SkillMindmap() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight flex items-center gap-2">
-            <Network className="w-8 h-8 text-primary" />
+            <Network className="size-8 text-primary" />
             {ru ? 'Карта навыков Data Science' : 'Data Science Skill Map'}
           </h1>
           <p className="text-muted-foreground">
@@ -235,7 +235,7 @@ export default function SkillMindmap() {
         )}>
           <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
             <div className="relative">
-              <Search className={cn("absolute left-2.5 top-2.5 h-4 w-4", theme === 'dark' ? "text-slate-400" : "text-slate-500")} />
+              <Search className={cn("absolute left-2.5 top-2.5 size-4", theme === 'dark' ? "text-slate-400" : "text-slate-500")} />
               <Input
                 placeholder={ru ? 'Поиск навыка...' : 'Search skill...'}
                 className={cn(
@@ -252,11 +252,11 @@ export default function SkillMindmap() {
                   <Button variant="outline" size="icon" className={cn(
                     theme === 'dark' ? "bg-slate-900/50 border-slate-700 text-slate-400" : "bg-white border-slate-200 text-slate-500"
                   )}>
-                    <Info className="h-4 w-4" />
+                    <Info className="size-4" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>Узлы — навыки, линии — совместное упоминание в вакансиях.</p>
+                  <p>Узлы: навыки, линии: совместное упоминание в вакансиях.</p>
                   <p>Толщина линии зависит от частоты совпадений.</p>
                 </TooltipContent>
               </Tooltip>
@@ -272,7 +272,7 @@ export default function SkillMindmap() {
               )}
               onClick={() => fgRef.current?.zoomToFit(400)}
             >
-              <Maximize2 className="h-4 w-4" />
+              <Maximize2 className="size-4" />
             </Button>
           </div>
 
@@ -359,7 +359,7 @@ export default function SkillMindmap() {
               theme === 'dark' ? "bg-slate-900/90 border-slate-700" : "bg-white/90 border-slate-200"
             )}>
               <div className="flex items-center gap-2 mb-2">
-                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: GROUP_COLORS[hoverNode.group] || GROUP_COLORS.other }} />
+                <div className="size-3 rounded-full" style={{ backgroundColor: GROUP_COLORS[hoverNode.group] || GROUP_COLORS.other }} />
                 <h4 className={cn("font-bold", theme === 'dark' ? "text-slate-100" : "text-slate-900")}>{hoverNode.id}</h4>
               </div>
               <div className="space-y-2 text-sm">
@@ -408,7 +408,7 @@ export default function SkillMindmap() {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
-                <Zap className="w-4 h-4 text-amber-500" />
+                <Zap className="size-4 text-amber-500" />
                 Топ востребованных
               </CardTitle>
             </CardHeader>
@@ -430,7 +430,7 @@ export default function SkillMindmap() {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-purple-500" />
+                <Sparkles className="size-4 text-purple-500" />
                 Центральные навыки
               </CardTitle>
             </CardHeader>
@@ -452,14 +452,14 @@ export default function SkillMindmap() {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-bold flex items-center gap-2">
-                <Network className="w-4 h-4 text-primary" />
+                <Network className="size-4 text-primary" />
                 Кластеры навыков
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
               {Object.entries(GROUP_LABELS).map(([key, label]) => (
                 <div key={key} className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: GROUP_COLORS[key] }} />
+                  <div className="size-3 rounded-full shrink-0" style={{ backgroundColor: GROUP_COLORS[key] }} />
                   <span className="text-xs">{label}</span>
                 </div>
               ))}
@@ -496,18 +496,18 @@ export default function SkillMindmap() {
                           <h4 className="font-bold text-lg leading-tight">{vacancy.title}</h4>
                           <div className="flex items-center gap-3 text-sm text-muted-foreground">
                             <span className="flex items-center gap-1">
-                              <Building2 className="w-3.5 h-3.5" />
+                              <Building2 className="size-3.5" />
                               {vacancy.company}
                             </span>
                             <span className="flex items-center gap-1">
-                              <MapPinIcon className="w-3.5 h-3.5" />
+                              <MapPinIcon className="size-3.5" />
                               {vacancy.area}
                             </span>
                           </div>
                         </div>
                         <div className="text-right shrink-0">
                           <div className="flex items-center gap-1 text-primary font-bold">
-                            <Wallet className="w-4 h-4" />
+                            <Wallet className="size-4" />
                             {vacancy.salary_from ? (
                               <span>
                                 {vacancy.salary_from.toLocaleString()} {vacancy.salary_to ? `- ${vacancy.salary_to.toLocaleString()}` : ''} ₽
@@ -519,7 +519,7 @@ export default function SkillMindmap() {
                           <Button variant="link" size="sm" className="h-auto p-0 text-xs" asChild>
                             <a href={vacancy.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1">
                               Смотреть на HH.ru
-                              <ExternalLink className="w-3 h-3" />
+                              <ExternalLink className="size-3" />
                             </a>
                           </Button>
                         </div>

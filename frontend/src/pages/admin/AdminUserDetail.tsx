@@ -60,7 +60,7 @@ export default function AdminUserDetail() {
     <div className="space-y-6 h-full overflow-y-auto">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="icon" onClick={() => navigate('/admin/users')}>
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="size-5" />
         </Button>
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{user.name}</h1>
@@ -72,14 +72,14 @@ export default function AdminUserDetail() {
             size="sm"
             onClick={() => blockMutation.mutate(!user.is_blocked)}
           >
-            {user.is_blocked ? <><ShieldCheck className="w-4 h-4 mr-1" />Разблокировать</> : <><ShieldBan className="w-4 h-4 mr-1" />Заблокировать</>}
+            {user.is_blocked ? <><ShieldCheck className="size-4 mr-1" />Разблокировать</> : <><ShieldBan className="size-4 mr-1" />Заблокировать</>}
           </Button>
           <Button
             variant="destructive"
             size="sm"
             onClick={() => { if (confirm('Удалить пользователя безвозвратно?')) deleteMutation.mutate() }}
           >
-            <Trash2 className="w-4 h-4 mr-1" />
+            <Trash2 className="size-4 mr-1" />
             Удалить
           </Button>
         </div>
@@ -98,29 +98,29 @@ export default function AdminUserDetail() {
           </CardHeader>
           <CardContent className="space-y-3 text-sm">
             <div className="flex items-center gap-2">
-              <Mail className="w-4 h-4 text-muted-foreground" />
+              <Mail className="size-4 text-muted-foreground" />
               <span>{user.email}</span>
             </div>
             {user.location && (
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-muted-foreground" />
+                <MapPin className="size-4 text-muted-foreground" />
                 <span>{user.location}</span>
               </div>
             )}
             {user.job_title && (
               <div className="flex items-center gap-2">
-                <Briefcase className="w-4 h-4 text-muted-foreground" />
+                <Briefcase className="size-4 text-muted-foreground" />
                 <span>{user.job_title}</span>
               </div>
             )}
             {user.resume_filename && (
               <div className="flex items-center gap-2">
-                <FileText className="w-4 h-4 text-muted-foreground" />
+                <FileText className="size-4 text-muted-foreground" />
                 <span>{user.resume_filename}</span>
               </div>
             )}
             <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-muted-foreground" />
+              <Calendar className="size-4 text-muted-foreground" />
               <span>Регистрация: {user.created_at ? new Date(user.created_at).toLocaleDateString('ru') : '—'}</span>
             </div>
           </CardContent>

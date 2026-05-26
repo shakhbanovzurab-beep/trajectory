@@ -19,7 +19,7 @@ export default function CompanyCardItem({ card }: Props) {
       <div className="flex items-start justify-between gap-3">
         <div className="space-y-1 min-w-0">
           <p className="text-sm font-semibold truncate flex items-center gap-2">
-            <Building2 className="w-4 h-4 shrink-0 text-muted-foreground" />
+            <Building2 className="size-4 shrink-0 text-muted-foreground" />
             {card.name}
           </p>
           {card.legal_name && (
@@ -30,13 +30,13 @@ export default function CompanyCardItem({ card }: Props) {
       </div>
       {card.application_status === 'pending' && (
         <div className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-600">
-          <CheckCircle2 className="w-3.5 h-3.5" />
+          <CheckCircle2 className="size-3.5" />
           {t('btn_applied')}
         </div>
       )}
       {card.application_status === 'accepted' && (
         <div className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-600">
-          <CheckCircle2 className="w-3.5 h-3.5" />
+          <CheckCircle2 className="size-3.5" />
           {t('btn_apply_accepted')}
         </div>
       )}
@@ -44,13 +44,13 @@ export default function CompanyCardItem({ card }: Props) {
         {card.industry && <span>{labelOf('company_type', card.industry)}</span>}
         {card.company_size && (
           <span className="inline-flex items-center gap-1">
-            <Users className="w-3 h-3" />
+            <Users className="size-3" />
             {labelOf('company_size', card.company_size)}
           </span>
         )}
         {card.avg_rating != null && (
           <span className="inline-flex items-center gap-1">
-            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+            <Star className="size-3 fill-amber-400 text-amber-400" />
             {card.avg_rating.toFixed(1)} ({card.review_count})
           </span>
         )}

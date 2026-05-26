@@ -7,7 +7,7 @@ import Picker from '@emoji-mart/react'
 import emojiData from '@emoji-mart/data'
 import emojiI18nRu from '@emoji-mart/data/i18n/ru.json'
 import { useAppStore } from '@/src/lib/store'
-import type { PollData } from './PollCard'
+import type { PollData } from './PollCard.codec'
 
 interface OptionItem { id: string; text: string }
 
@@ -111,8 +111,8 @@ export default function PollCreateModal({ onSubmit, onClose, ru }: Props) {
         {/* Modal body */}
         <div className="bg-background rounded-t-2xl sm:rounded-2xl w-full max-h-[80vh] overflow-y-auto">
           <div className="flex items-center justify-between px-4 py-3 border-b">
-            <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
-              <X className="w-5 h-5" />
+            <button type="button" onClick={onClose} className="text-muted-foreground hover:text-foreground">
+              <X className="size-5" />
             </button>
             <h3 className="font-semibold">{ru ? 'Новый опрос' : 'New Poll'}</h3>
             <div className="w-5" />
@@ -132,7 +132,7 @@ export default function PollCreateModal({ onSubmit, onClose, ru }: Props) {
                 onClick={() => toggleEmoji('question')}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
               >
-                <Smile className="w-5 h-5" />
+                <Smile className="size-5" />
               </button>
             </div>
 
@@ -148,14 +148,14 @@ export default function PollCreateModal({ onSubmit, onClose, ru }: Props) {
                         type="button"
                         onClick={() => set({ correctIndex: correctIndex === idx ? null : idx })}
                         className={cn(
-                          "w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors",
+                          "size-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors",
                           correctIndex === idx
                             ? "bg-green-500 border-green-500"
                             : "border-muted-foreground/40 hover:border-green-500/60",
                         )}
                         title={ru ? 'Правильный ответ' : 'Correct answer'}
                       >
-                        {correctIndex === idx && <Check className="w-3 h-3 text-white" />}
+                        {correctIndex === idx && <Check className="size-3 text-white" />}
                       </button>
                     )}
                     <input
@@ -170,25 +170,25 @@ export default function PollCreateModal({ onSubmit, onClose, ru }: Props) {
                       onClick={() => toggleEmoji(opt.id)}
                       className="text-muted-foreground hover:text-foreground shrink-0 transition-colors"
                     >
-                      <Smile className="w-4 h-4" />
+                      <Smile className="size-4" />
                     </button>
                     {options.length > 2 && (
-                      <button
+                      <button type="button"
                         onClick={() => removeOption(opt.id)}
                         className="text-muted-foreground hover:text-destructive shrink-0"
                       >
-                        <X className="w-4 h-4" />
+                        <X className="size-4" />
                       </button>
                     )}
                   </div>
                 ))}
 
                 {options.length < 12 && (
-                  <button
+                  <button type="button"
                     onClick={addOption}
                     className="flex items-center gap-2 text-sm text-primary hover:text-primary/80 py-1"
                   >
-                    <Plus className="w-4 h-4" />
+                    <Plus className="size-4" />
                     {ru ? 'Добавить ответ' : 'Add option'}
                   </button>
                 )}

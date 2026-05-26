@@ -168,7 +168,7 @@ export default function InternshipCompanyDetailPage() {
           {t('sec_reviews')}{' '}
           {company.avg_rating != null && (
             <span className="ml-2 text-xs text-muted-foreground">
-              <Star className="w-3 h-3 inline fill-amber-400 text-amber-400" />{' '}
+              <Star className="size-3 inline fill-amber-400 text-amber-400" />{' '}
               {company.avg_rating.toFixed(1)} ({company.review_count})
             </span>
           )}
@@ -180,7 +180,7 @@ export default function InternshipCompanyDetailPage() {
             {company.reviews.map((r) => (
               <li key={r.id} className="rounded-md border p-3">
                 <div className="flex items-center gap-2 text-sm font-medium">
-                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  <Star className="size-3.5 fill-amber-400 text-amber-400" />
                   {r.score}/5
                 </div>
                 {r.comment && (

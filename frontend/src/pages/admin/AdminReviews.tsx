@@ -52,7 +52,7 @@ function ReviewRow({ review, onDelete }: { review: AdminCompanyReview; onDelete:
       </td>
       <td className="py-3 px-4">
         <div className="flex items-center gap-1">
-          <Star className="w-3.5 h-3.5 text-yellow-500" />
+          <Star className="size-3.5 text-yellow-500" />
           {review.quality_score.toFixed(0)}
         </div>
       </td>
@@ -78,10 +78,10 @@ function ReviewRow({ review, onDelete }: { review: AdminCompanyReview; onDelete:
         <Button
           variant="ghost"
           size="icon"
-          className="h-8 w-8 text-destructive hover:text-destructive"
+          className="size-8 text-destructive hover:text-destructive"
           onClick={() => onDelete(review.id)}
         >
-          <Trash2 className="w-4 h-4" />
+          <Trash2 className="size-4" />
         </Button>
       </td>
     </tr>
@@ -173,7 +173,7 @@ export default function AdminReviews() {
               }}
               disabled={clearMutation.isPending}
             >
-              <Trash2 className="w-4 h-4 mr-2" />
+              <Trash2 className="size-4 mr-2" />
               Очистить импорт ({stats.imported_reviews})
             </Button>
           )}
@@ -189,9 +189,9 @@ export default function AdminReviews() {
             disabled={uploadMutation.isPending}
           >
             {uploadMutation.isPending ? (
-              <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Загрузка...</>
+              <><Loader2 className="size-4 mr-2 animate-spin" />Загрузка...</>
             ) : (
-              <><Upload className="w-4 h-4 mr-2" />Загрузить JSON</>
+              <><Upload className="size-4 mr-2" />Загрузить JSON</>
             )}
           </Button>
         </div>
@@ -228,7 +228,7 @@ export default function AdminReviews() {
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
-              <FileText className="w-5 h-5" />
+              <FileText className="size-5" />
               Формат файла
             </CardTitle>
           </div>
@@ -260,7 +260,7 @@ export default function AdminReviews() {
             <CardTitle>Все отзывы ({reviews?.total ?? 0})</CardTitle>
             <form onSubmit={handleSearch} className="flex gap-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                 <Input
                   placeholder="Поиск по компании..."
                   className="pl-9 w-64"
@@ -319,7 +319,7 @@ export default function AdminReviews() {
                       disabled={page <= 1}
                       onClick={() => setPage(p => p - 1)}
                     >
-                      <ChevronLeft className="w-4 h-4" />
+                      <ChevronLeft className="size-4" />
                     </Button>
                     <Button
                       variant="outline"
@@ -327,7 +327,7 @@ export default function AdminReviews() {
                       disabled={page >= totalPages}
                       onClick={() => setPage(p => p + 1)}
                     >
-                      <ChevronRight className="w-4 h-4" />
+                      <ChevronRight className="size-4" />
                     </Button>
                   </div>
                 </div>
@@ -335,7 +335,7 @@ export default function AdminReviews() {
             </>
           ) : (
             <div className="text-center py-12 text-muted-foreground">
-              <Building2 className="w-12 h-12 mx-auto mb-4 opacity-50" />
+              <Building2 className="size-12 mx-auto mb-4 opacity-50" />
               <p className="text-lg font-medium">Нет отзывов</p>
               <p className="text-sm mt-1">
                 Загрузите JSON-файл с отзывами, чтобы они отображались в аналитике

@@ -23,7 +23,7 @@ export default function StudentWalletCard() {
   return (
     <div className="rounded-lg border bg-card p-4 space-y-2">
       <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wide">
-        <Wallet className="w-3.5 h-3.5" />Мой баланс
+        <Wallet className="size-3.5" />Мой баланс
       </div>
       <p className="text-lg font-semibold">{formatNum(student.balance)} {student.currency}</p>
       <p className="text-[11px] text-muted-foreground">

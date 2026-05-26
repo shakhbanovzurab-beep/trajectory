@@ -146,11 +146,11 @@ export default function SavedSearches() {
       {searches.length === 0 ? (
         <Card>
           <CardContent className="p-8 text-center text-muted-foreground">
-            <Bookmark className="w-12 h-12 mx-auto mb-4 opacity-50" />
+            <Bookmark className="size-12 mx-auto mb-4 opacity-50" />
             <p className="text-lg mb-2">{t.empty}</p>
             <p className="text-sm mb-4">{t.emptyHint}</p>
             <Button onClick={() => navigate('/vacancies')}>
-              <Search className="w-4 h-4 mr-2" />
+              <Search className="size-4 mr-2" />
               {t.goToVacancies}
             </Button>
           </CardContent>
@@ -184,7 +184,7 @@ export default function SavedSearches() {
 
                     <div className="flex items-center gap-3 flex-wrap">
                       <Button size="sm" variant="default" onClick={() => handleView(s.filters)}>
-                        <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                        <ExternalLink className="size-3.5 mr-1.5" />
                         {t.view}
                       </Button>
                       {s.newCount > 0 && (
@@ -194,9 +194,9 @@ export default function SavedSearches() {
                       )}
                       <div className="flex items-center gap-2 ml-auto">
                         {s.notify ? (
-                          <Bell className="w-4 h-4 text-primary" />
+                          <Bell className="size-4 text-primary" />
                         ) : (
-                          <BellOff className="w-4 h-4 text-muted-foreground" />
+                          <BellOff className="size-4 text-muted-foreground" />
                         )}
                         <Switch
                           checked={s.notify}
@@ -209,7 +209,7 @@ export default function SavedSearches() {
                         className="text-destructive hover:text-destructive"
                         onClick={() => handleDelete(s.id)}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        <Trash2 className="size-4" />
                       </Button>
                     </div>
                   </div>

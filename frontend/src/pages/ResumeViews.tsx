@@ -40,7 +40,7 @@ export default function ResumeViews() {
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
-              <Eye className="w-5 h-5" />
+              <Eye className="size-5" />
               {ru ? 'Просмотры резюме' : 'Resume Views'}
             </CardTitle>
             <Badge variant="secondary" className="text-lg px-3 py-1">
@@ -123,8 +123,8 @@ function ResumeViewRow({ company, viewedAt, ru }: { company: string; viewedAt: s
   return (
     <div className="flex items-center justify-between py-3 border-b last:border-0">
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
-          <Building2 className="w-4 h-4 text-muted-foreground" />
+        <div className="size-8 rounded-full bg-muted flex items-center justify-center">
+          <Building2 className="size-4 text-muted-foreground" />
         </div>
         <span className="font-medium">{company}</span>
       </div>

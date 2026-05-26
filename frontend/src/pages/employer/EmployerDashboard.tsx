@@ -154,7 +154,7 @@ export default function EmployerDashboard() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <div className="animate-spin rounded-full size-8 border-b-2 border-primary" />
       </div>
     )
   }
@@ -204,7 +204,7 @@ export default function EmployerDashboard() {
           <Card key={card.title}>
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <CardTitle className="text-sm font-medium text-muted-foreground">{card.title}</CardTitle>
-              <card.icon className={`w-5 h-5 ${card.color}`} />
+              <card.icon className={`size-5 ${card.color}`} />
             </CardHeader>
             <CardContent>
               <p className="text-3xl font-bold">{card.value}</p>
@@ -220,7 +220,7 @@ export default function EmployerDashboard() {
         <Card className="lg:col-span-1">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">{t.nextEvent}</CardTitle>
-            <Timer className="w-5 h-5 text-orange-500" />
+            <Timer className="size-5 text-orange-500" />
           </CardHeader>
           <CardContent>
             {nextEvent ? (
@@ -247,7 +247,7 @@ export default function EmployerDashboard() {
                     className="w-full gap-2"
                     onClick={() => navigate(`/meeting/${nextEvent.meeting_room_id}`)}
                   >
-                    <Video className="w-4 h-4" />
+                    <Video className="size-4" />
                     {t.join}
                   </Button>
                 )}
@@ -262,7 +262,7 @@ export default function EmployerDashboard() {
         <Card className="lg:col-span-1">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">{t.today}</CardTitle>
-            <CalendarDays className="w-5 h-5 text-blue-500" />
+            <CalendarDays className="size-5 text-blue-500" />
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
@@ -270,7 +270,7 @@ export default function EmployerDashboard() {
               <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                 {todayInterviews > 0 && <span>🎯 {todayInterviews} {pluralInterviews(todayInterviews)}</span>}
                 {todayMeetings > 0 && <span>🤝 {todayMeetings} {pluralMeetings(todayMeetings)}</span>}
-                {todayWithVideo > 0 && <span><Video className="w-3.5 h-3.5 inline -mt-0.5" /> {todayWithVideo} {t.withVideo}</span>}
+                {todayWithVideo > 0 && <span><Video className="size-3.5 inline -mt-0.5" /> {todayWithVideo} {t.withVideo}</span>}
               </div>
               <div className="pt-1 border-t">
                 <p className="text-xs text-muted-foreground">{tomorrowLabel}: {tomorrowEvents.length} {pluralEvents(tomorrowEvents.length)}</p>
@@ -284,9 +284,9 @@ export default function EmployerDashboard() {
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">{t.schedule}</CardTitle>
             <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={() => navigate('/employer/calendar')}>
-              <CalIcon className="w-3.5 h-3.5" />
+              <CalIcon className="size-3.5" />
               {t.calendar}
-              <ChevronRight className="w-3 h-3" />
+              <ChevronRight className="size-3" />
             </Button>
           </CardHeader>
           <CardContent>
@@ -315,7 +315,7 @@ export default function EmployerDashboard() {
                         </p>
                         <p className="text-xs text-muted-foreground">
                           {fmtTime(ev.start_at)} – {fmtTime(ev.end_at)}
-                          {ev.meeting_room_id && <Video className="w-3 h-3 inline ml-1.5 -mt-0.5" />}
+                          {ev.meeting_room_id && <Video className="size-3 inline ml-1.5 -mt-0.5" />}
                         </p>
                       </div>
                       {isNow && <span className="text-[10px] font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded-full shrink-0">{t.nowLabel}</span>}

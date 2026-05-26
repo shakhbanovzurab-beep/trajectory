@@ -24,7 +24,7 @@ function AttachmentRow({ a }: { a: SideJobAttachment }) {
   const Icon = isPhoto ? MapPin : FileText
   return (
     <div className="flex items-start gap-2 text-xs rounded border bg-background px-2 py-1.5">
-      <Icon className="w-3.5 h-3.5 mt-0.5 text-muted-foreground" />
+      <Icon className="size-3.5 mt-0.5 text-muted-foreground" />
       <div className="flex-1 min-w-0">
         <p className="truncate font-medium">{a.filename}</p>
         <p className="text-muted-foreground">
@@ -94,7 +94,7 @@ function EmployerActions({ jobId, submission, onRefresh }: ScoreFormProps) {
           placeholder="1-10"
         />
         <Button size="sm" variant="outline" onClick={submitScore} disabled={busy}>
-          <Star className="w-3.5 h-3.5 mr-1" />Оценить
+          <Star className="size-3.5 mr-1" />Оценить
         </Button>
       </div>
       <div className="flex items-center gap-2">
@@ -106,7 +106,7 @@ function EmployerActions({ jobId, submission, onRefresh }: ScoreFormProps) {
           placeholder="₽"
         />
         <Button size="sm" onClick={announceWinner} disabled={busy}>
-          <Crown className="w-3.5 h-3.5 mr-1" />Победитель
+          <Crown className="size-3.5 mr-1" />Победитель
         </Button>
       </div>
       <div className="flex items-center gap-2">
@@ -135,12 +135,12 @@ export default function SubmissionCard({ jobId, submission, attachments, isEmplo
         <div className="flex items-center gap-1.5">
           {submission.score != null && (
             <span className="inline-flex items-center gap-0.5 text-xs text-muted-foreground">
-              <Star className="w-3 h-3" />{submission.score}/10
+              <Star className="size-3" />{submission.score}/10
             </span>
           )}
           {submission.is_winner && (
             <span className="inline-flex items-center gap-0.5 text-xs text-emerald-700 font-medium">
-              <Award className="w-3 h-3" />Победитель {submission.award_amount && `· ${submission.award_amount}₽`}
+              <Award className="size-3" />Победитель {submission.award_amount && `· ${submission.award_amount}₽`}
             </span>
           )}
         </div>

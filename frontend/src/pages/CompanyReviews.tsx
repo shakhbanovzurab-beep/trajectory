@@ -190,10 +190,10 @@ export default function CompanyReviews() {
 
   async function handleSubmit() {
     if (!selectedCompany) return
-    const qaList = questions.map((q, i) => ({
-      question: q,
-      answer: (answers[i] || '').trim(),
-    })).filter(qa => qa.answer.length > 0)
+    const qaList = questions.flatMap((q, i) => {
+      const answer = (answers[i] || '').trim()
+      return answer.length > 0 ? [{ question: q, answer }] : []
+    })
 
     if (qaList.length === 0) {
       alert(ru ? 'Ответьте хотя бы на один вопрос' : 'Answer at least one question')
@@ -243,7 +243,7 @@ export default function CompanyReviews() {
         <div className="max-w-2xl mx-auto py-8 space-y-6">
           <Card>
             <CardContent className="p-8 text-center space-y-4">
-              <CheckCircle2 className="w-16 h-16 mx-auto text-green-500" />
+              <CheckCircle2 className="size-16 mx-auto text-green-500" />
               <h2 className="text-2xl font-bold">
                 {ru ? 'Отзыв отправлен!' : 'Review submitted!'}
               </h2>
@@ -270,12 +270,12 @@ export default function CompanyReviews() {
     return (
       <div className="max-w-2xl mx-auto py-4 space-y-4">
         <Button variant="ghost" size="sm" onClick={() => setView('home')}>
-          <ArrowLeft className="w-4 h-4 mr-1" /> {ru ? 'Назад' : 'Back'}
+          <ArrowLeft className="size-4 mr-1" /> {ru ? 'Назад' : 'Back'}
         </Button>
 
         <div>
           <h2 className="text-xl font-bold flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-primary" />
+            <Building2 className="size-5 text-primary" />
             {selectedCompany?.company}
           </h2>
           <p className="text-sm text-muted-foreground">{selectedCompany?.job_title}</p>
@@ -284,7 +284,7 @@ export default function CompanyReviews() {
         {loadingQuestions ? (
           <div className="space-y-4">
             <div className="flex items-center gap-2 text-muted-foreground">
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="size-4 animate-spin" />
               {ru
                 ? 'Мы подготовили вопросы специально под тебя'
                 : 'We prepared questions just for you'}
@@ -295,7 +295,7 @@ export default function CompanyReviews() {
         ) : (
           <>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <MessageSquare className="w-4 h-4" />
+              <MessageSquare className="size-4" />
               {answeredCount} {ru ? 'из' : 'of'} {questions.length} {ru ? 'вопросов' : 'questions'}
             </div>
 
@@ -327,9 +327,9 @@ export default function CompanyReviews() {
                 disabled={answeredCount === 0 || submitting}
               >
                 {submitting ? (
-                  <><Loader2 className="w-4 h-4 mr-1 animate-spin" /> {ru ? 'Проверяем...' : 'Checking...'}</>
+                  <><Loader2 className="size-4 mr-1 animate-spin" /> {ru ? 'Проверяем...' : 'Checking...'}</>
                 ) : (
-                  <><Send className="w-4 h-4 mr-1" /> {ru ? 'Отправить' : 'Submit'}</>
+                  <><Send className="size-4 mr-1" /> {ru ? 'Отправить' : 'Submit'}</>
                 )}
               </Button>
             </div>
@@ -343,33 +343,31 @@ export default function CompanyReviews() {
   if (view === 'analytics-detail') {
     // Prepare detail metrics for charts
     const detailMetrics = detailData?.metrics || []
-    const detailSalaries = detailMetrics.filter((m: any) => m.salary).map((m: any) => ({
-      job_title: m.job_title,
-      salary: m.salary,
-      bonus: m.bonus || 0,
-    }))
+    const detailSalaries = detailMetrics.flatMap((m: any) => m.salary
+      ? [{ job_title: m.job_title, salary: m.salary, bonus: m.bonus || 0 }]
+      : [])
 
     const ratingKeys = ['satisfaction', 'culture', 'growth', 'work_life_balance'] as const
-    const detailRatings = ratingKeys.map(key => {
-      const vals = detailMetrics
-        .map((m: any) => m[key])
-        .filter((v: any) => v != null) as number[]
-      return {
-        metric: RATING_LABELS[key],
-        value: vals.length > 0 ? +(vals.reduce((a: number, b: number) => a + b, 0) / vals.length).toFixed(1) : 0,
-        fullMark: 10,
-      }
-    }).filter(d => d.value > 0)
+    const detailRatings = ratingKeys.flatMap(key => {
+      const vals = detailMetrics.flatMap((m: any) => {
+        const v = m[key]
+        return v != null ? [v] : []
+      }) as number[]
+      const value = vals.length > 0 ? +(vals.reduce((a: number, b: number) => a + b, 0) / vals.length).toFixed(1) : 0
+      return value > 0
+        ? [{ metric: RATING_LABELS[key], value, fullMark: 10 }]
+        : []
+    })
 
     return (
       <div className="space-y-6">
         <Button variant="ghost" size="sm" onClick={() => setView('home')}>
-          <ArrowLeft className="w-4 h-4 mr-1" /> {ru ? 'Назад' : 'Back'}
+          <ArrowLeft className="size-4 mr-1" /> {ru ? 'Назад' : 'Back'}
         </Button>
 
         <div>
           <h2 className="text-xl font-bold flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-primary" />
+            <Building2 className="size-5 text-primary" />
             {detailCompany}
           </h2>
         </div>
@@ -382,7 +380,7 @@ export default function CompanyReviews() {
           <>
             <div className="flex flex-wrap gap-2">
               <Badge variant="secondary">
-                <Users className="w-3 h-3 mr-1" />
+                <Users className="size-3 mr-1" />
                 {detailData.total_reviews} {ru ? 'отзывов' : 'reviews'}
               </Badge>
               {detailData.job_titles.map((jt: string) => (
@@ -397,7 +395,7 @@ export default function CompanyReviews() {
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm flex items-center gap-2">
-                      <Wallet className="w-4 h-4 text-green-500" />
+                      <Wallet className="size-4 text-green-500" />
                       {ru ? 'Зарплаты по должностям' : 'Salaries by position'}
                     </CardTitle>
                   </CardHeader>
@@ -439,7 +437,7 @@ export default function CompanyReviews() {
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm flex items-center gap-2">
-                      <Star className="w-4 h-4 text-amber-500" />
+                      <Star className="size-4 text-amber-500" />
                       {ru ? 'Оценки' : 'Ratings'}
                     </CardTitle>
                   </CardHeader>
@@ -472,7 +470,7 @@ export default function CompanyReviews() {
               <div className="space-y-2">
                 {detailData.questions.map((qBlock: any, qi: number) => (
                   <Card key={qi} className="overflow-hidden">
-                    <button
+                    <button type="button"
                       className="w-full flex items-center justify-between p-4 text-left hover:bg-accent/50 transition-colors"
                       onClick={() => setExpandedQuestion(expandedQuestion === qi ? null : qi)}
                     >
@@ -482,7 +480,7 @@ export default function CompanyReviews() {
                           {qBlock.answers.length}
                         </Badge>
                         <ChevronDown className={cn(
-                          "w-4 h-4 text-muted-foreground transition-transform",
+                          "size-4 text-muted-foreground transition-transform",
                           expandedQuestion === qi && "rotate-180"
                         )} />
                       </div>
@@ -558,7 +556,7 @@ export default function CompanyReviews() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
-              <MessageSquare className="w-5 h-5 text-primary" />
+              <MessageSquare className="size-5 text-primary" />
               {ru ? 'Пройдите опрос о вашем месте работы' : 'Take a survey about your workplace'}
             </CardTitle>
           </CardHeader>
@@ -570,7 +568,7 @@ export default function CompanyReviews() {
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {availableForSurvey.map((c) => (
-                <button
+                <button type="button"
                   key={`${c.company}-${c.job_title}`}
                   onClick={() => startSurvey(c)}
                   className="flex items-center justify-between p-3 rounded-lg border hover:border-primary hover:bg-accent transition-colors text-left group"
@@ -579,7 +577,7 @@ export default function CompanyReviews() {
                     <p className="font-medium group-hover:text-primary transition-colors">{c.company}</p>
                     <p className="text-xs text-muted-foreground">{c.job_title}</p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary" />
+                  <ChevronRight className="size-4 text-muted-foreground group-hover:text-primary" />
                 </button>
               ))}
             </div>
@@ -590,7 +588,7 @@ export default function CompanyReviews() {
       {companies.length === 0 && hint && (
         <Card>
           <CardContent className="p-6 text-center">
-            <AlertTriangle className="w-10 h-10 mx-auto mb-3 text-yellow-500" />
+            <AlertTriangle className="size-10 mx-auto mb-3 text-yellow-500" />
             <p className="text-muted-foreground">{hint}</p>
           </CardContent>
         </Card>
@@ -601,7 +599,7 @@ export default function CompanyReviews() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
-              <Star className="w-5 h-5 text-amber-500" />
+              <Star className="size-5 text-amber-500" />
               {ru ? 'Мои отзывы' : 'My reviews'}
             </CardTitle>
           </CardHeader>
@@ -624,10 +622,10 @@ export default function CompanyReviews() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                    className="size-8 text-muted-foreground hover:text-destructive"
                     onClick={() => deleteReview(r.id)}
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="size-4" />
                   </Button>
                 </div>
               </div>
@@ -641,13 +639,13 @@ export default function CompanyReviews() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-base flex items-center gap-2">
-              <Building2 className="w-5 h-5 text-blue-500" />
+              <Building2 className="size-5 text-blue-500" />
               {ru ? 'Аналитика по компаниям' : 'Company analytics'}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="text-center py-6 space-y-3">
-              <Lock className="w-10 h-10 mx-auto text-muted-foreground" />
+              <Lock className="size-10 mx-auto text-muted-foreground" />
               <p className="text-muted-foreground text-sm">
                 {ru
                   ? 'Поделитесь отзывом о своей компании, чтобы получить доступ к аналитике'
@@ -663,7 +661,7 @@ export default function CompanyReviews() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Wallet className="w-5 h-5 text-green-500" />
+                  <Wallet className="size-5 text-green-500" />
                   {ru ? 'Зарплаты по компаниям (net)' : 'Salaries by company (net)'}
                 </CardTitle>
               </CardHeader>
@@ -724,7 +722,7 @@ export default function CompanyReviews() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Heart className="w-5 h-5 text-pink-500" />
+                  <Heart className="size-5 text-pink-500" />
                   {ru ? 'Удовлетворённость по компаниям' : 'Satisfaction by company'}
                 </CardTitle>
               </CardHeader>
@@ -791,7 +789,7 @@ export default function CompanyReviews() {
                 <div className="flex flex-wrap gap-3 mt-2 justify-center">
                   {Object.entries(RATING_LABELS).map(([key, label]) => (
                     <div key={key} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                      <div className="w-2.5 h-2.5 rounded-sm" style={{
+                      <div className="size-2.5 rounded-sm" style={{
                         backgroundColor: key === 'satisfaction' ? '#3b82f6'
                           : key === 'culture' ? '#8b5cf6'
                           : key === 'growth' ? '#10b981'
@@ -810,13 +808,13 @@ export default function CompanyReviews() {
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Building2 className="w-5 h-5 text-blue-500" />
+                  <Building2 className="size-5 text-blue-500" />
                   {ru ? 'Все компании' : 'All companies'}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">
                 {analyticsCompanies.map((c) => (
-                  <button
+                  <button type="button"
                     key={c.normalized}
                     onClick={() => openDetail(c.company_name)}
                     className="flex items-center justify-between w-full p-3 rounded-lg border hover:border-primary hover:bg-accent transition-colors text-left group"
@@ -827,7 +825,7 @@ export default function CompanyReviews() {
                         {c.review_count} {ru ? 'отзывов' : 'reviews'}
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary" />
+                    <ChevronRight className="size-4 text-muted-foreground group-hover:text-primary" />
                   </button>
                 ))}
               </CardContent>

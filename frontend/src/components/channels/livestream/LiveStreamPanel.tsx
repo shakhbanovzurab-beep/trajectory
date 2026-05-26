@@ -153,7 +153,7 @@ export default function LiveStreamPanel({
         <p className="text-xs text-muted-foreground text-center">
           {ru ? 'Вставьте данные в OBS и начните стрим' : 'Paste into OBS and start streaming'}
         </p>
-        <button onClick={handleEnd} className="w-full text-center text-xs text-red-500 hover:underline">
+        <button type="button" onClick={handleEnd} className="w-full text-center text-xs text-red-500 hover:underline">
           {ru ? 'Отменить эфир' : 'Cancel stream'}
         </button>
       </div>
@@ -165,13 +165,13 @@ export default function LiveStreamPanel({
     return (
       <div className="bg-background p-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Radio className="w-5 h-5 text-red-500" />
+          <Radio className="size-5 text-red-500" />
           <div>
             <p className="text-sm font-semibold">{session.title}</p>
             <p className="text-xs text-muted-foreground">{session.host_name}</p>
           </div>
         </div>
-        <button onClick={handleJoin} className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-medium">
+        <button type="button" onClick={handleJoin} className="px-4 py-2 rounded-full bg-primary text-primary-foreground text-xs font-medium">
           {ru ? 'Подключиться' : 'Join'}
         </button>
       </div>
@@ -182,7 +182,7 @@ export default function LiveStreamPanel({
   if (state.phase === 'connecting') {
     return (
       <div className="bg-background flex items-center justify-center py-8 gap-3">
-        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+        <div className="size-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
         <span className="text-sm text-muted-foreground">{ru ? 'Подключение...' : 'Connecting...'}</span>
       </div>
     )
@@ -200,13 +200,13 @@ export default function LiveStreamPanel({
   const panelContent = (
     <div className={cn(
       "bg-background flex flex-col",
-      theaterMode ? "fixed inset-0 z-[9999] h-screen w-screen" : "h-full",
+      theaterMode ? "fixed inset-0 z-[9999] size-screen" : "h-full",
     )}>
       {/* Header */}
       <div className="flex items-center justify-between px-3 py-2 border-b shrink-0">
         <div className="flex items-center gap-2">
           {tabs.map(t => (
-            <button
+            <button type="button"
               key={t.key}
               onClick={() => setPs({ tab: t.key })}
               className={cn(
@@ -214,19 +214,19 @@ export default function LiveStreamPanel({
                 ps.tab === t.key ? "bg-primary/10 text-primary" : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <t.icon className="w-3.5 h-3.5" /> {t.label}
+              <t.icon className="size-3.5" /> {t.label}
             </button>
           ))}
         </div>
         <div className="flex items-center gap-1">
-          <button
+          <button type="button"
             onClick={() => setPs({ layout: ps.layout === 'compact' ? 'theater' : 'compact' })}
-            className="w-6 h-6 flex items-center justify-center rounded hover:bg-muted text-muted-foreground"
+            className="size-6 flex items-center justify-center rounded hover:bg-muted text-muted-foreground"
           >
-            {ps.layout === 'compact' ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            {ps.layout === 'compact' ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
           </button>
-          <button onClick={handleLeave} className="w-6 h-6 flex items-center justify-center rounded hover:bg-muted text-muted-foreground">
-            <X className="w-4 h-4" />
+          <button type="button" onClick={handleLeave} className="size-6 flex items-center justify-center rounded hover:bg-muted text-muted-foreground">
+            <X className="size-4" />
           </button>
         </div>
       </div>
@@ -234,7 +234,7 @@ export default function LiveStreamPanel({
       {/* Content */}
       <div className={cn("flex-1 min-h-0 flex flex-col", theaterMode ? "overflow-hidden" : "")}>
         {ps.tab === 'stream' && (
-          <div className="p-3 space-y-2 flex-1 min-h-0 flex flex-col">
+          <div className="p-3 gap-y-2 flex-1 min-h-0 flex flex-col">
             <LiveStreamPlayer
               localVideoRef={ls.localVideoRef}
               remoteVideoRef={ls.remoteVideoRef}
@@ -313,8 +313,8 @@ function RtmpInfoBlock({ rtmpInfo, ru, copied, onCopy }: {
         <p className="text-[10px] text-muted-foreground">{ru ? 'Ключ потока' : 'Stream Key'}</p>
         <div className="bg-background rounded px-2 py-1.5 text-xs font-mono break-all">{rtmpInfo.stream_key}</div>
       </div>
-      <button onClick={onCopy} className="flex items-center gap-1 text-xs text-primary hover:underline">
-        {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+      <button type="button" onClick={onCopy} className="flex items-center gap-1 text-xs text-primary hover:underline">
+        {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
         {copied ? (ru ? 'Скопировано' : 'Copied') : (ru ? 'Копировать' : 'Copy')}
       </button>
     </div>

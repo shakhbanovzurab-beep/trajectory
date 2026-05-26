@@ -73,7 +73,7 @@ function ColumnAddRow({ jobId, column, onAdded }: { jobId: string; column: Colum
         onClick={() => setAdding(true)}
         className="w-full text-left text-xs text-muted-foreground hover:text-foreground rounded-md px-2 py-1.5 hover:bg-muted/50 transition-colors flex items-center gap-1.5"
       >
-        <Plus className="w-3 h-3" />Добавить карточку
+        <Plus className="size-3" />Добавить карточку
       </button>
     )
   }
@@ -118,8 +118,8 @@ function Column({ jobId, meta, cards, activeId, overdue, canAdd, isOwner, onOpen
   const { setNodeRef, isOver } = useDroppable({ id: `col:${meta.id}` })
   return (
     <div className="flex flex-col w-80 shrink-0">
-      <div className="flex items-center gap-2 px-2 py-2">
-        <span className={cn('w-2 h-2 rounded-full', meta.dot)} />
+      <div className="flex items-center gap-2 p-2">
+        <span className={cn('size-2 rounded-full', meta.dot)} />
         <span className="text-sm font-semibold">{meta.label}</span>
         <span className="text-xs text-muted-foreground">{cards.length}</span>
       </div>

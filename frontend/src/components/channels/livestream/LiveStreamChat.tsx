@@ -60,12 +60,12 @@ export default function LiveStreamChat({
           disabled={cooldown > 0}
           className="flex-1 bg-muted rounded-lg px-3 py-2 text-sm outline-none disabled:opacity-50"
         />
-        <button
+        <button type="button"
           onClick={handleSend}
           disabled={cooldown > 0 || !chatText.trim()}
-          className="w-8 h-8 flex items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
+          className="size-8 flex items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-40"
         >
-          <Send className="w-4 h-4" />
+          <Send className="size-4" />
         </button>
       </div>
     </div>
@@ -75,7 +75,7 @@ export default function LiveStreamChat({
 function PinnedBanner({ msg }: { msg: ChatMsg }) {
   return (
     <div className="flex items-center gap-2 px-3 py-1.5 bg-primary/5 border-b text-xs">
-      <Pin className="w-3 h-3 text-primary shrink-0" />
+      <Pin className="size-3 text-primary shrink-0" />
       <span className="font-medium text-primary">{msg.name}:</span>
       <span className="truncate text-muted-foreground">{msg.text}</span>
     </div>
@@ -87,7 +87,7 @@ function ChatBubble({ msg, isHost, onPin }: {
 }) {
   return (
     <div className="group flex gap-2">
-      <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-[10px] font-bold text-primary">
+      <div className="size-6 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-[10px] font-bold text-primary">
         {msg.name.charAt(0).toUpperCase()}
       </div>
       <div className="flex-1 min-w-0">
@@ -95,11 +95,11 @@ function ChatBubble({ msg, isHost, onPin }: {
           <span className="text-xs font-medium">{msg.name}</span>
           <span className="text-[10px] text-muted-foreground">{msg.time}</span>
           {isHost && (
-            <button
+            <button type="button"
               onClick={() => onPin(msg)}
-              className="hidden group-hover:flex w-4 h-4 items-center justify-center text-muted-foreground hover:text-primary"
+              className="hidden group-hover:flex size-4 items-center justify-center text-muted-foreground hover:text-primary"
             >
-              <Pin className="w-3 h-3" />
+              <Pin className="size-3" />
             </button>
           )}
         </div>

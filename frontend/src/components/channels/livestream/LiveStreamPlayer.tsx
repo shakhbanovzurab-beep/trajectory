@@ -60,22 +60,22 @@ export default function LiveStreamPlayer({
       {/* Host's own video or remote host video */}
       {isHost ? (
         videoOn ? (
-          <video ref={localVideoRef} data-livestream="1" autoPlay muted playsInline className="w-full h-full object-cover" />
+          <video ref={localVideoRef} data-livestream="1" autoPlay muted playsInline className="size-full object-cover" ><track kind="captions" /></video>
         ) : (
           <AudioOnlyIndicator ru={ru} />
         )
       ) : (
-        <video ref={remoteVideoRef} data-livestream="1" autoPlay playsInline className="w-full h-full object-cover" />
+        <video ref={remoteVideoRef} data-livestream="1" autoPlay playsInline className="size-full object-cover" ><track kind="captions" /></video>
       )}
 
       {/* Overlays */}
       <div className="absolute top-3 left-3 flex items-center gap-2">
         <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-red-500/90 text-white text-xs font-bold">
-          <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
+          <div className="size-2 rounded-full bg-white animate-pulse" />
           LIVE
         </div>
         <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-black/50 text-white text-xs">
-          <Users className="w-3 h-3" /> {viewerCount}
+          <Users className="size-3" /> {viewerCount}
         </div>
         {elapsed && (
           <div className="px-2 py-1 rounded-full bg-black/50 text-white text-xs font-mono">
@@ -86,12 +86,12 @@ export default function LiveStreamPlayer({
 
       <div className="absolute top-3 right-3 flex items-center gap-1">
         {document.pictureInPictureEnabled && (
-          <button onClick={handlePiP} className="w-7 h-7 flex items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70">
-            <PictureInPicture2 className="w-3.5 h-3.5" />
+          <button type="button" onClick={handlePiP} className="size-7 flex items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70">
+            <PictureInPicture2 className="size-3.5" />
           </button>
         )}
-        <button onClick={onToggleFullscreen} className="w-7 h-7 flex items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70">
-          {fullscreen ? <Minimize className="w-3.5 h-3.5" /> : <Maximize className="w-3.5 h-3.5" />}
+        <button type="button" onClick={onToggleFullscreen} className="size-7 flex items-center justify-center rounded-full bg-black/50 text-white hover:bg-black/70">
+          {fullscreen ? <Minimize className="size-3.5" /> : <Maximize className="size-3.5" />}
         </button>
       </div>
 

@@ -71,21 +71,21 @@ export default function AdminMobileMenu() {
                   active ? "text-primary" : "text-muted-foreground"
                 )}
               >
-                <tab.icon className="w-5 h-5" />
+                <tab.icon className="size-5" />
                 <span className="text-[10px] mt-0.5 font-medium">{tab.label}</span>
                 {active && <div className="absolute top-0 left-1/4 right-1/4 h-0.5 bg-primary rounded-full" />}
               </Link>
             )
           })}
 
-          <button
+          <button type="button"
             onClick={() => setMoreOpen(true)}
             className={cn(
               "flex-1 flex flex-col items-center justify-center py-2 relative transition-colors",
               isMoreActive || moreOpen ? "text-primary" : "text-muted-foreground"
             )}
           >
-            <MoreHorizontal className="w-5 h-5" />
+            <MoreHorizontal className="size-5" />
             <span className="text-[10px] mt-0.5 font-medium">Ещё</span>
             {isMoreActive && <div className="absolute top-0 left-1/4 right-1/4 h-0.5 bg-primary rounded-full" />}
           </button>
@@ -117,11 +117,11 @@ export default function AdminMobileMenu() {
 
                 <div className="flex items-center justify-between px-5 pb-3">
                   <h3 className="font-semibold text-base">Ещё</h3>
-                  <button
+                  <button type="button"
                     onClick={() => setMoreOpen(false)}
-                    className="w-8 h-8 rounded-full flex items-center justify-center bg-muted hover:bg-muted/80 transition-colors"
+                    className="size-8 rounded-full flex items-center justify-center bg-muted hover:bg-muted/80 transition-colors"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="size-4" />
                   </button>
                 </div>
 
@@ -138,7 +138,7 @@ export default function AdminMobileMenu() {
                           active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"
                         )}
                       >
-                        <item.icon className="w-6 h-6" />
+                        <item.icon className="size-6" />
                         <span className="text-[10px] mt-1.5 font-medium text-center leading-tight">{item.label}</span>
                       </Link>
                     )
@@ -146,11 +146,11 @@ export default function AdminMobileMenu() {
                 </nav>
 
                 <div className="px-4 pb-4 border-t pt-3">
-                  <button
+                  <button type="button"
                     onClick={() => { logout(); navigate('/login') }}
                     className="flex items-center gap-2 text-sm text-destructive dark:text-yellow-400 font-medium"
                   >
-                    <ArrowLeft className="w-4 h-4" />
+                    <ArrowLeft className="size-4" />
                     Выйти
                   </button>
                 </div>

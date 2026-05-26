@@ -2,27 +2,7 @@ import { useState } from 'react'
 import { MapPin, Eye } from 'lucide-react'
 import { cn } from '@/src/lib/utils'
 import { useAppStore } from '@/src/lib/store'
-
-const LOCATION_PREFIX = '__LOCATION__'
-
-interface LocationData {
-  lat: number
-  lng: number
-  address?: string
-}
-
-export function encodeLocation(data: LocationData): string {
-  return LOCATION_PREFIX + JSON.stringify(data)
-}
-
-export function decodeLocation(text: string): LocationData | null {
-  if (!text.startsWith(LOCATION_PREFIX)) return null
-  try {
-    return JSON.parse(text.slice(LOCATION_PREFIX.length)) as LocationData
-  } catch {
-    return null
-  }
-}
+import type { LocationData } from './LocationCard.codec'
 
 interface Props {
   data: LocationData
@@ -47,10 +27,10 @@ function LocationMapView({ data, onClose }: { data: LocationData; onClose: () =>
         <div className="bg-background rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b">
             <h3 className="font-semibold flex items-center gap-2">
-              <MapPin className="w-4 h-4 text-red-500" />
+              <MapPin className="size-4 text-red-500" />
               {data.address || `${data.lat.toFixed(5)}, ${data.lng.toFixed(5)}`}
             </h3>
-            <button onClick={onClose} className="text-muted-foreground hover:text-foreground text-sm">
+            <button type="button" onClick={onClose} className="text-muted-foreground hover:text-foreground text-sm">
               &times;
             </button>
           </div>
@@ -74,7 +54,7 @@ export default function LocationCard({ data, isOwn }: Props) {
 
   return (
     <>
-      <button
+      <button type="button"
         onClick={(e) => { e.stopPropagation(); setShowMap(true) }}
         className={cn(
           "rounded-2xl overflow-hidden block text-left w-[260px]",
@@ -86,23 +66,23 @@ export default function LocationCard({ data, isOwn }: Props) {
           <img
             src={previewSrc}
             alt="Map"
-            className="w-full h-full object-cover opacity-80"
+            className="size-full object-cover opacity-80"
             draggable={false}
           />
           {/* Blue dot marker */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-            <div className="w-4 h-4 rounded-full bg-blue-500 border-2 border-white shadow-lg" />
-            <div className="absolute inset-0 w-4 h-4 rounded-full bg-blue-500/30 animate-ping" />
+            <div className="size-4 rounded-full bg-blue-500 border-2 border-white shadow-lg" />
+            <div className="absolute inset-0 size-4 rounded-full bg-blue-500/30 animate-ping" />
           </div>
         </div>
 
         {/* Info */}
         <div className="px-3 py-2 flex items-center gap-2">
-          <MapPin className="w-4 h-4 text-red-500 shrink-0" />
+          <MapPin className="size-4 text-red-500 shrink-0" />
           <span className="text-xs font-medium truncate">
             {data.address || `${data.lat.toFixed(4)}, ${data.lng.toFixed(4)}`}
           </span>
-          <Eye className="w-3.5 h-3.5 text-muted-foreground ml-auto shrink-0" />
+          <Eye className="size-3.5 text-muted-foreground ml-auto shrink-0" />
         </div>
       </button>
 

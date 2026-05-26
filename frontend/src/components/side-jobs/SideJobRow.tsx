@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom'
 import { AlertTriangle, Pencil, SendHorizonal, Trash2, Users } from 'lucide-react'
 import { SideJob } from '@/src/lib/sideJobApi'
 import { isOverdue } from '@/src/lib/sideJobOverdue'
-import StatusPill, { STATUS_LABELS } from './StatusPill'
+import StatusPill from './StatusPill'
+import { STATUS_LABELS } from './StatusPill.labels'
 import TemplateBadge from './TemplateBadge'
 import ModeBadge from './ModeBadge'
 
@@ -34,12 +35,12 @@ export default function SideJobRow({ job, checked, onCheck, onDelete, onPublish 
   const deadline = formatDeadline(job.deadline)
   const budget = formatBudget(job)
   return (
-    <div className="group relative flex items-start gap-3 px-3 py-3 rounded-2xl hover:bg-muted/40 transition-colors">
+    <div className="group relative flex items-start gap-3 p-3 rounded-2xl hover:bg-muted/40 transition-colors">
       <input
         type="checkbox"
         checked={checked}
         onChange={e => onCheck(job.id, e.target.checked)}
-        className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 checked:opacity-100 transition-opacity"
+        className="mt-1 size-4 shrink-0 cursor-pointer accent-foreground opacity-0 group-hover:opacity-100 focus:opacity-100 checked:opacity-100 transition-opacity"
         aria-label="Выбрать"
       />
       <Link to={`/employer/side-jobs/${job.id}`} className="flex-1 min-w-0 space-y-1.5">
@@ -55,7 +56,7 @@ export default function SideJobRow({ job, checked, onCheck, onDelete, onPublish 
           <ModeBadge mode={job.mode} />
           {job.assignment_kind === 'group' && (
             <span className="inline-flex items-center gap-1 text-muted-foreground">
-              <Users className="w-3 h-3" />Группа
+              <Users className="size-3" />Группа
             </span>
           )}
           {deadline && (
@@ -63,7 +64,7 @@ export default function SideJobRow({ job, checked, onCheck, onDelete, onPublish 
           )}
           {isOverdue(job) && (
             <span className="inline-flex items-center gap-0.5 text-rose-600 dark:text-amber-400 font-medium">
-              <AlertTriangle className="w-3 h-3" />Просрочено
+              <AlertTriangle className="size-3" />Просрочено
             </span>
           )}
         </div>
@@ -76,7 +77,7 @@ export default function SideJobRow({ job, checked, onCheck, onDelete, onPublish 
               className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground"
               title="Редактировать"
             >
-              <Pencil className="w-3.5 h-3.5" />
+              <Pencil className="size-3.5" />
             </Link>
             <button
               type="button"
@@ -84,7 +85,7 @@ export default function SideJobRow({ job, checked, onCheck, onDelete, onPublish 
               className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-sky-600"
               title="Опубликовать"
             >
-              <SendHorizonal className="w-3.5 h-3.5" />
+              <SendHorizonal className="size-3.5" />
             </button>
             <button
               type="button"
@@ -92,7 +93,7 @@ export default function SideJobRow({ job, checked, onCheck, onDelete, onPublish 
               className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-rose-600 dark:hover:text-amber-400"
               title="Удалить"
             >
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="size-3.5" />
             </button>
           </>
         )}

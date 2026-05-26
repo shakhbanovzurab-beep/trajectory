@@ -74,14 +74,14 @@ function SortHeader({ label, column, sortBy, onSort }: {
   }
 
   return (
-    <button
+    <button type="button"
       onClick={handleClick}
       className="flex items-center gap-1 hover:text-foreground transition-colors -ml-1 px-1 py-0.5 rounded"
     >
       {label}
-      {!isActive && <ArrowUpDown className="w-3 h-3 opacity-40" />}
-      {isActive && dir === 'desc' && <ArrowDown className="w-3 h-3 text-primary" />}
-      {isActive && dir === 'asc' && <ArrowUp className="w-3 h-3 text-primary" />}
+      {!isActive && <ArrowUpDown className="size-3 opacity-40" />}
+      {isActive && dir === 'desc' && <ArrowDown className="size-3 text-primary" />}
+      {isActive && dir === 'asc' && <ArrowUp className="size-3 text-primary" />}
     </button>
   )
 }
@@ -122,12 +122,12 @@ export default function VacancyTable({ data, total, page, limit, setPage, onRowC
       cell: ({ row }) => {
         const isFav = favoriteIds.includes(row.original.id)
         return (
-          <button
+          <button type="button"
             onClick={(e) => handleToggleFavorite(e, row.original.id)}
             className="p-1 rounded hover:bg-accent transition-colors"
             title={isFav ? (ru ? 'Убрать из избранного' : 'Remove from favorites') : (ru ? 'В избранное' : 'Add to favorites')}
           >
-            <Heart className={cn("w-4 h-4", isFav ? "fill-red-500 text-red-500" : "text-muted-foreground")} />
+            <Heart className={cn("size-4", isFav ? "fill-red-500 text-red-500" : "text-muted-foreground")} />
           </button>
         )
       },
@@ -149,7 +149,7 @@ export default function VacancyTable({ data, total, page, limit, setPage, onRowC
       ),
       cell: ({ row }) => {
         const v = row.original
-        if (!v.salary_from && !v.salary_to) return <span className="text-muted-foreground">—</span>
+        if (!v.salary_from && !v.salary_to) return <span className="text-muted-foreground">–</span>
         const parts = []
         const fmt = (n: number) => formatSalary(n, v.salary_currency)
         if (v.salary_from) parts.push(`${ru ? 'от' : 'from'} ${fmt(v.salary_from)}`)
@@ -265,14 +265,14 @@ export default function VacancyTable({ data, total, page, limit, setPage, onRowC
             : (ru ? 'Нет результатов' : 'No results')}
         </div>
         {totalPages > 1 && (
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-x-2">
             <Button
               variant="outline"
               size="sm"
               onClick={() => setPage(Math.max(1, page - 1))}
               disabled={page === 1}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ChevronLeft className="size-4" />
             </Button>
             <div className="text-sm font-medium">
               {page} / {totalPages}
@@ -283,7 +283,7 @@ export default function VacancyTable({ data, total, page, limit, setPage, onRowC
               onClick={() => setPage(Math.min(totalPages, page + 1))}
               disabled={page >= totalPages}
             >
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="size-4" />
             </Button>
           </div>
         )}

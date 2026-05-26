@@ -144,7 +144,7 @@ function EmployerGlobalSearch() {
   return (
     <div className="relative flex-1 max-w-lg">
       <div className="relative">
-        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+        <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground pointer-events-none" />
         <input
           ref={inputRef}
           type="text"
@@ -157,7 +157,7 @@ function EmployerGlobalSearch() {
         />
         {loading ? (
           <div className="absolute right-2.5 top-2.5">
-            <div className="w-4 h-4 border-2 border-muted-foreground/30 border-t-muted-foreground rounded-full animate-spin" />
+            <div className="size-4 border-2 border-muted-foreground/30 border-t-muted-foreground rounded-full animate-spin" />
           </div>
         ) : !query && (
           <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-0.5 text-muted-foreground">
@@ -179,13 +179,13 @@ function EmployerGlobalSearch() {
               {results.vacancies.length > 0 && (
                 <div>
                   <div className="px-3 py-2 text-[11px] font-semibold uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
-                    <Briefcase className="w-3.5 h-3.5" />{ru ? 'Вакансии' : 'Vacancies'}
+                    <Briefcase className="size-3.5" />{ru ? 'Вакансии' : 'Vacancies'}
                   </div>
                   {results.vacancies.map(v => {
                     const idx = counter++
                     return (
-                      <button key={v.id} onClick={() => handleItemClick(() => navigate(`/employer/vacancies?search=${encodeURIComponent(v.title)}`))} className={cn('w-full text-left px-3 py-2 flex items-center gap-3 hover:bg-accent transition-colors', selectedIdx === idx && 'bg-accent')}>
-                        <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0"><Briefcase className="w-4 h-4" /></div>
+                      <button type="button" key={v.id} onClick={() => handleItemClick(() => navigate(`/employer/vacancies?search=${encodeURIComponent(v.title)}`))} className={cn('w-full text-left px-3 py-2 flex items-center gap-3 hover:bg-accent transition-colors', selectedIdx === idx && 'bg-accent')}>
+                        <div className="size-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0"><Briefcase className="size-4" /></div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">{v.title}</p>
                           <p className="text-xs text-muted-foreground truncate">{v.company}{v.archived ? ` · ${ru ? 'архив' : 'archived'}` : ''}</p>
@@ -198,14 +198,14 @@ function EmployerGlobalSearch() {
               {results.candidates.length > 0 && (
                 <div>
                   <div className="px-3 py-2 text-[11px] font-semibold uppercase text-muted-foreground tracking-wider flex items-center gap-1.5 border-t">
-                    <Users className="w-3.5 h-3.5" />{ru ? 'Кандидаты' : 'Candidates'}
+                    <Users className="size-3.5" />{ru ? 'Кандидаты' : 'Candidates'}
                   </div>
                   {results.candidates.map(c => {
                     const idx = counter++
                     const initials = c.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
                     return (
-                      <button key={c.id} onClick={() => handleItemClick(() => navigate(`/employer/candidates?search=${encodeURIComponent(c.name)}`))} className={cn('w-full text-left px-3 py-2 flex items-center gap-3 hover:bg-accent transition-colors', selectedIdx === idx && 'bg-accent')}>
-                        <Avatar className="w-8 h-8">
+                      <button type="button" key={c.id} onClick={() => handleItemClick(() => navigate(`/employer/candidates?search=${encodeURIComponent(c.name)}`))} className={cn('w-full text-left px-3 py-2 flex items-center gap-3 hover:bg-accent transition-colors', selectedIdx === idx && 'bg-accent')}>
+                        <Avatar className="size-8">
                           {c.avatar_url && <AvatarImage src={c.avatar_url} />}
                           <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
                         </Avatar>
@@ -221,7 +221,7 @@ function EmployerGlobalSearch() {
                   })}
                 </div>
               )}
-              <button onClick={() => handleItemClick(() => navigate(`/employer/vacancies?search=${encodeURIComponent(query)}`))} className="w-full px-3 py-2.5 text-sm text-primary hover:bg-accent transition-colors border-t text-center font-medium">
+              <button type="button" onClick={() => handleItemClick(() => navigate(`/employer/vacancies?search=${encodeURIComponent(query)}`))} className="w-full px-3 py-2.5 text-sm text-primary hover:bg-accent transition-colors border-t text-center font-medium">
                 {ru ? `Все вакансии по «${query}»` : `All vacancies for "${query}"`}
               </button>
             </>
@@ -313,16 +313,16 @@ export default function EmployerNavbar() {
         size="icon"
         onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
       >
-        {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+        {theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
       </Button>
 
       {/* Notification Bell */}
       <Popover open={notifOpen} onOpenChange={setNotifOpen}>
         <PopoverTrigger asChild>
           <Button variant="ghost" size="icon" className="relative">
-            <Bell className="h-5 w-5" />
+            <Bell className="size-5" />
             {unreadCount > 0 && (
-              <span className="absolute top-1 right-1 w-4 h-4 bg-destructive dark:bg-yellow-400 text-destructive-foreground dark:text-black text-[10px] font-bold rounded-full flex items-center justify-center">
+              <span className="absolute top-1 right-1 size-4 bg-destructive dark:bg-yellow-400 text-destructive-foreground dark:text-black text-[10px] font-bold rounded-full flex items-center justify-center">
                 {unreadCount}
               </span>
             )}
@@ -332,11 +332,11 @@ export default function EmployerNavbar() {
           <div className="flex items-center justify-between px-4 py-3 border-b">
             <h3 className="font-semibold text-sm">{t.notifications}</h3>
             {unreadCount > 0 && (
-              <button
+              <button type="button"
                 onClick={markAllRead}
                 className="text-xs text-primary hover:underline flex items-center gap-1"
               >
-                <Check className="w-3 h-3" />
+                <Check className="size-3" />
                 {t.markAllRead}
               </button>
             )}
@@ -362,26 +362,26 @@ export default function EmployerNavbar() {
                       )}
                     >
                       <div className={cn(
-                        "w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5",
+                        "size-8 rounded-full flex items-center justify-center shrink-0 mt-0.5",
                         !isRead ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
                       )}>
-                        <Icon className="w-4 h-4" />
+                        <Icon className="size-4" />
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <span className={cn("text-sm", !isRead && "font-semibold")}>{notif.title}</span>
-                          {!isRead && <span className="w-2 h-2 bg-primary rounded-full shrink-0" />}
+                          {!isRead && <span className="size-2 bg-primary rounded-full shrink-0" />}
                         </div>
                         <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{notif.description}</p>
                         <p className="text-[11px] text-muted-foreground/60 mt-1">
                           {formatDistanceToNow(new Date(notif.time), { addSuffix: true, locale: ru })}
                         </p>
                       </div>
-                      <button
+                      <button type="button"
                         onClick={(e) => dismiss(e, notif.id)}
-                        className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted-foreground/10 text-muted-foreground"
+                        className="absolute top-2 right-2 size-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted-foreground/10 text-muted-foreground"
                       >
-                        <X className="w-3 h-3" />
+                        <X className="size-3" />
                       </button>
                     </div>
                   )
@@ -395,8 +395,8 @@ export default function EmployerNavbar() {
       {/* Avatar dropdown */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-            <Avatar className="h-8 w-8">
+          <Button variant="ghost" className="relative size-8 rounded-full">
+            <Avatar className="size-8">
               {user?.avatar_url && <AvatarImage src={user.avatar_url} />}
               <AvatarFallback>{initials}</AvatarFallback>
             </Avatar>
@@ -404,7 +404,7 @@ export default function EmployerNavbar() {
         </DropdownMenuTrigger>
         <DropdownMenuContent className="w-[min(224px,calc(100vw-2rem))]" align="end" forceMount>
           <DropdownMenuLabel className="font-normal">
-            <div className="flex flex-col space-y-1">
+            <div className="flex flex-col gap-y-1">
               <p className="text-sm font-medium leading-none">{user?.name || ''}</p>
               <p className="text-xs leading-none text-muted-foreground">{user?.email || ''}</p>
             </div>
@@ -412,19 +412,19 @@ export default function EmployerNavbar() {
           <DropdownMenuSeparator />
           <DropdownMenuItem asChild>
             <Link to="/employer/profile" className="flex items-center w-full">
-              <User className="mr-2 h-4 w-4" />
+              <User className="mr-2 size-4" />
               <span>{t.profile}</span>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link to="/employer/company" className="flex items-center w-full">
-              <Building2 className="mr-2 h-4 w-4" />
+              <Building2 className="mr-2 size-4" />
               <span>{t.company}</span>
             </Link>
           </DropdownMenuItem>
           <DropdownMenuItem asChild>
             <Link to="/employer/settings" className="flex items-center w-full">
-              <SettingsIcon className="mr-2 h-4 w-4" />
+              <SettingsIcon className="mr-2 size-4" />
               <span>{t.settings}</span>
             </Link>
           </DropdownMenuItem>
@@ -433,7 +433,7 @@ export default function EmployerNavbar() {
             className="text-destructive dark:text-yellow-400"
             onClick={() => { logout(); navigate('/login') }}
           >
-            <LogOut className="mr-2 h-4 w-4" />
+            <LogOut className="mr-2 size-4" />
             <span>{t.logout}</span>
           </DropdownMenuItem>
         </DropdownMenuContent>

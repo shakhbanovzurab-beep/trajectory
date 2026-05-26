@@ -40,10 +40,10 @@ function ApplicationRow({ app, jobId, onRefresh }: { app: SideJobApplication; jo
         {app.status === 'pending' && (
           <div className="flex items-center gap-1">
             <Button size="sm" variant="outline" onClick={() => review('accept')}>
-              <Check className="w-3.5 h-3.5 mr-1" />Принять
+              <Check className="size-3.5 mr-1" />Принять
             </Button>
             <Button size="sm" variant="ghost" onClick={() => review('reject')}>
-              <X className="w-3.5 h-3.5" />
+              <X className="size-3.5" />
             </Button>
           </div>
         )}

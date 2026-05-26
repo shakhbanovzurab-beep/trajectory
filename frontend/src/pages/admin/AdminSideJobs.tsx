@@ -22,9 +22,9 @@ function MetricCard({ icon: Icon, label, value, tone }: {
   icon: typeof ShieldAlert; label: string; value: string | number; tone: string
 }) {
   return (
-    <div className="rounded-lg border bg-card px-3 py-3">
+    <div className="rounded-lg border bg-card p-3">
       <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
-        <Icon className="w-3.5 h-3.5" />{label}
+        <Icon className="size-3.5" />{label}
       </div>
       <p className={`text-2xl font-semibold mt-1 ${tone}`}>{value}</p>
     </div>
@@ -67,7 +67,7 @@ function JobRow({ job }: { job: SideJob }) {
           <StatusPill status={job.status} />
           {job.risk_score >= 50 && (
             <span className="text-[11px] inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 px-1.5">
-              <AlertTriangle className="w-3 h-3" />risk {job.risk_score}
+              <AlertTriangle className="size-3" />risk {job.risk_score}
             </span>
           )}
         </div>
@@ -75,7 +75,7 @@ function JobRow({ job }: { job: SideJob }) {
           Работодатель {job.employer_id.slice(0, 8)}… · {new Date(job.updated_at).toLocaleString('ru')}
         </p>
       </div>
-      <ArrowRight className="w-4 h-4 text-muted-foreground" />
+      <ArrowRight className="size-4 text-muted-foreground" />
     </Link>
   )
 }

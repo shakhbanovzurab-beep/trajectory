@@ -195,14 +195,14 @@ export default function EmployerRecommendations() {
           <span className={cn("truncate", !selectedVacancy && "text-muted-foreground")}>
             {selectedVacancy ? selectedVacancy.title : t.selectVacancyPlaceholder}
           </span>
-          <ChevronDown className="w-4 h-4 shrink-0 ml-2" />
+          <ChevronDown className="size-4 shrink-0 ml-2" />
         </Button>
 
         {showVacancyDropdown && (
           <div className="absolute z-50 mt-1 w-full rounded-lg border bg-popover shadow-lg">
             <div className="p-2 border-b">
               <div className="relative">
-                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                 <Input
                   placeholder={t.vacancySearchPlaceholder}
                   value={vacancySearch}
@@ -215,7 +215,7 @@ export default function EmployerRecommendations() {
               {filteredVacancies.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-4">{t.noVacancies}</p>
               ) : filteredVacancies.map(v => (
-                <button
+                <button type="button"
                   key={v.id}
                   onClick={() => selectVacancy(v)}
                   className={cn(
@@ -239,7 +239,7 @@ export default function EmployerRecommendations() {
       {!selectedVacancy && (
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <div className="p-4 bg-primary/10 rounded-full mb-4">
-            <Sparkles className="w-10 h-10 text-primary" />
+            <Sparkles className="size-10 text-primary" />
           </div>
           <h2 className="text-lg font-semibold mb-1">{t.emptyStateTitle}</h2>
           <p className="text-muted-foreground max-w-md">
@@ -251,7 +251,7 @@ export default function EmployerRecommendations() {
       {/* Initial loading */}
       {initialLoading && (
         <div className="flex flex-col items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-primary mb-3" />
+          <Loader2 className="size-8 animate-spin text-primary mb-3" />
           <p className="text-sm text-muted-foreground">{t.analyzingCandidates}</p>
         </div>
       )}
@@ -276,7 +276,7 @@ export default function EmployerRecommendations() {
                       {/* Rank & Score */}
                       <div className="flex flex-col items-center gap-1 shrink-0 w-14">
                         <span className="text-xs text-muted-foreground font-medium">#{i + 1}</span>
-                        <div className={cn("rounded-full w-12 h-12 flex items-center justify-center font-bold text-lg", scoreBg(rec.match_score), scoreColor(rec.match_score))}>
+                        <div className={cn("rounded-full size-12 flex items-center justify-center font-bold text-lg", scoreBg(rec.match_score), scoreColor(rec.match_score))}>
                           {rec.match_score}
                         </div>
                       </div>
@@ -298,13 +298,13 @@ export default function EmployerRecommendations() {
 
                         <div className="flex flex-wrap gap-x-4 gap-y-1 mt-1.5 text-xs text-muted-foreground">
                           {rec.candidate.location && (
-                            <span className="flex items-center gap-1"><MapPin className="w-3 h-3" />{rec.candidate.location}</span>
+                            <span className="flex items-center gap-1"><MapPin className="size-3" />{rec.candidate.location}</span>
                           )}
                           {rec.candidate.experience_level && (
-                            <span className="flex items-center gap-1"><Briefcase className="w-3 h-3" />{rec.candidate.experience_level}</span>
+                            <span className="flex items-center gap-1"><Briefcase className="size-3" />{rec.candidate.experience_level}</span>
                           )}
                           {rec.candidate.desired_direction && (
-                            <span className="flex items-center gap-1"><Target className="w-3 h-3" />{rec.candidate.desired_direction}</span>
+                            <span className="flex items-center gap-1"><Target className="size-3" />{rec.candidate.desired_direction}</span>
                           )}
                           {rec.candidate.salary_expectation && (
                             <span>💰 {rec.candidate.salary_expectation}</span>
@@ -336,7 +336,7 @@ export default function EmployerRecommendations() {
                           className="gap-1.5 text-xs"
                           onClick={(e) => { e.stopPropagation(); openCandidate(rec.candidate.id) }}
                         >
-                          <User className="w-3.5 h-3.5" />
+                          <User className="size-3.5" />
                           {t.profileButton}
                         </Button>
                       </div>
@@ -347,7 +347,7 @@ export default function EmployerRecommendations() {
 
               {/* Infinite scroll sentinel */}
               <div ref={sentinelRef} className="h-10 flex items-center justify-center">
-                {loading && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
+                {loading && <Loader2 className="size-5 animate-spin text-muted-foreground" />}
               </div>
             </div>
           )}
@@ -365,8 +365,8 @@ export default function EmployerRecommendations() {
           >
             <div className="flex items-center justify-between px-5 py-4 border-b shrink-0">
               <h3 className="font-semibold text-lg">{t.candidateProfileTitle}</h3>
-              <button onClick={() => setSelectedCandidate(null)} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-muted">
-                <X className="w-4 h-4" />
+              <button type="button" onClick={() => setSelectedCandidate(null)} className="size-8 rounded-full flex items-center justify-center hover:bg-muted">
+                <X className="size-4" />
               </button>
             </div>
 
@@ -374,10 +374,10 @@ export default function EmployerRecommendations() {
               {/* Header */}
               <div className="flex items-center gap-4">
                 {selectedCandidate.avatar_url ? (
-                  <img src={selectedCandidate.avatar_url} alt={selectedCandidate.name} className="w-16 h-16 rounded-full object-cover" />
+                  <img src={selectedCandidate.avatar_url} alt={selectedCandidate.name} className="size-16 rounded-full object-cover" />
                 ) : (
-                  <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center">
-                    <User className="w-8 h-8 text-muted-foreground" />
+                  <div className="size-16 rounded-full bg-muted flex items-center justify-center">
+                    <User className="size-8 text-muted-foreground" />
                   </div>
                 )}
                 <div>
@@ -387,8 +387,8 @@ export default function EmployerRecommendations() {
                   )}
                   {selectedCandidate.job_title && <p className="text-muted-foreground">{selectedCandidate.job_title}</p>}
                   <div className="flex gap-3 text-sm text-muted-foreground mt-1">
-                    {selectedCandidate.location && <span className="flex items-center gap-1"><MapPin className="w-3.5 h-3.5" />{selectedCandidate.location}</span>}
-                    {selectedCandidate.experience_level && <span className="flex items-center gap-1"><Briefcase className="w-3.5 h-3.5" />{selectedCandidate.experience_level}</span>}
+                    {selectedCandidate.location && <span className="flex items-center gap-1"><MapPin className="size-3.5" />{selectedCandidate.location}</span>}
+                    {selectedCandidate.experience_level && <span className="flex items-center gap-1"><Briefcase className="size-3.5" />{selectedCandidate.experience_level}</span>}
                   </div>
                 </div>
               </div>
@@ -440,7 +440,7 @@ export default function EmployerRecommendations() {
                     <h4 className="text-sm font-medium">{t.resumeLabel}</h4>
                     {selectedCandidate.resume_filename && (
                       <Button size="sm" variant="ghost" className="gap-1.5 text-xs h-7" onClick={() => employerApi.downloadResume(selectedCandidate.id, selectedCandidate.resume_filename || undefined)}>
-                        <Download className="w-3.5 h-3.5" />
+                        <Download className="size-3.5" />
                         {t.download}
                       </Button>
                     )}
@@ -455,7 +455,7 @@ export default function EmployerRecommendations() {
             {/* Footer actions */}
             <div className="border-t px-5 py-3 flex gap-2 shrink-0">
               <Button className="flex-1 gap-2" onClick={() => { setSelectedCandidate(null); toast.info(t.inviteToast) }}>
-                <MessageSquare className="w-4 h-4" />
+                <MessageSquare className="size-4" />
                 {t.inviteButton}
               </Button>
             </div>
@@ -465,7 +465,7 @@ export default function EmployerRecommendations() {
 
       {candidateLoading && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40">
-          <Loader2 className="w-8 h-8 animate-spin text-white" />
+          <Loader2 className="size-8 animate-spin text-white" />
         </div>
       )}
     </div>

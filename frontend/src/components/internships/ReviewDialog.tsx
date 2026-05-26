@@ -86,7 +86,7 @@ function StarPicker({ value, onChange }: { value: number; onChange: (v: number) 
           aria-label={`Оценка ${n}`}
         >
           <Star
-            className={`w-6 h-6 ${
+            className={`size-6 ${
               n <= value ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground'
             }`}
           />

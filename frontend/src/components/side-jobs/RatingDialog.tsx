@@ -40,10 +40,10 @@ export default function RatingDialog({ jobId, rateeId, rateeName, onDone }: Prop
       <p className="text-sm font-medium">Оцените {rateeName}</p>
       <div className="flex gap-2">
         {[1, 2, 3, 4, 5].map(n => (
-          <button
+          <button type="button"
             key={n}
             onClick={() => setScore(n)}
-            className={`w-8 h-8 rounded-full text-sm font-medium transition-colors ${
+            className={`size-8 rounded-full text-sm font-medium transition-colors ${
               score >= n ? 'bg-primary text-primary-foreground' : 'bg-muted hover:bg-muted/80'
             }`}
           >

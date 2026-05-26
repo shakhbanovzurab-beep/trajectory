@@ -185,13 +185,13 @@ function EventModal({ event, initialDate, initialHour, onSave, onDelete, onClose
       <div className="bg-card rounded-2xl w-full max-w-lg shadow-2xl border animate-in fade-in zoom-in-95 duration-200" role="dialog" onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
         <div className="flex items-center justify-between px-5 py-4 border-b">
           <h3 className="font-semibold">{event ? (ru ? 'Редактировать' : 'Edit') : (ru ? 'Новое событие' : 'New Event')}</h3>
-          <button onClick={onClose} className="w-8 h-8 rounded-full flex items-center justify-center hover:bg-muted"><X className="w-4 h-4"/></button>
+          <button type="button" onClick={onClose} className="size-8 rounded-full flex items-center justify-center hover:bg-muted"><X className="size-4"/></button>
         </div>
         <div className="p-5 space-y-4">
           <Input placeholder={ru ? 'Название *' : 'Title *'} value={title} onChange={e=>setTitle(e.target.value)} className="h-11 text-base font-medium" />
           <div className="flex gap-1.5 flex-wrap">
             {EVENT_TYPES.map(t=>(
-              <button key={t.value} onClick={()=>setEventType(t.value)} className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all', eventType===t.value?'bg-primary text-primary-foreground shadow-sm':'bg-muted hover:bg-muted/80 text-muted-foreground')}>
+              <button type="button" key={t.value} onClick={()=>setEventType(t.value)} className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all', eventType===t.value?'bg-primary text-primary-foreground shadow-sm':'bg-muted hover:bg-muted/80 text-muted-foreground')}>
                 <span>{t.emoji}</span>{t.label}
               </button>
             ))}
@@ -216,16 +216,16 @@ function EventModal({ event, initialDate, initialHour, onSave, onDelete, onClose
               <label htmlFor="candidate-search" className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">{ru ? 'Кандидат' : 'Candidate'}</label>
               {selectedCandidate ? (
                 <div className="flex items-center gap-2 p-2.5 rounded-lg border bg-muted/50">
-                  <UserPlus className="w-4 h-4 text-muted-foreground shrink-0"/>
+                  <UserPlus className="size-4 text-muted-foreground shrink-0"/>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{selectedCandidate.name}</p>
                     {selectedCandidate.job_title && <p className="text-[11px] text-muted-foreground truncate">{selectedCandidate.job_title}</p>}
                   </div>
-                  <button onClick={()=>{setSelectedCandidate(null);setCandidateSearch('')}} className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-muted"><X className="w-3 h-3"/></button>
+                  <button type="button" onClick={()=>{setSelectedCandidate(null);setCandidateSearch('')}} className="size-6 rounded-full flex items-center justify-center hover:bg-muted"><X className="size-3"/></button>
                 </div>
               ) : (
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"/>
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"/>
                   <input
                     id="candidate-search"
                     placeholder={ru ? 'Поиск кандидата...' : 'Search candidate...'}
@@ -238,8 +238,8 @@ function EventModal({ event, initialDate, initialHour, onSave, onDelete, onClose
                   {showCandidateList && candidates.length > 0 && (
                     <div className="absolute z-50 top-full mt-1 w-full bg-popover border rounded-lg shadow-lg max-h-40 overflow-y-auto">
                       {candidates.map(c=>(
-                        <button key={c.id} className="w-full text-left px-3 py-2 hover:bg-muted flex items-center gap-2 text-sm" onMouseDown={()=>{setSelectedCandidate(c);setCandidateSearch('');setShowCandidateList(false)}}>
-                          <UserPlus className="w-3.5 h-3.5 text-muted-foreground shrink-0"/>
+                        <button type="button" key={c.id} className="w-full text-left px-3 py-2 hover:bg-muted flex items-center gap-2 text-sm" onMouseDown={()=>{setSelectedCandidate(c);setCandidateSearch('');setShowCandidateList(false)}}>
+                          <UserPlus className="size-3.5 text-muted-foreground shrink-0"/>
                           <div className="min-w-0"><p className="truncate font-medium">{c.name}</p>{c.job_title&&<p className="text-[11px] text-muted-foreground truncate">{c.job_title}</p>}</div>
                         </button>
                       ))}
@@ -256,16 +256,16 @@ function EventModal({ event, initialDate, initialHour, onSave, onDelete, onClose
               <label htmlFor="vacancy-search" className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">{ru ? 'Вакансия' : 'Vacancy'}</label>
               {selectedVacancy ? (
                 <div className="flex items-center gap-2 p-2.5 rounded-lg border bg-muted/50">
-                  <Briefcase className="w-4 h-4 text-muted-foreground shrink-0"/>
+                  <Briefcase className="size-4 text-muted-foreground shrink-0"/>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{selectedVacancy.title}</p>
                     <p className="text-[11px] text-muted-foreground truncate">{selectedVacancy.company}{selectedVacancy.area&&` · ${selectedVacancy.area}`}</p>
                   </div>
-                  <button onClick={()=>{setSelectedVacancy(null);setVacancySearch('')}} className="w-6 h-6 rounded-full flex items-center justify-center hover:bg-muted"><X className="w-3 h-3"/></button>
+                  <button type="button" onClick={()=>{setSelectedVacancy(null);setVacancySearch('')}} className="size-6 rounded-full flex items-center justify-center hover:bg-muted"><X className="size-3"/></button>
                 </div>
               ) : (
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground"/>
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"/>
                   <input
                     id="vacancy-search"
                     placeholder={ru ? 'Поиск вакансии...' : 'Search vacancy...'}
@@ -278,8 +278,8 @@ function EventModal({ event, initialDate, initialHour, onSave, onDelete, onClose
                   {showVacancyList && vacancies.length > 0 && (
                     <div className="absolute z-50 top-full mt-1 w-full bg-popover border rounded-lg shadow-lg max-h-40 overflow-y-auto">
                       {vacancies.map(v=>(
-                        <button key={v.id} className="w-full text-left px-3 py-2 hover:bg-muted flex items-center gap-2 text-sm" onMouseDown={()=>{setSelectedVacancy(v);setVacancySearch('');setShowVacancyList(false)}}>
-                          <Briefcase className="w-3.5 h-3.5 text-muted-foreground shrink-0"/>
+                        <button type="button" key={v.id} className="w-full text-left px-3 py-2 hover:bg-muted flex items-center gap-2 text-sm" onMouseDown={()=>{setSelectedVacancy(v);setVacancySearch('');setShowVacancyList(false)}}>
+                          <Briefcase className="size-3.5 text-muted-foreground shrink-0"/>
                           <div className="min-w-0"><p className="truncate font-medium">{v.title}</p><p className="text-[11px] text-muted-foreground truncate">{v.company}</p></div>
                         </button>
                       ))}
@@ -299,24 +299,24 @@ function EventModal({ event, initialDate, initialHour, onSave, onDelete, onClose
           )}
 
           {!event && (eventType==='interview'||eventType==='meeting') && (
-            <button onClick={()=>setCreateMeeting(!createMeeting)} className={cn('w-full flex items-center gap-3 p-3 rounded-xl border transition-all', createMeeting?'border-primary/30 bg-primary/5':'border-border hover:bg-muted/50')}>
-              <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center', createMeeting?'bg-primary text-primary-foreground':'bg-muted text-muted-foreground')}><Video className="w-4 h-4"/></div>
+            <button type="button" onClick={()=>setCreateMeeting(!createMeeting)} className={cn('w-full flex items-center gap-3 p-3 rounded-xl border transition-all', createMeeting?'border-primary/30 bg-primary/5':'border-border hover:bg-muted/50')}>
+              <div className={cn('size-9 rounded-lg flex items-center justify-center', createMeeting?'bg-primary text-primary-foreground':'bg-muted text-muted-foreground')}><Video className="size-4"/></div>
               <div className="flex-1 text-left">
                 <p className="text-sm font-medium">{ru ? 'Видеоконференция' : 'Video conference'}</p>
                 <p className="text-[11px] text-muted-foreground">{ru ? 'Создать комнату автоматически' : 'Create room automatically'}</p>
               </div>
-              <div className={cn('w-5 h-5 rounded border-2 flex items-center justify-center', createMeeting?'bg-primary border-primary':'border-muted-foreground/30')}>{createMeeting && <Check className="w-3 h-3 text-primary-foreground"/>}</div>
+              <div className={cn('size-5 rounded border-2 flex items-center justify-center', createMeeting?'bg-primary border-primary':'border-muted-foreground/30')}>{createMeeting && <Check className="size-3 text-primary-foreground"/>}</div>
             </button>
           )}
           <div className="flex items-center gap-3">
             <span className="text-xs text-muted-foreground">{ru ? 'Цвет' : 'Color'}</span>
             <div className="flex gap-1.5">{COLORS.map(c=>(
-              <button key={c} onClick={()=>setColor(c)} className={cn('w-6 h-6 rounded-full transition-all', color===c?'ring-2 ring-offset-2 ring-offset-card ring-primary scale-110':'hover:scale-110')} style={{backgroundColor:c}}/>
+              <button type="button" key={c} onClick={()=>setColor(c)} className={cn('size-6 rounded-full transition-all', color===c?'ring-2 ring-offset-2 ring-offset-card ring-primary scale-110':'hover:scale-110')} style={{backgroundColor:c}}/>
             ))}</div>
           </div>
         </div>
         <div className="px-5 py-4 border-t flex items-center gap-3">
-          {event && onDelete && <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={onDelete}><Trash2 className="w-4 h-4"/></Button>}
+          {event && onDelete && <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" onClick={onDelete}><Trash2 className="size-4"/></Button>}
           <div className="flex-1"/>
           <Button variant="ghost" onClick={onClose}>{ru ? 'Отмена' : 'Cancel'}</Button>
           <Button onClick={submit} disabled={submitting}>
@@ -340,7 +340,7 @@ function CurrentTimeLine({ hourHeight }: { hourHeight: number }) {
   return (
     <div className="absolute left-0 right-0 z-20 pointer-events-none" style={{ top }}>
       <div className="flex items-center">
-        <div className="w-2.5 h-2.5 rounded-full bg-red-500 -ml-[5px] shrink-0" />
+        <div className="size-2.5 rounded-full bg-red-500 -ml-[5px] shrink-0" />
         <div className="flex-1 h-[2px] bg-red-500" />
       </div>
     </div>
@@ -440,7 +440,7 @@ function TimelineGrid({
               >
                 <span className={cn('text-[11px] font-medium uppercase', dow>=5?'text-muted-foreground/60':'text-muted-foreground')}>{weekdays[dow]}</span>
                 <span className={cn(
-                  'text-lg font-bold tabular-nums mt-0.5 w-8 h-8 rounded-full flex items-center justify-center',
+                  'text-lg font-bold tabular-nums mt-0.5 size-8 rounded-full flex items-center justify-center',
                   isToday && 'bg-primary text-primary-foreground'
                 )}>{d.getDate()}</span>
               </div>
@@ -530,12 +530,12 @@ function TimelineGrid({
                       )}
                       {height > 55 && ev.location && (
                         <p className="text-[10px] text-muted-foreground truncate flex items-center gap-0.5 mt-0.5">
-                          <MapPin className="w-2.5 h-2.5 shrink-0" />{ev.location}
+                          <MapPin className="size-2.5 shrink-0" />{ev.location}
                         </p>
                       )}
                       {height > 55 && ev.meeting_room_id && (
                         <div className="flex items-center gap-0.5 mt-0.5">
-                          <Video className="w-2.5 h-2.5 text-blue-500" />
+                          <Video className="size-2.5 text-blue-500" />
                           <span className="text-[10px] text-blue-500 font-medium">Video</span>
                         </div>
                       )}
@@ -695,18 +695,18 @@ function MonthView({ year, month, events, todayKey, selectedDate, onSelectDate, 
                 >
                   <div className="flex items-center justify-between mb-0.5">
                     <span className={cn(
-                      'text-xs font-medium inline-flex items-center justify-center w-6 h-6 rounded-full',
+                      'text-xs font-medium inline-flex items-center justify-center size-6 rounded-full',
                       isToday && 'bg-primary text-primary-foreground',
                       !cell.cur && 'text-muted-foreground/40',
                       cell.cur && !isToday && 'text-foreground',
                     )}>{cell.day}</span>
-                    <button onClick={e=>{e.stopPropagation();onDoubleClickDay(cell.key)}} className="w-5 h-5 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-muted transition-all">
-                      <Plus className="w-3 h-3 text-muted-foreground"/>
+                    <button type="button" onClick={e=>{e.stopPropagation();onDoubleClickDay(cell.key)}} className="size-5 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-muted transition-all">
+                      <Plus className="size-3 text-muted-foreground"/>
                     </button>
                   </div>
                   <div className="space-y-[1px] overflow-hidden">
                     {dayEvs.slice(0,3).map(ev => (
-                      <button key={ev.id} onClick={e=>{e.stopPropagation();onClickEvent(ev)}}
+                      <button type="button" key={ev.id} onClick={e=>{e.stopPropagation();onClickEvent(ev)}}
                         className="w-full text-left text-[10px] leading-tight truncate px-1.5 py-[2px] rounded-[3px] font-medium hover:opacity-80"
                         style={{backgroundColor:ev.color+'18',color:ev.color}}>
                         {fmtT(ev.start_at)} {ev.title}
@@ -743,25 +743,25 @@ function EventDetailPanel({ event, onEdit, onJoin, onCopyLink, onClose, ru }: {
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
-            <div className="w-2.5 h-2.5 rounded-full shrink-0" style={{backgroundColor:event.color}} />
+            <div className="size-2.5 rounded-full shrink-0" style={{backgroundColor:event.color}} />
             <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">{typeLabel}</span>
           </div>
           <h3 className="font-semibold text-base leading-tight">{event.title}</h3>
         </div>
         <div className="flex gap-1">
-          <button onClick={onEdit} className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-muted"><Edit2 className="w-3.5 h-3.5"/></button>
-          <button onClick={onClose} className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-muted"><X className="w-3.5 h-3.5"/></button>
+          <button type="button" onClick={onEdit} className="size-7 rounded-lg flex items-center justify-center hover:bg-muted"><Edit2 className="size-3.5"/></button>
+          <button type="button" onClick={onClose} className="size-7 rounded-lg flex items-center justify-center hover:bg-muted"><X className="size-3.5"/></button>
         </div>
       </div>
       <div className="space-y-2.5">
-        <div className="flex items-center gap-2.5 text-sm"><Clock className="w-4 h-4 text-muted-foreground shrink-0"/><div><p className="font-medium">{fmtD(event.start_at, ru)}</p><p className="text-xs text-muted-foreground">{fmtT(event.start_at)} — {fmtT(event.end_at)}</p></div></div>
-        {event.location && <div className="flex items-center gap-2.5 text-sm"><MapPin className="w-4 h-4 text-muted-foreground shrink-0"/><span className="truncate">{event.location}</span></div>}
+        <div className="flex items-center gap-2.5 text-sm"><Clock className="size-4 text-muted-foreground shrink-0"/><div><p className="font-medium">{fmtD(event.start_at, ru)}</p><p className="text-xs text-muted-foreground">{fmtT(event.start_at)} – {fmtT(event.end_at)}</p></div></div>
+        {event.location && <div className="flex items-center gap-2.5 text-sm"><MapPin className="size-4 text-muted-foreground shrink-0"/><span className="truncate">{event.location}</span></div>}
         {event.description && <p className="text-sm text-muted-foreground leading-relaxed pl-[26px]">{event.description}</p>}
       </div>
       {event.meeting_room_id && (
         <div className="space-y-2 pt-1">
-          {onJoin && <Button size="sm" className="w-full" onClick={onJoin}><Video className="w-4 h-4 mr-2"/>{ru ? 'Присоединиться' : 'Join'}</Button>}
-          {onCopyLink && <Button size="sm" variant="outline" className="w-full" onClick={onCopyLink}><Copy className="w-4 h-4 mr-2"/>{ru ? 'Скопировать ссылку' : 'Copy link'}</Button>}
+          {onJoin && <Button size="sm" className="w-full" onClick={onJoin}><Video className="size-4 mr-2"/>{ru ? 'Присоединиться' : 'Join'}</Button>}
+          {onCopyLink && <Button size="sm" variant="outline" className="w-full" onClick={onCopyLink}><Copy className="size-4 mr-2"/>{ru ? 'Скопировать ссылку' : 'Copy link'}</Button>}
         </div>
       )}
     </div>
@@ -850,13 +850,13 @@ function IntegrationsPanel({ onClose, integrations, icalUrl, onToggle, onCopyUrl
             <h2 className="text-lg font-bold">{ru ? 'Интеграции' : 'Integrations'}</h2>
             <p className="text-xs text-muted-foreground">{ru ? 'Синхронизация с внешними календарями и автоматизация' : 'Sync with external calendars and automation'}</p>
           </div>
-          <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-muted"><X className="w-4 h-4" /></button>
+          <button type="button" onClick={onClose} className="size-8 rounded-lg flex items-center justify-center hover:bg-muted"><X className="size-4" /></button>
         </div>
 
         {/* iCal URL section */}
         <div className="p-5 border-b space-y-3">
           <div className="flex items-center gap-2">
-            <Link2 className="w-4 h-4 text-muted-foreground" />
+            <Link2 className="size-4 text-muted-foreground" />
             <span className="text-sm font-semibold">{ru ? 'iCal-подписка (универсальная)' : 'iCal subscription (universal)'}</span>
           </div>
           <p className="text-xs text-muted-foreground">
@@ -869,13 +869,13 @@ function IntegrationsPanel({ onClose, integrations, icalUrl, onToggle, onCopyUrl
               <input type="text" readOnly value={icalUrl} className="flex-1 bg-muted rounded-lg px-3 py-2 text-xs font-mono text-muted-foreground truncate border" />
               <Button size="sm" variant={icalCopied ? 'default' : 'outline'} onClick={onCopyUrl} className="shrink-0">
                 {icalCopied
-                  ? <><Check className="w-3.5 h-3.5 mr-1" />{ru ? 'Скопировано' : 'Copied'}</>
-                  : <><Copy className="w-3.5 h-3.5 mr-1" />{ru ? 'Копировать' : 'Copy'}</>}
+                  ? <><Check className="size-3.5 mr-1" />{ru ? 'Скопировано' : 'Copied'}</>
+                  : <><Copy className="size-3.5 mr-1" />{ru ? 'Копировать' : 'Copy'}</>}
               </Button>
             </div>
           ) : (
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <RefreshCw className="w-3 h-3 animate-spin" /> {ru ? 'Загрузка...' : 'Loading...'}
+              <RefreshCw className="size-3 animate-spin" /> {ru ? 'Загрузка...' : 'Loading...'}
             </div>
           )}
         </div>
@@ -883,14 +883,15 @@ function IntegrationsPanel({ onClose, integrations, icalUrl, onToggle, onCopyUrl
         {/* Calendar provider cards */}
         <div className="p-5 space-y-3 border-b">
           <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{ru ? 'Календари' : 'Calendars'}</p>
-          {PROVIDERS.filter(p => !('isWebhook' in p && p.isWebhook)).map(provider => {
+          {PROVIDERS.flatMap(provider => {
+            if ('isWebhook' in provider && provider.isWebhook) return []
             const integration = integrations.find(i => i.provider === provider.id)
             const isConnected = integration?.enabled
-            return (
+            return [(
               <div key={provider.id} className={cn('rounded-xl border p-4 transition-colors', isConnected ? 'border-primary/30 bg-primary/5' : 'hover:bg-muted/50')}>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden" style={{ backgroundColor: provider.color + '10' }}>
-                    <img src={provider.icon} alt={provider.name} className="w-7 h-7" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
+                  <div className="size-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden" style={{ backgroundColor: provider.color + '10' }}>
+                    <img src={provider.icon} alt={provider.name} className="size-7" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
@@ -902,8 +903,8 @@ function IntegrationsPanel({ onClose, integrations, icalUrl, onToggle, onCopyUrl
                   <div className="flex items-center gap-1.5 shrink-0">
                     {provider.helpUrl && (
                       <a href={provider.helpUrl} target="_blank" rel="noopener noreferrer"
-                        className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-muted text-muted-foreground hover:text-foreground transition-colors" title={ru ? 'Инструкция' : 'Instructions'}>
-                        <ExternalLink className="w-3.5 h-3.5" />
+                        className="size-8 rounded-lg flex items-center justify-center hover:bg-muted text-muted-foreground hover:text-foreground transition-colors" title={ru ? 'Инструкция' : 'Instructions'}>
+                        <ExternalLink className="size-3.5" />
                       </a>
                     )}
                     <Button size="sm" variant={isConnected ? 'destructive' : 'default'} onClick={() => onToggle(provider.id, !isConnected)}>
@@ -912,7 +913,7 @@ function IntegrationsPanel({ onClose, integrations, icalUrl, onToggle, onCopyUrl
                   </div>
                 </div>
               </div>
-            )
+            )]
           })}
         </div>
 
@@ -920,23 +921,23 @@ function IntegrationsPanel({ onClose, integrations, icalUrl, onToggle, onCopyUrl
         <div className="p-5 space-y-3">
           <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{ru ? 'Автоматизация (Webhooks)' : 'Automation (Webhooks)'}</p>
 
-          {PROVIDERS.filter(p => 'isWebhook' in p && p.isWebhook).map(provider => (
+          {PROVIDERS.flatMap(provider => ('isWebhook' in provider && provider.isWebhook) ? [(
             <div key={provider.id} className="rounded-xl border p-4 hover:bg-muted/50 transition-colors">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden" style={{ backgroundColor: provider.color + '10' }}>
-                  <img src={provider.icon} alt={provider.name} className="w-7 h-7" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
+                <div className="size-10 rounded-xl flex items-center justify-center shrink-0 overflow-hidden" style={{ backgroundColor: provider.color + '10' }}>
+                  <img src={provider.icon} alt={provider.name} className="size-7" onError={e => { (e.target as HTMLImageElement).style.display = 'none' }} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-semibold">{provider.name}</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">{provider.description}</p>
                 </div>
                 <a href={provider.helpUrl} target="_blank" rel="noopener noreferrer"
-                  className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0" title={ru ? 'Инструкция' : 'Instructions'}>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  className="size-8 rounded-lg flex items-center justify-center hover:bg-muted text-muted-foreground hover:text-foreground transition-colors shrink-0" title={ru ? 'Инструкция' : 'Instructions'}>
+                  <ExternalLink className="size-3.5" />
                 </a>
               </div>
             </div>
-          ))}
+          )] : [])}
 
           {/* Webhook management */}
           <div className="rounded-xl border p-4 space-y-3 bg-muted/30">
@@ -949,7 +950,7 @@ function IntegrationsPanel({ onClose, integrations, icalUrl, onToggle, onCopyUrl
             <div className="flex gap-2">
               <Input placeholder="https://hooks.zapier.com/..." value={webhookUrl} onChange={e => setWebhookUrl(e.target.value)} className="text-xs h-9" />
               <Button size="sm" disabled={!webhookUrl.trim()} onClick={() => { onCreateWebhook(webhookUrl.trim()); setWebhookUrl('') }}>
-                <Plus className="w-3.5 h-3.5 mr-1" />{ru ? 'Добавить' : 'Add'}
+                <Plus className="size-3.5 mr-1" />{ru ? 'Добавить' : 'Add'}
               </Button>
             </div>
 
@@ -971,13 +972,13 @@ function IntegrationsPanel({ onClose, integrations, icalUrl, onToggle, onCopyUrl
                     <span className="flex-1 text-xs font-mono truncate text-muted-foreground">{wh.url}</span>
                     <Button size="sm" variant="outline" className="h-7 text-[10px] shrink-0" onClick={() => onTestWebhook(wh.id)}>Test</Button>
                     <Button size="sm" variant="destructive" className="h-7 text-[10px] shrink-0" onClick={() => onDeleteWebhook(wh.id)}>
-                      <Trash2 className="w-3 h-3" />
+                      <Trash2 className="size-3" />
                     </Button>
                   </div>
                   <div className="flex items-center gap-2">
                     <span className="text-[10px] text-muted-foreground">Secret:</span>
                     <code className="text-[10px] font-mono bg-muted px-1.5 py-0.5 rounded flex-1 truncate">{wh.secret.slice(0, 12)}...</code>
-                    <button className="text-[10px] text-primary hover:underline" onClick={() => {
+                    <button type="button" className="text-[10px] text-primary hover:underline" onClick={() => {
                       navigator.clipboard.writeText(wh.secret)
                       setCopiedSecret(wh.id)
                       setTimeout(() => setCopiedSecret(null), 2000)
@@ -1248,17 +1249,17 @@ export default function EmployerCalendar() {
         {/* Left: nav + title */}
         <div className="flex items-center gap-2 min-w-0">
           <div className="flex items-center">
-            <button onClick={goPrev} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-muted transition-colors"><ChevronLeft className="w-4 h-4"/></button>
-            <button onClick={goNext} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-muted transition-colors"><ChevronRight className="w-4 h-4"/></button>
+            <button type="button" onClick={goPrev} className="size-8 rounded-lg flex items-center justify-center hover:bg-muted transition-colors"><ChevronLeft className="size-4"/></button>
+            <button type="button" onClick={goNext} className="size-8 rounded-lg flex items-center justify-center hover:bg-muted transition-colors"><ChevronRight className="size-4"/></button>
           </div>
           <h1 className="text-base md:text-lg font-bold truncate">{headerTitle}</h1>
-          <button onClick={goToday} className="text-xs font-medium text-primary px-2 py-1 rounded-md hover:bg-primary/5 transition-colors shrink-0">{ru ? 'Сегодня' : 'Today'}</button>
+          <button type="button" onClick={goToday} className="text-xs font-medium text-primary px-2 py-1 rounded-md hover:bg-primary/5 transition-colors shrink-0">{ru ? 'Сегодня' : 'Today'}</button>
         </div>
 
         {/* Center: view switcher */}
         <div className="flex rounded-lg border overflow-hidden shrink-0">
           {(['day','week','month'] as ViewMode[]).map(v => (
-            <button key={v} onClick={() => setView(v)} className={cn('px-3 py-1.5 text-xs font-medium transition-colors', view===v ? 'bg-primary text-primary-foreground' : 'hover:bg-muted text-muted-foreground')}>
+            <button type="button" key={v} onClick={() => setView(v)} className={cn('px-3 py-1.5 text-xs font-medium transition-colors', view===v ? 'bg-primary text-primary-foreground' : 'hover:bg-muted text-muted-foreground')}>
               {viewLabel(v)}
             </button>
           ))}
@@ -1273,9 +1274,9 @@ export default function EmployerCalendar() {
               <span className="tabular-nums w-7">{Math.round(zoom*100)}%</span>
             </div>
           )}
-          <Button variant="outline" size="sm" className="hidden sm:flex" onClick={() => { setShowIntegrations(true); loadIntegrations() }}><RefreshCw className="w-4 h-4 mr-1.5"/>{ru ? 'Интеграции' : 'Integrations'}</Button>
-          <Button variant="outline" size="sm" className="hidden sm:flex" onClick={handleInstantMeeting}><Video className="w-4 h-4 mr-1.5"/>{ru ? 'Встреча' : 'Meeting'}</Button>
-          <Button size="sm" onClick={() => { setEditInitialHour(undefined); setEditEvent(null) }}><Plus className="w-4 h-4 mr-1"/><span className="hidden sm:inline">{ru ? 'Событие' : 'Event'}</span></Button>
+          <Button variant="outline" size="sm" className="hidden sm:flex" onClick={() => { setShowIntegrations(true); loadIntegrations() }}><RefreshCw className="size-4 mr-1.5"/>{ru ? 'Интеграции' : 'Integrations'}</Button>
+          <Button variant="outline" size="sm" className="hidden sm:flex" onClick={handleInstantMeeting}><Video className="size-4 mr-1.5"/>{ru ? 'Встреча' : 'Meeting'}</Button>
+          <Button size="sm" onClick={() => { setEditInitialHour(undefined); setEditEvent(null) }}><Plus className="size-4 mr-1"/><span className="hidden sm:inline">{ru ? 'Событие' : 'Event'}</span></Button>
         </div>
       </div>
 
@@ -1304,7 +1305,7 @@ export default function EmployerCalendar() {
               <p className="text-2xl font-bold tabular-nums">{selectedDate ? new Date(selectedDate+'T00:00:00').getDate() : ''}</p>
               <p className="text-xs text-muted-foreground">{selectedDate ? fmtDF(selectedDate+'T00:00:00', ru) : ''}</p>
             </div>
-            <Button size="sm" variant="ghost" onClick={goToday}><CalIcon className="w-4 h-4"/></Button>
+            <Button size="sm" variant="ghost" onClick={goToday}><CalIcon className="size-4"/></Button>
           </div>
           <div className="p-4 space-y-4">
 
@@ -1318,22 +1319,22 @@ export default function EmployerCalendar() {
               <>
                 {selectedEvents.length === 0 ? (
                   <div className="text-center py-6">
-                    <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center mx-auto mb-2"><CalIcon className="w-4 h-4 text-muted-foreground/40"/></div>
+                    <div className="size-10 rounded-full bg-muted flex items-center justify-center mx-auto mb-2"><CalIcon className="size-4 text-muted-foreground/40"/></div>
                     <p className="text-sm text-muted-foreground mb-2">{ru ? 'Нет событий' : 'No events'}</p>
-                    <Button size="sm" variant="outline" onClick={()=>{setEditInitialHour(undefined);setEditEvent(null)}}><Plus className="w-3.5 h-3.5 mr-1"/>{ru ? 'Добавить' : 'Add'}</Button>
+                    <Button size="sm" variant="outline" onClick={()=>{setEditInitialHour(undefined);setEditEvent(null)}}><Plus className="size-3.5 mr-1"/>{ru ? 'Добавить' : 'Add'}</Button>
                   </div>
                 ) : (
                   <div className="space-y-1.5">
                     <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">{ru ? 'События дня' : "Today's events"}</p>
                     {selectedEvents.map(ev => (
-                      <button key={ev.id} onClick={()=>setFocusedEvent(ev)} className="w-full text-left p-2.5 rounded-xl border hover:bg-accent/30 transition-colors">
+                      <button type="button" key={ev.id} onClick={()=>setFocusedEvent(ev)} className="w-full text-left p-2.5 rounded-xl border hover:bg-accent/30 transition-colors">
                         <div className="flex items-start gap-2.5">
                           <div className="w-1 self-stretch rounded-full shrink-0" style={{backgroundColor:ev.color}} />
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-medium truncate">{ev.title}</p>
-                            <p className="text-[11px] text-muted-foreground">{fmtT(ev.start_at)} — {fmtT(ev.end_at)}</p>
+                            <p className="text-[11px] text-muted-foreground">{fmtT(ev.start_at)} – {fmtT(ev.end_at)}</p>
                           </div>
-                          {ev.meeting_room_id && <Video className="w-3.5 h-3.5 text-blue-500 shrink-0 mt-0.5"/>}
+                          {ev.meeting_room_id && <Video className="size-3.5 text-blue-500 shrink-0 mt-0.5"/>}
                         </div>
                       </button>
                     ))}
@@ -1349,7 +1350,7 @@ export default function EmployerCalendar() {
                       .sort((a,b) => a.start_at.localeCompare(b.start_at))
                       .slice(0, 5)
                       .map(ev => (
-                        <button key={ev.id} onClick={()=>{setSelectedDate(ev.start_at.slice(0,10));setFocusedEvent(ev)}} className="w-full text-left p-2 rounded-lg hover:bg-accent/30 transition-colors">
+                        <button type="button" key={ev.id} onClick={()=>{setSelectedDate(ev.start_at.slice(0,10));setFocusedEvent(ev)}} className="w-full text-left p-2 rounded-lg hover:bg-accent/30 transition-colors">
                           <div className="flex items-center gap-2">
                             <div className="w-1 h-7 rounded-full shrink-0" style={{backgroundColor:ev.color}} />
                             <div className="flex-1 min-w-0">

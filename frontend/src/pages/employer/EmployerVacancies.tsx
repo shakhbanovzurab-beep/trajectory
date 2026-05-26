@@ -226,7 +226,7 @@ export default function EmployerVacancies() {
           {!selectMode ? (
             <>
               <Button variant="outline" size="sm" onClick={() => setSelectMode(true)} disabled={vacancies.length === 0}>
-                <CheckSquare className="w-4 h-4 mr-2" />
+                <CheckSquare className="size-4 mr-2" />
                 {t.select}
               </Button>
               <input
@@ -241,17 +241,17 @@ export default function EmployerVacancies() {
                 onClick={() => fileInputRef.current?.click()}
                 disabled={importing}
               >
-                <Upload className="w-4 h-4 mr-2" />
+                <Upload className="size-4 mr-2" />
                 {importing ? t.importing : t.import}
               </Button>
               <Button onClick={() => navigate('/employer/vacancies/new')}>
-                <Plus className="w-4 h-4 mr-2" />
+                <Plus className="size-4 mr-2" />
                 {t.createVacancy}
               </Button>
             </>
           ) : (
             <Button variant="ghost" size="sm" onClick={exitSelectMode}>
-              <X className="w-4 h-4 mr-2" />
+              <X className="size-4 mr-2" />
               {t.cancel}
             </Button>
           )}
@@ -262,7 +262,7 @@ export default function EmployerVacancies() {
       {selectMode && (
         <div className="flex items-center gap-3 p-3 rounded-lg border bg-muted/50">
           <Button variant="ghost" size="sm" onClick={toggleSelectAll}>
-            {allSelected ? <CheckSquare className="w-4 h-4 mr-2" /> : <Square className="w-4 h-4 mr-2" />}
+            {allSelected ? <CheckSquare className="size-4 mr-2" /> : <Square className="size-4 mr-2" />}
             {allSelected ? t.deselectAll : t.selectAll}
           </Button>
           <span className="text-sm text-muted-foreground">
@@ -271,18 +271,18 @@ export default function EmployerVacancies() {
           <div className="flex-1" />
           {someActive && (
             <Button variant="outline" size="sm" onClick={() => handleBulkAction('archive')} disabled={bulkLoading || selected.size === 0}>
-              <Archive className="w-4 h-4 mr-2" />
+              <Archive className="size-4 mr-2" />
               {t.archiveBtn}
             </Button>
           )}
           {someArchived && (
             <Button variant="outline" size="sm" onClick={() => handleBulkAction('unarchive')} disabled={bulkLoading || selected.size === 0}>
-              <ArchiveRestore className="w-4 h-4 mr-2" />
+              <ArchiveRestore className="size-4 mr-2" />
               {t.restoreBtn}
             </Button>
           )}
           <Button variant="outline" size="sm" className="text-red-500 hover:text-red-600" onClick={() => handleBulkAction('delete')} disabled={bulkLoading || selected.size === 0}>
-            <Trash2 className="w-4 h-4 mr-2" />
+            <Trash2 className="size-4 mr-2" />
             {t.deleteBtn}
           </Button>
         </div>
@@ -297,7 +297,7 @@ export default function EmployerVacancies() {
           className="max-w-sm"
         />
         <Button variant="outline" onClick={handleSearch}>
-          <Search className="w-4 h-4" />
+          <Search className="size-4" />
         </Button>
       </div>
 
@@ -307,7 +307,7 @@ export default function EmployerVacancies() {
 
       {loading ? (
         <div className="flex items-center justify-center h-32">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+          <div className="animate-spin rounded-full size-8 border-b-2 border-primary" />
         </div>
       ) : vacancies.length === 0 ? (
         <Card>
@@ -340,9 +340,9 @@ export default function EmployerVacancies() {
                       {selectMode && (
                         <div className="shrink-0">
                           {selected.has(vacancy.id) ? (
-                            <CheckSquare className="w-5 h-5 text-primary" />
+                            <CheckSquare className="size-5 text-primary" />
                           ) : (
-                            <Square className="w-5 h-5 text-muted-foreground" />
+                            <Square className="size-5 text-muted-foreground" />
                           )}
                         </div>
                       )}
@@ -387,7 +387,7 @@ export default function EmployerVacancies() {
                           size="sm"
                           onClick={(e) => { e.stopPropagation(); handleArchive(vacancy.id) }}
                         >
-                          <Archive className="w-4 h-4 mr-1" />
+                          <Archive className="size-4 mr-1" />
                           {t.archiveBtn}
                         </Button>
                       ) : (
@@ -396,7 +396,7 @@ export default function EmployerVacancies() {
                           size="sm"
                           onClick={(e) => { e.stopPropagation(); handleUnarchive(vacancy.id) }}
                         >
-                          <ArchiveRestore className="w-4 h-4 mr-1" />
+                          <ArchiveRestore className="size-4 mr-1" />
                           {t.restoreBtn}
                         </Button>
                       )}
@@ -411,12 +411,12 @@ export default function EmployerVacancies() {
             <div className="flex items-center justify-center gap-4">
               <Button variant="outline" size="sm" disabled={page <= 1}
                 onClick={() => setPage(Math.max(1, page - 1))}>
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="size-4" />
               </Button>
               <span className="text-sm text-muted-foreground">{page} / {totalPages}</span>
               <Button variant="outline" size="sm" disabled={page >= totalPages}
                 onClick={() => setPage(Math.min(totalPages, page + 1))}>
-                <ChevronRight className="w-4 h-4" />
+                <ChevronRight className="size-4" />
               </Button>
             </div>
           )}

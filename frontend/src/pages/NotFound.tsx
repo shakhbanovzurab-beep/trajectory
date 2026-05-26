@@ -153,7 +153,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <div className="relative min-h-[34vh] flex-1">
-        <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-hidden="true" />
+        <canvas ref={canvasRef} className="absolute inset-0 size-full" aria-hidden="true" />
       </div>
       <div className="flex flex-col items-center px-6 pb-[12vh] text-center">
         <p className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">
@@ -168,10 +168,10 @@ export default function NotFound() {
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Button asChild size="lg">
-            <Link to="/"><Home className="mr-1.5 h-4 w-4" /> На главную</Link>
+            <Link to="/"><Home className="mr-1.5 size-4" /> На главную</Link>
           </Button>
           <Button variant="outline" size="lg" onClick={() => navigate(-1)}>
-            <ArrowLeft className="mr-1.5 h-4 w-4" /> Назад
+            <ArrowLeft className="mr-1.5 size-4" /> Назад
           </Button>
         </div>
       </div>

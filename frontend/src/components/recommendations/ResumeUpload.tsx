@@ -38,8 +38,8 @@ export default function ResumeUpload({ onUpload }: ResumeUploadProps) {
       >
         <input {...getInputProps()} />
         
-        <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
-          <Upload className="w-8 h-8 text-primary" />
+        <div className="size-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+          <Upload className="size-8 text-primary" />
         </div>
 
         <h3 className="text-2xl font-semibold mb-2">
@@ -55,12 +55,12 @@ export default function ResumeUpload({ onUpload }: ResumeUploadProps) {
 
         <div className="mt-8 flex items-center gap-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-1">
-            <FileText className="w-4 h-4" />
+            <FileText className="size-4" />
             PDF
           </div>
-          <div className="w-1 h-1 bg-muted-foreground/30 rounded-full"></div>
+          <div className="size-1 bg-muted-foreground/30 rounded-full"></div>
           <div className="flex items-center gap-1">
-            <FileText className="w-4 h-4" />
+            <FileText className="size-4" />
             DOCX
           </div>
         </div>

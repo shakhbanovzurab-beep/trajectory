@@ -79,7 +79,7 @@ function DisputeCard({ dispute, onResolved }: DisputeCardProps) {
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="text-sm font-medium">
-            <ShieldAlert className="w-4 h-4 inline mr-1 text-red-700" />
+            <ShieldAlert className="size-4 inline mr-1 text-red-700" />
             {dispute.category} · {dispute.status}
           </p>
           <p className="text-xs text-muted-foreground">
@@ -168,14 +168,14 @@ function ForceStatePanel({ job, onChanged }: ForceStatePanelProps) {
   return (
     <div className="rounded-lg border p-4 space-y-2">
       <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
-        <AlertTriangle className="w-3.5 h-3.5" />Force-state (запись в audit log)
+        <AlertTriangle className="size-3.5" />Force-state (запись в audit log)
       </div>
       <select
         value={target}
         onChange={e => setTarget(e.target.value as SideJobStatus | '')}
         className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
       >
-        <option value="">— выберите статус —</option>
+        <option value="">выберите статус</option>
         {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
       </select>
       <Input
@@ -250,7 +250,7 @@ export default function AdminSideJobDetail() {
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-5">
       <Link to="/admin/side-jobs" className="text-xs text-muted-foreground hover:underline inline-flex items-center gap-1">
-        <ArrowLeft className="w-3 h-3" />К списку
+        <ArrowLeft className="size-3" />К списку
       </Link>
       <div>
         <div className="flex items-center gap-2 mb-1">
@@ -258,7 +258,7 @@ export default function AdminSideJobDetail() {
           <StatusPill status={job.status} size="md" />
           {job.risk_score >= 50 && (
             <span className="text-xs inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 text-amber-700 px-2 py-0.5">
-              <AlertTriangle className="w-3 h-3" />risk {job.risk_score}
+              <AlertTriangle className="size-3" />risk {job.risk_score}
             </span>
           )}
         </div>

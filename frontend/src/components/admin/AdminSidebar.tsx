@@ -81,7 +81,7 @@ export default function AdminSidebar() {
                   : "hover:bg-accent hover:text-accent-foreground text-muted-foreground"
               )}
             >
-              <item.icon className={cn("w-5 h-5 shrink-0", sidebarOpen && "mr-3")} />
+              <item.icon className={cn("size-5 shrink-0", sidebarOpen && "mr-3")} />
               {sidebarOpen && <span className="font-medium">{item.label}</span>}
             </Link>
           )
@@ -89,13 +89,13 @@ export default function AdminSidebar() {
       </nav>
 
       <div className="px-3 pb-3">
-        <button
+        <button type="button"
           onClick={() => { logout(); navigate('/login') }}
           className={cn(
             "flex items-center px-3 py-2 rounded-md transition-colors w-full text-destructive dark:text-yellow-400 hover:bg-accent hover:text-destructive dark:hover:text-yellow-400",
           )}
         >
-          <ArrowLeft className={cn("w-5 h-5 shrink-0", sidebarOpen && "mr-3")} />
+          <ArrowLeft className={cn("size-5 shrink-0", sidebarOpen && "mr-3")} />
           {sidebarOpen && <span className="font-medium text-sm">Выйти</span>}
         </button>
       </div>
@@ -106,14 +106,14 @@ export default function AdminSidebar() {
           size="icon"
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         >
-          {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
         </Button>
         <Button
           variant="ghost"
           size="icon"
           onClick={() => setSidebarOpen(!sidebarOpen)}
         >
-          {sidebarOpen ? <ChevronLeft className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
+          {sidebarOpen ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}
         </Button>
       </div>
     </aside>

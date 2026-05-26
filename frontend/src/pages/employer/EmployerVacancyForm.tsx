@@ -197,7 +197,7 @@ export default function EmployerVacancyForm() {
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <div className="animate-spin rounded-full size-8 border-b-2 border-primary" />
       </div>
     )
   }
@@ -206,7 +206,7 @@ export default function EmployerVacancyForm() {
     <div className="space-y-6 max-w-2xl">
       <div className="flex items-center gap-4">
         <Button variant="ghost" size="icon" onClick={() => navigate('/employer/vacancies')}>
-          <ArrowLeft className="w-5 h-5" />
+          <ArrowLeft className="size-5" />
         </Button>
         <h1 className="text-2xl font-bold">{isEdit ? t.editTitle : t.newTitle}</h1>
       </div>
@@ -285,7 +285,7 @@ export default function EmployerVacancyForm() {
                 {t.cancel}
               </Button>
               <Button type="submit" disabled={saving || !form.title || !form.company}>
-                <Save className="w-4 h-4 mr-2" />
+                <Save className="size-4 mr-2" />
                 {saving ? t.saving : isEdit ? t.save : t.create}
               </Button>
             </div>
@@ -297,7 +297,7 @@ export default function EmployerVacancyForm() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <BarChart3 className="w-5 h-5 text-primary" />
+              <BarChart3 className="size-5 text-primary" />
               {t.analytics}
             </CardTitle>
           </CardHeader>
@@ -326,14 +326,14 @@ export default function EmployerVacancyForm() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Lightbulb className="w-5 h-5 text-yellow-500" />
+              <Lightbulb className="size-5 text-yellow-500" />
               {t.tips}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             {tips.map((tip) => (
               <div key={`${tip.category}-${tip.priority}`} className="flex items-start gap-3 p-3 rounded-lg border bg-muted/30">
-                <AlertTriangle className={`w-4 h-4 mt-0.5 shrink-0 ${tip.priority === 'high' ? 'text-red-500' : tip.priority === 'medium' ? 'text-yellow-500' : 'text-blue-500'}`} />
+                <AlertTriangle className={`size-4 mt-0.5 shrink-0 ${tip.priority === 'high' ? 'text-red-500' : tip.priority === 'medium' ? 'text-yellow-500' : 'text-blue-500'}`} />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm">{tip.message}</p>
                   <div className="flex gap-2 mt-1">
@@ -352,7 +352,7 @@ export default function EmployerVacancyForm() {
       {isEdit && tips.length === 0 && analytics && (
         <Card>
           <CardContent className="py-6 text-center text-muted-foreground flex items-center justify-center gap-2">
-            <Lightbulb className="w-5 h-5 text-green-500" />
+            <Lightbulb className="size-5 text-green-500" />
             {t.tipsEmpty}
           </CardContent>
         </Card>
@@ -364,7 +364,7 @@ export default function EmployerVacancyForm() {
 function AnalyticsStat({ icon: Icon, label, value }: { icon: React.ElementType; label: string; value: number }) {
   return (
     <div className="text-center p-3 rounded-lg border">
-      <Icon className="w-5 h-5 mx-auto mb-1 text-muted-foreground" />
+      <Icon className="size-5 mx-auto mb-1 text-muted-foreground" />
       <p className="text-2xl font-bold">{value}</p>
       <p className="text-xs text-muted-foreground">{label}</p>
     </div>

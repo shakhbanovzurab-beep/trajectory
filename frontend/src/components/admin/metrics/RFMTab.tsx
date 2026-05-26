@@ -94,7 +94,7 @@ export default function RFMTab({ rfmSegment }: Props) {
         <div className="space-y-2">
           {Object.entries(data.segment_distribution).map(([seg, cnt]) => (
             <div key={seg} className="flex items-center gap-2 text-sm">
-              <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: SEGMENT_COLORS[seg] ?? '#6b7280' }} />
+              <span className="size-3 rounded-full shrink-0" style={{ backgroundColor: SEGMENT_COLORS[seg] ?? '#6b7280' }} />
               <span className="flex-1">{seg}</span>
               <span className="font-medium">{cnt}</span>
             </div>
@@ -103,7 +103,7 @@ export default function RFMTab({ rfmSegment }: Props) {
       </div>
       <div className="flex gap-1 flex-wrap">
         {segments.map((s) => (
-          <button
+          <button type="button"
             key={s}
             onClick={() => setSelectedSeg(s)}
             className={`text-xs px-2 py-1 rounded-full border transition-colors ${selectedSeg === s ? 'bg-primary text-primary-foreground border-primary' : 'border-border text-muted-foreground hover:bg-muted'}`}

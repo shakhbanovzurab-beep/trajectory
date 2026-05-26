@@ -70,8 +70,8 @@ function StatCard({ label, value, hint, icon: Icon, tone }: StatProps) {
     <div className="rounded-2xl border border-border/70 bg-card p-5 hover:border-border transition-colors">
       <div className="flex items-center justify-between">
         <p className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">{label}</p>
-        <span className={`flex items-center justify-center w-7 h-7 rounded-lg ${TONE_BG[tone]}`}>
-          <Icon className="w-3.5 h-3.5" />
+        <span className={`flex items-center justify-center size-7 rounded-lg ${TONE_BG[tone]}`}>
+          <Icon className="size-3.5" />
         </span>
       </div>
       <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">{value}</p>
@@ -117,7 +117,7 @@ function BulkBar(props: BulkBarProps) {
       <button
         type="button"
         onClick={props.onClear}
-        className="text-xs font-medium w-8 h-8 rounded-xl hover:bg-background/10"
+        className="text-xs font-medium size-8 rounded-xl hover:bg-background/10"
         aria-label="Очистить"
       >
         ✕
@@ -184,13 +184,13 @@ export default function EmployerSideJobs() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:p-8 lg:py-10 space-y-6">
         <div className="flex justify-end">
           <Link
             to="/employer/side-jobs/new"
             className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-foreground text-background text-[13px] font-medium hover:bg-foreground/90 transition-colors"
           >
-            <Plus className="w-4 h-4" />Создать
+            <Plus className="size-4" />Создать
           </Link>
         </div>
 
@@ -262,7 +262,7 @@ export default function EmployerSideJobs() {
                 type: e.target.checked ? 'checkAll' : 'uncheckAll',
                 ids: visible.map(j => j.id),
               } as Action)}
-              className="h-3.5 w-3.5 cursor-pointer accent-foreground"
+              className="size-3.5 cursor-pointer accent-foreground"
             />
             <span>Выбрать все ({visible.length})</span>
           </label>
@@ -270,20 +270,20 @@ export default function EmployerSideJobs() {
 
         {!state.loading && !visible.length && (
           <div className="flex flex-col items-center justify-center text-center py-16 px-4 rounded-2xl border border-border/70 bg-card">
-            <span className="flex items-center justify-center w-12 h-12 rounded-2xl bg-muted mb-4">
-              <Inbox className="w-5 h-5 text-muted-foreground" />
+            <span className="flex items-center justify-center size-12 rounded-2xl bg-muted mb-4">
+              <Inbox className="size-5 text-muted-foreground" />
             </span>
             <p className="text-[15px] font-medium text-foreground">
               {state.filter === 'all' ? 'Ещё нет подработок' : `Нет задач со статусом «${STATUS_LABELS[state.filter]}»`}
             </p>
             <p className="text-[13px] text-muted-foreground mt-1 max-w-sm">
-              Создайте первую — студенты получат уведомление и смогут откликнуться.
+              Создайте первую, студенты получат уведомление и смогут откликнуться.
             </p>
             <Link
               to="/employer/side-jobs/new"
               className="mt-4 inline-flex items-center gap-1.5 h-9 px-4 rounded-lg bg-foreground text-background text-[13px] font-medium hover:bg-foreground/90 transition-colors"
             >
-              <Plus className="w-4 h-4" />Создать подработку
+              <Plus className="size-4" />Создать подработку
             </Link>
           </div>
         )}

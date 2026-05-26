@@ -25,10 +25,6 @@ const stripMarkdown = (text: string): string =>
     .replace(/\n+/g, ' ')
     .trim()
 
-/** Check if text contains markdown syntax */
-export const hasMarkdown = (text: string): boolean =>
-  /```|`[^`]+`|\*\*|__|~~|^#{1,6}\s|^\s*[-*+]\s|^\s*\d+\.\s|\[.*\]\(.*\)|^>\s/m.test(text)
-
 /** Extract text from React children recursively */
 const extractText = (node: React.ReactNode): string => {
   if (typeof node === 'string') return node
@@ -56,8 +52,8 @@ function CodeBlock({ className, children, isOwn }: { className?: string; childre
     <div className={cn("relative group rounded-lg overflow-hidden my-2", isOwn ? "bg-primary-foreground/10 border border-primary-foreground/10" : "bg-muted border border-border")}>
       <div className={cn("flex items-center justify-between px-3 py-1 text-[10px] uppercase tracking-wider font-bold", isOwn ? "bg-primary-foreground/5 text-primary-foreground/40" : "bg-muted text-muted-foreground")}>
         <span>{language || 'code'}</span>
-        <button onClick={handleCopy} className={cn("flex items-center gap-1 px-2 py-0.5 rounded transition-all", isOwn ? "hover:bg-primary-foreground/10 text-primary-foreground/50" : "hover:bg-accent text-muted-foreground")}>
-          {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+        <button type="button" onClick={handleCopy} className={cn("flex items-center gap-1 px-2 py-0.5 rounded transition-all", isOwn ? "hover:bg-primary-foreground/10 text-primary-foreground/50" : "hover:bg-accent text-muted-foreground")}>
+          {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
           <span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>

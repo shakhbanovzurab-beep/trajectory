@@ -37,6 +37,7 @@ export default function PaymentResult() {
 
     let attempts = 0
     let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | null = null
 
     const poll = () => {
       api.getMe().then((profile) => {
@@ -46,7 +47,7 @@ export default function PaymentResult() {
           dispatch({ type: 'ACTIVATED', profile })
         } else if (attempts < POLL_MAX_ATTEMPTS) {
           attempts += 1
-          setTimeout(poll, POLL_INTERVAL_MS)
+          timer = setTimeout(poll, POLL_INTERVAL_MS)
         } else {
           dispatch({ type: 'PENDING' })
         }
@@ -54,13 +55,16 @@ export default function PaymentResult() {
     }
 
     poll()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+      if (timer) clearTimeout(timer)
+    }
   }, [result])
 
   if (state.status === 'loading') {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-        <Loader2 className="w-10 h-10 animate-spin text-primary" />
+        <Loader2 className="size-10 animate-spin text-primary" />
         <p className="text-muted-foreground">Активируем подписку…</p>
       </div>
     )
@@ -69,7 +73,7 @@ export default function PaymentResult() {
   if (state.status === 'activated' || state.status === 'pending') {
     return (
       <div className="max-w-md mx-auto py-24 text-center space-y-4">
-        <CheckCircle2 className="w-14 h-14 text-emerald-500 mx-auto" />
+        <CheckCircle2 className="size-14 text-emerald-500 mx-auto" />
         <h1 className="text-2xl font-bold">Оплата прошла успешно!</h1>
         <p className="text-muted-foreground">
           {state.status === 'activated'
@@ -83,7 +87,7 @@ export default function PaymentResult() {
 
   return (
     <div className="max-w-md mx-auto py-24 text-center space-y-4">
-      <XCircle className="w-14 h-14 text-red-500 mx-auto" />
+      <XCircle className="size-14 text-red-500 mx-auto" />
       <h1 className="text-2xl font-bold">Оплата не завершена</h1>
       <p className="text-muted-foreground">Платёж был отменён или произошла ошибка. Попробуйте ещё раз.</p>
       <div className="flex gap-3 justify-center">

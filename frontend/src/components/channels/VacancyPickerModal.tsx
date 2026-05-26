@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { api, Vacancy } from '@/src/lib/api'
 import { Button } from '@/src/components/ui/button'
 import { X, Search, Briefcase, MapPin, DollarSign } from 'lucide-react'
-import { encodeVacancyCard } from './VacancyCard'
+import { encodeVacancyCard } from './VacancyCard.codec'
 
 const EXP_LABELS: Record<string, string> = {
   noExperience: 'Без опыта',
@@ -72,14 +72,14 @@ export default function VacancyPickerModal({ onSelect, onClose }: Props) {
       >
         <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b">
           <h3 id="vpm-title" className="font-semibold text-sm">Поделиться вакансией</h3>
-          <button onClick={onClose} className="p-1 rounded-full hover:bg-muted">
-            <X className="w-4 h-4" />
+          <button type="button" onClick={onClose} className="p-1 rounded-full hover:bg-muted">
+            <X className="size-4" />
           </button>
         </div>
 
         <div className="px-4 py-3 border-b">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <input
   
               className="w-full bg-muted rounded-lg pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -93,17 +93,17 @@ export default function VacancyPickerModal({ onSelect, onClose }: Props) {
         <div className="flex-1 overflow-y-auto">
           {loading && (
             <div className="flex justify-center py-8">
-              <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
+              <div className="animate-spin rounded-full size-6 border-b-2 border-primary" />
             </div>
           )}
           {!loading && vacancies.length === 0 && (
             <div className="flex flex-col items-center justify-center py-10 text-muted-foreground">
-              <Briefcase className="w-10 h-10 opacity-20 mb-2" />
+              <Briefcase className="size-10 opacity-20 mb-2" />
               <p className="text-sm">Ничего не найдено</p>
             </div>
           )}
           {!loading && vacancies.map(v => (
-            <button
+            <button type="button"
               key={v.id}
               onClick={() => { onSelect(buildVacancyCard(v)); onClose() }}
               className="w-full flex flex-col gap-1 px-4 py-3 border-b last:border-b-0 text-left hover:bg-accent/50 transition-colors"
@@ -112,11 +112,11 @@ export default function VacancyPickerModal({ onSelect, onClose }: Props) {
               <div className="flex items-center gap-3 text-xs text-muted-foreground flex-wrap">
                 <span className="font-medium text-foreground/70">{v.company}</span>
                 <span className="flex items-center gap-1">
-                  <MapPin className="w-3 h-3" />{v.area}
+                  <MapPin className="size-3" />{v.area}
                 </span>
                 {formatSalary(v) && (
                   <span className="flex items-center gap-1">
-                    <DollarSign className="w-3 h-3" />{formatSalary(v)}
+                    <DollarSign className="size-3" />{formatSalary(v)}
                   </span>
                 )}
               </div>

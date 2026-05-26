@@ -23,7 +23,7 @@ export default function ModeBadge({ mode, className }: Props) {
         className,
       )}
     >
-      <Icon className="w-3 h-3" />
+      <Icon className="size-3" />
       {meta.label}
     </span>
   )

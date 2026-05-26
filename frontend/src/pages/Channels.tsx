@@ -3,7 +3,8 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { GroupedVirtuoso } from 'react-virtuoso'
 import { api, ChannelInfo, ChannelMessageData } from '@/src/lib/api'
 import { useAppStore } from '@/src/lib/store'
-import { isProUser, ProLockedView } from '@/src/components/ProGate'
+import { ProLockedView } from '@/src/components/ProGate'
+import { isProUser } from '@/src/components/ProGate.utils'
 import { useWs, useWsNotifStore, setActiveChannel, WsMessage } from '@/src/lib/useWebSocket'
 import { useChatCache } from '@/src/lib/chatCache'
 import { deleteChannelMessage } from '@/src/lib/chatDbSync'
@@ -29,16 +30,21 @@ import { VoiceMessageBubble } from '@/src/components/channels/VoiceMessageBubble
 import { VideoNoteRecorder } from '@/src/components/channels/VideoNoteRecorder'
 import { VideoNoteBubble } from '@/src/components/channels/VideoNoteBubble'
 import VacancyPickerModal from '@/src/components/channels/VacancyPickerModal'
-import VacancyCard, { decodeVacancyCard, encodeVacancyCard, VacancyCardData } from '@/src/components/channels/VacancyCard'
-import PollCard, { decodePoll, encodePoll } from '@/src/components/channels/PollCard'
-import LocationCard, { decodeLocation, encodeLocation } from '@/src/components/channels/LocationCard'
-import BroadcastCard, { decodeBroadcast, OPEN_BROADCAST_EVENT } from '@/src/components/channels/BroadcastCard'
+import VacancyCard from '@/src/components/channels/VacancyCard'
+import { decodeVacancyCard, encodeVacancyCard, type VacancyCardData } from '@/src/components/channels/VacancyCard.codec'
+import PollCard from '@/src/components/channels/PollCard'
+import { decodePoll, encodePoll } from '@/src/components/channels/PollCard.codec'
+import LocationCard from '@/src/components/channels/LocationCard'
+import { decodeLocation, encodeLocation } from '@/src/components/channels/LocationCard.codec'
+import BroadcastCard from '@/src/components/channels/BroadcastCard'
+import { decodeBroadcast, OPEN_BROADCAST_EVENT } from '@/src/components/channels/BroadcastCard.codec'
 import PollCreateModal from '@/src/components/channels/PollCreateModal'
 import LocationPickerModal from '@/src/components/channels/LocationPickerModal'
 import MediaViewer from '@/src/components/channels/MediaViewer'
 import { LiveStreamBar, LiveStreamPanel } from '@/src/components/channels/livestream'
 import type { LiveStreamSession } from '@/src/lib/api'
-import { MarkdownMessage, hasMarkdown } from '@/src/components/channels/MarkdownMessage'
+import { MarkdownMessage } from '@/src/components/channels/MarkdownMessage'
+import { hasMarkdown } from '@/src/components/channels/markdownUtils'
 import MessageBody from '@/src/components/channels/MessageBody'
 import MentionInput from '@/src/components/channels/MentionInput'
 
@@ -178,7 +184,7 @@ function ChannelList({
           const isActive = ch.slug === activeSlug
           const unread = unreadChannels[ch.slug] || 0
           return (
-            <button
+            <button type="button"
               key={ch.slug}
               onClick={() => onSelect(ch.slug)}
               className={cn(
@@ -187,16 +193,16 @@ function ChannelList({
               )}
             >
               <div className={cn(
-                "w-10 h-10 rounded-lg flex items-center justify-center shrink-0",
+                "size-10 rounded-lg flex items-center justify-center shrink-0",
                 isActive ? "bg-primary text-primary-foreground" : "bg-muted"
               )}>
-                <Icon className="w-5 h-5" />
+                <Icon className="size-5" />
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between">
                   <span className={cn("font-medium text-sm truncate flex items-center gap-1", isActive && "text-foreground")}>
                     {ch.name}
-                    {ch.admin_only && <Lock className="w-3 h-3 opacity-50 shrink-0" />}
+                    {ch.admin_only && <Lock className="size-3 opacity-50 shrink-0" />}
                   </span>
                   {ch.last_message_at && (
                     <span className="text-[10px] text-muted-foreground shrink-0 ml-2">
@@ -288,14 +294,14 @@ function ContextMenu({
   return (
     <div ref={menuRef} style={style} className="bg-card border rounded-xl shadow-xl py-1.5 min-w-[180px] animate-in zoom-in-95 duration-100">
       {canPost && (
-        <button onClick={() => { onReply(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
-          <Reply className="w-4 h-4 text-muted-foreground" />
+        <button type="button" onClick={() => { onReply(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
+          <Reply className="size-4 text-muted-foreground" />
           {language === 'ru' ? 'Ответить' : 'Reply'}
         </button>
       )}
       {canTranslate && (
-        <button onClick={() => { onTranslate(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
-          <Languages className="w-4 h-4 text-muted-foreground" />
+        <button type="button" onClick={() => { onTranslate(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
+          <Languages className="size-4 text-muted-foreground" />
           {msg._translated
             ? (language === 'ru' ? 'Показать оригинал' : 'Show original')
             : (language === 'ru' ? 'Перевести' : 'Translate')
@@ -303,28 +309,28 @@ function ContextMenu({
         </button>
       )}
       {hasTextContent && (
-        <button onClick={() => { onCopy(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
-          <Copy className="w-4 h-4 text-muted-foreground" />
+        <button type="button" onClick={() => { onCopy(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
+          <Copy className="size-4 text-muted-foreground" />
           {language === 'ru' ? 'Копировать текст' : 'Copy text'}
         </button>
       )}
       {msg.is_mine && hasTextContent && (
-        <button onClick={() => { onEdit(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
-          <Pencil className="w-4 h-4 text-muted-foreground" />
+        <button type="button" onClick={() => { onEdit(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
+          <Pencil className="size-4 text-muted-foreground" />
           {language === 'ru' ? 'Редактировать' : 'Edit'}
         </button>
       )}
       {isPoll && onRetractVote && (
-        <button onClick={() => { onRetractVote(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors text-orange-500">
-          <BarChart3 className="w-4 h-4" />
+        <button type="button" onClick={() => { onRetractVote(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors text-orange-500">
+          <BarChart3 className="size-4" />
           {language === 'ru' ? 'Отозвать голос' : 'Retract vote'}
         </button>
       )}
       {msg.is_mine && (
         <>
           <div className="border-t my-1" />
-          <button onClick={() => { onDelete(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors text-destructive">
-            <Trash2 className="w-4 h-4" />
+          <button type="button" onClick={() => { onDelete(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors text-destructive">
+            <Trash2 className="size-4" />
             {language === 'ru' ? 'Удалить' : 'Delete'}
           </button>
         </>
@@ -478,11 +484,11 @@ const MessageBubble = memo(function MessageBubble({
             onClose={() => setCtxMenu(null)} />
         )}
         {!msg.is_mine && (
-          <Avatar className="w-8 h-8 mt-1 shrink-0">
+          <Avatar className="size-8 mt-1 shrink-0">
             {isTrajectory ? (
-              <AvatarFallback className="bg-gray-950"><img src="/favicon.svg" alt="Траектория" className="w-5 h-5" /></AvatarFallback>
+              <AvatarFallback className="bg-gray-950"><img src="/favicon.svg" alt="Траектория" className="size-5" /></AvatarFallback>
             ) : isBot ? (
-              <AvatarFallback className="text-[10px] bg-violet-500/20 text-violet-500"><Bot className="w-4 h-4" /></AvatarFallback>
+              <AvatarFallback className="text-[10px] bg-violet-500/20 text-violet-500"><Bot className="size-4" /></AvatarFallback>
             ) : (
               <>
                 {msg.sender_avatar && <AvatarImage src={msg.sender_avatar} />}
@@ -519,14 +525,14 @@ const MessageBubble = memo(function MessageBubble({
             />
             {msg._uploading && (
               <div className="absolute inset-0 flex items-center justify-center bg-gray-950/30 rounded-full">
-                <Loader2 className="w-8 h-8 text-white animate-spin" />
+                <Loader2 className="size-8 text-white animate-spin" />
               </div>
             )}
           </div>
           {msg._isTranslating && (
             <div className="max-w-[250px] px-2 py-1.5 rounded-xl bg-muted/50 mt-1">
               <div className="flex items-center gap-1.5">
-                <div className="w-3 h-3 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+                <div className="size-3 rounded-full border-2 border-primary border-t-transparent animate-spin" />
                 <span className="text-[11px] italic text-muted-foreground">{language === 'ru' ? 'Перевод...' : 'Translating...'}</span>
               </div>
             </div>
@@ -545,11 +551,11 @@ const MessageBubble = memo(function MessageBubble({
           {/* Smiley button on hover → opens reaction picker */}
           {hovered && !showReactions && (
             <div className={cn("absolute z-20", msg.is_mine ? "-left-9" : "-right-9")} style={{ top: '50%', transform: 'translateY(-50%)' }}>
-              <button
+              <button type="button"
                 onClick={() => setShowReactions(true)}
-                className="w-7 h-7 rounded-full bg-card border shadow-md flex items-center justify-center hover:bg-accent transition-colors"
+                className="size-7 rounded-full bg-card border shadow-md flex items-center justify-center hover:bg-accent transition-colors"
               >
-                <SmilePlus className="w-4 h-4 text-muted-foreground" />
+                <SmilePlus className="size-4 text-muted-foreground" />
               </button>
             </div>
           )}
@@ -560,10 +566,10 @@ const MessageBubble = memo(function MessageBubble({
               msg.is_mine ? "right-0" : "left-0"
             )}>
               {QUICK_REACTIONS.map((emoji) => (
-                <button key={emoji} onClick={() => { onReaction(msg.id, emoji, false); setShowReactions(false); setHovered(false) }} className="text-lg hover:scale-125 transition-transform px-0.5">{emoji}</button>
+                <button type="button" key={emoji} onClick={() => { onReaction(msg.id, emoji, false); setShowReactions(false); setHovered(false) }} className="text-lg hover:scale-125 transition-transform px-0.5">{emoji}</button>
               ))}
               <div className="w-px h-5 bg-border mx-0.5" />
-              <button onClick={e => openEmojiPicker(e.currentTarget)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-muted"><Plus className="w-4 h-4 text-muted-foreground" /></button>
+              <button type="button" onClick={e => openEmojiPicker(e.currentTarget)} className="size-7 flex items-center justify-center rounded-full hover:bg-muted"><Plus className="size-4 text-muted-foreground" /></button>
             </div>
           )}
           {showEmojiPicker && emojiAnchor && (
@@ -577,7 +583,7 @@ const MessageBubble = memo(function MessageBubble({
           {msg.reactions.length > 0 && (
             <div className={cn("flex flex-wrap gap-1 mt-1", msg.is_mine && "justify-end")}>
               {msg.reactions.map((r) => (
-                <button key={r.emoji} onClick={() => onReaction(msg.id, r.emoji, r.reacted)} className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs border transition-colors", r.reacted ? "bg-primary/10 border-primary/30 text-primary" : "bg-muted border-transparent hover:border-border")}>
+                <button type="button" key={r.emoji} onClick={() => onReaction(msg.id, r.emoji, r.reacted)} className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs border transition-colors", r.reacted ? "bg-primary/10 border-primary/30 text-primary" : "bg-muted border-transparent hover:border-border")}>
                   <span>{r.emoji}</span><span className="text-[10px] font-medium">{r.count}</span>
                 </button>
               ))}
@@ -608,11 +614,11 @@ const MessageBubble = memo(function MessageBubble({
           onClose={() => setCtxMenu(null)} />
       )}
       {!msg.is_mine && (
-        <Avatar className="w-8 h-8 mt-1 shrink-0">
+        <Avatar className="size-8 mt-1 shrink-0">
           {isTrajectory ? (
-            <AvatarFallback className="bg-gray-950"><img src="/favicon.svg" alt="Траектория" className="w-5 h-5" /></AvatarFallback>
+            <AvatarFallback className="bg-gray-950"><img src="/favicon.svg" alt="Траектория" className="size-5" /></AvatarFallback>
           ) : isBot ? (
-            <AvatarFallback className="text-[10px] bg-violet-500/20 text-violet-500"><Bot className="w-4 h-4" /></AvatarFallback>
+            <AvatarFallback className="text-[10px] bg-violet-500/20 text-violet-500"><Bot className="size-4" /></AvatarFallback>
           ) : (
             <>
               {msg.sender_avatar && <AvatarImage src={msg.sender_avatar} />}
@@ -731,7 +737,7 @@ const MessageBubble = memo(function MessageBubble({
                   }
                   {msg._isTranslating && (
                     <div className="flex items-center gap-1.5 mt-1">
-                      <div className={cn("w-3 h-3 rounded-full border-2 border-t-transparent animate-spin", msg.is_mine ? "border-primary-foreground/50" : "border-primary")} />
+                      <div className={cn("size-3 rounded-full border-2 border-t-transparent animate-spin", msg.is_mine ? "border-primary-foreground/50" : "border-primary")} />
                       <span className={cn("text-[10px] italic", msg.is_mine ? "text-primary-foreground/50" : "text-muted-foreground")}>
                         {language === 'ru' ? 'Перевод...' : 'Translating...'}
                       </span>
@@ -762,7 +768,7 @@ const MessageBubble = memo(function MessageBubble({
                     rows={Math.min(editText.split('\n').length + 1, 6)}
                   />
                   <div className="flex items-center gap-1.5 justify-end">
-                    <button
+                    <button type="button"
                       onClick={cancelEdit}
                       className={cn(
                         "px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors",
@@ -771,7 +777,7 @@ const MessageBubble = memo(function MessageBubble({
                     >
                       {language === 'ru' ? 'Отмена' : 'Cancel'}
                     </button>
-                    <button
+                    <button type="button"
                       onClick={confirmEdit}
                       className={cn(
                         "px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors",
@@ -782,7 +788,7 @@ const MessageBubble = memo(function MessageBubble({
                     </button>
                   </div>
                   <p className={cn("text-[10px]", msg.is_mine ? "text-primary-foreground/40" : "text-muted-foreground")}>
-                    Esc — {language === 'ru' ? 'отмена' : 'cancel'}, Enter — {language === 'ru' ? 'сохранить' : 'save'}
+                    Esc: {language === 'ru' ? 'отмена' : 'cancel'}, Enter: {language === 'ru' ? 'сохранить' : 'save'}
                   </p>
                 </div>
               )}
@@ -803,8 +809,8 @@ const MessageBubble = memo(function MessageBubble({
                     <video src={`${msg.file_url}#t=0.1`} className="rounded-lg max-w-full max-h-[300px] object-cover" muted preload="metadata" poster={msg.thumbnail_url || undefined}><track kind="captions" /></video>
                   </div>
                   <div className="absolute inset-0 flex items-center justify-center bg-gray-950/20 rounded-lg group-hover:bg-gray-950/30 transition-colors">
-                    <div className="w-12 h-12 rounded-full bg-gray-950/60 flex items-center justify-center">
-                      <div className="w-0 h-0 border-l-[18px] border-l-white border-y-[11px] border-y-transparent ml-1" />
+                    <div className="size-12 rounded-full bg-gray-950/60 flex items-center justify-center">
+                      <div className="size-0 border-l-[18px] border-l-white border-y-[11px] border-y-transparent ml-1" />
                     </div>
                   </div>
                 </button>
@@ -813,18 +819,18 @@ const MessageBubble = memo(function MessageBubble({
               {/* Other files */}
               {!isVoice && msg.file_url && msg.file_content_type && !isImageFile(msg.file_content_type) && !isVideoFile(msg.file_content_type) && (
                 <a href={msg.file_url} target="_blank" rel="noopener noreferrer" className={cn("flex items-center gap-2 mt-1 p-2 rounded-lg transition-colors", msg.is_mine ? "bg-primary-foreground/10 hover:bg-primary-foreground/20" : "bg-background/50 hover:bg-background/80")}>
-                  <FileText className="w-5 h-5 shrink-0" />
+                  <FileText className="size-5 shrink-0" />
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-medium truncate">{msg.file_name}</p>
                     <p className="text-[10px] opacity-60">{formatFileSize(msg.file_size)}</p>
                   </div>
-                  <Download className="w-4 h-4 shrink-0 opacity-60" />
+                  <Download className="size-4 shrink-0 opacity-60" />
                 </a>
               )}
 
               {msg._uploading && (
                 <div className="flex items-center gap-2 mt-1">
-                  <Loader2 className={cn("w-3.5 h-3.5 animate-spin", msg.is_mine ? "text-primary-foreground/70" : "text-muted-foreground")} />
+                  <Loader2 className={cn("size-3.5 animate-spin", msg.is_mine ? "text-primary-foreground/70" : "text-muted-foreground")} />
                   <span className={cn("text-[11px]", msg.is_mine ? "text-primary-foreground/60" : "text-muted-foreground")}>
                     {language === 'ru' ? 'Загрузка...' : 'Uploading...'}
                   </span>
@@ -842,11 +848,11 @@ const MessageBubble = memo(function MessageBubble({
         {/* Smiley button on hover → opens reaction picker */}
         {hovered && !isEditing && !showReactions && (
           <div className={cn("absolute z-20", msg.is_mine ? "-left-9" : "-right-9")} style={{ top: '50%', transform: 'translateY(-50%)' }}>
-            <button
+            <button type="button"
               onClick={() => setShowReactions(true)}
-              className="w-7 h-7 rounded-full bg-card border shadow-md flex items-center justify-center hover:bg-accent transition-colors"
+              className="size-7 rounded-full bg-card border shadow-md flex items-center justify-center hover:bg-accent transition-colors"
             >
-              <SmilePlus className="w-4 h-4 text-muted-foreground" />
+              <SmilePlus className="size-4 text-muted-foreground" />
             </button>
           </div>
         )}
@@ -857,10 +863,10 @@ const MessageBubble = memo(function MessageBubble({
             msg.is_mine ? "right-0" : "left-0"
           )}>
             {QUICK_REACTIONS.map((emoji) => (
-              <button key={emoji} onClick={() => { onReaction(msg.id, emoji, false); setShowReactions(false); setHovered(false) }} className="text-lg hover:scale-125 transition-transform px-0.5">{emoji}</button>
+              <button type="button" key={emoji} onClick={() => { onReaction(msg.id, emoji, false); setShowReactions(false); setHovered(false) }} className="text-lg hover:scale-125 transition-transform px-0.5">{emoji}</button>
             ))}
             <div className="w-px h-5 bg-border mx-0.5" />
-            <button onClick={e => openEmojiPicker(e.currentTarget)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-muted"><Plus className="w-4 h-4 text-muted-foreground" /></button>
+            <button type="button" onClick={e => openEmojiPicker(e.currentTarget)} className="size-7 flex items-center justify-center rounded-full hover:bg-muted"><Plus className="size-4 text-muted-foreground" /></button>
           </div>
         )}
 
@@ -879,7 +885,7 @@ const MessageBubble = memo(function MessageBubble({
         {msg.reactions.length > 0 && (
           <div className={cn("flex flex-wrap gap-1 mt-1", msg.is_mine && "justify-end")}>
             {msg.reactions.map((r) => (
-              <button key={r.emoji} onClick={() => onReaction(msg.id, r.emoji, r.reacted)} className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs border transition-colors", r.reacted ? "bg-primary/10 border-primary/30 text-primary" : "bg-muted border-transparent hover:border-border")}>
+              <button type="button" key={r.emoji} onClick={() => onReaction(msg.id, r.emoji, r.reacted)} className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs border transition-colors", r.reacted ? "bg-primary/10 border-primary/30 text-primary" : "bg-muted border-transparent hover:border-border")}>
                 <span>{r.emoji}</span><span className="text-[10px] font-medium">{r.count}</span>
               </button>
             ))}
@@ -1121,63 +1127,63 @@ function ChatArea({
       {/* Header */}
       <div className="h-14 flex items-center gap-3 px-4 border-b shrink-0">
         {onBack && (
-          <button onClick={onBack} className="md:hidden w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors shrink-0 -ml-1">
-            <ChevronLeft className="w-5 h-5" />
+          <button type="button" onClick={onBack} className="md:hidden size-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors shrink-0 -ml-1">
+            <ChevronLeft className="size-5" />
           </button>
         )}
-        <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
-          <Icon className="w-5 h-5 text-primary" />
+        <div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center">
+          <Icon className="size-5 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
           <h3 className="font-semibold text-sm flex items-center gap-1.5">
             {channel.name}
-            {channel.admin_only && <Lock className="w-3.5 h-3.5 text-muted-foreground" />}
+            {channel.admin_only && <Lock className="size-3.5 text-muted-foreground" />}
           </h3>
           <p className="text-[11px] text-muted-foreground flex items-center gap-1">
-            <Users className="w-3 h-3" />
+            <Users className="size-3" />
             {channel.member_count} {language === 'ru' ? 'участников' : 'members'}
           </p>
         </div>
 
         {/* Search */}
-        <button
+        <button type="button"
           onClick={() => setCp(s => ({ ...s, showSearch: !s.showSearch, searchQuery: '', searchResults: [] }))}
-          className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors"
+          className="size-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors"
         >
-          <Search className="w-4.5 h-4.5 text-muted-foreground" />
+          <Search className="size-4.5 text-muted-foreground" />
         </button>
 
         {/* Three-dot menu */}
         <div className="relative">
-          <button
+          <button type="button"
             onClick={() => {
               setCp(s => ({ ...s, showMenu: !s.showMenu }))
               if (!cp.showMenu && channel) {
                 api.isChannelAdmin(channel.slug).then(v => setCp(s => ({ ...s, isChannelAdmin: v }))).catch(() => {})
               }
             }}
-            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors"
+            className="size-8 flex items-center justify-center rounded-full hover:bg-muted transition-colors"
           >
-            <MoreVertical className="w-4.5 h-4.5 text-muted-foreground" />
+            <MoreVertical className="size-4.5 text-muted-foreground" />
           </button>
           {cp.showMenu && (
             <>
-              <button className="fixed inset-0 z-40 cursor-default" onClick={() => setCp(s => ({ ...s, showMenu: false }))} />
+              <button type="button" className="fixed inset-0 z-40 cursor-default" onClick={() => setCp(s => ({ ...s, showMenu: false }))} />
               <div className="absolute right-0 top-full mt-1 z-50 w-60 rounded-xl border bg-popover shadow-lg py-1.5 animate-in fade-in slide-in-from-top-2 duration-150">
-                <button
+                <button type="button"
                   onClick={() => setCp(s => ({ ...s, showInfo: true, showMenu: false }))}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm hover:bg-muted transition-colors"
                 >
-                  <Info className="w-4 h-4 text-blue-500" />
+                  <Info className="size-4 text-blue-500" />
                   {language === 'ru' ? 'Информация' : 'Info'}
                 </button>
-                <button
+                <button type="button"
                   onClick={handleToggleMute}
                   className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm hover:bg-muted transition-colors whitespace-nowrap"
                 >
                   {cp.muted
-                    ? <Bell className="w-4 h-4 text-green-500 shrink-0" />
-                    : <BellOff className="w-4 h-4 text-orange-500 shrink-0" />
+                    ? <Bell className="size-4 text-green-500 shrink-0" />
+                    : <BellOff className="size-4 text-orange-500 shrink-0" />
                   }
                   {cp.muted
                     ? (language === 'ru' ? 'Включить уведомления' : 'Unmute')
@@ -1185,7 +1191,7 @@ function ChatArea({
                   }
                 </button>
                 {channel.slug !== 'announcements' && cp.isChannelAdmin && (
-                  <button
+                  <button type="button"
                     onClick={async () => {
                       setCp(s => ({ ...s, showMenu: false }))
                       try {
@@ -1201,7 +1207,7 @@ function ChatArea({
                     }}
                     className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm hover:bg-muted transition-colors"
                   >
-                    <Radio className="w-4 h-4 text-red-500" />
+                    <Radio className="size-4 text-red-500" />
                     {language === 'ru' ? 'Трансляция' : 'Live Stream'}
                   </button>
                 )}
@@ -1248,7 +1254,7 @@ function ChatArea({
       {cp.showSearch && (
         <div className="border-b px-4 py-2 space-y-2">
           <div className="flex items-center gap-2">
-            <Search className="w-4 h-4 text-muted-foreground shrink-0" />
+            <Search className="size-4 text-muted-foreground shrink-0" />
             <input
               ref={el => el?.focus()}
               value={cp.searchQuery}
@@ -1256,14 +1262,14 @@ function ChatArea({
               placeholder={language === 'ru' ? 'Поиск сообщений...' : 'Search messages...'}
               className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
             />
-            <button onClick={() => setCp(s => ({ ...s, showSearch: false, searchQuery: '', searchResults: [] }))} className="text-muted-foreground hover:text-foreground">
-              <X className="w-4 h-4" />
+            <button type="button" onClick={() => setCp(s => ({ ...s, showSearch: false, searchQuery: '', searchResults: [] }))} className="text-muted-foreground hover:text-foreground">
+              <X className="size-4" />
             </button>
           </div>
           {cp.searchResults.length > 0 && (
             <div className="max-h-60 overflow-y-auto space-y-1">
               {cp.searchResults.map(msg => (
-                <button
+                <button type="button"
                   key={`sr-${msg.id}`}
                   onClick={() => {
                     setCp(s => ({ ...s, showSearch: false, searchQuery: '', searchResults: [] }))
@@ -1294,19 +1300,19 @@ function ChatArea({
         <div className="border-b bg-muted/30 px-4 py-3 space-y-2">
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-semibold">{language === 'ru' ? 'Информация о канале' : 'Channel Info'}</h4>
-            <button onClick={() => setCp(s => ({ ...s, showInfo: false }))} className="text-muted-foreground hover:text-foreground">
-              <X className="w-4 h-4" />
+            <button type="button" onClick={() => setCp(s => ({ ...s, showInfo: false }))} className="text-muted-foreground hover:text-foreground">
+              <X className="size-4" />
             </button>
           </div>
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Icon className="w-5 h-5 text-primary" />
+              <div className="size-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <Icon className="size-5 text-primary" />
               </div>
               <div>
                 <p className="text-sm font-semibold">{channel.name}</p>
                 <p className="text-[11px] text-muted-foreground flex items-center gap-1">
-                  <Users className="w-3 h-3" /> {channel.member_count} {language === 'ru' ? 'участников' : 'members'}
+                  <Users className="size-3" /> {channel.member_count} {language === 'ru' ? 'участников' : 'members'}
                 </p>
               </div>
             </div>
@@ -1315,7 +1321,7 @@ function ChatArea({
             )}
             {channel.admin_only && (
               <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <Lock className="w-3 h-3" />
+                <Lock className="size-3" />
                 {language === 'ru' ? 'Только для объявлений' : 'Announcements only'}
               </div>
             )}
@@ -1325,7 +1331,7 @@ function ChatArea({
 
       {/* Pinned message bar — click scrolls to pinned message */}
       {channel.pinned_message && (
-        <button
+        <button type="button"
           onClick={() => pinnedRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
           className="w-full border-b bg-primary/5 px-4 py-2 flex items-center gap-2 hover:bg-primary/10 transition-colors text-left"
         >
@@ -1336,17 +1342,17 @@ function ChatArea({
               {language === 'ru' ? 'Правила чата' : 'Chat rules'}
             </span>
           </div>
-          <ChevronDown className="w-4 h-4 text-muted-foreground shrink-0" />
+          <ChevronDown className="size-4 text-muted-foreground shrink-0" />
         </button>
       )}
 
       {/* Tag filter banner */}
       {tagFilter && (
         <div className="flex items-center gap-2 px-4 py-1.5 bg-primary/10 border-b text-sm">
-          <Hash className="w-3.5 h-3.5 text-primary shrink-0" />
+          <Hash className="size-3.5 text-primary shrink-0" />
           <span className="text-primary font-medium">#{tagFilter}</span>
-          <button onClick={() => setTagFilter(null)} className="ml-auto text-muted-foreground hover:text-foreground transition-colors">
-            <X className="w-3.5 h-3.5" />
+          <button type="button" onClick={() => setTagFilter(null)} className="ml-auto text-muted-foreground hover:text-foreground transition-colors">
+            <X className="size-3.5" />
           </button>
         </div>
       )}
@@ -1355,14 +1361,14 @@ function ChatArea({
       <div className="flex-1 overflow-hidden relative">
         {loading && messages.length === 0 && !channel.pinned_message && (
           <div className="flex items-center justify-center h-full">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+            <div className="animate-spin rounded-full size-8 border-b-2 border-primary" />
           </div>
         )}
 
         {!loading && messages.length === 0 && !channel.pinned_message && (
           <div className="flex flex-col items-center justify-center h-full text-center px-4">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
-              <Icon className="w-8 h-8 text-primary" />
+            <div className="size-16 rounded-2xl bg-primary/10 flex items-center justify-center mb-4">
+              <Icon className="size-8 text-primary" />
             </div>
             <h3 className="font-semibold text-lg mb-1">{channel.name}</h3>
             <p className="text-sm text-muted-foreground max-w-sm">
@@ -1412,8 +1418,8 @@ function ChatArea({
                   {channel.pinned_message && (
                     <div ref={pinnedRef} className="px-4 py-3">
                       <div className="flex items-start gap-3 max-w-[85%]">
-                        <div className="w-9 h-9 rounded-full bg-gray-950 flex items-center justify-center shrink-0">
-                          <img src="/favicon.svg" alt="Траектория" className="w-7 h-7" />
+                        <div className="size-9 rounded-full bg-gray-950 flex items-center justify-center shrink-0">
+                          <img src="/favicon.svg" alt="Траектория" className="size-7" />
                         </div>
                         <div>
                           <div className="flex items-baseline gap-2 mb-1">
@@ -1469,7 +1475,7 @@ function ChatArea({
               setUnreadInChat(0)
             }}
           >
-            <ChevronDown className="w-5 h-5" />
+            <ChevronDown className="size-5" />
             {unreadInChat > 0 && (
               <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-background">
                 {unreadInChat > 99 ? '99+' : unreadInChat}
@@ -1486,25 +1492,25 @@ function ChatArea({
             <div key={`${file.name}-${file.size}`} className="relative group shrink-0">
               {isImageMime(file.type) ? (
                 <img src={URL.createObjectURL(file)} alt={file.name}
-                  className="w-16 h-16 rounded-lg object-cover border border-border" />
+                  className="size-16 rounded-lg object-cover border border-border" />
               ) : (
-                <div className="w-16 h-16 rounded-lg bg-muted border border-border flex flex-col items-center justify-center gap-1 px-1">
-                  <FileText className="w-5 h-5 text-muted-foreground shrink-0" />
+                <div className="size-16 rounded-lg bg-muted border border-border flex flex-col items-center justify-center gap-1 px-1">
+                  <FileText className="size-5 text-muted-foreground shrink-0" />
                   <span className="text-[9px] text-muted-foreground text-center break-all leading-tight line-clamp-2">{file.name}</span>
                 </div>
               )}
-              <button
+              <button type="button"
                 onClick={() => setPendingFiles(prev => prev.filter((_, j) => j !== i))}
-                className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-destructive flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute -top-1.5 -right-1.5 size-4 rounded-full bg-destructive flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
               >
-                <X className="w-2.5 h-2.5 text-white" />
+                <X className="size-2.5 text-white" />
               </button>
             </div>
           ))}
           {pendingFiles.length < 10 && (
-            <button onClick={() => fileInputRef.current?.click()}
-              className="w-16 h-16 rounded-lg border-2 border-dashed border-border flex items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-colors shrink-0">
-              <Plus className="w-5 h-5" />
+            <button type="button" onClick={() => fileInputRef.current?.click()}
+              className="size-16 rounded-lg border-2 border-dashed border-border flex items-center justify-center text-muted-foreground hover:border-primary hover:text-primary transition-colors shrink-0">
+              <Plus className="size-5" />
             </button>
           )}
         </div>
@@ -1513,13 +1519,13 @@ function ChatArea({
       {/* Vacancy preview */}
       {pendingVacancy && (
         <div className="flex items-center gap-2 px-4 py-2 border-t bg-muted/30">
-          <Briefcase className="w-4 h-4 text-primary shrink-0" />
+          <Briefcase className="size-4 text-primary shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-xs font-medium text-primary truncate">{pendingVacancy.title}</p>
             <p className="text-xs text-muted-foreground truncate">{pendingVacancy.company}</p>
           </div>
-          <button onClick={() => setPendingVacancy(null)} className="p-1 hover:bg-muted rounded shrink-0">
-            <X className="w-3.5 h-3.5" />
+          <button type="button" onClick={() => setPendingVacancy(null)} className="p-1 hover:bg-muted rounded shrink-0">
+            <X className="size-3.5" />
           </button>
         </div>
       )}
@@ -1527,13 +1533,13 @@ function ChatArea({
       {/* Reply preview */}
       {replyTo && (
         <div className="flex items-center gap-2 px-4 py-2 border-t bg-muted/30">
-          <Reply className="w-4 h-4 text-primary shrink-0" />
+          <Reply className="size-4 text-primary shrink-0" />
           <div className="flex-1 min-w-0">
             <p className="text-xs font-medium text-primary">{replyTo.sender_name}</p>
             <p className="text-xs text-muted-foreground truncate">{formatPreview(replyTo.text) || '[файл]'}</p>
           </div>
-          <button onClick={() => setReplyTo(null)} className="p-1 hover:bg-muted rounded">
-            <X className="w-3.5 h-3.5" />
+          <button type="button" onClick={() => setReplyTo(null)} className="p-1 hover:bg-muted rounded">
+            <X className="size-3.5" />
           </button>
         </div>
       )}
@@ -1627,35 +1633,35 @@ function ChatArea({
                 <input ref={fileInputRef} type="file" className="hidden" multiple accept={ALLOWED_ACCEPT} onChange={handleFileChange} />
                 <input ref={photoInputRef} type="file" className="hidden" multiple accept="image/*,video/*" onChange={handleFileChange} />
                 <div className="relative">
-                  <Button variant="ghost" size="icon" className="shrink-0 h-[38px] w-[38px] [&_svg]:!size-5"
+                  <Button variant="ghost" size="icon" className="shrink-0 size-[38px] [&_svg]:!size-5"
                     onClick={() => setShowPlusMenu(!showPlusMenu)}>
-                    <Plus className={cn("w-5 h-5 text-muted-foreground transition-transform", showPlusMenu && "rotate-45")} />
+                    <Plus className={cn("size-5 text-muted-foreground transition-transform", showPlusMenu && "rotate-45")} />
                   </Button>
                   {showPlusMenu && (
                     <div className="absolute bottom-full left-0 mb-2 w-52 bg-popover border rounded-xl shadow-lg z-50 overflow-hidden">
-                      <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                      <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                         onClick={() => { setShowPlusMenu(false); photoInputRef.current?.click() }}>
-                        <Camera className="w-4 h-4 text-blue-500" />
+                        <Camera className="size-4 text-blue-500" />
                         {language === 'ru' ? 'Фото и видео' : 'Photo & Video'}
                       </button>
-                      <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                      <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                         onClick={() => { setShowPlusMenu(false); fileInputRef.current?.click() }}>
-                        <File className="w-4 h-4 text-green-500" />
+                        <File className="size-4 text-green-500" />
                         {language === 'ru' ? 'Файл' : 'File'}
                       </button>
-                      <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                      <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                         onClick={() => { setShowPlusMenu(false); setShowPollCreate(true) }}>
-                        <BarChart3 className="w-4 h-4 text-violet-500" />
+                        <BarChart3 className="size-4 text-violet-500" />
                         {language === 'ru' ? 'Опрос' : 'Poll'}
                       </button>
-                      <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                      <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                         onClick={() => { setShowPlusMenu(false); setShowVacancyPicker(true) }}>
-                        <Briefcase className="w-4 h-4 text-orange-500" />
+                        <Briefcase className="size-4 text-orange-500" />
                         {language === 'ru' ? 'Вакансия' : 'Vacancy'}
                       </button>
-                      <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                      <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                         onClick={() => { setShowPlusMenu(false); setCp(s => ({ ...s, showLocationPicker: true })) }}>
-                        <MapPin className="w-4 h-4 text-red-500" />
+                        <MapPin className="size-4 text-red-500" />
                         {language === 'ru' ? 'Местоположение' : 'Location'}
                       </button>
                     </div>
@@ -1664,37 +1670,37 @@ function ChatArea({
                 <div className="flex-1 relative">
                   {(text.startsWith('@video ') || text === '@video') && (
                     <div className="absolute bottom-full left-0 mb-1 px-3 py-1.5 bg-popover border rounded-lg text-xs text-muted-foreground shadow-md z-10 whitespace-nowrap">
-                      <Bot className="w-3 h-3 inline mr-1 text-violet-500" />
+                      <Bot className="size-3 inline mr-1 text-violet-500" />
                       @video &lt;YouTube или прямая ссылка на видео&gt;
                     </div>
                   )}
                   {(text.startsWith('@rag ') || text === '@rag') && (
                     <div className="absolute bottom-full left-0 mb-1 px-3 py-1.5 bg-popover border rounded-lg text-xs text-muted-foreground shadow-md z-10 whitespace-nowrap">
-                      <Bot className="w-3 h-3 inline mr-1 text-violet-500" />
+                      <Bot className="size-3 inline mr-1 text-violet-500" />
                       @rag &lt;{language === 'ru' ? 'ваш вопрос о содержимом канала' : 'your question about channel content'}&gt;
                     </div>
                   )}
                   {(text.startsWith('@arxiv ') || text === '@arxiv') && (
                     <div className="absolute bottom-full left-0 mb-1 px-3 py-1.5 bg-popover border rounded-lg text-xs text-muted-foreground shadow-md z-10 whitespace-nowrap">
-                      <Bot className="w-3 h-3 inline mr-1 text-violet-500" />
+                      <Bot className="size-3 inline mr-1 text-violet-500" />
                       @arxiv &lt;{language === 'ru' ? 'название или тема статьи' : 'paper title or topic'}&gt;
                     </div>
                   )}
                   {(text.startsWith('@github ') || text === '@github') && (
                     <div className="absolute bottom-full left-0 mb-1 px-3 py-1.5 bg-popover border rounded-lg text-xs text-muted-foreground shadow-md z-10 whitespace-nowrap">
-                      <Bot className="w-3 h-3 inline mr-1 text-violet-500" />
+                      <Bot className="size-3 inline mr-1 text-violet-500" />
                       @github &lt;owner/repo&gt;
                     </div>
                   )}
                   {(text.startsWith('@code ') || text === '@code') && (
                     <div className="absolute bottom-full left-0 mb-1 px-3 py-1.5 bg-popover border rounded-lg text-xs text-muted-foreground shadow-md z-10 whitespace-nowrap">
-                      <Bot className="w-3 h-3 inline mr-1 text-violet-500" />
+                      <Bot className="size-3 inline mr-1 text-violet-500" />
                       @code &lt;{language === 'ru' ? 'код или вопрос по программированию' : 'code or programming question'}&gt;
                     </div>
                   )}
                   {(text.startsWith('@book ') || text === '@book') && (
                     <div className="absolute bottom-full left-0 mb-1 px-3 py-1.5 bg-popover border rounded-lg text-xs text-muted-foreground shadow-md z-10 whitespace-nowrap">
-                      <Bot className="w-3 h-3 inline mr-1 text-violet-500" />
+                      <Bot className="size-3 inline mr-1 text-violet-500" />
                       @book &lt;{language === 'ru' ? 'название книги' : 'book title'}&gt;
                     </div>
                   )}
@@ -1713,18 +1719,18 @@ function ChatArea({
                     onClick={() => setShowInputEmoji(!showInputEmoji)}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    <Smile className="w-5 h-5" />
+                    <Smile className="size-5" />
                   </button>
                 </div>
                 {(text.trim() || pendingVacancy || pendingFiles.length > 0) ? (
-                  <Button size="icon" className="shrink-0 h-[38px] w-[38px] rounded-xl -translate-y-1" onClick={handleSend}>
-                    <Send className="w-4 h-4" />
+                  <Button size="icon" className="shrink-0 size-[38px] rounded-xl -translate-y-1" onClick={handleSend}>
+                    <Send className="size-4" />
                   </Button>
                 ) : (
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="shrink-0 h-[38px] w-[38px] [&_svg]:!size-6 -translate-y-1"
+                    className="shrink-0 size-[38px] [&_svg]:!size-6 -translate-y-1"
                     onClick={() => {
                       if (mediaClickTimer.current) {
                         // Second click within 300ms = double click → toggle mode
@@ -1757,7 +1763,7 @@ function ChatArea({
       ) : (
         <div className="px-4 py-3 border-t">
           <div className="flex items-center justify-center gap-2 text-muted-foreground text-sm py-1">
-            <Megaphone className="w-4 h-4" />
+            <Megaphone className="size-4" />
             {language === 'ru'
               ? 'Только для объявлений'
               : 'Announcements only'}
@@ -2082,9 +2088,10 @@ export default function Channels() {
         if (m.id !== msgId) return m
         let reactions = [...m.reactions]
         if (reacted) {
-          reactions = reactions
-            .map((r) => r.emoji === emoji ? { ...r, count: r.count - 1, reacted: false } : r)
-            .filter((r) => r.count > 0)
+          reactions = reactions.flatMap((r) => {
+            const next = r.emoji === emoji ? { ...r, count: r.count - 1, reacted: false } : r
+            return next.count > 0 ? [next] : []
+          })
         } else {
           const existing = reactions.find((r) => r.emoji === emoji)
           if (existing) {
@@ -2255,7 +2262,7 @@ export default function Channels() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <div className="animate-spin rounded-full size-8 border-b-2 border-primary" />
       </div>
     )
   }
@@ -2270,7 +2277,7 @@ export default function Channels() {
       )}>
         {channelsLoading ? (
           <div className="flex items-center justify-center h-full">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+            <div className="animate-spin rounded-full size-8 border-b-2 border-primary" />
           </div>
         ) : (
           <ChannelList
@@ -2309,7 +2316,7 @@ export default function Channels() {
         ) : (
           <div className="flex items-center justify-center h-full text-muted-foreground">
             <div className="text-center">
-              <Hash className="w-12 h-12 mx-auto mb-4 opacity-20" />
+              <Hash className="size-12 mx-auto mb-4 opacity-20" />
               <p>{language === 'ru' ? 'Выберите канал' : 'Select a channel'}</p>
             </div>
           </div>

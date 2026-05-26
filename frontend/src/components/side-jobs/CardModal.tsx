@@ -102,7 +102,7 @@ export default function CardModal({ jobId, card, onClose, onUpdated }: Props) {
       <div className="bg-background rounded-xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-xl">
         <div className="flex items-center justify-between p-4 border-b">
           <h2 className="font-semibold">Карточка задачи</h2>
-          <button onClick={onClose}><X className="w-4 h-4" /></button>
+          <button type="button" onClick={onClose}><X className="size-4" /></button>
         </div>
 
         <div className="p-4 space-y-4">
@@ -128,7 +128,7 @@ export default function CardModal({ jobId, card, onClose, onUpdated }: Props) {
             <div className="flex gap-2">
               <Input placeholder="Имя файла" value={s.newFileName} onChange={set('newFileName')} />
               <Input placeholder="URL" value={s.newFileUrl} onChange={set('newFileUrl')} />
-              <Button size="icon" variant="outline" onClick={addFile}><Plus className="w-4 h-4" /></Button>
+              <Button size="icon" variant="outline" onClick={addFile}><Plus className="size-4" /></Button>
             </div>
           </div>
 
@@ -141,7 +141,7 @@ export default function CardModal({ jobId, card, onClose, onUpdated }: Props) {
                 onChange={set('newComment')}
                 onKeyDown={e => e.key === 'Enter' && addComment()}
               />
-              <Button size="icon" variant="outline" onClick={addComment}><Plus className="w-4 h-4" /></Button>
+              <Button size="icon" variant="outline" onClick={addComment}><Plus className="size-4" /></Button>
             </div>
           </div>
 

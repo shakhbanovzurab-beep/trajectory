@@ -105,19 +105,19 @@ function HypothesisCard({
             {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
           </select>
           {hyp.ai_comment && (
-            <button
+            <button type="button"
               onClick={() => setExpanded(!expanded)}
               className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
-              Комментарий AI {expanded ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+              Комментарий AI {expanded ? <ChevronUp className="size-3" /> : <ChevronDown className="size-3" />}
             </button>
           )}
         </div>
-        <button
+        <button type="button"
           onClick={() => onDelete(hyp.id)}
           className="text-muted-foreground hover:text-destructive transition-colors"
         >
-          <Trash2 className="w-3.5 h-3.5" />
+          <Trash2 className="size-3.5" />
         </button>
       </div>
 
@@ -266,11 +266,11 @@ export default function AdminHypotheses() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleGenerate} disabled={generating} className="gap-2">
-            {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+            {generating ? <Loader2 className="size-4 animate-spin" /> : <Zap className="size-4" />}
             {generating ? 'Генерирую...' : 'Сгенерировать'}
           </Button>
           <Button onClick={() => setShowForm(true)} className="gap-2">
-            <Plus className="w-4 h-4" />
+            <Plus className="size-4" />
             Добавить гипотезу
           </Button>
         </div>
@@ -279,7 +279,7 @@ export default function AdminHypotheses() {
       {/* Filter bar */}
       <div className="flex items-center gap-3 flex-wrap">
         <div className="flex items-center gap-2 font-semibold text-sm">
-          <Zap className="w-4 h-4 text-primary" />
+          <Zap className="size-4 text-primary" />
           Гипотезы роста
           <span className="bg-muted text-muted-foreground text-xs px-2 py-0.5 rounded-full">{hypotheses.length} гипотез</span>
         </div>
@@ -300,15 +300,15 @@ export default function AdminHypotheses() {
       {/* List */}
       {isLoading && (
         <div className="flex justify-center py-12">
-          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+          <Loader2 className="size-6 animate-spin text-muted-foreground" />
         </div>
       )}
 
       {!isLoading && hypotheses.length === 0 && (
         <div className="text-center py-16 text-muted-foreground">
-          <Zap className="w-10 h-10 mx-auto mb-3 opacity-30" />
+          <Zap className="size-10 mx-auto mb-3 opacity-30" />
           <p className="font-medium">Нет гипотез</p>
-          <p className="text-sm mt-1">Нажмите «Сгенерировать» — AI проанализирует метрики и предложит идеи</p>
+          <p className="text-sm mt-1">Нажмите «Сгенерировать»: AI проанализирует метрики и предложит идеи</p>
         </div>
       )}
 

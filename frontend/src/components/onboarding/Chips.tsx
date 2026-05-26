@@ -49,7 +49,7 @@ export default function Chips({ options, curatedSlugs, selected, onToggle, max }
           className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-sm
                      text-muted-foreground border border-dashed border-border hover:bg-muted transition-colors"
         >
-          <Plus className="w-3.5 h-3.5" /> ещё {rest.length}
+          <Plus className="size-3.5" /> ещё {rest.length}
         </button>
       )}
       {showAll && rest.map(renderChip)}
@@ -80,7 +80,7 @@ function Chip({ option, checked, disabled, onToggle }: ChipProps) {
         disabled && 'opacity-40 cursor-not-allowed',
       )}
     >
-      {checked && <Check className="w-3.5 h-3.5 shrink-0" />}
+      {checked && <Check className="size-3.5 shrink-0" />}
       {option.label}
     </button>
   )

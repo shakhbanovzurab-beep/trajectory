@@ -218,7 +218,7 @@ function GlobalSearchDropdown() {
   return (
     <div className="relative flex-1 max-w-lg">
       <div className="relative">
-        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground pointer-events-none" />
+        <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground pointer-events-none" />
         <input
           ref={inputRef}
           type="text"
@@ -231,7 +231,7 @@ function GlobalSearchDropdown() {
         />
         {loading ? (
           <div className="absolute right-2.5 top-2.5">
-            <div className="w-4 h-4 border-2 border-muted-foreground/30 border-t-muted-foreground rounded-full animate-spin" />
+            <div className="size-4 border-2 border-muted-foreground/30 border-t-muted-foreground rounded-full animate-spin" />
           </div>
         ) : !query && (
           <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 hidden sm:flex items-center gap-0.5 text-muted-foreground">
@@ -264,13 +264,13 @@ function GlobalSearchDropdown() {
               {results.vacancies.length > 0 && (
                 <div>
                   <div className="px-3 py-2 text-[11px] font-semibold uppercase text-muted-foreground tracking-wider flex items-center gap-1.5">
-                    <Briefcase className="w-3.5 h-3.5" />
+                    <Briefcase className="size-3.5" />
                     {isRu ? 'Вакансии' : 'Vacancies'}
                   </div>
                   {results.vacancies.map((v) => {
                     const idx = itemCounter++
                     return (
-                      <button
+                      <button type="button"
                         key={v.id}
                         onClick={() => handleItemClick(() => navigate(`/vacancies?q=${encodeURIComponent(v.title)}`))}
                         className={cn(
@@ -278,8 +278,8 @@ function GlobalSearchDropdown() {
                           selectedIdx === idx && "bg-accent"
                         )}
                       >
-                        <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
-                          <Briefcase className="w-4 h-4" />
+                        <div className="size-8 rounded-lg bg-blue-500/10 text-blue-500 flex items-center justify-center shrink-0">
+                          <Briefcase className="size-4" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">{v.title}</p>
@@ -297,14 +297,14 @@ function GlobalSearchDropdown() {
               {results.skills.length > 0 && (
                 <div>
                   <div className="px-3 py-2 text-[11px] font-semibold uppercase text-muted-foreground tracking-wider flex items-center gap-1.5 border-t">
-                    <Zap className="w-3.5 h-3.5" />
+                    <Zap className="size-3.5" />
                     {isRu ? 'Навыки' : 'Skills'}
                   </div>
                   <div className="px-3 pb-2 flex flex-wrap gap-1.5">
                     {results.skills.map((s) => {
                       const idx = itemCounter++
                       return (
-                        <button
+                        <button type="button"
                           key={s.name}
                           onClick={() => handleItemClick(() => navigate(`/vacancies?skill=${encodeURIComponent(s.name)}`))}
                           className={cn(
@@ -325,14 +325,14 @@ function GlobalSearchDropdown() {
               {results.people.length > 0 && (
                 <div>
                   <div className="px-3 py-2 text-[11px] font-semibold uppercase text-muted-foreground tracking-wider flex items-center gap-1.5 border-t">
-                    <Users className="w-3.5 h-3.5" />
+                    <Users className="size-3.5" />
                     {isRu ? 'Люди' : 'People'}
                   </div>
                   {results.people.map((p) => {
                     const idx = itemCounter++
                     const initials = p.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
                     return (
-                      <button
+                      <button type="button"
                         key={p.id}
                         onClick={() => handleItemClick(() => navigate(`/messages/${p.id}`))}
                         className={cn(
@@ -340,7 +340,7 @@ function GlobalSearchDropdown() {
                           selectedIdx === idx && "bg-accent"
                         )}
                       >
-                        <Avatar className="w-8 h-8">
+                        <Avatar className="size-8">
                           {p.avatar_url && <AvatarImage src={p.avatar_url} />}
                           <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
                         </Avatar>
@@ -361,13 +361,13 @@ function GlobalSearchDropdown() {
               {results.channels.length > 0 && (
                 <div>
                   <div className="px-3 py-2 text-[11px] font-semibold uppercase text-muted-foreground tracking-wider flex items-center gap-1.5 border-t">
-                    <Hash className="w-3.5 h-3.5" />
+                    <Hash className="size-3.5" />
                     {isRu ? 'Сообщество' : 'Community'}
                   </div>
                   {results.channels.map((c) => {
                     const idx = itemCounter++
                     return (
-                      <button
+                      <button type="button"
                         key={c.slug}
                         onClick={() => handleItemClick(() => navigate(`/channels/${c.slug}`))}
                         className={cn(
@@ -375,8 +375,8 @@ function GlobalSearchDropdown() {
                           selectedIdx === idx && "bg-accent"
                         )}
                       >
-                        <div className="w-8 h-8 rounded-lg bg-green-500/10 text-green-500 flex items-center justify-center shrink-0">
-                          <Hash className="w-4 h-4" />
+                        <div className="size-8 rounded-lg bg-green-500/10 text-green-500 flex items-center justify-center shrink-0">
+                          <Hash className="size-4" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium">{c.name}</p>
@@ -392,14 +392,14 @@ function GlobalSearchDropdown() {
               {results.messages.length > 0 && (
                 <div>
                   <div className="px-3 py-2 text-[11px] font-semibold uppercase text-muted-foreground tracking-wider flex items-center gap-1.5 border-t">
-                    <MessageCircle className="w-3.5 h-3.5" />
+                    <MessageCircle className="size-3.5" />
                     {isRu ? 'Сообщения' : 'Messages'}
                   </div>
                   {results.messages.map((m) => {
                     const idx = itemCounter++
                     const isChannel = m.type === 'channel'
                     return (
-                      <button
+                      <button type="button"
                         key={m.message_id}
                         onClick={() => handleItemClick(() => {
                           const ts = Date.now()
@@ -411,10 +411,10 @@ function GlobalSearchDropdown() {
                         )}
                       >
                         <div className={cn(
-                          "w-8 h-8 rounded-lg flex items-center justify-center shrink-0",
+                          "size-8 rounded-lg flex items-center justify-center shrink-0",
                           isChannel ? "bg-purple-500/10 text-purple-500" : "bg-orange-500/10 text-orange-500"
                         )}>
-                          {isChannel ? <Hash className="w-4 h-4" /> : <MessageCircle className="w-4 h-4" />}
+                          {isChannel ? <Hash className="size-4" /> : <MessageCircle className="size-4" />}
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
@@ -434,13 +434,13 @@ function GlobalSearchDropdown() {
               {results.shop_products?.length > 0 && (
                 <div>
                   <div className="px-3 py-2 text-[11px] font-semibold uppercase text-muted-foreground tracking-wider flex items-center gap-1.5 border-t">
-                    <ShoppingBag className="w-3.5 h-3.5" />
+                    <ShoppingBag className="size-3.5" />
                     {isRu ? 'Магазин' : 'Shop'}
                   </div>
                   {results.shop_products.map((p) => {
                     const idx = itemCounter++
                     return (
-                      <button
+                      <button type="button"
                         key={p.id}
                         onClick={() => handleItemClick(() => navigate(`/shop/product/${p.slug}`))}
                         className={cn(
@@ -448,8 +448,8 @@ function GlobalSearchDropdown() {
                           selectedIdx === idx && "bg-accent"
                         )}
                       >
-                        <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
-                          <ShoppingBag className="w-4 h-4" />
+                        <div className="size-8 rounded-lg bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0">
+                          <ShoppingBag className="size-4" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <p className="text-sm font-medium truncate">{p.title}</p>
@@ -462,7 +462,7 @@ function GlobalSearchDropdown() {
               )}
 
               {/* Footer: show all in vacancies */}
-              <button
+              <button type="button"
                 onClick={() => handleItemClick(() => navigate(`/vacancies?q=${encodeURIComponent(query)}`))}
                 className="w-full px-3 py-2.5 text-sm text-primary hover:bg-accent transition-colors border-t text-center font-medium"
               >
@@ -554,28 +554,28 @@ export default function Navbar() {
   return (
     <header className="h-16 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-40 px-6 flex items-center justify-between">
       <div className="flex items-center gap-4 flex-1">
-        <Logo icon className="h-7 w-7 lg:hidden shrink-0" />
+        <Logo icon className="size-7 lg:hidden shrink-0" />
 
         <GlobalSearchDropdown />
       </div>
 
       <GlobalAudioPlayer />
 
-      <div className="flex items-center space-x-2 md:space-x-4">
+      <div className="flex items-center gap-x-2 md:gap-x-4">
         <Button
           variant="ghost"
           size="icon"
           onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
         >
-          {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          {theme === 'dark' ? <Sun className="size-5" /> : <Moon className="size-5" />}
         </Button>
 
         <Popover open={notifOpen} onOpenChange={setNotifOpen}>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="icon" className="relative">
-              <Bell className="h-5 w-5" />
+              <Bell className="size-5" />
               {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 bg-destructive dark:bg-yellow-400 text-destructive-foreground dark:text-black text-[10px] font-bold rounded-full flex items-center justify-center">
+                <span className="absolute top-1 right-1 size-4 bg-destructive dark:bg-yellow-400 text-destructive-foreground dark:text-black text-[10px] font-bold rounded-full flex items-center justify-center">
                   {unreadCount}
                 </span>
               )}
@@ -585,11 +585,11 @@ export default function Navbar() {
             <div className="flex items-center justify-between px-4 py-3 border-b">
               <h3 className="font-semibold text-sm">{t.notifications}</h3>
               {unreadCount > 0 && (
-                <button
+                <button type="button"
                   onClick={markAllRead}
                   className="text-xs text-primary hover:underline flex items-center gap-1"
                 >
-                  <Check className="w-3 h-3" />
+                  <Check className="size-3" />
                   {t.markAllRead}
                 </button>
               )}
@@ -630,26 +630,26 @@ export default function Navbar() {
                         )}
                       >
                         <div className={cn(
-                          "w-8 h-8 rounded-full flex items-center justify-center shrink-0 mt-0.5",
+                          "size-8 rounded-full flex items-center justify-center shrink-0 mt-0.5",
                           !isRead ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
                         )}>
-                          <Icon className="w-4 h-4" />
+                          <Icon className="size-4" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <span className={cn("text-sm", !isRead && "font-semibold")}>{notif.title}</span>
                             {!isRead && (
-                              <span className="w-2 h-2 bg-primary rounded-full shrink-0" />
+                              <span className="size-2 bg-primary rounded-full shrink-0" />
                             )}
                           </div>
                           <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{notif.description}</p>
                           <p className="text-[11px] text-muted-foreground/60 mt-1">{formatDistanceToNow(new Date(notif.time), { addSuffix: true, locale: ru })}</p>
                         </div>
-                        <button
+                        <button type="button"
                           onClick={(e) => dismiss(e, notif.id)}
-                          className="absolute top-2 right-2 w-5 h-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted-foreground/10 text-muted-foreground"
+                          className="absolute top-2 right-2 size-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted-foreground/10 text-muted-foreground"
                         >
-                          <X className="w-3 h-3" />
+                          <X className="size-3" />
                         </button>
                       </div>
                     )
@@ -662,8 +662,8 @@ export default function Navbar() {
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-              <Avatar className="h-8 w-8">
+            <Button variant="ghost" className="relative size-8 rounded-full">
+              <Avatar className="size-8">
                 {user?.avatar_url && <AvatarImage src={user.avatar_url} />}
                 <AvatarFallback>{initials}</AvatarFallback>
               </Avatar>
@@ -671,7 +671,7 @@ export default function Navbar() {
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-[min(224px,calc(100vw-2rem))]" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
-              <div className="flex flex-col space-y-1">
+              <div className="flex flex-col gap-y-1">
                 <p className="text-sm font-medium leading-none">{user?.name || ''}</p>
                 <p className="text-xs leading-none text-muted-foreground">
                   {user?.email || ''}
@@ -681,19 +681,19 @@ export default function Navbar() {
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link to="/profile" className="flex items-center w-full">
-                <User className="mr-2 h-4 w-4" />
+                <User className="mr-2 size-4" />
                 <span>{t.profile}</span>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link to="/settings" className="flex items-center w-full">
-                <SettingsIcon className="mr-2 h-4 w-4" />
+                <SettingsIcon className="mr-2 size-4" />
                 <span>{t.settings}</span>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem className="text-destructive dark:text-yellow-400" onClick={handleLogout}>
-              <LogOut className="mr-2 h-4 w-4" />
+              <LogOut className="mr-2 size-4" />
               <span>{t.logout}</span>
             </DropdownMenuItem>
           </DropdownMenuContent>

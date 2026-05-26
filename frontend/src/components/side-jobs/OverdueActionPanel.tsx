@@ -97,7 +97,7 @@ export default function OverdueActionPanel({ job, onUpdated }: Props) {
   return (
     <div className="rounded-2xl border border-amber-500/40 bg-amber-500/[0.06] p-4 space-y-3">
       <div className="flex items-start gap-2">
-        <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-600 shrink-0" />
+        <AlertTriangle className="size-4 mt-0.5 text-amber-600 shrink-0" />
         <div>
           <p className="text-sm font-semibold text-amber-900">Просрочено на {late} {plural(late)}</p>
           <p className="text-xs text-amber-800/80">
@@ -112,7 +112,7 @@ export default function OverdueActionPanel({ job, onUpdated }: Props) {
           disabled={state.busy}
           onClick={() => onAccept()}
         >
-          <Check className="w-3.5 h-3.5 mr-1.5" />
+          <Check className="size-3.5 mr-1.5" />
           Принять с компенсацией {fee}%
         </Button>
         {!state.showCustom ? (
@@ -146,7 +146,7 @@ export default function OverdueActionPanel({ job, onUpdated }: Props) {
             disabled={state.busy}
             onClick={() => dispatch({ type: 'toggleRevision' })}
           >
-            <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
+            <RotateCcw className="size-3.5 mr-1.5" />
             Отправить на доработку
           </Button>
         ) : (
@@ -174,7 +174,7 @@ export default function OverdueActionPanel({ job, onUpdated }: Props) {
           disabled={state.busy}
           onClick={onRefuse}
         >
-          <X className="w-3.5 h-3.5 mr-1.5" />
+          <X className="size-3.5 mr-1.5" />
           Отказаться от работы
         </Button>
       </div>

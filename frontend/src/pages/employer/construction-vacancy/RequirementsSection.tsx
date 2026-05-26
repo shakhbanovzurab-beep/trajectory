@@ -1,22 +1,7 @@
 import MultiSelectGrid from '@/src/components/onboarding/MultiSelectGrid'
 import ToolRequirementsMatrix, { ToolRequirement } from '@/src/components/onboarding/ToolRequirementsMatrix'
 import { documentationSections, normativeDocs } from '@/src/lib/catalogues/construction'
-
-export interface RequirementsState {
-  documentation_section: string[]
-  required_tools: ToolRequirement[]
-  required_normatives: string[]
-}
-
-export const REQUIREMENTS_INITIAL: RequirementsState = {
-  documentation_section: [],
-  required_tools: [],
-  required_normatives: [],
-}
-
-export function requirementsIsValid(s: RequirementsState): boolean {
-  return s.required_tools.length > 0 && s.documentation_section.length > 0
-}
+import type { RequirementsState } from './RequirementsSection.state'
 
 const DOC_OPTIONS = documentationSections.map(s => ({
   slug: s.slug,

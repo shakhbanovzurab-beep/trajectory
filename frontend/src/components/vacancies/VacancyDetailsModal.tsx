@@ -146,19 +146,19 @@ export default function VacancyDetailsModal({ vacancy, onClose, onApplyTracked }
                     className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Building2 className="w-4 h-4" />
+                    <Building2 className="size-4" />
                     {vacancy.company}
-                    <ExternalLink className="w-3 h-3" />
+                    <ExternalLink className="size-3" />
                   </a>
                 ) : (
                   <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                    <Building2 className="w-4 h-4" />
+                    <Building2 className="size-4" />
                     {vacancy.company}
                   </span>
                 )}
               </div>
               <span className="flex items-center gap-1 text-sm text-muted-foreground">
-                <MapPin className="w-4 h-4" />
+                <MapPin className="size-4" />
                 {vacancy.area}
               </span>
             </div>
@@ -196,7 +196,7 @@ export default function VacancyDetailsModal({ vacancy, onClose, onApplyTracked }
           {vacancy.key_skills.length > 0 && (
             <div>
               <h4 className="font-semibold mb-3 flex items-center gap-2">
-                <Briefcase className="w-4 h-4" />
+                <Briefcase className="size-4" />
                 {ru ? 'Ключевые навыки' : 'Key skills'}
               </h4>
               <div className="flex flex-wrap gap-2">
@@ -214,7 +214,7 @@ export default function VacancyDetailsModal({ vacancy, onClose, onApplyTracked }
             <h4 className="font-semibold mb-2">{ru ? 'Описание' : 'Description'}</h4>
             {loadingDetail ? (
               <div className="h-20 flex items-center justify-center">
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-primary" />
+                <div className="animate-spin rounded-full size-5 border-b-2 border-primary" />
               </div>
             ) : (useEnglish && detail?.description_en) ? (
               <SafeHtml
@@ -242,7 +242,7 @@ export default function VacancyDetailsModal({ vacancy, onClose, onApplyTracked }
           {isEmployerVacancy && detail && (detail.company_description || detail.company_industry) && (
             <div className="border rounded-lg p-4 space-y-3">
               <h4 className="font-semibold flex items-center gap-2">
-                <Building2 className="w-4 h-4" />
+                <Building2 className="size-4" />
                 {ru ? 'О компании' : 'About the company'}
               </h4>
               {detail.company_description && (
@@ -251,19 +251,19 @@ export default function VacancyDetailsModal({ vacancy, onClose, onApplyTracked }
               <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
                 {detail.company_industry && (
                   <span className="flex items-center gap-1">
-                    <Factory className="w-3.5 h-3.5" />
+                    <Factory className="size-3.5" />
                     {detail.company_industry}
                   </span>
                 )}
                 {detail.company_city && (
                   <span className="flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5" />
+                    <MapPin className="size-3.5" />
                     {detail.company_city}
                   </span>
                 )}
                 {detail.company_employee_count && (
                   <span className="flex items-center gap-1">
-                    <Users className="w-3.5 h-3.5" />
+                    <Users className="size-3.5" />
                     {detail.company_employee_count} {ru ? 'сотрудников' : 'employees'}
                   </span>
                 )}
@@ -275,9 +275,9 @@ export default function VacancyDetailsModal({ vacancy, onClose, onApplyTracked }
                     className="flex items-center gap-1 hover:text-foreground transition-colors"
                     onClick={(e) => e.stopPropagation()}
                   >
-                    <Globe className="w-3.5 h-3.5" />
+                    <Globe className="size-3.5" />
                     {ru ? 'Сайт компании' : 'Company website'}
-                    <ExternalLink className="w-3 h-3" />
+                    <ExternalLink className="size-3" />
                   </a>
                 )}
               </div>
@@ -289,13 +289,13 @@ export default function VacancyDetailsModal({ vacancy, onClose, onApplyTracked }
           {isManualVacancy && hrContact ? (
             <Button asChild className="w-full sm:w-auto bg-purple-600 hover:bg-purple-700">
               <a href={formatHrContactUrl(hrContact)} target="_blank" rel="noopener noreferrer">
-                <MessageCircle className="w-4 h-4 mr-2" />
+                <MessageCircle className="size-4 mr-2" />
                 {ru ? 'Написать HR' : 'Contact HR'}
               </a>
             </Button>
           ) : isEmployerVacancy ? (
             <Button className="w-full sm:w-auto" onClick={handleApply} disabled={applying || applied}>
-              <Send className="w-4 h-4 mr-2" />
+              <Send className="size-4 mr-2" />
               {applied
                 ? (ru ? 'Отклик отправлен' : 'Application sent')
                 : applying
@@ -306,17 +306,17 @@ export default function VacancyDetailsModal({ vacancy, onClose, onApplyTracked }
             <Button className="w-full sm:w-auto" asChild>
               <a href={vacancy.url} target="_blank" rel="noopener noreferrer" onClick={handleExternalApply}>
                 {ru ? 'Откликнуться' : 'Apply on HH'}
-                <ExternalLink className="w-4 h-4 ml-2" />
+                <ExternalLink className="size-4 ml-2" />
               </a>
             </Button>
           )}
           <div className="flex gap-2">
             <Button variant="outline" className="flex-1 sm:flex-initial" onClick={handleShare}>
-              <Share2 className="w-4 h-4 mr-2" />
+              <Share2 className="size-4 mr-2" />
               {ru ? 'Поделиться' : 'Share'}
             </Button>
             <Button variant="outline" className="flex-1 sm:flex-initial" onClick={handleToggleFav}>
-              <Heart className={cn("w-4 h-4 mr-2", isFav ? "fill-red-500 text-red-500" : "")} />
+              <Heart className={cn("size-4 mr-2", isFav ? "fill-red-500 text-red-500" : "")} />
               {isFav ? (ru ? 'В избранном' : 'Saved') : (ru ? 'В избранное' : 'Save')}
             </Button>
             <Button variant="outline" className="flex-1 sm:flex-initial" onClick={onClose}>

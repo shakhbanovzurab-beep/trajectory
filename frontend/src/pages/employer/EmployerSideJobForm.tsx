@@ -14,7 +14,8 @@ import {
   AssignmentKind,
 } from '@/src/lib/sideJobApi'
 import StudentPicker, { StudentHit } from '@/src/components/side-jobs/StudentPicker'
-import TemplateBadge, { TEMPLATES } from '@/src/components/side-jobs/TemplateBadge'
+import TemplateBadge from '@/src/components/side-jobs/TemplateBadge'
+import { TEMPLATES } from '@/src/components/side-jobs/TemplateBadge.meta'
 
 interface Form {
   template: SideJobTemplate
@@ -263,7 +264,7 @@ function StepTargeting({ form, dispatch }: StepProps) {
 
       {form.mode === 'open' && (
         <p className="text-sm text-muted-foreground rounded-2xl bg-muted/40 px-4 py-3">
-          Задача будет видна всем студентам. Кто откликнется первым и подойдёт — тот и берётся в работу.
+          Задача будет видна всем студентам. Кто откликнется первым и подойдёт, тот и берётся в работу.
         </p>
       )}
 
@@ -519,13 +520,13 @@ export default function EmployerSideJobForm() {
   const currentStep = STEPS[step - 1]
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-6 pb-28 sm:pb-6 space-y-6">
+    <div className="max-w-2xl mx-auto px-4 sm:p-6 pb-28 sm:pb-6 space-y-6">
       <button
         type="button"
         onClick={() => navigate('/employer/side-jobs')}
         className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="w-3.5 h-3.5" />К списку
+        <ArrowLeft className="size-3.5" />К списку
       </button>
 
       <header className="space-y-3">
@@ -558,7 +559,7 @@ export default function EmployerSideJobForm() {
             </Button>
           ) : (
             <Button size="sm" className="rounded-xl" onClick={submit} disabled={saving}>
-              <Check className="w-4 h-4 mr-1" />
+              <Check className="size-4 mr-1" />
               {saving ? 'Создание…' : 'Создать задачу'}
             </Button>
           )}

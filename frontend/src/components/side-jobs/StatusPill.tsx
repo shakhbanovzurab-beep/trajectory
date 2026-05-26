@@ -1,22 +1,6 @@
 import { SideJobStatus } from '@/src/lib/sideJobApi'
 import { cn } from '@/src/lib/utils'
-
-export const STATUS_LABELS: Record<SideJobStatus, string> = {
-  DRAFT: 'Черновик',
-  PUBLISHED: 'Опубликована',
-  MATCHING: 'Подбор',
-  IN_PROGRESS: 'В работе',
-  SUBMITTED: 'Сдана',
-  REVIEW: 'На проверке',
-  REVISION: 'На доработке',
-  ACCEPTED: 'Принята',
-  PAID: 'Оплачено',
-  CLOSED: 'Завершена',
-  CANCELLED: 'Отменена',
-  DISPUTED: 'Спор',
-  ARBITRATION: 'Арбитраж',
-  RESOLVED: 'Разрешено',
-}
+import { STATUS_LABELS } from './StatusPill.labels'
 
 const STATUS_DOT: Record<SideJobStatus, string> = {
   DRAFT: 'bg-slate-400',
@@ -52,7 +36,7 @@ export default function StatusPill({ status, size = 'sm', className }: Props) {
         className,
       )}
     >
-      <span className={cn('rounded-full', dotClass, size === 'sm' ? 'w-1.5 h-1.5' : 'w-2 h-2')} />
+      <span className={cn('rounded-full', dotClass, size === 'sm' ? 'size-1.5' : 'size-2')} />
       {label}
     </span>
   )

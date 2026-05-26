@@ -40,21 +40,21 @@ export default function OutcomeButtons({ vacancyId, candidateId }: Props) {
         disabled={loading !== null}
         onClick={() => record('interview_completed')}
       >
-        <CheckCheck className="w-4 h-4 mr-1" /> Собеседование проведено
+        <CheckCheck className="size-4 mr-1" /> Собеседование проведено
       </Button>
       <Button
         size="sm"
         disabled={loading !== null}
         onClick={() => record('hired')}
       >
-        <Briefcase className="w-4 h-4 mr-1" /> Нанят
+        <Briefcase className="size-4 mr-1" /> Нанят
       </Button>
       <Button
         size="sm" variant="outline"
         disabled={loading !== null}
         onClick={() => record('rejected_by_employer')}
       >
-        <ThumbsDown className="w-4 h-4 mr-1" /> Отказан
+        <ThumbsDown className="size-4 mr-1" /> Отказан
       </Button>
     </div>
   )

@@ -137,7 +137,7 @@ export default function AdminVacancies() {
           <p className="text-muted-foreground">Управление базой вакансий</p>
         </div>
         <Button onClick={() => setShowCreate(true)}>
-          <Plus className="w-4 h-4 mr-2" />Добавить вакансию
+          <Plus className="size-4 mr-2" />Добавить вакансию
         </Button>
       </div>
 
@@ -166,7 +166,7 @@ export default function AdminVacancies() {
       {tab === 'all' && <>
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
           <Input
             placeholder="Поиск по названию, компании..."
             className="pl-9"
@@ -203,10 +203,10 @@ export default function AdminVacancies() {
         <div className="flex items-center gap-3 p-3 bg-muted rounded-lg">
           <span className="text-sm font-medium">Выбрано: {selected.size}</span>
           <Button size="sm" variant="outline" onClick={() => archiveMutation.mutate({ ids: [...selected], archive: true })}>
-            <Archive className="w-4 h-4 mr-1" /> Архивировать
+            <Archive className="size-4 mr-1" /> Архивировать
           </Button>
           <Button size="sm" variant="outline" onClick={() => archiveMutation.mutate({ ids: [...selected], archive: false })}>
-            <ArchiveRestore className="w-4 h-4 mr-1" /> Разархивировать
+            <ArchiveRestore className="size-4 mr-1" /> Разархивировать
           </Button>
           <Button size="sm" variant="ghost" onClick={() => setSelected(new Set())}>Снять выделение</Button>
         </div>
@@ -266,24 +266,24 @@ export default function AdminVacancies() {
                       </td>
                       <td className="p-3 text-right">
                         <div className="flex items-center justify-end gap-1">
-                          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => {
+                          <Button variant="ghost" size="icon" className="size-8" onClick={() => {
                             setEditTarget(v)
                             setEditForm({ title: v.title, company: v.company, direction: v.direction, hr_contact_url: v.hr_contact_url || '' })
                           }}>
-                            <Pencil className="w-4 h-4" />
+                            <Pencil className="size-4" />
                           </Button>
-                          <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
+                          <Button variant="ghost" size="icon" className="size-8" asChild>
                             <a href={v.url} target="_blank" rel="noopener noreferrer">
-                              <ExternalLink className="w-4 h-4" />
+                              <ExternalLink className="size-4" />
                             </a>
                           </Button>
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8"
+                            className="size-8"
                             onClick={() => archiveMutation.mutate({ ids: [v.id], archive: !v.archived })}
                           >
-                            {v.archived ? <ArchiveRestore className="w-4 h-4" /> : <Archive className="w-4 h-4" />}
+                            {v.archived ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />}
                           </Button>
                         </div>
                       </td>
@@ -367,7 +367,7 @@ export default function AdminVacancies() {
               onChange={(e) => setCreateForm(f => ({ ...f, company: e.target.value }))}
             />
             <div className="flex items-center gap-2">
-              <MessageCircle className="w-4 h-4 text-muted-foreground shrink-0" />
+              <MessageCircle className="size-4 text-muted-foreground shrink-0" />
               <Input
                 placeholder="Ссылка на HR (t.me/..., email, и т.д.)"
                 value={createForm.hr_contact_url}

@@ -47,7 +47,7 @@ export default function ToolRequirementsMatrix({ values, onChange }: Props) {
         />
       ))}
       <p className="text-xs text-muted-foreground">
-        Кликните уровень = минимум, который ожидаете. Повторный клик — снять. Галочка «★» = обязательный (студент без этого уровня будет отсеян).
+        Кликните уровень = минимум, который ожидаете. Повторный клик: снять. Галочка «★» = обязательный (студент без этого уровня будет отсеян).
       </p>
     </div>
   )
@@ -120,7 +120,7 @@ function ToolRow({ tool, req, setLevel, toggleMust }: RowProps) {
         onClick={() => req && toggleMust(tool.slug)}
         disabled={!req}
         className={cn(
-          'w-7 h-7 text-xs rounded font-bold transition-colors',
+          'size-7 text-xs rounded font-bold transition-colors',
           must ? 'bg-amber-500 text-white' : 'bg-background text-muted-foreground hover:bg-muted',
           !req && 'opacity-30 cursor-not-allowed',
         )}
@@ -136,7 +136,7 @@ function ToolRow({ tool, req, setLevel, toggleMust }: RowProps) {
             onClick={() => setLevel(tool.slug, opt.value)}
             title={opt.label}
             className={cn(
-              'w-7 h-7 text-xs rounded font-medium transition-colors',
+              'size-7 text-xs rounded font-medium transition-colors',
               level >= opt.value
                 ? 'bg-primary text-primary-foreground'
                 : 'bg-background text-muted-foreground hover:bg-muted',

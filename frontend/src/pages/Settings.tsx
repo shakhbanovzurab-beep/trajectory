@@ -24,14 +24,14 @@ function _urlBase64ToUint8Array(base64String: string): Uint8Array {
 
 function CustomSwitch({ checked, onCheckedChange }: { checked: boolean, onCheckedChange: (val: boolean) => void }) {
   return (
-    <button
+    <button type="button"
       role="switch"
       aria-checked={checked}
       onClick={() => onCheckedChange(!checked)}
       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${checked ? 'bg-primary' : 'bg-input'}`}
     >
       <span
-        className={`pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`}
+        className={`pointer-events-none block size-5 rounded-full bg-background shadow-lg ring-0 transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}`}
       />
     </button>
   )
@@ -222,7 +222,7 @@ export default function Settings() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Laptop className="w-5 h-5" />
+              <Laptop className="size-5" />
               {t.appearance}
             </CardTitle>
             <CardDescription>{t.appearanceDesc}</CardDescription>
@@ -234,12 +234,12 @@ export default function Settings() {
                 <p className="text-sm text-muted-foreground">{t.darkThemeDesc}</p>
               </div>
               <div className="flex items-center gap-2">
-                <Sun className="h-4 w-4 text-muted-foreground" />
+                <Sun className="size-4 text-muted-foreground" />
                 <CustomSwitch
                   checked={theme === 'dark'}
                   onCheckedChange={(checked) => setTheme(checked ? 'dark' : 'light')}
                 />
-                <Moon className="h-4 w-4 text-muted-foreground" />
+                <Moon className="size-4 text-muted-foreground" />
               </div>
             </div>
 
@@ -264,7 +264,7 @@ export default function Settings() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Bell className="w-5 h-5" />
+              <Bell className="size-5" />
               {t.notifications}
             </CardTitle>
             <CardDescription>{t.notificationsDesc}</CardDescription>
@@ -296,7 +296,7 @@ export default function Settings() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Shield className="w-5 h-5" />
+              <Shield className="size-5" />
               {t.security}
             </CardTitle>
             <CardDescription>{t.securityDesc}</CardDescription>
@@ -311,7 +311,7 @@ export default function Settings() {
                 <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
                   <DialogTrigger asChild>
                     <Button variant="outline" size="sm">
-                      <Lock className="w-4 h-4 mr-2" />
+                      <Lock className="size-4 mr-2" />
                       {t.changePassword}
                     </Button>
                   </DialogTrigger>
@@ -333,7 +333,7 @@ export default function Settings() {
                             onClick={() => setShowCurrentPassword(!showCurrentPassword)}
                             className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground"
                           >
-                            {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            {showCurrentPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                           </button>
                         </div>
                       </div>
@@ -351,7 +351,7 @@ export default function Settings() {
                             onClick={() => setShowNewPassword(!showNewPassword)}
                             className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground"
                           >
-                            {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            {showNewPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                           </button>
                         </div>
                       </div>
@@ -375,7 +375,7 @@ export default function Settings() {
               <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
                 <DialogTrigger asChild>
                   <Button variant="destructive" size="sm">
-                    <Trash2 className="w-4 h-4 mr-2" />
+                    <Trash2 className="size-4 mr-2" />
                     {t.deleteAccount}
                   </Button>
                 </DialogTrigger>

@@ -3,7 +3,8 @@ import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { GroupedVirtuoso } from 'react-virtuoso'
 import { api, DMConversation, DMMessage, DMSearchUser, DMUserPublic } from '@/src/lib/api'
 import { useAppStore } from '@/src/lib/store'
-import { isProUser, ProLockedView } from '@/src/components/ProGate'
+import { ProLockedView } from '@/src/components/ProGate'
+import { isProUser } from '@/src/components/ProGate.utils'
 import { useWs, useWsNotifStore, setActiveDMUser, WsMessage } from '@/src/lib/useWebSocket'
 import { useChatCache } from '@/src/lib/chatCache'
 import { deleteDMMessage, deleteDMConversation } from '@/src/lib/chatDbSync'
@@ -33,13 +34,15 @@ import { VoiceRecorder } from '@/src/components/channels/VoiceRecorder'
 import { VoiceMessageBubble } from '@/src/components/channels/VoiceMessageBubble'
 import { VideoNoteRecorder } from '@/src/components/channels/VideoNoteRecorder'
 import { VideoNoteBubble } from '@/src/components/channels/VideoNoteBubble'
-import PollCard, { decodePoll, encodePoll } from '@/src/components/channels/PollCard'
-import LocationCard, { decodeLocation, encodeLocation } from '@/src/components/channels/LocationCard'
+import PollCard from '@/src/components/channels/PollCard'
+import { decodePoll, encodePoll } from '@/src/components/channels/PollCard.codec'
+import LocationCard from '@/src/components/channels/LocationCard'
+import { decodeLocation, encodeLocation } from '@/src/components/channels/LocationCard.codec'
 import PollCreateModal from '@/src/components/channels/PollCreateModal'
 import LocationPickerModal from '@/src/components/channels/LocationPickerModal'
 import MediaViewer from '@/src/components/channels/MediaViewer'
 import VacancyPickerModal from '@/src/components/channels/VacancyPickerModal'
-import { decodeVacancyCard, encodeVacancyCard, VacancyCardData } from '@/src/components/channels/VacancyCard'
+import { decodeVacancyCard, encodeVacancyCard, type VacancyCardData } from '@/src/components/channels/VacancyCard.codec'
 
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥']
 
@@ -290,11 +293,11 @@ function SwipeableConvRow({
       <div className="absolute inset-y-0 right-0 flex items-center bg-red-600 transition-all"
         style={{ width: Math.abs(offsetX) || 0 }}
       >
-        <button
+        <button type="button"
           onClick={(e) => { e.stopPropagation(); onDelete() }}
-          className="flex items-center justify-center w-full h-full text-white"
+          className="flex items-center justify-center size-full text-white"
         >
-          <Trash2 className="w-5 h-5" />
+          <Trash2 className="size-5" />
         </button>
       </div>
 
@@ -320,7 +323,7 @@ function SwipeableConvRow({
           onDelete()
         }}
       >
-        <Avatar className="w-10 h-10 shrink-0">
+        <Avatar className="size-10 shrink-0">
           {conv.user_avatar && <AvatarImage src={conv.user_avatar} />}
           <AvatarFallback className="text-xs">{initials}</AvatarFallback>
         </Avatar>
@@ -369,14 +372,14 @@ function DeleteConvModal({ userName, onConfirm, onCancel, language }: {
             aria-checked={forAll}
             tabIndex={0}
             className={cn(
-              "w-5 h-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0",
+              "size-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0",
               forAll ? "bg-red-500 border-red-500" : "border-muted-foreground/40"
             )}
             onClick={() => setForAll(!forAll)}
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setForAll(!forAll) } }}
           >
             {forAll && (
-              <svg viewBox="0 0 12 12" className="w-3 h-3 text-white" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg viewBox="0 0 12 12" className="size-3 text-white" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="2 6 5 9 10 3" />
               </svg>
             )}
@@ -473,9 +476,9 @@ function UserInfoModal({ userId, fallbackName, fallbackAvatar, onClose, language
                 disabled={!avatar}
               >
                 {avatar ? (
-                  <img src={avatar} alt={name} className="w-full h-full object-cover" />
+                  <img src={avatar} alt={name} className="size-full object-cover" />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/30 to-primary/10">
+                  <div className="size-full flex items-center justify-center bg-gradient-to-br from-primary/30 to-primary/10">
                     <span className="text-6xl font-bold text-primary/80">{initials}</span>
                   </div>
                 )}
@@ -595,7 +598,7 @@ const NEURO_LAWYER_ID = 'bot:neuro-lawyer'
 
 function NeuroLawyerRow({ isActive, onSelect, ru }: { isActive: boolean; onSelect: () => void; ru: boolean }) {
   return (
-    <button
+    <button type="button"
       onClick={onSelect}
       className={cn(
         'w-full flex items-center gap-3 px-4 py-3 transition-colors text-left border-b border-violet-500/10',
@@ -603,8 +606,8 @@ function NeuroLawyerRow({ isActive, onSelect, ru }: { isActive: boolean; onSelec
       )}
     >
       <div className="relative shrink-0">
-        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
-          <Scale className="w-5 h-5 text-white" />
+        <div className="size-10 rounded-full bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center">
+          <Scale className="size-5 text-white" />
         </div>
       </div>
       <div className="flex-1 min-w-0">
@@ -647,7 +650,7 @@ function ConversationList({
         />
         {conversations.length === 0 && (
           <div className="flex flex-col items-center justify-center py-12 text-muted-foreground px-4">
-            <MessageCircle className="w-12 h-12 mb-3 opacity-30" />
+            <MessageCircle className="size-12 mb-3 opacity-30" />
             <p className="text-sm text-center">
               {language === 'ru' ? 'Нет сообщений' : 'No messages yet'}
             </p>
@@ -693,7 +696,7 @@ function UserSearchModal({ onSelect, onClose }: { onSelect: (user: DMSearchUser)
       <div className="bg-card rounded-xl shadow-2xl w-full max-w-md mx-4 dark:border dark:border-white/10" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
         <div className="p-4 border-b">
           <div className="flex items-center gap-2">
-            <Search className="w-4 h-4 text-muted-foreground" />
+            <Search className="size-4 text-muted-foreground" />
             <input
               ref={inputRef}
               value={query}
@@ -701,8 +704,8 @@ function UserSearchModal({ onSelect, onClose }: { onSelect: (user: DMSearchUser)
               placeholder={language === 'ru' ? 'Поиск пользователей...' : 'Search users...'}
               className="flex-1 bg-transparent border-none outline-none text-sm"
             />
-            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={onClose}>
-              <X className="w-4 h-4" />
+            <Button variant="ghost" size="icon" className="size-7" onClick={onClose}>
+              <X className="size-4" />
             </Button>
           </div>
         </div>
@@ -711,8 +714,8 @@ function UserSearchModal({ onSelect, onClose }: { onSelect: (user: DMSearchUser)
           {results.map(u => {
             const initials = u.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2)
             return (
-              <button key={u.id} onClick={() => onSelect(u)} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-accent/50 transition-colors text-left">
-                <Avatar className="w-9 h-9">
+              <button type="button" key={u.id} onClick={() => onSelect(u)} className="w-full flex items-center gap-3 px-4 py-3 hover:bg-accent/50 transition-colors text-left">
+                <Avatar className="size-9">
                   {u.avatar_url && <AvatarImage src={u.avatar_url} />}
                   <AvatarFallback className="text-xs">{initials}</AvatarFallback>
                 </Avatar>
@@ -767,13 +770,13 @@ function DMContextMenu({
 
   return (
     <div ref={menuRef} style={style} className="bg-card border rounded-xl shadow-xl py-1.5 min-w-[180px] animate-in zoom-in-95 duration-100">
-      <button onClick={() => { onReply(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
-        <Reply className="w-4 h-4 text-muted-foreground" />
+      <button type="button" onClick={() => { onReply(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
+        <Reply className="size-4 text-muted-foreground" />
         {language === 'ru' ? 'Ответить' : 'Reply'}
       </button>
       {(msg.text || msg.message_type === 'voice' || msg.message_type === 'video_note') && (
-        <button onClick={() => { onTranslate(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
-          <Languages className="w-4 h-4 text-muted-foreground" />
+        <button type="button" onClick={() => { onTranslate(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
+          <Languages className="size-4 text-muted-foreground" />
           {msg._translated
             ? (language === 'ru' ? 'Показать оригинал' : 'Show original')
             : (language === 'ru' ? 'Перевести' : 'Translate')
@@ -781,16 +784,16 @@ function DMContextMenu({
         </button>
       )}
       {msg.text && (
-        <button onClick={() => { onCopy(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
-          <Copy className="w-4 h-4 text-muted-foreground" />
+        <button type="button" onClick={() => { onCopy(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors">
+          <Copy className="size-4 text-muted-foreground" />
           {language === 'ru' ? 'Копировать текст' : 'Copy text'}
         </button>
       )}
       {msg.is_mine && (
         <>
           <div className="border-t my-1" />
-          <button onClick={() => { onDelete(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors text-destructive">
-            <Trash2 className="w-4 h-4" />
+          <button type="button" onClick={() => { onDelete(); onClose() }} className="w-full flex items-center gap-3 px-4 py-2 text-sm hover:bg-accent transition-colors text-destructive">
+            <Trash2 className="size-4" />
             {language === 'ru' ? 'Удалить' : 'Delete'}
           </button>
         </>
@@ -898,7 +901,7 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
             onTranslate={handleTranslate} onClose={() => setCtxMenu(null)} />
         )}
         {!msg.is_mine && (
-          <Avatar className="w-8 h-8 mt-1 shrink-0">
+          <Avatar className="size-8 mt-1 shrink-0">
             {msg.sender_avatar && <AvatarImage src={msg.sender_avatar} />}
             <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
           </Avatar>
@@ -917,14 +920,14 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
             />
             {msg._uploading && (
               <div className="absolute inset-0 flex items-center justify-center bg-black/30 rounded-full">
-                <Loader2 className="w-8 h-8 text-white animate-spin" />
+                <Loader2 className="size-8 text-white animate-spin" />
               </div>
             )}
           </div>
           {msg._isTranslating && (
             <div className="max-w-[250px] px-2 py-1.5 rounded-xl bg-muted/50 mt-1">
               <div className="flex items-center gap-1.5">
-                <div className="w-3 h-3 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+                <div className="size-3 rounded-full border-2 border-primary border-t-transparent animate-spin" />
                 <span className="text-[11px] italic text-muted-foreground">{language === 'ru' ? 'Перевод...' : 'Translating...'}</span>
               </div>
             </div>
@@ -942,8 +945,8 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
 
           {hovered && !showReactions && (
             <div className={cn("absolute z-20", msg.is_mine ? "-left-9" : "-right-9")} style={{ top: '50%', transform: 'translateY(-50%)' }}>
-              <button onClick={() => setShowReactions(true)} className="w-7 h-7 rounded-full bg-card border shadow-md flex items-center justify-center hover:bg-accent transition-colors">
-                <SmilePlus className="w-4 h-4 text-muted-foreground" />
+              <button type="button" onClick={() => setShowReactions(true)} className="size-7 rounded-full bg-card border shadow-md flex items-center justify-center hover:bg-accent transition-colors">
+                <SmilePlus className="size-4 text-muted-foreground" />
               </button>
             </div>
           )}
@@ -951,10 +954,10 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
           {showReactions && (
             <div className={cn("absolute z-50 -top-10 flex items-center gap-0.5 bg-card border rounded-full shadow-lg px-1.5 py-1", msg.is_mine ? "right-0" : "left-0")}>
               {QUICK_REACTIONS.map((emoji) => (
-                <button key={emoji} onClick={() => { onReaction(msg.id, emoji, false); setShowReactions(false); setHovered(false) }} className="text-lg hover:scale-125 transition-transform px-0.5">{emoji}</button>
+                <button type="button" key={emoji} onClick={() => { onReaction(msg.id, emoji, false); setShowReactions(false); setHovered(false) }} className="text-lg hover:scale-125 transition-transform px-0.5">{emoji}</button>
               ))}
               <div className="w-px h-5 bg-border mx-0.5" />
-              <button onClick={e => openEmojiPicker(e.currentTarget)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-muted"><Plus className="w-4 h-4 text-muted-foreground" /></button>
+              <button type="button" onClick={e => openEmojiPicker(e.currentTarget)} className="size-7 flex items-center justify-center rounded-full hover:bg-muted"><Plus className="size-4 text-muted-foreground" /></button>
             </div>
           )}
           {showEmojiPicker && emojiAnchor && (
@@ -968,7 +971,7 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
           {msg.reactions && msg.reactions.length > 0 && (
             <div className={cn("flex flex-wrap gap-1 mt-1", msg.is_mine && "justify-end")}>
               {msg.reactions.map((r) => (
-                <button key={r.emoji} onClick={() => onReaction(msg.id, r.emoji, r.reacted)} className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs border transition-colors", r.reacted ? "bg-primary/10 border-primary/30 text-primary" : "bg-muted border-transparent hover:border-border")}>
+                <button type="button" key={r.emoji} onClick={() => onReaction(msg.id, r.emoji, r.reacted)} className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs border transition-colors", r.reacted ? "bg-primary/10 border-primary/30 text-primary" : "bg-muted border-transparent hover:border-border")}>
                   <span>{r.emoji}</span><span className="text-[10px] font-medium">{r.count}</span>
                 </button>
               ))}
@@ -998,7 +1001,7 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
           onTranslate={handleTranslate} onClose={() => setCtxMenu(null)} />
       )}
       {!msg.is_mine && (
-        <Avatar className="w-8 h-8 mt-1 shrink-0">
+        <Avatar className="size-8 mt-1 shrink-0">
           {msg.sender_avatar && <AvatarImage src={msg.sender_avatar} />}
           <AvatarFallback className="text-[10px]">{initials}</AvatarFallback>
         </Avatar>
@@ -1047,7 +1050,7 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
                 <p className="text-sm whitespace-pre-wrap break-words">{displayText}</p>
                 {msg._isTranslating && (
                   <div className="flex items-center gap-1.5 mt-1">
-                    <div className={cn("w-3 h-3 rounded-full border-2 border-t-transparent animate-spin", msg.is_mine ? "border-primary-foreground/50" : "border-primary")} />
+                    <div className={cn("size-3 rounded-full border-2 border-t-transparent animate-spin", msg.is_mine ? "border-primary-foreground/50" : "border-primary")} />
                     <span className={cn("text-[10px] italic", msg.is_mine ? "text-primary-foreground/50" : "text-muted-foreground")}>
                       {language === 'ru' ? 'Перевод...' : 'Translating...'}
                     </span>
@@ -1078,8 +1081,8 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
                 <video src={`${msg.file_url}#t=0.1`} className="rounded-lg max-w-full max-h-[300px] object-cover" muted preload="metadata" poster={msg.thumbnail_url || undefined}><track kind="captions" /></video>
               </div>
               <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-lg group-hover:bg-black/30 transition-colors">
-                <div className="w-12 h-12 rounded-full bg-black/60 flex items-center justify-center">
-                  <div className="w-0 h-0 border-l-[18px] border-l-white border-y-[11px] border-y-transparent ml-1" />
+                <div className="size-12 rounded-full bg-black/60 flex items-center justify-center">
+                  <div className="size-0 border-l-[18px] border-l-white border-y-[11px] border-y-transparent ml-1" />
                 </div>
               </div>
             </button>
@@ -1088,18 +1091,18 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
           {/* Other files */}
           {!isVoice && msg.file_url && msg.file_content_type && !isImageFile(msg.file_content_type) && !isVideoFile(msg.file_content_type) && (
             <a href={msg.file_url} target="_blank" rel="noopener noreferrer" className={cn("flex items-center gap-2 mt-1 p-2 rounded-lg transition-colors", msg.is_mine ? "bg-primary-foreground/10 hover:bg-primary-foreground/20" : "bg-background/50 hover:bg-background/80")}>
-              <FileText className="w-5 h-5 shrink-0" />
+              <FileText className="size-5 shrink-0" />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-medium truncate">{msg.file_name}</p>
                 <p className="text-[10px] opacity-60">{formatFileSize(msg.file_size)}</p>
               </div>
-              <Download className="w-4 h-4 shrink-0 opacity-60" />
+              <Download className="size-4 shrink-0 opacity-60" />
             </a>
           )}
 
           {msg._uploading && (
             <div className="flex items-center gap-2 mt-1">
-              <Loader2 className={cn("w-3.5 h-3.5 animate-spin", msg.is_mine ? "text-primary-foreground/70" : "text-muted-foreground")} />
+              <Loader2 className={cn("size-3.5 animate-spin", msg.is_mine ? "text-primary-foreground/70" : "text-muted-foreground")} />
               <span className={cn("text-[11px]", msg.is_mine ? "text-primary-foreground/60" : "text-muted-foreground")}>
                 {language === 'ru' ? 'Загрузка...' : 'Uploading...'}
               </span>
@@ -1114,8 +1117,8 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
         {/* Smiley button on hover */}
         {hovered && !showReactions && (
           <div className={cn("absolute z-20", msg.is_mine ? "-left-9" : "-right-9")} style={{ top: '50%', transform: 'translateY(-50%)' }}>
-            <button onClick={() => setShowReactions(true)} className="w-7 h-7 rounded-full bg-card border shadow-md flex items-center justify-center hover:bg-accent transition-colors">
-              <SmilePlus className="w-4 h-4 text-muted-foreground" />
+            <button type="button" onClick={() => setShowReactions(true)} className="size-7 rounded-full bg-card border shadow-md flex items-center justify-center hover:bg-accent transition-colors">
+              <SmilePlus className="size-4 text-muted-foreground" />
             </button>
           </div>
         )}
@@ -1123,10 +1126,10 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
         {showReactions && (
           <div className={cn("absolute z-50 -top-10 flex items-center gap-0.5 bg-card border rounded-full shadow-lg px-1.5 py-1", msg.is_mine ? "right-0" : "left-0")}>
             {QUICK_REACTIONS.map((emoji) => (
-              <button key={emoji} onClick={() => { onReaction(msg.id, emoji, false); setShowReactions(false); setHovered(false) }} className="text-lg hover:scale-125 transition-transform px-0.5">{emoji}</button>
+              <button type="button" key={emoji} onClick={() => { onReaction(msg.id, emoji, false); setShowReactions(false); setHovered(false) }} className="text-lg hover:scale-125 transition-transform px-0.5">{emoji}</button>
             ))}
             <div className="w-px h-5 bg-border mx-0.5" />
-            <button onClick={e => openEmojiPicker(e.currentTarget)} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-muted"><Plus className="w-4 h-4 text-muted-foreground" /></button>
+            <button type="button" onClick={e => openEmojiPicker(e.currentTarget)} className="size-7 flex items-center justify-center rounded-full hover:bg-muted"><Plus className="size-4 text-muted-foreground" /></button>
           </div>
         )}
         {showEmojiPicker && emojiAnchor && (
@@ -1143,7 +1146,7 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
         {msg.reactions && msg.reactions.length > 0 && (
           <div className={cn("flex flex-wrap gap-1 mt-1", msg.is_mine && "justify-end")}>
             {msg.reactions.map((r) => (
-              <button key={r.emoji} onClick={() => onReaction(msg.id, r.emoji, r.reacted)} className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs border transition-colors", r.reacted ? "bg-primary/10 border-primary/30 text-primary" : "bg-muted border-transparent hover:border-border")}>
+              <button type="button" key={r.emoji} onClick={() => onReaction(msg.id, r.emoji, r.reacted)} className={cn("inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-xs border transition-colors", r.reacted ? "bg-primary/10 border-primary/30 text-primary" : "bg-muted border-transparent hover:border-border")}>
                 <span>{r.emoji}</span><span className="text-[10px] font-medium">{r.count}</span>
               </button>
             ))}
@@ -1337,10 +1340,10 @@ function ChatArea({
     <div className="flex flex-col h-full">
       {/* Header */}
       <div className="h-14 flex items-center gap-3 px-4 border-b shrink-0">
-        <Button variant="ghost" size="icon" className="md:hidden h-8 w-8" onClick={onBack}>
-          <ArrowLeft className="w-4 h-4" />
+        <Button variant="ghost" size="icon" className="md:hidden size-8" onClick={onBack}>
+          <ArrowLeft className="size-4" />
         </Button>
-        <Avatar className="w-9 h-9 shrink-0">
+        <Avatar className="size-9 shrink-0">
           {targetUserAvatar && <AvatarImage src={targetUserAvatar} />}
           <AvatarFallback className="text-xs">{initials}</AvatarFallback>
         </Avatar>
@@ -1377,7 +1380,7 @@ function ChatArea({
       {/* Messages */}
       <div className="flex-1 overflow-hidden relative">
         {loading && messages.length === 0 && (
-          <div className="flex justify-center py-3"><div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" /></div>
+          <div className="flex justify-center py-3"><div className="size-5 rounded-full border-2 border-primary border-t-transparent animate-spin" /></div>
         )}
         {flatMessages.length > 0 && (
           <GroupedVirtuoso
@@ -1407,7 +1410,7 @@ function ChatArea({
             components={{
               Header: () => hasMore ? (
                 <div className="flex justify-center py-3">
-                  <div className={loading ? "w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" : ""} />
+                  <div className={loading ? "size-5 rounded-full border-2 border-primary border-t-transparent animate-spin" : ""} />
                 </div>
               ) : null,
             }}
@@ -1439,7 +1442,7 @@ function ChatArea({
                 setUnreadInChat(0)
               }}
             >
-              <ChevronDown className="w-5 h-5" />
+              <ChevronDown className="size-5" />
               {unreadInChat > 0 && (
                 <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 bg-primary text-primary-foreground text-[10px] font-bold rounded-full flex items-center justify-center ring-2 ring-background">
                   {unreadInChat > 99 ? '99+' : unreadInChat}
@@ -1461,10 +1464,10 @@ function ChatArea({
       {/* Reply bar */}
       {replyTo && (
         <div className="px-4 py-2 bg-muted/50 border-t flex items-center gap-2">
-          <Reply className="w-4 h-4 text-primary shrink-0" />
+          <Reply className="size-4 text-primary shrink-0" />
           <p className="flex-1 text-xs text-muted-foreground truncate">{formatPreview(replyTo.text, language === 'ru') || '[медиа]'}</p>
-          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setReplyTo(null)}>
-            <X className="w-3 h-3" />
+          <Button variant="ghost" size="icon" className="size-6" onClick={() => setReplyTo(null)}>
+            <X className="size-3" />
           </Button>
         </div>
       )}
@@ -1514,35 +1517,35 @@ function ChatArea({
             <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileChange} />
             <input ref={photoInputRef} type="file" className="hidden" accept="image/*,video/*" onChange={handleFileChange} />
             <div className="relative">
-              <Button variant="ghost" size="icon" className="shrink-0 h-9 w-9 [&_svg]:!size-5"
+              <Button variant="ghost" size="icon" className="shrink-0 size-9 [&_svg]:!size-5"
                 onClick={() => setShowPlusMenu(!showPlusMenu)}>
-                <Plus className={cn("w-5 h-5 text-muted-foreground transition-transform", showPlusMenu && "rotate-45")} />
+                <Plus className={cn("size-5 text-muted-foreground transition-transform", showPlusMenu && "rotate-45")} />
               </Button>
               {showPlusMenu && (
                 <div className="absolute bottom-full left-0 mb-2 w-52 bg-popover border rounded-xl shadow-lg z-50 overflow-hidden">
-                  <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                  <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                     onClick={() => { setShowPlusMenu(false); photoInputRef.current?.click() }}>
-                    <Camera className="w-4 h-4 text-blue-500" />
+                    <Camera className="size-4 text-blue-500" />
                     {language === 'ru' ? 'Фото и видео' : 'Photo & Video'}
                   </button>
-                  <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                  <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                     onClick={() => { setShowPlusMenu(false); fileInputRef.current?.click() }}>
-                    <File className="w-4 h-4 text-green-500" />
+                    <File className="size-4 text-green-500" />
                     {language === 'ru' ? 'Файл' : 'File'}
                   </button>
-                  <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                  <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                     onClick={() => { setShowPlusMenu(false); setShowPollCreate(true) }}>
-                    <BarChart3 className="w-4 h-4 text-violet-500" />
+                    <BarChart3 className="size-4 text-violet-500" />
                     {language === 'ru' ? 'Опрос' : 'Poll'}
                   </button>
-                  <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                  <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                     onClick={() => { setShowPlusMenu(false); setShowVacancyPicker(true) }}>
-                    <Briefcase className="w-4 h-4 text-orange-500" />
+                    <Briefcase className="size-4 text-orange-500" />
                     {language === 'ru' ? 'Вакансия' : 'Vacancy'}
                   </button>
-                  <button className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
+                  <button type="button" className="flex items-center gap-3 w-full px-4 py-2.5 text-sm hover:bg-muted transition-colors"
                     onClick={() => { setShowPlusMenu(false); setCs(s => ({ ...s, showLocationPicker: true })) }}>
-                    <MapPin className="w-4 h-4 text-red-500" />
+                    <MapPin className="size-4 text-red-500" />
                     {language === 'ru' ? 'Местоположение' : 'Location'}
                   </button>
                 </div>
@@ -1595,19 +1598,19 @@ function ChatArea({
                 onClick={() => setCs(s => ({ ...s, showInputEmoji: !s.showInputEmoji }))}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
               >
-                <Smile className="w-5 h-5" />
+                <Smile className="size-5" />
               </button>
             </div>
 
             {text.trim() ? (
-              <Button size="icon" className="shrink-0 h-[38px] w-[38px] rounded-xl" onClick={handleSend}>
-                <Send className="w-4 h-4" />
+              <Button size="icon" className="shrink-0 size-[38px] rounded-xl" onClick={handleSend}>
+                <Send className="size-4" />
               </Button>
             ) : (
               <Button
                 variant="ghost"
                 size="icon"
-                className="shrink-0 h-[38px] w-[38px] [&_svg]:!size-6"
+                className="shrink-0 size-[38px] [&_svg]:!size-6"
                 onClick={() => {
                   if (mediaClickTimer.current) {
                     clearTimeout(mediaClickTimer.current)
@@ -1652,7 +1655,7 @@ function EmptyChat() {
   const { language } = useAppStore()
   return (
     <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
-      <MessageCircle className="w-16 h-16 mb-4 opacity-20" />
+      <MessageCircle className="size-16 mb-4 opacity-20" />
       <p className="text-sm">{language === 'ru' ? 'Выберите собеседника' : 'Select a conversation'}</p>
     </div>
   )
@@ -2134,7 +2137,7 @@ export default function DirectMessages() {
   if (authLoading) {
     return (
       <div className="flex items-center justify-center h-[calc(100vh-4rem)]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <div className="animate-spin rounded-full size-8 border-b-2 border-primary" />
       </div>
     )
   }

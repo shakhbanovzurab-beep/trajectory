@@ -79,11 +79,11 @@ export default function LegalPage({ slug }: LegalPageProps) {
             <Button variant="ghost" size="sm" onClick={toggleLocale} aria-label="Switch language">
               <span className="text-xs font-bold">{t.other}</span>
             </Button>
-            <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme" className="h-9 w-9">
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme" className="size-9">
+              {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
             </Button>
             <Button asChild variant="ghost" size="sm">
-              <Link to="/"><ArrowLeft className="w-4 h-4 mr-1" /> {t.back}</Link>
+              <Link to="/"><ArrowLeft className="size-4 mr-1" /> {t.back}</Link>
             </Button>
           </div>
         </div>

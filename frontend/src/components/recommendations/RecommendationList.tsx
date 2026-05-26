@@ -66,11 +66,11 @@ function VacancyDetailDialog({ vacancyId, open, onClose, ru }: { vacancyId: stri
             </div>
             <div className="flex items-center gap-4 text-sm text-muted-foreground pt-1">
               <span className="flex items-center gap-1">
-                <Building2 className="w-4 h-4" />
+                <Building2 className="size-4" />
                 {vacancy.company}
               </span>
               <span className="flex items-center gap-1">
-                <MapPin className="w-4 h-4" />
+                <MapPin className="size-4" />
                 {vacancy.area}
               </span>
             </div>
@@ -104,7 +104,7 @@ function VacancyDetailDialog({ vacancyId, open, onClose, ru }: { vacancyId: stri
                   onClick={() => api.trackInteraction(vacancyId, 'apply')}
                 >
                   {ru ? 'Откликнуться на HH' : 'Apply on HH'}
-                  <ExternalLink className="w-4 h-4 ml-2" />
+                  <ExternalLink className="size-4 ml-2" />
                 </a>
               </Button>
               <Button variant="outline" onClick={onClose}>{ru ? 'Закрыть' : 'Close'}</Button>
@@ -173,22 +173,22 @@ export default function RecommendationList({ recommendations, onHide, onHideDire
                     </h3>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
                       <span className="flex items-center gap-1">
-                        <Building2 className="w-4 h-4" />
+                        <Building2 className="size-4" />
                         {rec.vacancy.company}
                       </span>
                       <span className="flex items-center gap-1">
-                        <MapPin className="w-4 h-4" />
+                        <MapPin className="size-4" />
                         {rec.vacancy.area}
                       </span>
                     </div>
                   </div>
                   <div className="flex flex-col items-end gap-2">
-                    <button
+                    <button type="button"
                       onClick={() => handleHide(rec.vacancy.id)}
                       className="text-muted-foreground hover:text-destructive transition-colors p-1"
                       title={ru ? 'Скрыть' : 'Hide'}
                     >
-                      <EyeOff className="w-4 h-4" />
+                      <EyeOff className="size-4" />
                     </button>
                     <div className="text-right hidden md:block">
                       {(rec.vacancy.salary_from || rec.vacancy.salary_to) ? (
@@ -207,7 +207,7 @@ export default function RecommendationList({ recommendations, onHide, onHideDire
 
                 <div className="bg-muted/30 rounded-lg p-4 mb-4">
                   <h4 className="text-sm font-semibold mb-2 flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                    <CheckCircle2 className="size-4 text-emerald-500" />
                     {ru ? 'Почему это вам подходит' : 'Why this suits you'}
                   </h4>
                   <p className="text-sm text-muted-foreground leading-relaxed">
@@ -233,7 +233,7 @@ export default function RecommendationList({ recommendations, onHide, onHideDire
                     onClick={() => handleApply(rec.vacancy.id)}
                   >
                     {ru ? 'Откликнуться на HH' : 'Apply on HH'}
-                    <ExternalLink className="w-4 h-4 ml-2" />
+                    <ExternalLink className="size-4 ml-2" />
                   </a>
                 </Button>
                 <Button variant="outline" className="w-full" onClick={() => handleView(rec.vacancy.id)}>

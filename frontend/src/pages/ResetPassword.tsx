@@ -52,7 +52,7 @@ export default function ResetPassword() {
           <div className="text-center space-y-3">
             <div className="flex justify-center">
               <div className="p-3 bg-green-500/10 rounded-full">
-                <CheckCircle className="w-8 h-8 text-green-500" />
+                <CheckCircle className="size-8 text-green-500" />
               </div>
             </div>
             <h1 className="text-xl font-semibold">Пароль изменён</h1>
@@ -88,7 +88,7 @@ export default function ResetPassword() {
           <CardContent className="pt-6">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="relative">
-                <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Lock className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                 <Input
                   type="password"
                   placeholder="Новый пароль"
@@ -100,7 +100,7 @@ export default function ResetPassword() {
                 />
               </div>
               <div className="relative">
-                <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Lock className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                 <Input
                   type="password"
                   placeholder="Повторите пароль"
@@ -116,11 +116,11 @@ export default function ResetPassword() {
               </Button>
             </form>
             <div className="mt-4 text-center">
-              <button
+              <button type="button"
                 onClick={() => navigate('/login')}
                 className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 mx-auto"
               >
-                <ArrowLeft className="w-3 h-3" /> Вернуться ко входу
+                <ArrowLeft className="size-3" /> Вернуться ко входу
               </button>
             </div>
           </CardContent>

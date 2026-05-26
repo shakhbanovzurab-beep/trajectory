@@ -172,17 +172,17 @@ function Pulse({
       )}
       {overdue && !isEmployer && (
         <div className="flex items-start gap-2 rounded-xl bg-amber-50 text-amber-900 p-2.5 text-xs">
-          <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-          <p>Дедлайн просрочен — дождитесь решения работодателя.</p>
+          <AlertTriangle className="size-3.5 mt-0.5 shrink-0" />
+          <p>Дедлайн просрочен: дождитесь решения работодателя.</p>
         </div>
       )}
       <div className="space-y-1 text-xs text-muted-foreground">
         <div className="flex items-center gap-2">
-          <Calendar className="w-3.5 h-3.5" />
+          <Calendar className="size-3.5" />
           {job.deadline ? new Date(job.deadline).toLocaleString('ru') : 'Без дедлайна'}
         </div>
         <div className="flex items-center gap-2">
-          {job.assignment_kind === 'group' ? <Users className="w-3.5 h-3.5" /> : <User className="w-3.5 h-3.5" />}
+          {job.assignment_kind === 'group' ? <Users className="size-3.5" /> : <User className="size-3.5" />}
           {job.assignment_kind === 'group' ? 'Групповая задача' : 'Индивидуальная'}
         </div>
       </div>
@@ -197,12 +197,12 @@ function Pulse({
         )}
         {canSendBack && !overdue && (
           <Button size="sm" variant="outline" className="w-full rounded-xl" onClick={() => onTransition('REVISION')}>
-            <RotateCcw className="w-3.5 h-3.5 mr-1" />На доработку
+            <RotateCcw className="size-3.5 mr-1" />На доработку
           </Button>
         )}
         {canDispute && (
           <Button size="sm" variant="outline" className="w-full rounded-xl" onClick={onDispute}>
-            <ShieldAlert className="w-3.5 h-3.5 mr-1" />Открыть спор
+            <ShieldAlert className="size-3.5 mr-1" />Открыть спор
           </Button>
         )}
         {canCancel && isEmployer && (
@@ -242,7 +242,7 @@ function DisputeForm({ jobId, onClose, onCreated }: DisputeFormProps) {
   return (
     <div className="rounded-2xl bg-rose-50/60 dark:bg-amber-500/10 p-4 space-y-3">
       <div className="flex items-center gap-2">
-        <ShieldAlert className="w-4 h-4 text-rose-700 dark:text-amber-300" />
+        <ShieldAlert className="size-4 text-rose-700 dark:text-amber-300" />
         <p className="text-sm font-medium text-rose-900 dark:text-amber-200">Открыть спор</p>
       </div>
       <textarea
@@ -279,7 +279,7 @@ function Overview({ job }: OverviewProps) {
 
 function SideJobSkeleton() {
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5 animate-pulse">
+    <div className="max-w-6xl mx-auto px-4 sm:p-6 space-y-5 animate-pulse">
       <div className="space-y-3">
         <div className="h-7 w-1/2 rounded-lg bg-muted/40" />
         <div className="flex gap-2">
@@ -420,13 +420,13 @@ export default function SideJobDetail() {
   const backTo = isEmployer ? '/employer/side-jobs' : '/side-jobs'
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 space-y-5 pb-24 lg:pb-6">
+    <div className="max-w-6xl mx-auto px-4 sm:p-6 space-y-5 pb-24 lg:pb-6">
       <button
         type="button"
         onClick={() => navigate(backTo)}
         className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="w-3.5 h-3.5" />К списку
+        <ArrowLeft className="size-3.5" />К списку
       </button>
 
       <header className="space-y-3">
@@ -445,7 +445,7 @@ export default function SideJobDetail() {
               onClick={() => navigate(`/employer/side-jobs/${id}/edit`)}
               className="shrink-0 inline-flex items-center gap-1.5 px-3 h-8 rounded-xl bg-muted/60 hover:bg-muted text-sm font-medium text-foreground"
             >
-              <Pencil className="w-3.5 h-3.5" />Изменить
+              <Pencil className="size-3.5" />Изменить
             </button>
           )}
         </div>

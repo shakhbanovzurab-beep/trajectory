@@ -44,13 +44,13 @@ function SignedBadge({ hs, otherSigned }: SignedBadgeProps) {
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center gap-2 px-3 py-2 text-left"
       >
-        <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+        <ShieldCheck className="size-4 text-emerald-500 shrink-0" />
         <span className="text-sm font-medium text-emerald-500">НЭП подписана · {date}</span>
         {!otherSigned && (
           <span className="text-[11px] text-muted-foreground">Ждём вторую сторону</span>
         )}
         <ChevronDown
-          className={`w-3.5 h-3.5 ml-auto text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`}
+          className={`size-3.5 ml-auto text-muted-foreground transition-transform ${open ? 'rotate-180' : ''}`}
         />
       </button>
       {open && (
@@ -103,8 +103,8 @@ export default function HandshakeBanner({ jobId, party, handshakes, onSigned, jo
   return (
     <div className="rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-500/30 dark:bg-amber-500/10 p-4 space-y-3">
       <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200">
-        <FileText className="w-4 h-4" />
-        <p className="text-sm font-medium">Цифровое рукопожатие — НЭП (ФЗ-63 ст. 5 ч. 3)</p>
+        <FileText className="size-4" />
+        <p className="text-sm font-medium">Цифровое рукопожатие: НЭП (ФЗ-63 ст. 5 ч. 3)</p>
       </div>
 
       {state.step === 'preview' && (
@@ -124,7 +124,7 @@ export default function HandshakeBanner({ jobId, party, handshakes, onSigned, jo
             </p>
           </div>
           <Button size="sm" onClick={sendOtp} disabled={state.loading}>
-            <Mail className="w-4 h-4 mr-1" />
+            <Mail className="size-4 mr-1" />
             {state.loading ? 'Отправка…' : 'Получить код на почту'}
           </Button>
         </>
@@ -146,7 +146,7 @@ export default function HandshakeBanner({ jobId, party, handshakes, onSigned, jo
               autoFocus
             />
             <Button type="submit" size="sm" disabled={state.otp.length < 6 || state.loading}>
-              <ShieldCheck className="w-4 h-4 mr-1" />
+              <ShieldCheck className="size-4 mr-1" />
               {state.loading ? 'Подписание…' : 'Подписать'}
             </Button>
             <Button type="button" size="sm" variant="ghost" onClick={sendOtp} disabled={state.loading}>

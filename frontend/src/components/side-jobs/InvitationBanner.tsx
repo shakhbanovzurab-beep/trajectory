@@ -45,7 +45,7 @@ export default function InvitationBanner({ jobId, onAccepted, onDeclined }: Prop
           onClick={() => respond(true)}
           className="gap-1.5"
         >
-          <CheckCircle className="w-4 h-4" />Принять
+          <CheckCircle className="size-4" />Принять
         </Button>
         <Button
           size="sm"
@@ -54,7 +54,7 @@ export default function InvitationBanner({ jobId, onAccepted, onDeclined }: Prop
           onClick={() => respond(false)}
           className="gap-1.5"
         >
-          <XCircle className="w-4 h-4" />Отклонить
+          <XCircle className="size-4" />Отклонить
         </Button>
       </div>
     </div>

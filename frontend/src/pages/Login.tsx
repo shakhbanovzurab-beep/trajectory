@@ -224,9 +224,9 @@ export default function Login() {
 
   // Auto-focus first code input when verify step shows
   useEffect(() => {
-    if (step === 'verify') {
-      setTimeout(() => codeRefs.current[0]?.focus(), 50)
-    }
+    if (step !== 'verify') return
+    const t = setTimeout(() => codeRefs.current[0]?.focus(), 50)
+    return () => clearTimeout(t)
   }, [step])
 
   useEffect(() => {
@@ -477,7 +477,7 @@ export default function Login() {
       <Button
         variant="ghost"
         size="icon"
-        className="h-9 w-9"
+        className="size-9"
         onClick={toggleLang}
         title={lang === 'ru' ? 'Switch to English' : 'Переключить на русский'}
       >
@@ -486,10 +486,10 @@ export default function Login() {
       <Button
         variant="ghost"
         size="icon"
-        className="h-9 w-9"
+        className="size-9"
         onClick={toggleTheme}
       >
-        {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+        {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
       </Button>
     </div>
   )
@@ -502,7 +502,7 @@ export default function Login() {
           <div className="text-center space-y-2">
             <div className="flex justify-center">
               <div className="p-3 bg-primary/10 rounded-full">
-                <Lock className="w-8 h-8 text-primary" />
+                <Lock className="size-8 text-primary" />
               </div>
             </div>
             <h2 className="text-xl font-semibold">{t.forgotTitle}</h2>
@@ -512,7 +512,7 @@ export default function Login() {
             <CardContent className="pt-6">
               <form onSubmit={handleForgotPassword} className="space-y-4">
                 <div className="relative">
-                  <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Mail className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                   <Input
                     type="email"
                     placeholder="Email"
@@ -527,11 +527,11 @@ export default function Login() {
                 </Button>
               </form>
               <div className="mt-4 text-center">
-                <button
+                <button type="button"
                   onClick={() => setStep('auth')}
                   className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 mx-auto"
                 >
-                  <ArrowLeft className="w-3 h-3" /> {t.back}
+                  <ArrowLeft className="size-3" /> {t.back}
                 </button>
               </div>
             </CardContent>
@@ -549,7 +549,7 @@ export default function Login() {
           <div className="text-center space-y-2">
             <div className="flex justify-center">
               <div className="p-3 bg-primary/10 rounded-full">
-                <Mail className="w-8 h-8 text-primary" />
+                <Mail className="size-8 text-primary" />
               </div>
             </div>
             <p className="text-muted-foreground text-sm">
@@ -585,17 +585,17 @@ export default function Login() {
                     {t.resendIn(resendTimer)}
                   </span>
                 ) : (
-                  <button onClick={handleResend} className="text-primary hover:underline font-medium">
+                  <button type="button" onClick={handleResend} className="text-primary hover:underline font-medium">
                     {t.resendCode}
                   </button>
                 )}
               </div>
               <div className="mt-2 text-center">
-                <button
+                <button type="button"
                   onClick={() => { setStep('auth'); setCode(['', '', '', '', '', '']) }}
                   className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 mx-auto"
                 >
-                  <ArrowLeft className="w-3 h-3" /> {t.back}
+                  <ArrowLeft className="size-3" /> {t.back}
                 </button>
               </div>
             </CardContent>
@@ -631,7 +631,7 @@ export default function Login() {
                   : "border-transparent bg-card hover:bg-accent"
               )}
             >
-              <Search className={cn("w-6 h-6", role === 'applicant' ? "text-primary" : "text-muted-foreground")} />
+              <Search className={cn("size-6", role === 'applicant' ? "text-primary" : "text-muted-foreground")} />
               <span className={cn("font-semibold text-sm", role === 'applicant' ? "text-primary" : "text-foreground")}>{t.applicant}</span>
               <span className="text-xs text-muted-foreground">{t.lookingForJob}</span>
             </button>
@@ -645,7 +645,7 @@ export default function Login() {
                   : "border-transparent bg-card hover:bg-accent"
               )}
             >
-              <Briefcase className={cn("w-6 h-6", role === 'employer' ? "text-primary" : "text-muted-foreground")} />
+              <Briefcase className={cn("size-6", role === 'employer' ? "text-primary" : "text-muted-foreground")} />
               <span className={cn("font-semibold text-sm", role === 'employer' ? "text-primary" : "text-foreground")}>{t.employer}</span>
               <span className="text-xs text-muted-foreground">{t.hiringPeople}</span>
             </button>
@@ -657,7 +657,7 @@ export default function Login() {
             <form onSubmit={handleSubmit} className="space-y-4">
               {isRegister && (
                 <div className="relative">
-                  <User className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <User className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                   <Input
                     placeholder={role === 'employer' ? (lang === 'ru' ? 'Контактное лицо' : 'Contact person') : t.namePlaceholder}
                     value={name}
@@ -668,7 +668,7 @@ export default function Login() {
               )}
               {isRegister && role === 'employer' && (
                 <div className="relative">
-                  <Building2 className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Building2 className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                   <Input
                     placeholder={lang === 'ru' ? 'ИНН компании' : 'Company TIN (INN)'}
                     value={inn}
@@ -680,7 +680,7 @@ export default function Login() {
               )}
               {isRegister && role === 'applicant' && (
                 <div className="relative">
-                  <AtSign className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <AtSign className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                   <Input
                     placeholder={t.usernamePlaceholder}
                     value={username}
@@ -688,14 +688,14 @@ export default function Login() {
                     className={cn('pl-9 pr-9', unameStatus === 'available' && 'border-green-500', (unameStatus === 'taken' || unameStatus === 'invalid') && 'border-red-400')}
                   />
                   <div className="absolute right-2.5 top-2.5">
-                    {unameStatus === 'checking' && <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />}
-                    {unameStatus === 'available' && <CheckCircle className="h-4 w-4 text-green-500" />}
-                    {(unameStatus === 'taken' || unameStatus === 'invalid') && <XCircle className="h-4 w-4 text-red-400" />}
+                    {unameStatus === 'checking' && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+                    {unameStatus === 'available' && <CheckCircle className="size-4 text-green-500" />}
+                    {(unameStatus === 'taken' || unameStatus === 'invalid') && <XCircle className="size-4 text-red-400" />}
                   </div>
                 </div>
               )}
               <div className="relative">
-                <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Mail className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                 <Input
                   type={isRegister ? 'email' : 'text'}
                   placeholder={isRegister ? t.emailOnlyPlaceholder : t.emailPlaceholder}
@@ -706,7 +706,7 @@ export default function Login() {
                 />
               </div>
               <div className="relative">
-                <Lock className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Lock className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                 <Input
                   type={showPassword ? 'text' : 'password'}
                   placeholder={t.passwordPlaceholder}
@@ -724,7 +724,7 @@ export default function Login() {
                   title={showPassword ? t.hidePassword : t.showPassword}
                   className="absolute right-2.5 top-2.5 text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
                 </button>
               </div>
               {!isRegister && (
@@ -746,17 +746,17 @@ export default function Login() {
               {isRegister && (
                 <div className="space-y-3 text-[13px] text-muted-foreground">
                   <label className="flex items-start gap-2.5 cursor-pointer group">
-                    <span className="relative mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center">
+                    <span className="relative mt-[3px] flex size-[18px] shrink-0 items-center justify-center">
                       <input
                         type="checkbox"
                         checked={acceptLegal}
                         onChange={(e) => setAcceptLegal(e.target.checked)}
                         className="peer sr-only"
                       />
-                      <span className="h-[18px] w-[18px] rounded-[5px] border-2 border-border bg-background transition-colors peer-checked:bg-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40" />
+                      <span className="size-[18px] rounded-[5px] border-2 border-border bg-background transition-colors peer-checked:bg-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40" />
                       <svg
                         viewBox="0 0 20 20"
-                        className="pointer-events-none absolute h-3 w-3 text-primary-foreground opacity-0 transition-opacity peer-checked:opacity-100"
+                        className="pointer-events-none absolute size-3 text-primary-foreground opacity-0 transition-opacity peer-checked:opacity-100"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="3.5"
@@ -777,17 +777,17 @@ export default function Login() {
                     </span>
                   </label>
                   <label className="flex items-start gap-2.5 cursor-pointer group">
-                    <span className="relative mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center">
+                    <span className="relative mt-[3px] flex size-[18px] shrink-0 items-center justify-center">
                       <input
                         type="checkbox"
                         checked={acceptMarketing}
                         onChange={(e) => setAcceptMarketing(e.target.checked)}
                         className="peer sr-only"
                       />
-                      <span className="h-[18px] w-[18px] rounded-[5px] border-2 border-border bg-background transition-colors peer-checked:bg-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40" />
+                      <span className="size-[18px] rounded-[5px] border-2 border-border bg-background transition-colors peer-checked:bg-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40" />
                       <svg
                         viewBox="0 0 20 20"
-                        className="pointer-events-none absolute h-3 w-3 text-primary-foreground opacity-0 transition-opacity peer-checked:opacity-100"
+                        className="pointer-events-none absolute size-3 text-primary-foreground opacity-0 transition-opacity peer-checked:opacity-100"
                         fill="none"
                         stroke="currentColor"
                         strokeWidth="3.5"
@@ -817,7 +817,7 @@ export default function Login() {
               <span className="text-muted-foreground">
                 {isRegister ? t.hasAccount : t.noAccount}{' '}
               </span>
-              <button
+              <button type="button"
                 onClick={() => setIsRegister(!isRegister)}
                 className="text-primary hover:underline font-medium"
               >
@@ -840,18 +840,18 @@ export default function Login() {
                   <button
                     type="button"
                     onClick={handleHHLogin}
-                    className="w-14 h-14 rounded-xl border-2 border-border hover:border-primary/50 hover:shadow-md transition-all flex items-center justify-center bg-card"
+                    className="size-14 rounded-xl border-2 border-border hover:border-primary/50 hover:shadow-md transition-all flex items-center justify-center bg-card"
                     title={t.continueWithHH}
                   >
-                    <img src="/hh-logo.png" alt="hh.ru" className="w-10 h-10 rounded-lg" />
+                    <img src="/hh-logo.png" alt="hh.ru" className="size-10 rounded-lg" />
                   </button>
                   <button
                     type="button"
                     onClick={handleTelegramLogin}
-                    className="w-14 h-14 rounded-xl border-2 border-border hover:border-primary/50 hover:shadow-md transition-all flex items-center justify-center bg-card"
+                    className="size-14 rounded-xl border-2 border-border hover:border-primary/50 hover:shadow-md transition-all flex items-center justify-center bg-card"
                     title={t.continueWithTelegram}
                   >
-                    <img src="/telegram-logo.svg" alt="Telegram" className="w-10 h-10 rounded-lg" />
+                    <img src="/telegram-logo.svg" alt="Telegram" className="size-10 rounded-lg" />
                   </button>
                 </div>
               </div>
@@ -880,7 +880,7 @@ export default function Login() {
               <img
                 src={oauthModal === 'hh' ? '/hh-logo.png' : '/telegram-logo.svg'}
                 alt={oauthModal}
-                className="w-10 h-10 rounded-lg"
+                className="size-10 rounded-lg"
               />
               <div>
                 <h3 id="oauth-modal-title" className="font-semibold text-foreground">{t.oauthModalTitle}</h3>
@@ -890,17 +890,17 @@ export default function Login() {
 
             <div className="space-y-3 text-[13px] text-muted-foreground">
               <label className="flex items-start gap-2.5 cursor-pointer">
-                <span className="relative mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center">
+                <span className="relative mt-[3px] flex size-[18px] shrink-0 items-center justify-center">
                   <input
                     type="checkbox"
                     checked={acceptLegal}
                     onChange={(e) => setAcceptLegal(e.target.checked)}
                     className="peer sr-only"
                   />
-                  <span className="h-[18px] w-[18px] rounded-[5px] border-2 border-border bg-background transition-colors peer-checked:bg-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40" />
+                  <span className="size-[18px] rounded-[5px] border-2 border-border bg-background transition-colors peer-checked:bg-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40" />
                   <svg
                     viewBox="0 0 20 20"
-                    className="pointer-events-none absolute h-3 w-3 text-primary-foreground opacity-0 transition-opacity peer-checked:opacity-100"
+                    className="pointer-events-none absolute size-3 text-primary-foreground opacity-0 transition-opacity peer-checked:opacity-100"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="3.5"
@@ -921,17 +921,17 @@ export default function Login() {
                 </span>
               </label>
               <label className="flex items-start gap-2.5 cursor-pointer">
-                <span className="relative mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center">
+                <span className="relative mt-[3px] flex size-[18px] shrink-0 items-center justify-center">
                   <input
                     type="checkbox"
                     checked={acceptMarketing}
                     onChange={(e) => setAcceptMarketing(e.target.checked)}
                     className="peer sr-only"
                   />
-                  <span className="h-[18px] w-[18px] rounded-[5px] border-2 border-border bg-background transition-colors peer-checked:bg-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40" />
+                  <span className="size-[18px] rounded-[5px] border-2 border-border bg-background transition-colors peer-checked:bg-primary peer-checked:border-primary peer-focus-visible:ring-2 peer-focus-visible:ring-primary/40" />
                   <svg
                     viewBox="0 0 20 20"
-                    className="pointer-events-none absolute h-3 w-3 text-primary-foreground opacity-0 transition-opacity peer-checked:opacity-100"
+                    className="pointer-events-none absolute size-3 text-primary-foreground opacity-0 transition-opacity peer-checked:opacity-100"
                     fill="none"
                     stroke="currentColor"
                     strokeWidth="3.5"

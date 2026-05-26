@@ -170,14 +170,14 @@ export default function Favorites() {
       <Tabs defaultValue="vacancies">
         <TabsList>
           <TabsTrigger value="vacancies" className="gap-1.5">
-            <Heart className="w-4 h-4" />
+            <Heart className="size-4" />
             {t.tabVacancies}
             {vacancies.length > 0 && (
               <Badge variant="secondary" className="ml-1 text-xs px-1.5 py-0">{vacancies.length}</Badge>
             )}
           </TabsTrigger>
           <TabsTrigger value="searches" className="gap-1.5">
-            <Bookmark className="w-4 h-4" />
+            <Bookmark className="size-4" />
             {t.tabSearches}
             {newSearchCount > 0 && (
               <Badge variant="default" className="ml-1 text-xs px-1.5 py-0">+{newSearchCount}</Badge>
@@ -194,7 +194,7 @@ export default function Favorites() {
           ) : vacancies.length === 0 ? (
             <Card>
               <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-                <Heart className="w-12 h-12 text-muted-foreground mb-4" />
+                <Heart className="size-12 text-muted-foreground mb-4" />
                 <h3 className="text-lg font-semibold mb-2">{t.emptyVacancies}</h3>
                 <p className="text-muted-foreground max-w-md">{t.emptyVacanciesHint}</p>
               </CardContent>
@@ -219,11 +219,11 @@ export default function Favorites() {
                         </div>
                         <div className="flex items-center gap-4 text-sm text-muted-foreground">
                           <span className="flex items-center gap-1">
-                            <Building2 className="w-3.5 h-3.5" />
+                            <Building2 className="size-3.5" />
                             {v.company}
                           </span>
                           <span className="flex items-center gap-1">
-                            <MapPin className="w-3.5 h-3.5" />
+                            <MapPin className="size-3.5" />
                             {v.area}
                           </span>
                           {(v.salary_from || v.salary_to) && (
@@ -236,7 +236,7 @@ export default function Favorites() {
                         </div>
                         {v.key_skills.length > 0 && (
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <Briefcase className="w-3.5 h-3.5 text-muted-foreground" />
+                            <Briefcase className="size-3.5 text-muted-foreground" />
                             {v.key_skills.slice(0, 5).map(s => (
                               <Badge key={s} variant="secondary" className="text-xs px-2 py-0">{s}</Badge>
                             ))}
@@ -248,11 +248,11 @@ export default function Favorites() {
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
                         <Button variant="ghost" size="icon" onClick={(e) => handleRemoveFav(e, v.id)} title={t.removeFromFav}>
-                          <Heart className="w-5 h-5 fill-red-500 text-red-500" />
+                          <Heart className="size-5 fill-red-500 text-red-500" />
                         </Button>
                         <Button variant="ghost" size="icon" asChild onClick={(e) => e.stopPropagation()}>
                           <a href={v.url} target="_blank" rel="noopener noreferrer" title={t.openOnHH}>
-                            <ExternalLink className="w-5 h-5" />
+                            <ExternalLink className="size-5" />
                           </a>
                         </Button>
                       </div>
@@ -274,11 +274,11 @@ export default function Favorites() {
           ) : searches.length === 0 ? (
             <Card>
               <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-                <Bookmark className="w-12 h-12 text-muted-foreground mb-4" />
+                <Bookmark className="size-12 text-muted-foreground mb-4" />
                 <h3 className="text-lg font-semibold mb-2">{t.emptySearches}</h3>
                 <p className="text-muted-foreground max-w-md mb-4">{t.emptySearchesHint}</p>
                 <Button onClick={() => navigate('/vacancies')}>
-                  <Search className="w-4 h-4 mr-2" />
+                  <Search className="size-4 mr-2" />
                   {t.goToVacancies}
                 </Button>
               </CardContent>
@@ -303,7 +303,7 @@ export default function Favorites() {
                       </div>
                       <div className="flex items-center gap-3 flex-wrap">
                         <Button size="sm" variant="default" onClick={() => handleViewSearch(s.filters)}>
-                          <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
+                          <ExternalLink className="size-3.5 mr-1.5" />
                           {t.view}
                         </Button>
                         {s.newCount > 0 && (
@@ -313,9 +313,9 @@ export default function Favorites() {
                         )}
                         <div className="flex items-center gap-2 ml-auto">
                           {s.notify ? (
-                            <Bell className="w-4 h-4 text-primary" />
+                            <Bell className="size-4 text-primary" />
                           ) : (
-                            <BellOff className="w-4 h-4 text-muted-foreground" />
+                            <BellOff className="size-4 text-muted-foreground" />
                           )}
                           <Switch checked={s.notify} onCheckedChange={(v) => handleToggleNotify(s.id, v)} />
                         </div>
@@ -325,7 +325,7 @@ export default function Favorites() {
                           className="text-destructive hover:text-destructive"
                           onClick={() => handleDeleteSearch(s.id)}
                         >
-                          <Trash2 className="w-4 h-4" />
+                          <Trash2 className="size-4" />
                         </Button>
                       </div>
                     </div>

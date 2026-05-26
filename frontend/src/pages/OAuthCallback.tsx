@@ -106,14 +106,14 @@ function ResumeSelector({
               onClick={() => setSelectedId(r.id)}
             >
               <CardContent className="flex items-center gap-3 py-3">
-                <FileText className={`w-5 h-5 shrink-0 ${
+                <FileText className={`size-5 shrink-0 ${
                   selectedId === r.id ? 'text-primary' : 'text-muted-foreground'
                 }`} />
                 <span className="flex-1 text-sm font-medium truncate">
                   {r.title || (ru ? 'Без названия' : 'Untitled')}
                 </span>
                 {selectedId === r.id && (
-                  <Check className="w-5 h-5 text-primary shrink-0" />
+                  <Check className="size-5 text-primary shrink-0" />
                 )}
               </CardContent>
             </Card>
@@ -133,7 +133,7 @@ function ResumeSelector({
             className="gap-1"
             onClick={onDone}
           >
-            {ru ? 'Пропустить' : 'Skip'} <ArrowRight className="w-4 h-4" />
+            {ru ? 'Пропустить' : 'Skip'} <ArrowRight className="size-4" />
           </Button>
         </div>
       </div>
@@ -188,7 +188,7 @@ function ResumeUrlImport({
 
         <div className="space-y-3">
           <div className="relative">
-            <Link className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Link className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <input
               type="text"
               value={url}
@@ -219,7 +219,7 @@ function ResumeUrlImport({
             className="gap-1"
             onClick={onDone}
           >
-            {ru ? 'Пропустить' : 'Skip'} <ArrowRight className="w-4 h-4" />
+            {ru ? 'Пропустить' : 'Skip'} <ArrowRight className="size-4" />
           </Button>
         </div>
       </div>
@@ -357,7 +357,7 @@ export default function OAuthCallback({ provider }: { provider: 'hh' | 'telegram
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <div className="text-center space-y-4">
           <p className="text-destructive text-lg">{error}</p>
-          <button
+          <button type="button"
             onClick={() => navigate('/login')}
             className="text-primary hover:underline"
           >

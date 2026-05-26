@@ -7,12 +7,14 @@ import { employerApi } from '@/src/lib/employerApi'
 import { useAppStore } from '@/src/lib/store'
 import { api } from '@/src/lib/api'
 
-import EmployerStep1Identity, {
-  EMP1_INITIAL, emp1IsValid, EmployerStep1State,
-} from './employer/EmployerStep1Identity'
-import EmployerStep2Contacts, {
-  EMP2_INITIAL, emp2IsValid, EmployerStep2State,
-} from './employer/EmployerStep2Contacts'
+import EmployerStep1Identity from './employer/EmployerStep1Identity'
+import {
+  EMP1_INITIAL, emp1IsValid, type EmployerStep1State,
+} from './employer/EmployerStep1Identity.state'
+import EmployerStep2Contacts from './employer/EmployerStep2Contacts'
+import {
+  EMP2_INITIAL, emp2IsValid, type EmployerStep2State,
+} from './employer/EmployerStep2Contacts.state'
 
 interface State {
   s1: EmployerStep1State

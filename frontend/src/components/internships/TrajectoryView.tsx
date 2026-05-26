@@ -65,10 +65,10 @@ export default function TrajectoryView({ trajectory }: Props) {
   }))
   return (
     <div className="space-y-6">
-      <Section icon={<Sparkles className="w-4 h-4" />} title="Развивать навыки" items={skills} />
-      <Section icon={<BookOpen className="w-4 h-4" />} title="Образовательные шаги" items={steps} />
-      <Section icon={<Target className="w-4 h-4" />} title="Пробелы в компетенциях" items={gaps} />
-      <Section icon={<GraduationCap className="w-4 h-4" />} title="Карьерные направления" items={directions} />
+      <Section icon={<Sparkles className="size-4" />} title="Развивать навыки" items={skills} />
+      <Section icon={<BookOpen className="size-4" />} title="Образовательные шаги" items={steps} />
+      <Section icon={<Target className="size-4" />} title="Пробелы в компетенциях" items={gaps} />
+      <Section icon={<GraduationCap className="size-4" />} title="Карьерные направления" items={directions} />
     </div>
   )
 }

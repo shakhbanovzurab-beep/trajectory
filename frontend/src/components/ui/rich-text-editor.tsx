@@ -62,21 +62,21 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
           active={editor.isActive('bold')}
           title="Жирный"
         >
-          <Bold className="w-4 h-4" />
+          <Bold className="size-4" />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleItalic().run()}
           active={editor.isActive('italic')}
           title="Курсив"
         >
-          <Italic className="w-4 h-4" />
+          <Italic className="size-4" />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleUnderline().run()}
           active={editor.isActive('underline')}
           title="Подчёркнутый"
         >
-          <UnderlineIcon className="w-4 h-4" />
+          <UnderlineIcon className="size-4" />
         </ToolbarButton>
 
         <div className="w-px h-5 bg-border mx-1" />
@@ -86,21 +86,21 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
           active={editor.isActive('heading', { level: 2 })}
           title="Заголовок"
         >
-          <Heading2 className="w-4 h-4" />
+          <Heading2 className="size-4" />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBulletList().run()}
           active={editor.isActive('bulletList')}
           title="Маркированный список"
         >
-          <List className="w-4 h-4" />
+          <List className="size-4" />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleOrderedList().run()}
           active={editor.isActive('orderedList')}
           title="Нумерованный список"
         >
-          <ListOrdered className="w-4 h-4" />
+          <ListOrdered className="size-4" />
         </ToolbarButton>
 
         <div className="w-px h-5 bg-border mx-1" />
@@ -109,13 +109,13 @@ export default function RichTextEditor({ content, onChange, placeholder }: RichT
           onClick={() => editor.chain().focus().undo().run()}
           title="Отменить"
         >
-          <Undo className="w-4 h-4" />
+          <Undo className="size-4" />
         </ToolbarButton>
         <ToolbarButton
           onClick={() => editor.chain().focus().redo().run()}
           title="Повторить"
         >
-          <Redo className="w-4 h-4" />
+          <Redo className="size-4" />
         </ToolbarButton>
       </div>
 

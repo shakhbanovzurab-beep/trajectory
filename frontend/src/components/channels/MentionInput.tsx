@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cn } from '@/src/lib/utils'
 import { api, type ChannelMemberSuggestion } from '@/src/lib/api'
 
@@ -11,6 +11,7 @@ interface MentionInputProps {
   className?: string
   rows?: number
   disabled?: boolean
+  ref?: React.Ref<HTMLTextAreaElement>
 }
 
 interface TriggerState {
@@ -30,10 +31,7 @@ function findActiveTrigger(text: string, caret: number): TriggerState | null {
   return { start: i, query }
 }
 
-const MentionInput = forwardRef<HTMLTextAreaElement, MentionInputProps>(function MentionInput(
-  { value, onChange, onKeyDown, slug, placeholder, className, rows, disabled },
-  ref,
-) {
+function MentionInput({ value, onChange, onKeyDown, slug, placeholder, className, rows, disabled, ref }: MentionInputProps) {
   const localRef = useRef<HTMLTextAreaElement | null>(null)
   const [trigger, setTrigger] = useState<TriggerState | null>(null)
   const [panel, setPanel] = useState<{ suggestions: ChannelMemberSuggestion[]; highlight: number }>({ suggestions: [], highlight: 0 })
@@ -143,8 +141,8 @@ const MentionInput = forwardRef<HTMLTextAreaElement, MentionInputProps>(function
                   idx === highlight ? 'bg-accent' : 'hover:bg-accent',
                 )}
               >
-                <span className="w-6 h-6 rounded-full bg-muted flex items-center justify-center text-xs overflow-hidden shrink-0">
-                  {s.avatar_url ? <img src={s.avatar_url} alt="" className="w-full h-full object-cover" /> : s.name?.[0] || '?'}
+                <span className="size-6 rounded-full bg-muted flex items-center justify-center text-xs overflow-hidden shrink-0">
+                  {s.avatar_url ? <img src={s.avatar_url} alt="" className="size-full object-cover" /> : s.name?.[0] || '?'}
                 </span>
                 <span className="flex-1 min-w-0">
                   <span className="block font-medium truncate">@{s.username}</span>
@@ -157,6 +155,6 @@ const MentionInput = forwardRef<HTMLTextAreaElement, MentionInputProps>(function
       )}
     </div>
   )
-})
+}
 
 export default MentionInput

@@ -27,15 +27,15 @@ export default function LiveStreamViewers({
           </p>
           {raisedHands.map(h => (
             <div key={h.userId} className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-yellow-500/10">
-              <Hand className="w-3.5 h-3.5 text-yellow-500" />
+              <Hand className="size-3.5 text-yellow-500" />
               <span className="text-xs flex-1 truncate">{h.userName}</span>
-              <button
+              <button type="button"
                 onClick={() => { onPromote(h.userId); onDismissHand(h.userId) }}
                 className="text-[10px] px-2 py-0.5 rounded bg-primary/10 text-primary hover:bg-primary/20"
               >
                 {ru ? 'В эфир' : 'Add'}
               </button>
-              <button
+              <button type="button"
                 onClick={() => onDismissHand(h.userId)}
                 className="text-[10px] px-2 py-0.5 rounded bg-muted text-muted-foreground hover:bg-muted/80"
               >
@@ -52,7 +52,7 @@ export default function LiveStreamViewers({
 
       {participants.map(p => (
         <div key={p.id} className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-muted/50">
-          <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">
+          <div className="size-7 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary">
             {p.name.charAt(0).toUpperCase()}
           </div>
           <div className="flex-1 min-w-0">
@@ -60,20 +60,20 @@ export default function LiveStreamViewers({
               <span className="text-xs font-medium truncate">{p.name}</span>
               {p.id === currentUserId && <span className="text-[9px] text-muted-foreground">({ru ? 'вы' : 'you'})</span>}
               {p.isHost && <span className="text-[9px] text-primary font-medium">HOST</span>}
-              {handIds.has(p.id) && <Hand className="w-3 h-3 text-yellow-500" />}
+              {handIds.has(p.id) && <Hand className="size-3 text-yellow-500" />}
             </div>
           </div>
           <div className="flex items-center gap-1">
-            {p.audioOn ? <Mic className="w-3 h-3 text-green-500" /> : <MicOff className="w-3 h-3 text-muted-foreground" />}
-            {p.videoOn ? <Video className="w-3 h-3 text-green-500" /> : <VideoOff className="w-3 h-3 text-muted-foreground" />}
+            {p.audioOn ? <Mic className="size-3 text-green-500" /> : <MicOff className="size-3 text-muted-foreground" />}
+            {p.videoOn ? <Video className="size-3 text-green-500" /> : <VideoOff className="size-3 text-muted-foreground" />}
           </div>
           {isHost && !p.isHost && p.id !== currentUserId && (
-            <button
+            <button type="button"
               onClick={() => onDemote(p.id)}
-              className="w-5 h-5 flex items-center justify-center rounded text-muted-foreground hover:text-red-500"
+              className="size-5 flex items-center justify-center rounded text-muted-foreground hover:text-red-500"
               title={ru ? 'Убрать из эфира' : 'Remove from speakers'}
             >
-              <UserMinus className="w-3 h-3" />
+              <UserMinus className="size-3" />
             </button>
           )}
         </div>

@@ -22,7 +22,7 @@ export default function AdminMetrics() {
         </div>
         <div className="flex gap-1 rounded-lg border p-1">
           {PERIOD_OPTIONS.map((p) => (
-            <button
+            <button type="button"
               key={p}
               onClick={() => setPeriod(p)}
               className={`text-xs px-3 py-1.5 rounded-md transition-colors ${period === p ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`}
@@ -57,7 +57,7 @@ export default function AdminMetrics() {
         <TabsContent value="rfm" className="mt-4">
           <div className="flex gap-1 mb-4 rounded-lg border p-1 w-fit">
             {(['b2c', 'b2b'] as const).map((s) => (
-              <button
+              <button type="button"
                 key={s}
                 onClick={() => setRfmSegment(s)}
                 className={`text-xs px-3 py-1.5 rounded-md uppercase font-medium transition-colors ${rfmSegment === s ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`}

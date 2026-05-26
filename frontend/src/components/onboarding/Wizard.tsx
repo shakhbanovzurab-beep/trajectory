@@ -71,15 +71,15 @@ function Controls({ currentStep, onBack, onNext, canProceed, loading, isLast }: 
     <div className="flex gap-3">
       {currentStep > 0 && (
         <Button variant="outline" onClick={onBack} className="flex-1">
-          <ChevronLeft className="w-4 h-4 mr-1" /> Назад
+          <ChevronLeft className="size-4 mr-1" /> Назад
         </Button>
       )}
       <Button onClick={onNext} disabled={!canProceed || loading} className="flex-1">
         {loading
           ? 'Сохранение…'
           : isLast
-            ? <span className="inline-flex items-center"><Check className="w-4 h-4 mr-1" /> Готово</span>
-            : <span className="inline-flex items-center">Далее <ChevronRight className="w-4 h-4 ml-1" /></span>}
+            ? <span className="inline-flex items-center"><Check className="size-4 mr-1" /> Готово</span>
+            : <span className="inline-flex items-center">Далее <ChevronRight className="size-4 ml-1" /></span>}
       </Button>
     </div>
   )

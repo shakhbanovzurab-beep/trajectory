@@ -85,8 +85,8 @@ export default function AdminEmail() {
   return (
     <div className="max-w-4xl space-y-6">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-          <Mail className="w-5 h-5 text-primary" />
+        <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center">
+          <Mail className="size-5 text-primary" />
         </div>
         <div>
           <h1 className="text-xl font-bold">Email-рассылка</h1>
@@ -99,7 +99,7 @@ export default function AdminEmail() {
         <legend className="text-sm font-medium text-muted-foreground">Получатели</legend>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
           {MODES.map(m => (
-            <button
+            <button type="button"
               key={m.key}
               onClick={() => set({ mode: m.key })}
               className={cn(
@@ -110,7 +110,7 @@ export default function AdminEmail() {
               )}
             >
               <div className="flex items-center gap-2">
-                <m.icon className={cn("w-4 h-4", s.mode === m.key ? "text-primary" : "text-muted-foreground")} />
+                <m.icon className={cn("size-4", s.mode === m.key ? "text-primary" : "text-muted-foreground")} />
                 <span className="text-sm font-medium">{m.label}</span>
               </div>
               <span className="text-xs text-muted-foreground">{m.desc}</span>
@@ -174,19 +174,19 @@ export default function AdminEmail() {
 
       {/* Actions */}
       <div className="flex items-center gap-3 flex-wrap">
-        <button
+        <button type="button"
           onClick={handlePreview}
           disabled={!s.subject.trim() || !s.bodyHtml.trim()}
           className="flex items-center gap-2 px-4 py-2.5 rounded-lg border text-sm font-medium hover:bg-muted transition-colors disabled:opacity-40"
         >
-          <Eye className="w-4 h-4" /> Предпросмотр
+          <Eye className="size-4" /> Предпросмотр
         </button>
-        <button
+        <button type="button"
           onClick={handleSend}
           disabled={s.sending || !s.subject.trim() || !s.bodyHtml.trim()}
           className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-40"
         >
-          {s.sending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+          {s.sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
           Отправить ({recipientCount})
         </button>
       </div>
@@ -194,12 +194,12 @@ export default function AdminEmail() {
       {/* Preview modal */}
       {s.previewHtml && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" role="dialog" aria-modal="true">
-          <button className="absolute inset-0 cursor-default" onClick={() => set({ previewHtml: null })} />
+          <button type="button" className="absolute inset-0 cursor-default" onClick={() => set({ previewHtml: null })} />
           <div className="relative z-10 bg-white rounded-2xl shadow-2xl w-full max-w-xl mx-4 max-h-[85vh] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b bg-gray-50">
               <span className="text-sm font-semibold text-gray-900">Предпросмотр письма</span>
-              <button onClick={() => set({ previewHtml: null })} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-gray-200">
-                <X className="w-4 h-4 text-gray-600" />
+              <button type="button" onClick={() => set({ previewHtml: null })} className="size-7 flex items-center justify-center rounded-full hover:bg-gray-200">
+                <X className="size-4 text-gray-600" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto">

@@ -49,7 +49,7 @@ export default function EmployerAgreementsList({ items, onChanged }: Props) {
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
               <p className="text-sm font-semibold">
-                {new Date(ag.starts_at).toLocaleDateString('ru')} —{' '}
+                {new Date(ag.starts_at).toLocaleDateString('ru')} –{' '}
                 {new Date(ag.ends_at).toLocaleDateString('ru')}
               </p>
               <p className="text-xs text-muted-foreground">{ag.status}</p>

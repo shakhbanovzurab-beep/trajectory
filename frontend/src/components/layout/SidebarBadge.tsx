@@ -27,7 +27,7 @@ export default function SidebarBadge({ count, isActive, sidebarOpen, mentionDot 
       )}
       {mentionDot && count <= 0 && (
         <span className={cn(
-          'w-2 h-2 rounded-full bg-red-500',
+          'size-2 rounded-full bg-red-500',
           sidebarOpen
             ? 'ml-auto'
             : 'absolute -top-0.5 -right-0.5 ring-2 ring-card',

@@ -32,11 +32,11 @@ export default function StudentAgreementsList({ items, onChanged }: Props) {
 
   useEffect(() => {
     Promise.all(
-      items
-        .filter((i) => i.status === 'pending_signatures' || i.status === 'active')
-        .map((i) =>
-          internshipsApi.listHandshakes(i.id).then((hs) => [i.id, hs] as const),
-        ),
+      items.flatMap((i) =>
+        i.status === 'pending_signatures' || i.status === 'active'
+          ? [internshipsApi.listHandshakes(i.id).then((hs) => [i.id, hs] as const)]
+          : [],
+      ),
     )
       .then((rows) => {
         const map: Record<string, InternshipHandshake[]> = {}
@@ -68,7 +68,7 @@ export default function StudentAgreementsList({ items, onChanged }: Props) {
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>
               <p className="text-sm font-semibold">
-                {new Date(ag.starts_at).toLocaleDateString('ru')} —{' '}
+                {new Date(ag.starts_at).toLocaleDateString('ru')} –{' '}
                 {new Date(ag.ends_at).toLocaleDateString('ru')}
               </p>
               <p className="text-xs text-muted-foreground">{STATUS_LABEL[ag.status]}</p>

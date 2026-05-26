@@ -85,11 +85,11 @@ function EmpNav() {
 function EmpHero({ navigate }: { navigate: (p: string) => void }) {
   return (
     <section className="pt-28 pb-20 px-4 relative overflow-hidden">
-      <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-blue-500/6 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 left-1/4 size-[500px] bg-blue-500/6 rounded-full blur-3xl pointer-events-none" />
       <div className="max-w-4xl mx-auto text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-blue-500/10 text-blue-500 text-sm font-medium mb-6 border border-blue-500/20">
-          <Zap className="w-3.5 h-3.5 shrink-0" />
-          <span>Для работодателей — черновик</span>
+          <Zap className="size-3.5 shrink-0" />
+          <span>Для работодателей: черновик</span>
         </div>
         <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight mb-5 leading-tight">
           Найдите Data Scientist
@@ -99,7 +99,7 @@ function EmpHero({ navigate }: { navigate: (p: string) => void }) {
           </span>
         </h1>
         <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-          «Траектория» — платформа найма Data Science специалистов. AI-скоринг резюме, прямые приглашения
+          «Траектория»: платформа найма Data Science специалистов. AI-скоринг резюме, прямые приглашения
           кандидатам, аналитика рынка DS. Попробуйте 14 дней бесплатно.
         </p>
         <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -108,8 +108,8 @@ function EmpHero({ navigate }: { navigate: (p: string) => void }) {
             className="text-base px-7 h-12 shadow-lg shadow-blue-500/20"
             onClick={() => navigate('/login')}
           >
-            Начать бесплатно — 14 дней
-            <ArrowRight className="w-5 h-5 ml-2" />
+            Начать бесплатно (14 дней)
+            <ArrowRight className="size-5 ml-2" />
           </Button>
           <Button size="lg" variant="outline" className="text-base px-7 h-12" asChild>
             <Link to="/">Посмотреть платформу</Link>
@@ -156,8 +156,8 @@ function EmpFeatures() {
                 key={f.title}
                 className="rounded-xl border border-border/60 bg-card/40 hover:bg-card/70 hover:border-border transition-all hover:shadow-lg p-6"
               >
-                <div className={`w-11 h-11 rounded-xl ${f.bg} flex items-center justify-center mb-4`}>
-                  <Icon className={`w-5 h-5 ${f.color}`} />
+                <div className={`size-11 rounded-xl ${f.bg} flex items-center justify-center mb-4`}>
+                  <Icon className={`size-5 ${f.color}`} />
                 </div>
                 <h3 className="text-base font-semibold mb-2">{f.title}</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
@@ -204,11 +204,11 @@ function EmpPricing({ navigate }: { navigate: (p: string) => void }) {
           <p className="text-sm font-medium text-muted-foreground mb-1">Тарифы в разработке</p>
           <p className="text-4xl font-extrabold mb-2">Скоро</p>
           <p className="text-muted-foreground text-sm mb-6 max-w-md mx-auto">
-            Мы формируем тарифные планы. Зарегистрируйтесь сейчас —
+            Мы формируем тарифные планы. Зарегистрируйтесь сейчас,
             получите расширенный бесплатный доступ в числе первых работодателей.
           </p>
           <Button size="lg" className="gap-2" onClick={() => navigate('/login')}>
-            Зарегистрироваться первым <ArrowRight className="w-4 h-4" />
+            Зарегистрироваться первым <ArrowRight className="size-4" />
           </Button>
           <p className="text-xs text-muted-foreground mt-3">14 дней бесплатно · Без карты</p>
         </div>
@@ -226,7 +226,7 @@ function EmpCta({ navigate }: { navigate: (p: string) => void }) {
             Готовы найти Data Scientist?
           </h2>
           <p className="text-blue-100 mb-6 max-w-lg mx-auto text-sm">
-            Начните бесплатно — без карты, без обязательств.
+            Начните бесплатно, без карты, без обязательств.
             14 дней полного доступа к базе кандидатов.
           </p>
           <Button
@@ -235,7 +235,7 @@ function EmpCta({ navigate }: { navigate: (p: string) => void }) {
             className="gap-2 font-semibold text-blue-700"
             onClick={() => navigate('/login')}
           >
-            Начать бесплатно <ArrowRight className="w-4 h-4" />
+            Начать бесплатно <ArrowRight className="size-4" />
           </Button>
         </div>
       </div>

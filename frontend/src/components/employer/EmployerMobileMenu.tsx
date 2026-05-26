@@ -75,7 +75,7 @@ export default function EmployerMobileMenu() {
                 )}
               >
                 <div className="relative">
-                  <tab.icon className="w-5 h-5" />
+                  <tab.icon className="size-5" />
                   {badge > 0 && (
                     <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
                       {badge > 99 ? '99+' : badge}
@@ -88,14 +88,14 @@ export default function EmployerMobileMenu() {
             )
           })}
 
-          <button
+          <button type="button"
             onClick={() => setMoreOpen(true)}
             className={cn(
               "flex-1 flex flex-col items-center justify-center py-2 relative transition-colors",
               isMoreActive || moreOpen ? "text-primary" : "text-muted-foreground"
             )}
           >
-            <MoreHorizontal className="w-5 h-5" />
+            <MoreHorizontal className="size-5" />
             <span className="text-[10px] mt-0.5 font-medium">{ru ? 'Ещё' : 'More'}</span>
             {isMoreActive && <div className="absolute top-0 left-1/4 right-1/4 h-0.5 bg-primary rounded-full" />}
           </button>
@@ -127,11 +127,11 @@ export default function EmployerMobileMenu() {
 
                 <div className="flex items-center justify-between px-5 pb-3">
                   <h3 className="font-semibold text-base">{ru ? 'Ещё' : 'More'}</h3>
-                  <button
+                  <button type="button"
                     onClick={() => setMoreOpen(false)}
-                    className="w-8 h-8 rounded-full flex items-center justify-center bg-muted hover:bg-muted/80 transition-colors"
+                    className="size-8 rounded-full flex items-center justify-center bg-muted hover:bg-muted/80 transition-colors"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="size-4" />
                   </button>
                 </div>
 
@@ -148,7 +148,7 @@ export default function EmployerMobileMenu() {
                           active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"
                         )}
                       >
-                        <item.icon className="w-6 h-6" />
+                        <item.icon className="size-6" />
                         <span className="text-[10px] mt-1.5 font-medium text-center leading-tight">{item.label}</span>
                       </Link>
                     )
@@ -156,11 +156,11 @@ export default function EmployerMobileMenu() {
                 </nav>
 
                 <div className="px-4 pb-4 border-t pt-3">
-                  <button
+                  <button type="button"
                     onClick={() => { logout(); navigate('/login') }}
                     className="flex items-center gap-2 text-sm text-destructive dark:text-yellow-400 font-medium"
                   >
-                    <ArrowLeft className="w-4 h-4" />
+                    <ArrowLeft className="size-4" />
                     {ru ? 'Выйти' : 'Log out'}
                   </button>
                 </div>

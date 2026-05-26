@@ -5,7 +5,7 @@ import { CheckCircle2, Zap } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import { Button } from '@/src/components/ui/button'
 import { useSeoMeta } from '@/src/hooks/useSeoMeta'
-import { isProUser } from '@/src/components/ProGate'
+import { isProUser } from '@/src/components/ProGate.utils'
 
 function formatPrice(n: number): string {
   return n.toLocaleString('ru-RU') + ' ₽'
@@ -163,7 +163,7 @@ export default function Upgrade() {
   if (isPro) {
     return (
       <div className="max-w-lg mx-auto py-20 text-center space-y-4">
-        <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto" />
+        <CheckCircle2 className="size-12 text-emerald-500 mx-auto" />
         <h1 className="text-2xl font-bold">{tr.alreadyPro}</h1>
         <p className="text-muted-foreground">{tr.alreadyProDesc}</p>
         <Button onClick={() => navigate('/dashboard')}>{tr.toHome}</Button>
@@ -175,7 +175,7 @@ export default function Upgrade() {
     <div className="max-w-5xl mx-auto space-y-8">
       <div className="text-center space-y-2">
         <div className="inline-flex items-center gap-2 text-blue-500 font-medium text-sm mb-2">
-          <Zap className="w-4 h-4" /> {tr.heroTag}
+          <Zap className="size-4" /> {tr.heroTag}
         </div>
         <h1 className="text-3xl font-bold">{tr.title}</h1>
         <p className="text-muted-foreground">{tr.subtitle}</p>

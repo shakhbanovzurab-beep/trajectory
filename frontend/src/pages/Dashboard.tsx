@@ -129,7 +129,7 @@ export default function Dashboard() {
                     <TableCell className="font-medium">{v.title}</TableCell>
                     <TableCell>{v.company}</TableCell>
                     <TableCell className="whitespace-nowrap">
-                      {salaryText ?? <span className="text-muted-foreground">—</span>}
+                      {salaryText ?? <span className="text-muted-foreground">–</span>}
                     </TableCell>
                     <TableCell>
                       <Badge variant="secondary" className="whitespace-nowrap">

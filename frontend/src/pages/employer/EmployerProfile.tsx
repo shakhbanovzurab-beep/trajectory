@@ -84,12 +84,12 @@ export default function EmployerProfile() {
           {/* Avatar */}
           <div className="flex items-center gap-6">
             <button type="button" className="relative group cursor-pointer rounded-full" onClick={() => avatarInputRef.current?.click()}>
-              <Avatar className="h-20 w-20">
+              <Avatar className="size-20">
                 {user?.avatar_url && <AvatarImage src={user.avatar_url} />}
                 <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
               </Avatar>
               <div className="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                <Camera className="w-5 h-5 text-white" />
+                <Camera className="size-5 text-white" />
               </div>
               <input
                 ref={avatarInputRef}

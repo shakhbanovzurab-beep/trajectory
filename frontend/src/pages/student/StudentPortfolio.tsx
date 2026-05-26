@@ -525,13 +525,13 @@ function FilePreviewModal({ file, token, t, ru, onClose, onDownload }: PreviewPr
     <div className="fixed inset-0 z-[200] flex flex-col bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={file.name}>
       <div className="flex items-center justify-between px-4 py-2 bg-zinc-900 border-b border-white/10 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <FileIcon mime={file.mime_type} isFolder={false} className="w-4 h-4 shrink-0" />
+          <FileIcon mime={file.mime_type} isFolder={false} className="size-4 shrink-0" />
           <span className="text-sm font-medium truncate">{file.name}</span>
           <span className="text-xs text-muted-foreground shrink-0">{formatBytes(file.size, ru)}</span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
-          <Button variant="outline" size="sm" onClick={onDownload}><Download className="w-3.5 h-3.5 mr-1" />{t.download}</Button>
-          <button onClick={onClose} className="p-1.5 rounded hover:bg-white/10 transition-colors"><X className="w-4 h-4" /></button>
+          <Button variant="outline" size="sm" onClick={onDownload}><Download className="size-3.5 mr-1" />{t.download}</Button>
+          <button type="button" onClick={onClose} className="p-1.5 rounded hover:bg-white/10 transition-colors"><X className="size-4" /></button>
         </div>
       </div>
       <div className="flex-1 overflow-auto flex flex-col min-h-0 p-4">
@@ -548,24 +548,24 @@ interface PreviewBodyProps {
 }
 
 function PreviewBody({ url, content, csvRows, loading, error, type, file, t, ru, onDownload }: PreviewBodyProps) {
-  if (loading) return <div className="flex-1 flex items-center justify-center"><Loader2 className="w-8 h-8 animate-spin text-muted-foreground" /></div>
+  if (loading) return <div className="flex-1 flex items-center justify-center"><Loader2 className="size-8 animate-spin text-muted-foreground" /></div>
   if (error) return (
     <div className="flex-1 flex flex-col items-center justify-center gap-3 text-muted-foreground">
       <p>{error}</p>
-      <Button variant="outline" size="sm" onClick={onDownload}><Download className="w-3.5 h-3.5 mr-1" />{t.download}</Button>
+      <Button variant="outline" size="sm" onClick={onDownload}><Download className="size-3.5 mr-1" />{t.download}</Button>
     </div>
   )
   if (!url) return null
   if (type === 'image') return <img src={url} alt={file.name} className="max-w-full max-h-full object-contain mx-auto rounded-lg shadow-xl" />
-  if (type === 'video') return <video src={url} controls className="max-w-full max-h-full mx-auto rounded-lg shadow-xl" />
+  if (type === 'video') return <video src={url} controls className="max-w-full max-h-full mx-auto rounded-lg shadow-xl" ><track kind="captions" /></video>
   if (type === 'pdf') return <iframe src={url} title={file.name} className="w-full flex-1 rounded-lg border border-white/10 min-h-[70vh]" sandbox="" />
   if (type === 'csv') return <CsvTable rows={csvRows ?? []} t={t} />
   if (type === 'code' && content !== null) return <CodeViewer content={content} file={file} />
   return (
     <div className="flex-1 flex flex-col items-center justify-center gap-4 text-muted-foreground">
-      <File className="w-16 h-16 opacity-30" />
+      <File className="size-16 opacity-30" />
       <p className="text-sm">{t.previewUnavailable}</p>
-      <Button variant="outline" onClick={onDownload}><Download className="w-4 h-4 mr-2" />{t.downloadFile}</Button>
+      <Button variant="outline" onClick={onDownload}><Download className="size-4 mr-2" />{t.downloadFile}</Button>
     </div>
   )
 }
@@ -689,13 +689,13 @@ function MoveFolderDialog({ file, token, t, onClose, onMoved }: MoveFolderDialog
       <div className="bg-card rounded-xl border p-5 w-[420px] space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold">{t.moveDialogTitle(file.name)}</h3>
-          <button onClick={onClose} aria-label={t.close}><X className="w-4 h-4" /></button>
+          <button type="button" onClick={onClose} aria-label={t.close}><X className="size-4" /></button>
         </div>
         <nav className="flex items-center gap-1 text-sm flex-wrap">
           {ms.crumbs.map((crumb, idx) => (
             <div key={crumb.key} className="flex items-center gap-1">
-              {idx > 0 && <ChevronRight className="w-3 h-3 text-muted-foreground" />}
-              <button
+              {idx > 0 && <ChevronRight className="size-3 text-muted-foreground" />}
+              <button type="button"
                 onClick={() => mDispatch({ type: 'NAV_CRUMB', idx })}
                 className={cn('hover:text-foreground transition-colors text-xs', idx === ms.crumbs.length - 1 ? 'text-foreground font-medium' : 'text-muted-foreground')}
               >
@@ -705,26 +705,26 @@ function MoveFolderDialog({ file, token, t, onClose, onMoved }: MoveFolderDialog
           ))}
         </nav>
         <div className="min-h-[160px] max-h-[260px] overflow-auto rounded-lg border divide-y">
-          {ms.loading && <div className="flex items-center justify-center h-20"><Loader2 className="w-5 h-5 animate-spin text-muted-foreground" /></div>}
+          {ms.loading && <div className="flex items-center justify-center h-20"><Loader2 className="size-5 animate-spin text-muted-foreground" /></div>}
           {!ms.loading && ms.folders.length === 0 && (
             <p className="text-sm text-muted-foreground text-center py-8">{t.noFolders}</p>
           )}
           {!ms.loading && ms.folders.map(folder => (
-            <button
+            <button type="button"
               key={folder.id}
               className="w-full flex items-center gap-2 px-3 py-2.5 hover:bg-accent transition-colors text-sm text-left"
               onClick={() => mDispatch({ type: 'OPEN_FOLDER', crumb: { id: folder.id, name: folder.name } })}
             >
-              <Folder className="w-4 h-4 text-yellow-400 shrink-0" />
+              <Folder className="size-4 text-yellow-400 shrink-0" />
               <span className="truncate">{folder.name}</span>
-              <ChevronRight className="w-3 h-3 text-muted-foreground ml-auto shrink-0" />
+              <ChevronRight className="size-3 text-muted-foreground ml-auto shrink-0" />
             </button>
           ))}
         </div>
         <div className="flex justify-end gap-2">
           <Button variant="outline" size="sm" onClick={onClose}>{t.cancel}</Button>
           <Button size="sm" onClick={handleMove}>
-            <FolderInput className="w-3.5 h-3.5 mr-1" />{t.moveHere}
+            <FolderInput className="size-3.5 mr-1" />{t.moveHere}
           </Button>
         </div>
       </div>
@@ -748,7 +748,7 @@ function UploadTasksPanel({ tasks, t, onClear }: UploadTasksPanelProps) {
     <div className="fixed bottom-4 right-4 z-[100] w-80 bg-card border rounded-xl shadow-2xl overflow-hidden">
       <div className="flex items-center justify-between px-3 py-2 border-b bg-muted/50">
         <span className="text-xs font-medium">{allDone ? t.uploadDone : t.uploadProgress(pendingCount)}</span>
-        {allDone && <button onClick={onClear} className="p-0.5 rounded hover:bg-accent"><X className="w-3.5 h-3.5" /></button>}
+        {allDone && <button type="button" onClick={onClear} className="p-0.5 rounded hover:bg-accent"><X className="size-3.5" /></button>}
       </div>
       <div className="max-h-48 overflow-auto divide-y">
         {tasks.map(task => (
@@ -783,16 +783,16 @@ function BulkActionBar({ count, onDelete, onClear, onSelectAll, total, t }: Bulk
     <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-sm">
       <span className="font-medium text-primary">{t.selected(count)}</span>
       {count < total && (
-        <button onClick={onSelectAll} className="text-muted-foreground hover:text-foreground underline text-xs">
+        <button type="button" onClick={onSelectAll} className="text-muted-foreground hover:text-foreground underline text-xs">
           {t.selectAll(total)}
         </button>
       )}
       <div className="flex-1" />
       <Button variant="destructive" size="sm" onClick={onDelete}>
-        <Trash2 className="w-3.5 h-3.5 mr-1" />{t.delete}
+        <Trash2 className="size-3.5 mr-1" />{t.delete}
       </Button>
       <Button variant="outline" size="sm" onClick={onClear}>
-        <X className="w-3.5 h-3.5 mr-1" />{t.deselect}
+        <X className="size-3.5 mr-1" />{t.deselect}
       </Button>
     </div>
   )
@@ -819,21 +819,21 @@ function ShareUrlModal({ url, t, onClose }: ShareUrlModalProps) {
       <div className="bg-card rounded-xl border p-5 w-[480px] space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold">{t.shareDialogTitle}</h3>
-          <button onClick={onClose} aria-label={t.close}><X className="w-4 h-4" /></button>
+          <button type="button" onClick={onClose} aria-label={t.close}><X className="size-4" /></button>
         </div>
         {loading ? (
           <div className="flex items-center justify-center py-4">
-            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+            <Loader2 className="size-6 animate-spin text-muted-foreground" />
           </div>
         ) : (
           <input readOnly className="w-full border rounded-md px-3 py-2 text-xs bg-muted font-mono" value={url} />
         )}
         <div className="flex gap-2">
           <Button className="flex-1" onClick={handleCopy} disabled={loading}>
-            <Copy className="w-4 h-4 mr-2" />{t.copyLink}
+            <Copy className="size-4 mr-2" />{t.copyLink}
           </Button>
           <Button variant="outline" onClick={() => window.open(url, '_blank', 'noopener,noreferrer')} disabled={loading}>
-            <ExternalLink className="w-4 h-4 mr-1" />{t.open}
+            <ExternalLink className="size-4 mr-1" />{t.open}
           </Button>
         </div>
       </div>
@@ -886,9 +886,9 @@ function FileCard({ item, selected, renameId, renameName, ru, t, onCtrlClick, on
       onContextMenu={e => { e.preventDefault(); onContextMenu(e.clientX, e.clientY) }}
     >
       <div className="relative">
-        <FileIcon mime={item.mime_type} isFolder={item.is_folder} className="w-10 h-10" />
+        <FileIcon mime={item.mime_type} isFolder={item.is_folder} className="size-10" />
         {selected && (
-          <CheckSquare className="absolute -top-1.5 -left-1.5 w-4 h-4 text-primary fill-primary" />
+          <CheckSquare className="absolute -top-1.5 -left-1.5 size-4 text-primary fill-primary" />
         )}
       </div>
       {isRenaming ? (
@@ -911,12 +911,12 @@ function FileCard({ item, selected, renameId, renameName, ru, t, onCtrlClick, on
         >{item.name}</p>
       )}
       {!item.is_folder && <p className="text-[10px] text-muted-foreground">{formatBytes(item.size, ru)}</p>}
-      <button
+      <button type="button"
         className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-accent transition-opacity"
         onClick={e => { e.stopPropagation(); onContextMenu(e.clientX, e.clientY) }}
         aria-label={t.menuLabel}
       >
-        <MoreVertical className="w-3.5 h-3.5 text-muted-foreground" />
+        <MoreVertical className="size-3.5 text-muted-foreground" />
       </button>
     </div>
   )
@@ -991,12 +991,12 @@ function ListRow({ item, selected, renameId, renameName, ru, t, onCtrlClick, onR
     >
       <td className="py-2 pl-3 w-8">
         {selected && (
-          <CheckSquare className="w-4 h-4 text-primary fill-primary" />
+          <CheckSquare className="size-4 text-primary fill-primary" />
         )}
       </td>
-      <td className="py-2 px-2">
+      <td className="p-2">
         <div className="flex items-center gap-2">
-          <FileIcon mime={item.mime_type} isFolder={item.is_folder} className="w-5 h-5 shrink-0" />
+          <FileIcon mime={item.mime_type} isFolder={item.is_folder} className="size-5 shrink-0" />
           {isRenaming ? (
             <input
               ref={inputRefCb}
@@ -1021,12 +1021,12 @@ function ListRow({ item, selected, renameId, renameName, ru, t, onCtrlClick, onR
       <td className="py-2 px-3 text-right text-muted-foreground text-xs">{item.is_folder ? '—' : formatBytes(item.size, ru)}</td>
       <td className="py-2 px-3 text-right text-muted-foreground text-xs">{formatDate(item.created_at)}</td>
       <td className="py-2 pr-2 text-right">
-        <button
+        <button type="button"
           className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-accent transition-opacity"
           aria-label={t.menuLabel}
           onClick={e => { e.stopPropagation(); onContextMenu({ x: e.clientX, y: e.clientY, file: item }) }}
         >
-          <MoreVertical className="w-4 h-4 text-muted-foreground" />
+          <MoreVertical className="size-4 text-muted-foreground" />
         </button>
       </td>
     </tr>
@@ -1039,7 +1039,7 @@ function ListView(props: ViewProps) {
       <thead>
         <tr className="border-b text-muted-foreground text-xs">
           <th className="w-8 py-2 pl-3" />
-          <th className="text-left py-2 px-2 font-medium">{props.t.name}</th>
+          <th className="text-left p-2 font-medium">{props.t.name}</th>
           <th className="text-right py-2 px-3 font-medium">{props.t.size}</th>
           <th className="text-right py-2 px-3 font-medium">{props.t.date}</th>
           <th className="w-8" />
@@ -1056,7 +1056,7 @@ function ListView(props: ViewProps) {
 
 function CtxItem({ icon, label, onClick, className }: { icon: React.ReactNode; label: string; onClick: () => void; className?: string }) {
   return (
-    <button onClick={onClick} className={cn('w-full flex items-center gap-2.5 px-3 py-2 hover:bg-accent transition-colors text-left text-sm', className)}>
+    <button type="button" onClick={onClick} className={cn('w-full flex items-center gap-2.5 px-3 py-2 hover:bg-accent transition-colors text-left text-sm', className)}>
       {icon}{label}
     </button>
   )
@@ -1092,7 +1092,9 @@ export default function StudentPortfolio() {
   }, [])
 
   useEffect(() => {
-    if (s.newFolderOpen) setTimeout(() => folderNameInputRef.current?.focus(), 30)
+    if (!s.newFolderOpen) return
+    const t = setTimeout(() => folderNameInputRef.current?.focus(), 30)
+    return () => clearTimeout(t)
   }, [s.newFolderOpen])
 
   /* ── Data fetching ───────────────────────────────────────── */
@@ -1268,7 +1270,7 @@ export default function StudentPortfolio() {
 
   /* ── Render ──────────────────────────────────────────────── */
   const usedPct = s.stats ? Math.min((s.stats.used_bytes / s.stats.limit_bytes) * 100, 100) : 0
-  const allFileIds = s.files.filter(f => !f.is_folder).map(f => f.id)
+  const allFileIds = s.files.flatMap(f => f.is_folder ? [] : [f.id])
   const filteredFiles = s.searchQuery
     ? s.files.filter(f => f.name.toLowerCase().includes(s.searchQuery.toLowerCase()))
     : s.files
@@ -1354,10 +1356,10 @@ export default function StudentPortfolio() {
         onDrop={fl => { dispatch({ type: 'SET_DRAG', dragOver: false }); uploadFiles(fl) }}
       >
         {s.loading ? (
-          <div className="h-48 flex items-center justify-center"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div>
+          <div className="h-48 flex items-center justify-center"><Loader2 className="size-6 animate-spin text-muted-foreground" /></div>
         ) : filteredFiles.length === 0 ? (
           <div className="h-48 flex flex-col items-center justify-center text-muted-foreground gap-2">
-            <Upload className="w-10 h-10 opacity-30" />
+            <Upload className="size-10 opacity-30" />
             <p className="text-sm">{s.searchQuery ? t.nothingFound : t.dropHint}</p>
           </div>
         ) : s.viewMode === 'grid' ? (
@@ -1375,17 +1377,17 @@ export default function StudentPortfolio() {
         >
           {!s.contextMenu.file.is_folder && (
             <>
-              <CtxItem icon={<Eye className="w-4 h-4" />} label={t.preview} onClick={() => dispatch({ type: 'SET_PREVIEW', file: s.contextMenu!.file })} />
-              <CtxItem icon={<Download className="w-4 h-4" />} label={t.download} onClick={() => downloadItem(s.contextMenu!.file)} />
-              <CtxItem icon={<Share2 className="w-4 h-4" />} label={t.share} onClick={() => shareItem(s.contextMenu!.file)} />
+              <CtxItem icon={<Eye className="size-4" />} label={t.preview} onClick={() => dispatch({ type: 'SET_PREVIEW', file: s.contextMenu!.file })} />
+              <CtxItem icon={<Download className="size-4" />} label={t.download} onClick={() => downloadItem(s.contextMenu!.file)} />
+              <CtxItem icon={<Share2 className="size-4" />} label={t.share} onClick={() => shareItem(s.contextMenu!.file)} />
               <div className="h-px bg-border mx-2 my-1" />
             </>
           )}
-          <CtxItem icon={<FolderInput className="w-4 h-4" />} label={t.move} onClick={() => dispatch({ type: 'SET_MOVING', file: s.contextMenu!.file })} />
-          <CtxItem icon={<Pencil className="w-4 h-4" />} label={t.rename}
+          <CtxItem icon={<FolderInput className="size-4" />} label={t.move} onClick={() => dispatch({ type: 'SET_MOVING', file: s.contextMenu!.file })} />
+          <CtxItem icon={<Pencil className="size-4" />} label={t.rename}
             onClick={() => dispatch({ type: 'SET_RENAME_ID', id: s.contextMenu!.file.id })} />
           <div className="h-px bg-border mx-2 my-1" />
-          <CtxItem icon={<Trash2 className="w-4 h-4 text-destructive" />} label={t.delete}
+          <CtxItem icon={<Trash2 className="size-4 text-destructive" />} label={t.delete}
             className="text-destructive" onClick={() => deleteItem(s.contextMenu!.file)} />
         </div>
       )}
@@ -1433,7 +1435,7 @@ function FileHeader({ stats, usedPct, viewMode, uploading, searchQuery, ru, t, o
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <HardDrive className="w-6 h-6 text-muted-foreground" />{t.pageTitle}
+            <HardDrive className="size-6 text-muted-foreground" />{t.pageTitle}
           </h1>
           {stats && (
             <p className="text-sm text-muted-foreground mt-1">
@@ -1443,7 +1445,7 @@ function FileHeader({ stats, usedPct, viewMode, uploading, searchQuery, ru, t, o
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
             <input
               type="search"
               placeholder={t.searchPlaceholder}
@@ -1452,13 +1454,13 @@ function FileHeader({ stats, usedPct, viewMode, uploading, searchQuery, ru, t, o
               className="pl-8 pr-3 py-1.5 text-sm border rounded-md bg-background w-44 focus:outline-none focus:ring-1 focus:ring-ring"
             />
           </div>
-          <Button variant="outline" size="sm" onClick={onNewFolder}><Plus className="w-4 h-4 mr-1" />{t.folder}</Button>
+          <Button variant="outline" size="sm" onClick={onNewFolder}><Plus className="size-4 mr-1" />{t.folder}</Button>
           <Button size="sm" onClick={onUpload} disabled={uploading}>
-            {uploading ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Upload className="w-4 h-4 mr-1" />}{t.upload}
+            {uploading ? <Loader2 className="size-4 mr-1 animate-spin" /> : <Upload className="size-4 mr-1" />}{t.upload}
           </Button>
           <div className="flex border rounded-md overflow-hidden">
-            <button onClick={() => onViewMode('grid')} className={cn('p-1.5 transition-colors', viewMode === 'grid' ? 'bg-primary text-primary-foreground' : 'hover:bg-accent')} aria-label={t.grid}><LayoutGrid className="w-4 h-4" /></button>
-            <button onClick={() => onViewMode('list')} className={cn('p-1.5 transition-colors', viewMode === 'list' ? 'bg-primary text-primary-foreground' : 'hover:bg-accent')} aria-label={t.list}><List className="w-4 h-4" /></button>
+            <button type="button" onClick={() => onViewMode('grid')} className={cn('p-1.5 transition-colors', viewMode === 'grid' ? 'bg-primary text-primary-foreground' : 'hover:bg-accent')} aria-label={t.grid}><LayoutGrid className="size-4" /></button>
+            <button type="button" onClick={() => onViewMode('list')} className={cn('p-1.5 transition-colors', viewMode === 'list' ? 'bg-primary text-primary-foreground' : 'hover:bg-accent')} aria-label={t.list}><List className="size-4" /></button>
           </div>
         </div>
       </div>
@@ -1472,9 +1474,9 @@ function Breadcrumbs({ crumbs, onNav }: { crumbs: Crumb[]; onNav: (idx: number) 
     <nav className="flex items-center gap-1 text-sm flex-wrap">
       {crumbs.map((crumb, idx) => (
         <div key={crumb.key} className="flex items-center gap-1">
-          {idx > 0 && <ChevronRight className="w-3.5 h-3.5 text-muted-foreground" />}
-          <button onClick={() => onNav(idx)} className={cn('hover:text-foreground transition-colors', idx === crumbs.length - 1 ? 'text-foreground font-medium' : 'text-muted-foreground')}>
-            {idx === 0 && <FolderOpen className="w-4 h-4 inline mr-1 -mt-0.5" />}
+          {idx > 0 && <ChevronRight className="size-3.5 text-muted-foreground" />}
+          <button type="button" onClick={() => onNav(idx)} className={cn('hover:text-foreground transition-colors', idx === crumbs.length - 1 ? 'text-foreground font-medium' : 'text-muted-foreground')}>
+            {idx === 0 && <FolderOpen className="size-4 inline mr-1 -mt-0.5" />}
             {crumb.name}
           </button>
         </div>
@@ -1495,7 +1497,7 @@ function NewFolderDialog({ name, inputRef, t, onNameChange, onCreate, onClose }:
       <div className="bg-card rounded-xl border p-5 w-80 space-y-4 shadow-xl">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold">{t.newFolder}</h3>
-          <button onClick={onClose} aria-label={t.close}><X className="w-4 h-4" /></button>
+          <button type="button" onClick={onClose} aria-label={t.close}><X className="size-4" /></button>
         </div>
         <input
           ref={inputRef}

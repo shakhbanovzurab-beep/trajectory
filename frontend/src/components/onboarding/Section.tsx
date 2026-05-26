@@ -15,8 +15,8 @@ export default function Section({ icon: Icon, title, hint, required, count, chil
   return (
     <section className="space-y-3">
       <div className="flex items-start gap-3">
-        <div className="mt-0.5 w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-          <Icon className="w-[18px] h-[18px]" />
+        <div className="mt-0.5 size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+          <Icon className="size-[18px]" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">

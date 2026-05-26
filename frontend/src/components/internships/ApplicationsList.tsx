@@ -73,7 +73,7 @@ function Item({
         <Avatar url={app.counterparty_avatar_url} />
         <div className="min-w-0">
           <p className="text-sm font-medium flex items-center gap-2">
-            <Icon className="w-3.5 h-3.5 text-muted-foreground" />
+            <Icon className="size-3.5 text-muted-foreground" />
             {isInvitation ? t('appl_kind_invitation') : t('appl_kind_student')}
           </p>
           <p className="text-sm">
@@ -130,8 +130,8 @@ function pickCounterpartyLabel(
 function Avatar({ url }: { url: string | null }) {
   if (!url) {
     return (
-      <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground shrink-0">
-        <UserCircle2 className="w-5 h-5" />
+      <div className="size-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground shrink-0">
+        <UserCircle2 className="size-5" />
       </div>
     )
   }
@@ -139,7 +139,7 @@ function Avatar({ url }: { url: string | null }) {
     <img
       src={url}
       alt=""
-      className="w-8 h-8 rounded-full object-cover shrink-0"
+      className="size-8 rounded-full object-cover shrink-0"
       loading="lazy"
     />
   )

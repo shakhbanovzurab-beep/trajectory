@@ -66,10 +66,10 @@ export default function Sidebar() {
               type="button"
               onClick={() => setSidebarOpen(false)}
               aria-label={language === 'ru' ? 'Свернуть боковую панель' : 'Collapse sidebar'}
-              className="group/toggle absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center w-10 h-10 rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+              className="group/toggle absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center size-10 rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
             >
-              <PanelIdleIcon className="w-5 h-5 transition-opacity duration-150 group-hover/toggle:opacity-0" />
-              <PanelCloseIcon className="absolute w-5 h-5 opacity-0 transition-opacity duration-150 group-hover/toggle:opacity-100 text-foreground" />
+              <PanelIdleIcon className="size-5 transition-opacity duration-150 group-hover/toggle:opacity-0" />
+              <PanelCloseIcon className="absolute size-5 opacity-0 transition-opacity duration-150 group-hover/toggle:opacity-100 text-foreground" />
               <span className="pointer-events-none absolute top-full mt-2 right-0 whitespace-nowrap rounded-xl bg-foreground text-background px-3.5 py-2 text-[12px] font-medium opacity-0 -translate-y-1 group-hover/toggle:opacity-100 group-hover/toggle:translate-y-0 transition-all duration-150 shadow-lg z-50">
                 {language === 'ru' ? 'Свернуть боковую панель' : 'Collapse sidebar'}
               </span>
@@ -80,11 +80,11 @@ export default function Sidebar() {
             type="button"
             onClick={() => setSidebarOpen(true)}
             aria-label={language === 'ru' ? 'Открыть боковую панель' : 'Open sidebar'}
-            className="group relative flex items-center justify-center w-11 h-11"
+            className="group relative flex items-center justify-center size-11"
           >
-            <Logo icon className="h-8 w-8 transition-all duration-200 group-hover:opacity-0 group-hover:scale-90" />
+            <Logo icon className="size-8 transition-all duration-200 group-hover:opacity-0 group-hover:scale-90" />
             <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-muted border border-border/60 shadow-sm opacity-0 scale-90 transition-all duration-200 group-hover:opacity-100 group-hover:scale-100">
-              <PanelOpenIcon className="w-5 h-5 text-foreground" />
+              <PanelOpenIcon className="size-5 text-foreground" />
             </span>
             <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-xl bg-foreground text-background px-3.5 py-2 text-[12px] font-medium opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 shadow-lg z-50">
               {language === 'ru' ? 'Открыть боковую панель' : 'Open sidebar'}
@@ -115,10 +115,10 @@ export default function Sidebar() {
               )}
             >
               {sidebarOpen ? (
-                <item.icon className="w-5 h-5 shrink-0 mr-3" />
+                <item.icon className="size-5 shrink-0 mr-3" />
               ) : (
                 <span className="relative shrink-0">
-                  <item.icon className="w-5 h-5" />
+                  <item.icon className="size-5" />
                   <SidebarBadge
                     count={badgeCount(item.badge)}
                     isActive={isActive}

@@ -37,12 +37,12 @@ export default function PeriodBanner({ period }: Props) {
   return (
     <div className="rounded-lg border bg-muted/30 p-4 flex flex-col gap-1">
       <div className="flex items-center gap-2 text-sm font-semibold">
-        <CalendarDays className="w-4 h-4" />
+        <CalendarDays className="size-4" />
         {period.name}
       </div>
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
-        <Clock className="w-3.5 h-3.5" />
-        {fmt(period.starts_at)} — {fmt(period.ends_at)} · {status}
+        <Clock className="size-3.5" />
+        {fmt(period.starts_at)} – {fmt(period.ends_at)} · {status}
       </div>
     </div>
   )

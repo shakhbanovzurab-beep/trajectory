@@ -3,29 +3,7 @@ import { BarChart3, Check } from 'lucide-react'
 import { cn } from '@/src/lib/utils'
 import { api } from '@/src/lib/api'
 import { useAppStore } from '@/src/lib/store'
-
-const POLL_PREFIX = '__POLL__'
-
-export interface PollData {
-  question: string
-  options: string[]
-  multiple: boolean
-  quiz: boolean
-  correctIndex?: number
-}
-
-export function encodePoll(data: PollData): string {
-  return POLL_PREFIX + JSON.stringify(data)
-}
-
-export function decodePoll(text: string): PollData | null {
-  if (!text.startsWith(POLL_PREFIX)) return null
-  try {
-    return JSON.parse(text.slice(POLL_PREFIX.length)) as PollData
-  } catch {
-    return null
-  }
-}
+import type { PollData } from './PollCard.codec'
 
 function pluralVoters(n: number, ru: boolean): string {
   if (!ru) return n === 1 ? '1 vote' : `${n} votes`
@@ -111,7 +89,7 @@ export default function PollCard({ data, messageId, isOwn }: Props) {
       <div className="px-3.5 pt-3 pb-2.5 space-y-2.5">
         <div className="flex items-start gap-2">
           <div className="rounded-lg p-1.5 shrink-0 mt-0.5 bg-violet-500/10">
-            <BarChart3 className="w-3.5 h-3.5 text-violet-500" />
+            <BarChart3 className="size-3.5 text-violet-500" />
           </div>
           <p className="text-sm font-semibold leading-tight text-card-foreground">{data.question}</p>
         </div>
@@ -125,7 +103,7 @@ export default function PollCard({ data, messageId, isOwn }: Props) {
             const isSelected = selected.includes(idx)
 
             return (
-              <button
+              <button type="button"
                 key={`poll-${messageId}-${opt}`}
                 onClick={() => handleSelect(idx)}
                 disabled={voted}
@@ -151,14 +129,14 @@ export default function PollCard({ data, messageId, isOwn }: Props) {
                   <div className="flex items-center gap-2 min-w-0">
                     {!voted && data.multiple && (
                       <div className={cn(
-                        "w-4 h-4 rounded border-2 flex items-center justify-center shrink-0",
+                        "size-4 rounded border-2 flex items-center justify-center shrink-0",
                         isSelected ? "bg-primary border-primary" : "border-muted-foreground/40",
                       )}>
-                        {isSelected && <Check className="w-3 h-3 text-primary-foreground" />}
+                        {isSelected && <Check className="size-3 text-primary-foreground" />}
                       </div>
                     )}
                     <span className="truncate">{opt}</span>
-                    {isCorrect && <Check className="w-4 h-4 text-green-500 shrink-0" />}
+                    {isCorrect && <Check className="size-4 text-green-500 shrink-0" />}
                   </div>
                   {voted && <span className="text-xs text-muted-foreground shrink-0">{pct}%</span>}
                 </div>
@@ -168,7 +146,7 @@ export default function PollCard({ data, messageId, isOwn }: Props) {
         </div>
 
         {data.multiple && !voted && selected.length > 0 && (
-          <button
+          <button type="button"
             onClick={() => submitVote(selected)}
             className="w-full py-2 text-xs font-medium rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
           >

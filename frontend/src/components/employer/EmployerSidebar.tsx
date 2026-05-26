@@ -74,7 +74,7 @@ export default function EmployerSidebar() {
                   : "hover:bg-accent hover:text-accent-foreground text-muted-foreground"
               )}
             >
-              <item.icon className={cn("w-5 h-5 shrink-0", sidebarOpen && "mr-3")} />
+              <item.icon className={cn("size-5 shrink-0", sidebarOpen && "mr-3")} />
               {sidebarOpen && <span className="font-medium">{item.label}</span>}
               {hasNotif && (unreadInvitations + unreadMessages) > 0 && (
                 <span className={cn(
@@ -94,7 +94,7 @@ export default function EmployerSidebar() {
 
       <div className="p-4 border-t flex justify-end">
         <Button variant="ghost" size="icon" onClick={() => setSidebarOpen(!sidebarOpen)}>
-          {sidebarOpen ? <ChevronLeft className="w-5 h-5" /> : <ChevronRight className="w-5 h-5" />}
+          {sidebarOpen ? <ChevronLeft className="size-5" /> : <ChevronRight className="size-5" />}
         </Button>
       </div>
     </aside>

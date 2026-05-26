@@ -56,7 +56,7 @@ export default function EducationTrajectoryPage() {
       {trajectories.length > 1 && (
         <div className="flex flex-wrap gap-2">
           {trajectories.map((t) => (
-            <button
+            <button type="button"
               key={t.id}
               onClick={() => setActive(t)}
               className={`text-xs px-3 py-1 rounded-full border ${

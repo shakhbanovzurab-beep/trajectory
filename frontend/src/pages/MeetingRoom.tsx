@@ -313,7 +313,7 @@ function MindMapSVG({ data, isFullscreen, svgRef }: { data: MindMapData; isFulls
   }, [data, containerW, isFullscreen, fontSize, estimateTextW])
 
   return (
-    <div ref={containerRef} className="w-full h-full overflow-auto">
+    <div ref={containerRef} className="size-full overflow-auto">
       <svg ref={svgRef} width={layout.svgW} height={layout.svgH} xmlns="http://www.w3.org/2000/svg" className="select-none">
         <rect width={layout.svgW} height={layout.svgH} fill="#09090b" />
         <defs>
@@ -395,15 +395,15 @@ function MindMapTab({ mapData, isLoading, isFullscreen, onToggleFullscreen, onRe
         <span className={cn('font-medium text-white/50', fs ? 'text-sm' : 'text-[10px]')}>Карта встречи</span></div>
       <div className="flex items-center gap-3">
         {mapData && (
-          <button onClick={saveMindMapSVG} className={cn('text-white/30 hover:text-white/60 flex items-center gap-1', fs ? 'text-xs' : 'text-[9px]')} title="Сохранить SVG">
+          <button type="button" onClick={saveMindMapSVG} className={cn('text-white/30 hover:text-white/60 flex items-center gap-1', fs ? 'text-xs' : 'text-[9px]')} title="Сохранить SVG">
             <Download size={fs ? 14 : 8} /> Сохранить SVG</button>
         )}
-        <button onClick={onRegenerate} disabled={isLoading}
+        <button type="button" onClick={onRegenerate} disabled={isLoading}
           className={cn('text-yellow-400/60 hover:text-yellow-400 uppercase tracking-widest font-bold disabled:opacity-40 flex items-center gap-1', fs ? 'text-xs' : 'text-[9px]')}>
           {isLoading ? <Loader2 size={fs ? 14 : 8} className="animate-spin" /> : <RefreshCw size={fs ? 14 : 8} />} Обновить
         </button>
         {onToggleFullscreen && (
-          <button onClick={onToggleFullscreen} className={cn('text-white/30 hover:text-white/60 flex items-center gap-1', fs ? 'text-xs' : 'text-[9px]')} title={fs ? 'Свернуть' : 'На весь экран'}>
+          <button type="button" onClick={onToggleFullscreen} className={cn('text-white/30 hover:text-white/60 flex items-center gap-1', fs ? 'text-xs' : 'text-[9px]')} title={fs ? 'Свернуть' : 'На весь экран'}>
             {fs ? <Minimize size={16} /> : <Maximize size={10} />}
             {fs && ' Свернуть'}
           </button>
@@ -542,7 +542,7 @@ function CopilotPanel({
     setChatMessages(prev => [...prev, { id: Date.now().toString(), role: 'user', content: text.trim() }])
     setChatInput(''); setIsChatLoading(true)
     try {
-      const msgs = chatMessages.filter(m => m.id !== 'welcome').map(m => ({ role: m.role, content: m.content }))
+      const msgs = chatMessages.flatMap(m => m.id !== 'welcome' ? [{ role: m.role, content: m.content }] : [])
       msgs.push({ role: 'user', content: text.trim() })
       const reply = await callAI(msgs, `Ты — Ассистент видеоконференции. Анализируй транскрипцию, отвечай структурировано. Используй Markdown: заголовки ##, **жирный**, списки, \`код\`, таблицы. Русский.\n\nТРАНСКРИПЦИЯ:\n${transcriptContext()}`)
       typeMessage(reply || 'Не удалось получить ответ.', (Date.now() + 1).toString())
@@ -624,16 +624,16 @@ function CopilotPanel({
       {isMobile && <div className="swipe-handle" />}
       <div className="px-4 py-3.5 flex items-center justify-between border-b border-white/[0.06]">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center shadow-lg shadow-yellow-500/20">
+          <div className="size-11 rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center shadow-lg shadow-yellow-500/20">
             <Bot size={24} className="text-white" /></div>
           <div><h3 className="text-sm font-semibold text-white">Copilot</h3>
             <p className="text-[10px] text-white/40 font-medium">{finalCount > 0 ? `${finalCount} фраз распознано` : 'Ассистент встречи'}</p></div>
         </div>
-        <button onClick={onClose} className="w-11 h-11 md:w-8 md:h-8 rounded-xl hover:bg-white/[0.06] flex items-center justify-center text-white/40 hover:text-white/70 transition-colors"><X size={16} /></button>
+        <button type="button" onClick={onClose} className="size-11 md:w-8 md:h-8 rounded-xl hover:bg-white/[0.06] flex items-center justify-center text-white/40 hover:text-white/70 transition-colors"><X size={16} /></button>
       </div>
       <div className="flex border-b border-white/[0.06]">
         {tabs.map(tab => (
-          <button key={tab.id} onClick={() => setActiveTab(tab.id)}
+          <button type="button" key={tab.id} onClick={() => setActiveTab(tab.id)}
             className={cn('flex-1 py-3.5 flex flex-col items-center gap-1.5 text-[9px] font-semibold uppercase tracking-widest border-b-2 transition-colors',
               activeTab === tab.id ? 'border-yellow-400 text-white' : 'border-transparent text-white/30 hover:text-white/50')}>
             <tab.icon size={18} />{tab.label}
@@ -645,14 +645,14 @@ function CopilotPanel({
           <div className="flex-1 flex flex-col overflow-hidden">
             {transcriptEntries.filter(e => e.isFinal).length > 0 && (
               <div className="flex items-center justify-end px-4 pt-3 pb-1">
-                <button onClick={saveTranscript} className="text-[10px] text-white/30 hover:text-white/60 flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/[0.04] transition-colors" title="Сохранить эфир">
+                <button type="button" onClick={saveTranscript} className="text-[10px] text-white/30 hover:text-white/60 flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/[0.04] transition-colors" title="Сохранить эфир">
                   <Download size={14} /> Сохранить</button>
               </div>
             )}
             <div ref={transcriptScrollRef} className="flex-1 overflow-y-auto px-4 pb-4 space-y-3">
             {transcriptEntries.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-16 text-center">
-                <div className="w-14 h-14 rounded-2xl bg-white/[0.04] flex items-center justify-center mb-3">
+                <div className="size-14 rounded-2xl bg-white/[0.04] flex items-center justify-center mb-3">
                   <MessageSquare size={22} className="text-white/15" />
                 </div>
                 <p className="text-xs text-white/30">Включите микрофон для транскрипции</p></div>
@@ -675,7 +675,7 @@ function CopilotPanel({
             <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-4 space-y-3">
               {chatMessages.map(msg => (
                 <div key={msg.id} className={cn('flex gap-2.5', msg.role === 'user' && 'flex-row-reverse')}>
-                  {msg.role === 'assistant' && <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center shrink-0 shadow-md shadow-yellow-500/20"><Sparkles size={16} className="text-white" /></div>}
+                  {msg.role === 'assistant' && <div className="size-8 rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center shrink-0 shadow-md shadow-yellow-500/20"><Sparkles size={16} className="text-white" /></div>}
                   <div className={cn('max-w-[85%] p-3 rounded-2xl text-xs leading-relaxed', msg.role === 'user' ? 'bg-yellow-500/10 ring-1 ring-yellow-500/15 rounded-tr-sm text-white/90 whitespace-pre-wrap' : 'bg-white/[0.05] ring-1 ring-white/[0.06] rounded-tl-sm text-white/70')}>
                     {msg.role === 'assistant' ? (
                       <div className="prose-copilot"><ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]} components={markdownComponents}>{msg.content}</ReactMarkdown>{msg.isTyping && <span className="animate-pulse ml-0.5 text-yellow-400/40">|</span>}</div>
@@ -683,12 +683,12 @@ function CopilotPanel({
                 </div>
               ))}
               {isChatLoading && !chatMessages.some(m => m.isTyping) && (
-                <div className="flex gap-2.5"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center shrink-0 shadow-md shadow-yellow-500/20"><Loader2 size={16} className="text-white animate-spin" /></div>
-                  <div className="p-3 rounded-2xl rounded-tl-sm bg-white/[0.05] ring-1 ring-white/[0.06]"><div className="flex gap-1.5">{['d0','d1','d2'].map((k,j)=><div key={k} className="w-1.5 h-1.5 rounded-full bg-white/20 animate-pulse" style={{animationDelay:`${j*0.2}s`}}/>)}</div></div></div>)}
+                <div className="flex gap-2.5"><div className="size-8 rounded-xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center shrink-0 shadow-md shadow-yellow-500/20"><Loader2 size={16} className="text-white animate-spin" /></div>
+                  <div className="p-3 rounded-2xl rounded-tl-sm bg-white/[0.05] ring-1 ring-white/[0.06]"><div className="flex gap-1.5">{['d0','d1','d2'].map((k,j)=><div key={k} className="size-1.5 rounded-full bg-white/20 animate-pulse" style={{animationDelay:`${j*0.2}s`}}/>)}</div></div></div>)}
               {chatMessages.length <= 2 && !isChatLoading && (
                 <div className="flex flex-wrap gap-2 pt-2">
                   {['Какие задачи?', 'Краткое резюме', 'Ключевые решения'].map(chip => (
-                    <button key={chip} onClick={() => sendChatMessage(chip)}
+                    <button type="button" key={chip} onClick={() => sendChatMessage(chip)}
                       className="px-3.5 py-2 rounded-xl text-[10px] font-semibold bg-white/[0.04] ring-1 ring-white/[0.06] text-white/40 hover:text-white hover:ring-yellow-500/30 hover:bg-yellow-500/5 transition-all">{chip}</button>
                   ))}
                 </div>)}
@@ -697,8 +697,8 @@ function CopilotPanel({
               <div className="rounded-2xl p-1 flex items-center bg-white/[0.05] ring-1 ring-white/[0.08]">
                 <input type="text" placeholder="Спросите..." className="meeting-input flex-1 bg-transparent border-none outline-none px-3 py-2 text-xs text-white placeholder-white/25"
                   value={chatInput} onChange={e => setChatInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && sendChatMessage(chatInput)} disabled={isChatLoading} />
-                <button onClick={() => sendChatMessage(chatInput)} disabled={isChatLoading || !chatInput.trim()}
-                  className="w-8 h-8 rounded-xl flex items-center justify-center bg-yellow-500 text-black hover:bg-yellow-400 disabled:opacity-30 disabled:bg-white/[0.06] transition-all shadow-lg shadow-yellow-500/20 disabled:shadow-none">
+                <button type="button" onClick={() => sendChatMessage(chatInput)} disabled={isChatLoading || !chatInput.trim()}
+                  className="size-8 rounded-xl flex items-center justify-center bg-yellow-500 text-black hover:bg-yellow-400 disabled:opacity-30 disabled:bg-white/[0.06] transition-all shadow-lg shadow-yellow-500/20 disabled:shadow-none">
                   {isChatLoading ? <Loader2 size={12} className="animate-spin text-white" /> : <Send size={12} />}</button>
               </div>
             </div>
@@ -708,17 +708,17 @@ function CopilotPanel({
           <div className="flex-1 overflow-y-auto p-4 space-y-3">
             {transcriptEntries.filter(e => e.isFinal).length < 2 ? (
               <div className="flex flex-col items-center justify-center py-16 text-center">
-                <div className="w-14 h-14 rounded-2xl bg-white/[0.04] flex items-center justify-center mb-3"><Zap size={22} className="text-white/15" /></div>
+                <div className="size-14 rounded-2xl bg-white/[0.04] flex items-center justify-center mb-3"><Zap size={22} className="text-white/15" /></div>
                 <p className="text-xs text-white/30">Недостаточно данных</p></div>
             ) : (<>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2"><Sparkles size={18} className="text-yellow-400" /><span className="text-xs font-medium text-white/50">Ключевые выводы</span></div>
                 <div className="flex items-center gap-2">
                   {insights.length > 0 && (
-                    <button onClick={saveInsights} className="text-[10px] text-white/30 hover:text-white/60 flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/[0.04] transition-colors" title="Сохранить смыслы">
+                    <button type="button" onClick={saveInsights} className="text-[10px] text-white/30 hover:text-white/60 flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/[0.04] transition-colors" title="Сохранить смыслы">
                       <Download size={10} /> Сохранить</button>
                   )}
-                  <button onClick={generateInsights} disabled={isInsightsLoading} className="text-[10px] text-yellow-400/60 hover:text-yellow-400 font-semibold disabled:opacity-40 flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-yellow-500/5 transition-colors">
+                  <button type="button" onClick={generateInsights} disabled={isInsightsLoading} className="text-[10px] text-yellow-400/60 hover:text-yellow-400 font-semibold disabled:opacity-40 flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-yellow-500/5 transition-colors">
                     {isInsightsLoading ? <Loader2 size={10} className="animate-spin" /> : <RefreshCw size={10} />} Обновить</button>
                 </div>
               </div>
@@ -728,7 +728,7 @@ function CopilotPanel({
                 const meta = insightMeta(insight.type)
                 return (<div key={insight.id} className={cn('p-3.5 rounded-2xl ring-1', meta.bg, meta.border)}>
                   <div className="flex items-start gap-2.5">
-                    <div className={cn('w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5', meta.bg)}><meta.icon size={16} className={meta.color} /></div>
+                    <div className={cn('size-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5', meta.bg)}><meta.icon size={16} className={meta.color} /></div>
                     <div><span className={cn('text-[9px] font-bold uppercase tracking-widest opacity-60', meta.color)}>{meta.label}</span>
                       <p className="text-xs text-white/65 leading-relaxed mt-0.5">{insight.text}</p></div>
                   </div></div>)
@@ -741,8 +741,8 @@ function CopilotPanel({
       </div>
       <div className="px-4 py-2.5 border-t border-white/[0.06] flex items-center justify-center gap-2">
         <div className="relative">
-          <div className="w-1.5 h-1.5 rounded-full bg-yellow-400" />
-          <div className="absolute inset-0 w-1.5 h-1.5 rounded-full bg-yellow-400 animate-ping opacity-40" />
+          <div className="size-1.5 rounded-full bg-yellow-400" />
+          <div className="absolute inset-0 size-1.5 rounded-full bg-yellow-400 animate-ping opacity-40" />
         </div>
         <p className="text-[9px] tracking-[0.15em] uppercase font-medium text-white/20">Copilot • Траектория</p>
       </div>
@@ -806,22 +806,22 @@ function WaitingRoom({ roomId, userName, isGuest, onJoin, onCancel, onNameChange
           <div className="relative aspect-video rounded-2xl overflow-hidden bg-muted border">
             {isCameraOff ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-muted-foreground/10 flex items-center justify-center"><VideoOff className="w-5 h-5 sm:w-6 sm:h-6 text-muted-foreground" /></div>
+                <div className="size-14 sm:w-16 sm:h-16 rounded-full bg-muted-foreground/10 flex items-center justify-center"><VideoOff className="size-5 sm:w-6 sm:h-6 text-muted-foreground" /></div>
                 <p className="text-xs text-muted-foreground">Камера выключена</p></div>
-            ) : <video ref={videoRef} autoPlay muted playsInline className="w-full h-full object-cover scale-x-[-1]" />}
+            ) : <video ref={videoRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 p-1.5 rounded-2xl bg-black/50 backdrop-blur-sm border border-white/10">
-              <button onClick={() => setIsMuted(!isMuted)} className={cn('w-10 h-10 rounded-xl flex items-center justify-center', isMuted ? 'bg-red-500/80 text-white' : 'bg-white/10 text-white hover:bg-white/20')}>
-                {isMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}</button>
-              <button onClick={() => setIsCameraOff(!isCameraOff)} className={cn('w-10 h-10 rounded-xl flex items-center justify-center', isCameraOff ? 'bg-red-500/80 text-white' : 'bg-white/10 text-white hover:bg-white/20')}>
-                {isCameraOff ? <VideoOff className="w-4 h-4" /> : <Video className="w-4 h-4" />}</button>
+              <button type="button" onClick={() => setIsMuted(!isMuted)} className={cn('size-10 rounded-xl flex items-center justify-center', isMuted ? 'bg-red-500/80 text-white' : 'bg-white/10 text-white hover:bg-white/20')}>
+                {isMuted ? <MicOff className="size-4" /> : <Mic className="size-4" />}</button>
+              <button type="button" onClick={() => setIsCameraOff(!isCameraOff)} className={cn('size-10 rounded-xl flex items-center justify-center', isCameraOff ? 'bg-red-500/80 text-white' : 'bg-white/10 text-white hover:bg-white/20')}>
+                {isCameraOff ? <VideoOff className="size-4" /> : <Video className="size-4" />}</button>
             </div>
           </div>
-          <div className="hidden lg:flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="w-3.5 h-3.5" /><span>E2EE шифрование</span></div>
+          <div className="hidden lg:flex items-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="size-3.5" /><span>E2EE шифрование</span></div>
         </div>
         <div className="bg-card border rounded-2xl p-5 sm:p-6 space-y-5 sm:space-y-6">
           <div className="flex items-center justify-between">
             <h3 className="text-base sm:text-lg font-semibold">Присоединиться</h3>
-            <button onClick={onCancel} className="text-muted-foreground hover:text-foreground"><X className="w-5 h-5" /></button>
+            <button type="button" onClick={onCancel} className="text-muted-foreground hover:text-foreground"><X className="size-5" /></button>
           </div>
           <div className="space-y-2">
             <label htmlFor="meeting-username" className="text-xs text-muted-foreground uppercase tracking-wider">Ваше имя</label>
@@ -830,19 +830,19 @@ function WaitingRoom({ roomId, userName, isGuest, onJoin, onCancel, onNameChange
             : <div className="px-4 py-3 rounded-xl bg-muted border text-sm font-medium">{userName}</div>}
           </div>
           <div className="space-y-2">
-            <button onClick={() => setShowSettings(!showSettings)} className="w-full flex items-center gap-3 p-3 rounded-xl border hover:bg-accent/50 text-left">
-              <div className="w-9 h-9 rounded-lg bg-yellow-500/10 flex items-center justify-center"><Settings className="w-4 h-4 text-yellow-400" /></div>
+            <button type="button" onClick={() => setShowSettings(!showSettings)} className="w-full flex items-center gap-3 p-3 rounded-xl border hover:bg-accent/50 text-left">
+              <div className="size-9 rounded-lg bg-yellow-500/10 flex items-center justify-center"><Settings className="size-4 text-yellow-400" /></div>
               <div className="flex-1 min-w-0"><p className="text-xs font-medium">Настройки устройств</p><p className="text-[10px] text-muted-foreground truncate">Камера и микрофон</p></div>
-              <ChevronDown className={cn('w-4 h-4 text-muted-foreground transition-transform', showSettings && 'rotate-180')} />
+              <ChevronDown className={cn('size-4 text-muted-foreground transition-transform', showSettings && 'rotate-180')} />
             </button>
             {showSettings && (
               <div className="space-y-3 p-4 rounded-xl border bg-muted/30 animate-in fade-in duration-200">
-                <DeviceSelect label="Камера" icon={<Video className="w-3.5 h-3.5 text-muted-foreground" />} devices={devices.cameras} value={selectedCamera} onChange={v => { setSelectedCamera(v); localStorage.setItem('trajectory_camera', v) }} />
-                <DeviceSelect label="Микрофон" icon={<Mic className="w-3.5 h-3.5 text-muted-foreground" />} devices={devices.mics} value={selectedMic} onChange={v => { setSelectedMic(v); localStorage.setItem('trajectory_mic', v) }} />
+                <DeviceSelect label="Камера" icon={<Video className="size-3.5 text-muted-foreground" />} devices={devices.cameras} value={selectedCamera} onChange={v => { setSelectedCamera(v); localStorage.setItem('trajectory_camera', v) }} />
+                <DeviceSelect label="Микрофон" icon={<Mic className="size-3.5 text-muted-foreground" />} devices={devices.mics} value={selectedMic} onChange={v => { setSelectedMic(v); localStorage.setItem('trajectory_mic', v) }} />
               </div>)}
           </div>
-          <button onClick={copyCode} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border text-sm hover:bg-accent/50">
-            {codeCopied ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />} {codeCopied ? 'Скопировано!' : 'Скопировать ссылку'}</button>
+          <button type="button" onClick={copyCode} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border text-sm hover:bg-accent/50">
+            {codeCopied ? <Check className="size-4 text-green-500" /> : <Copy className="size-4" />} {codeCopied ? 'Скопировано!' : 'Скопировать ссылку'}</button>
           <Button className="w-full h-12 text-sm font-semibold" onClick={() => onJoin({ isMuted, isCameraOff })} disabled={isGuest && !userName.trim()}>Присоединиться к встрече</Button>
         </div>
       </div>
@@ -1011,8 +1011,8 @@ function MeetingChat({ messages, input, onInputChange, onSend, onSendFile }: {
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4 meeting-scroll">
         {messages.length === 0 && (
           <div className="flex flex-col items-center justify-center mt-16 gap-3">
-            <div className="w-14 h-14 rounded-2xl bg-white/[0.04] flex items-center justify-center">
-              <MessageSquare className="w-6 h-6 text-white/15" />
+            <div className="size-14 rounded-2xl bg-white/[0.04] flex items-center justify-center">
+              <MessageSquare className="size-6 text-white/15" />
             </div>
             <p className="text-white/30 text-xs">Начните общение</p>
           </div>
@@ -1021,7 +1021,7 @@ function MeetingChat({ messages, input, onInputChange, onSend, onSendFile }: {
           const initial = group.sender.charAt(0).toUpperCase()
           return (
             <div key={gi} className="flex gap-3 items-start">
-              <div className="w-8 h-8 md:w-7 md:h-7 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-[11px] md:text-[10px] font-bold text-white shrink-0 mt-0.5 shadow-md shadow-yellow-500/20">
+              <div className="size-8 md:w-7 md:h-7 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-[11px] md:text-[10px] font-bold text-white shrink-0 mt-0.5 shadow-md shadow-yellow-500/20">
                 {initial}
               </div>
               <div className="flex-1 min-w-0 space-y-0.5">
@@ -1040,14 +1040,14 @@ function MeetingChat({ messages, input, onInputChange, onSend, onSendFile }: {
                         ) : (
                           <a href={msg.file.url} download={msg.file.name}
                             className="flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.04] ring-1 ring-white/[0.06] hover:bg-white/[0.06] transition-colors max-w-[220px]">
-                            <div className="w-9 h-9 rounded-lg bg-yellow-500/10 flex items-center justify-center shrink-0">
-                              <File className="w-4 h-4 text-yellow-400" />
+                            <div className="size-9 rounded-lg bg-yellow-500/10 flex items-center justify-center shrink-0">
+                              <File className="size-4 text-yellow-400" />
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="text-xs font-medium text-white/80 truncate">{msg.file.name}</p>
                               <p className="text-[10px] text-white/30">{formatFileSize(msg.file.size)}</p>
                             </div>
-                            <Download className="w-3.5 h-3.5 text-white/30 shrink-0" />
+                            <Download className="size-3.5 text-white/30 shrink-0" />
                           </a>
                         )}
                         {msg.text && <p className="text-[13px] md:text-xs text-white/65 mt-1">{msg.text}</p>}
@@ -1080,21 +1080,21 @@ function MeetingChat({ messages, input, onInputChange, onSend, onSendFile }: {
         {pendingFile && (
           <div className="mb-2 flex items-center gap-2.5 p-2.5 rounded-xl bg-white/[0.04] ring-1 ring-white/[0.06] animate-in fade-in duration-150">
             {isImageFile(pendingFile.type) ? (
-              <img src={pendingFile.url} alt={pendingFile.name} className="w-10 h-10 rounded-lg object-cover ring-1 ring-white/[0.08]" />
+              <img src={pendingFile.url} alt={pendingFile.name} className="size-10 rounded-lg object-cover ring-1 ring-white/[0.08]" />
             ) : (
-              <div className="w-10 h-10 rounded-lg bg-yellow-500/10 flex items-center justify-center shrink-0">
-                <File className="w-4 h-4 text-yellow-400" />
+              <div className="size-10 rounded-lg bg-yellow-500/10 flex items-center justify-center shrink-0">
+                <File className="size-4 text-yellow-400" />
               </div>
             )}
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-white/70 truncate">{pendingFile.name}</p>
               <p className="text-[10px] text-white/30">{formatFileSize(pendingFile.size)}</p>
             </div>
-            <button onClick={cancelFile} className="w-7 h-7 rounded-lg hover:bg-white/[0.06] flex items-center justify-center text-white/30 hover:text-white/60 transition-colors shrink-0">
-              <X className="w-3.5 h-3.5" />
+            <button type="button" onClick={cancelFile} className="size-7 rounded-lg hover:bg-white/[0.06] flex items-center justify-center text-white/30 hover:text-white/60 transition-colors shrink-0">
+              <X className="size-3.5" />
             </button>
-            <button onClick={sendFileMessage} className="w-8 h-8 rounded-xl bg-yellow-500 flex items-center justify-center hover:bg-yellow-400 shrink-0 transition-all shadow-lg shadow-yellow-500/20">
-              <Send className="w-3.5 h-3.5 text-black" />
+            <button type="button" onClick={sendFileMessage} className="size-8 rounded-xl bg-yellow-500 flex items-center justify-center hover:bg-yellow-400 shrink-0 transition-all shadow-lg shadow-yellow-500/20">
+              <Send className="size-3.5 text-black" />
             </button>
           </div>
         )}
@@ -1102,22 +1102,22 @@ function MeetingChat({ messages, input, onInputChange, onSend, onSendFile }: {
           accept={ALLOWED_FILE_TYPES.join(',')}
           onChange={handleFileSelect} />
         <div className="flex gap-1.5 items-end bg-white/[0.05] rounded-2xl p-1.5 ring-1 ring-white/[0.06]">
-          <button onClick={() => setShowEmoji(!showEmoji)}
-            className={cn('w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors',
+          <button type="button" onClick={() => setShowEmoji(!showEmoji)}
+            className={cn('size-9 rounded-xl flex items-center justify-center shrink-0 transition-colors',
               showEmoji ? 'bg-yellow-500/15 text-yellow-400' : 'text-white/30 hover:text-white/50 hover:bg-white/[0.04]')}>
-            <Smile className="w-4 h-4" />
+            <Smile className="size-4" />
           </button>
-          <button onClick={() => fileInputRef.current?.click()}
-            className="w-11 h-11 md:w-9 md:h-9 rounded-xl flex items-center justify-center shrink-0 text-white/30 hover:text-white/50 hover:bg-white/[0.04] transition-colors">
-            <Paperclip className="w-4 h-4" />
+          <button type="button" onClick={() => fileInputRef.current?.click()}
+            className="size-11 md:w-9 md:h-9 rounded-xl flex items-center justify-center shrink-0 text-white/30 hover:text-white/50 hover:bg-white/[0.04] transition-colors">
+            <Paperclip className="size-4" />
           </button>
           <textarea ref={textareaRef} value={input} onChange={e => onInputChange(e.target.value)}
             onKeyDown={handleKeyDown} placeholder="Сообщение..."
             rows={1}
             className="meeting-input flex-1 bg-transparent py-2 px-1 text-sm md:text-xs outline-none resize-none max-h-[120px] leading-relaxed placeholder:text-white/25" />
-          <button onClick={onSend} disabled={!input.trim()}
-            className="w-11 h-11 md:w-9 md:h-9 rounded-xl bg-yellow-500 flex items-center justify-center hover:bg-yellow-400 disabled:opacity-30 disabled:bg-white/[0.06] shrink-0 transition-all shadow-lg shadow-yellow-500/20 disabled:shadow-none">
-            <Send className="w-3.5 h-3.5 text-black" />
+          <button type="button" onClick={onSend} disabled={!input.trim()}
+            className="size-11 md:w-9 md:h-9 rounded-xl bg-yellow-500 flex items-center justify-center hover:bg-yellow-400 disabled:opacity-30 disabled:bg-white/[0.06] shrink-0 transition-all shadow-lg shadow-yellow-500/20 disabled:shadow-none">
+            <Send className="size-3.5 text-black" />
           </button>
         </div>
       </div>
@@ -2125,8 +2125,8 @@ export default function MeetingRoomPage() {
       <div className="flex items-center justify-between px-4 md:px-5 py-2.5 bg-zinc-900/60 backdrop-blur-2xl border-b border-white/[0.06] shrink-0 safe-area-inset meeting-header-landscape">
         <div className="flex items-center gap-2.5 md:gap-3 min-w-0 pl-3">
           <div className="relative flex items-center justify-center shrink-0" title={connQuality === 'excellent' ? 'Отличное соединение' : connQuality === 'good' ? 'Хорошее соединение' : connQuality === 'poor' ? 'Слабое соединение' : connQuality === 'reconnecting' ? 'Переподключение...' : 'Нет соединения'}>
-            <div className={cn('w-2 h-2 rounded-full', connQuality === 'poor' ? 'bg-amber-400' : connQuality === 'reconnecting' ? 'bg-amber-400' : connQuality === 'disconnected' ? 'bg-red-400' : 'bg-emerald-400')} />
-            <div className={cn('absolute w-2 h-2 rounded-full opacity-40', connQuality === 'poor' ? 'bg-amber-400' : connQuality === 'reconnecting' ? 'bg-amber-400 animate-pulse' : connQuality === 'disconnected' ? 'bg-red-400' : 'bg-emerald-400 animate-ping')} />
+            <div className={cn('size-2 rounded-full', connQuality === 'poor' ? 'bg-amber-400' : connQuality === 'reconnecting' ? 'bg-amber-400' : connQuality === 'disconnected' ? 'bg-red-400' : 'bg-emerald-400')} />
+            <div className={cn('absolute size-2 rounded-full opacity-40', connQuality === 'poor' ? 'bg-amber-400' : connQuality === 'reconnecting' ? 'bg-amber-400 animate-pulse' : connQuality === 'disconnected' ? 'bg-red-400' : 'bg-emerald-400 animate-ping')} />
           </div>
           <span className="text-xs md:text-sm font-semibold truncate max-w-[140px] md:max-w-[240px]">{meetingInfo?.title || 'Видеоконференция'}</span>
           <div className="px-2 py-0.5 rounded-md bg-white/[0.06] shrink-0">
@@ -2134,20 +2134,20 @@ export default function MeetingRoomPage() {
           </div>
           {isRecording && (
             <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-red-500/15 border border-red-500/25 shrink-0">
-              <Circle className="w-2 h-2 text-red-500 fill-red-500 animate-pulse" />
+              <Circle className="size-2 text-red-500 fill-red-500 animate-pulse" />
               <span className="text-[9px] md:text-[10px] text-red-400 font-mono tabular-nums">{formatDuration(recordingDuration)}</span>
             </div>
           )}
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {!isMobile && (
-            <button ref={layoutBtnRef} onClick={() => setShowLayoutMenu(m => !m)} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/10">
-              {layoutMode === 'spotlight' ? <Focus className="w-4 h-4" /> : layoutMode === 'sidebar' ? <PanelRight className="w-4 h-4" /> : layoutMode === 'grid' ? <LayoutGrid className="w-4 h-4" /> : <GalleryHorizontalEnd className="w-4 h-4" />}
+            <button type="button" ref={layoutBtnRef} onClick={() => setShowLayoutMenu(m => !m)} className="size-8 rounded-lg flex items-center justify-center hover:bg-white/10">
+              {layoutMode === 'spotlight' ? <Focus className="size-4" /> : layoutMode === 'sidebar' ? <PanelRight className="size-4" /> : layoutMode === 'grid' ? <LayoutGrid className="size-4" /> : <GalleryHorizontalEnd className="size-4" />}
             </button>
           )}
           {!isMobile && (
-            <button onClick={toggleFullscreen} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/10">
-              {isFullscreen ? <Minimize className="w-4 h-4" /> : <Maximize className="w-4 h-4" />}</button>
+            <button type="button" onClick={toggleFullscreen} className="size-8 rounded-lg flex items-center justify-center hover:bg-white/10">
+              {isFullscreen ? <Minimize className="size-4" /> : <Maximize className="size-4" />}</button>
           )}
         </div>
       </div>
@@ -2158,21 +2158,21 @@ export default function MeetingRoomPage() {
         <div className="flex-1 p-2 md:p-4 overflow-hidden">
           {isSpotlight ? (
             /* Spotlight layout: one big + strip of small */
-            <div className="w-full h-full flex flex-col gap-2 md:gap-3">
+            <div className="size-full flex flex-col gap-2 md:gap-3">
               <div className="meeting-video-tile flex-1 relative rounded-2xl md:rounded-[20px] overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-lg shadow-black/20">
                 {remoteScreenPeer ? (
                   /* Remote screen share — show as main video */
-                  <video autoPlay playsInline className="w-full h-full object-contain bg-gray-950"
-                    ref={el => { if (el && el.srcObject !== remoteScreenPeer.stream) { el.srcObject = remoteScreenPeer.stream; el.play().catch(() => {}) } }} />
+                  <video autoPlay playsInline className="size-full object-contain bg-gray-950"
+                    ref={el => { if (el && el.srcObject !== remoteScreenPeer.stream) { el.srcObject = remoteScreenPeer.stream; el.play().catch(() => {}) } }} ><track kind="captions" /></video>
                 ) : isCameraOff ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900">
-                    <div className="w-24 h-24 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-3xl font-bold text-white shadow-lg shadow-yellow-500/20">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
-                ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="w-full h-full object-cover scale-x-[-1]" />}
+                    <div className="size-24 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-3xl font-bold text-white shadow-lg shadow-yellow-500/20">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
+                ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
                 {(isSharing || remoteScreenPeer) && <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-yellow-500 text-[10px] font-semibold text-black shadow-lg shadow-yellow-500/30">Демонстрация{remoteScreenPeer ? ` — ${remoteScreenPeer.name.replace(' — Демонстрация', '')}` : ''}</div>}
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-3">
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs font-medium truncate">{remoteScreenPeer ? remoteScreenPeer.name : `${displayName} (Вы)`}</span>
-                    {!remoteScreenPeer && isMuted && <div className="w-5 h-5 rounded-full bg-red-500/20 flex items-center justify-center"><MicOff className="w-2.5 h-2.5 text-red-400" /></div>}
+                    {!remoteScreenPeer && isMuted && <div className="size-5 rounded-full bg-red-500/20 flex items-center justify-center"><MicOff className="size-2.5 text-red-400" /></div>}
                   </div>
                 </div>
               </div>
@@ -2182,37 +2182,37 @@ export default function MeetingRoomPage() {
                 {remoteScreenPeer && (
                   <div className="meeting-video-tile relative rounded-2xl overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-md shadow-black/20 shrink-0 aspect-video h-full">
                     {isCameraOff ? (
-                      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-sm font-bold text-white">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
-                    ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="w-full h-full object-cover scale-x-[-1]" />}
+                      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="size-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-sm font-bold text-white">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
+                    ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-1.5"><span className="text-[10px] font-medium truncate">{displayName} (Вы)</span></div>
                   </div>
                 )}
-                {peers.filter(p => p.id !== remoteScreenPeer?.id).map(peer => (
+                {peers.flatMap(peer => peer.id === remoteScreenPeer?.id ? [] : [(
                   <div key={peer.id} className="meeting-video-tile relative rounded-2xl overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-md shadow-black/20 shrink-0 aspect-video h-full">
-                    {peer.stream && peer.hasVideo !== false ? <video autoPlay playsInline className={cn('w-full h-full', peer.isScreenShare ? 'object-contain bg-black' : 'object-cover')}
-                      ref={el => { if (el && el.srcObject !== peer.stream) { el.srcObject = peer.stream; el.play().catch(() => {}) } }} />
-                    : <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-sm font-bold text-white">{peer.name.charAt(0).toUpperCase()}</div></div>}
+                    {peer.stream && peer.hasVideo !== false ? <video autoPlay playsInline className={cn('size-full', peer.isScreenShare ? 'object-contain bg-black' : 'object-cover')}
+                      ref={el => { if (el && el.srcObject !== peer.stream) { el.srcObject = peer.stream; el.play().catch(() => {}) } }} ><track kind="captions" /></video>
+                    : <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="size-10 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-sm font-bold text-white">{peer.name.charAt(0).toUpperCase()}</div></div>}
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-1.5"><span className="text-[10px] font-medium truncate">{peer.name}</span></div>
                   </div>
-                ))}
+                )])}
               </div>
             </div>
           ) : isSidebarLayout ? (
             /* Sidebar layout: big left + column right */
-            <div className="w-full h-full flex gap-2 md:gap-3">
+            <div className="size-full flex gap-2 md:gap-3">
               <div className="meeting-video-tile flex-1 relative rounded-2xl md:rounded-[20px] overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-lg shadow-black/20">
                 {remoteScreenPeer ? (
-                  <video autoPlay playsInline className="w-full h-full object-contain bg-gray-950"
-                    ref={el => { if (el && el.srcObject !== remoteScreenPeer.stream) { el.srcObject = remoteScreenPeer.stream; el.play().catch(() => {}) } }} />
+                  <video autoPlay playsInline className="size-full object-contain bg-gray-950"
+                    ref={el => { if (el && el.srcObject !== remoteScreenPeer.stream) { el.srcObject = remoteScreenPeer.stream; el.play().catch(() => {}) } }} ><track kind="captions" /></video>
                 ) : isCameraOff ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900">
-                    <div className="w-24 h-24 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-3xl font-bold text-white shadow-lg shadow-yellow-500/20">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
-                ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="w-full h-full object-cover scale-x-[-1]" />}
+                    <div className="size-24 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-3xl font-bold text-white shadow-lg shadow-yellow-500/20">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
+                ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
                 {(isSharing || remoteScreenPeer) && <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-yellow-500 text-[10px] font-semibold text-black shadow-lg shadow-yellow-500/30">Демонстрация</div>}
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-3">
                   <div className="flex items-center gap-1.5">
                     <span className="text-xs font-medium truncate">{remoteScreenPeer ? remoteScreenPeer.name : `${displayName} (Вы)`}</span>
-                    {!remoteScreenPeer && isMuted && <div className="w-5 h-5 rounded-full bg-red-500/20 flex items-center justify-center"><MicOff className="w-2.5 h-2.5 text-red-400" /></div>}
+                    {!remoteScreenPeer && isMuted && <div className="size-5 rounded-full bg-red-500/20 flex items-center justify-center"><MicOff className="size-2.5 text-red-400" /></div>}
                   </div>
                 </div>
               </div>
@@ -2220,24 +2220,24 @@ export default function MeetingRoomPage() {
                 {remoteScreenPeer && (
                   <div className="meeting-video-tile relative rounded-2xl overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-md shadow-black/20 shrink-0 aspect-video w-full">
                     {isCameraOff ? (
-                      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="w-10 h-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-sm font-bold text-white">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
-                    ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="w-full h-full object-cover scale-x-[-1]" />}
+                      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="size-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-sm font-bold text-white">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
+                    ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-1.5"><span className="text-[10px] font-medium truncate">{displayName} (Вы)</span></div>
                   </div>
                 )}
-                {peers.filter(p => p.id !== remoteScreenPeer?.id).map(peer => (
+                {peers.flatMap(peer => peer.id === remoteScreenPeer?.id ? [] : [(
                   <div key={peer.id} className="meeting-video-tile relative rounded-2xl overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-md shadow-black/20 shrink-0 aspect-video w-full">
-                    {peer.stream && peer.hasVideo !== false ? <video autoPlay playsInline className={cn('w-full h-full', peer.isScreenShare ? 'object-contain bg-black' : 'object-cover')}
-                      ref={el => { if (el && el.srcObject !== peer.stream) { el.srcObject = peer.stream; el.play().catch(() => {}) } }} />
-                    : <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="w-10 h-10 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-sm font-bold text-white">{peer.name.charAt(0).toUpperCase()}</div></div>}
+                    {peer.stream && peer.hasVideo !== false ? <video autoPlay playsInline className={cn('size-full', peer.isScreenShare ? 'object-contain bg-black' : 'object-cover')}
+                      ref={el => { if (el && el.srcObject !== peer.stream) { el.srcObject = peer.stream; el.play().catch(() => {}) } }} ><track kind="captions" /></video>
+                    : <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="size-10 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-sm font-bold text-white">{peer.name.charAt(0).toUpperCase()}</div></div>}
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-1.5"><span className="text-[10px] font-medium truncate">{peer.name}</span></div>
                   </div>
-                ))}
+                )])}
               </div>
             </div>
           ) : (
             /* Grid layout (auto or forced grid) */
-            <div className="w-full h-full grid gap-2 md:gap-3" style={{
+            <div className="size-full grid gap-2 md:gap-3" style={{
               gridTemplateColumns: `repeat(${gridCols}, 1fr)`,
               gridAutoRows: isMobile && totalVideos > 2 ? 'minmax(0, 1fr)' : '1fr',
             }}>
@@ -2246,13 +2246,13 @@ export default function MeetingRoomPage() {
                 isMobile && totalVideos === 1 && 'max-h-[70vh]')}>
                 {isCameraOff ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900">
-                    <div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-xl md:text-2xl font-bold text-white shadow-lg shadow-yellow-500/20">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
-                ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="w-full h-full object-cover scale-x-[-1]" />}
+                    <div className="size-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-xl md:text-2xl font-bold text-white shadow-lg shadow-yellow-500/20">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
+                ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
                 {isSharing && <div className="absolute top-2.5 left-2.5 md:top-3 md:left-3 px-2.5 py-1 rounded-full bg-yellow-500 text-[10px] md:text-xs font-semibold text-black shadow-lg shadow-yellow-500/30">Демонстрация</div>}
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-2.5 md:p-3">
                   <div className="flex items-center gap-1.5">
                     <span className="text-[11px] md:text-xs font-medium truncate">{isMobile ? displayName.split(' ')[0] : displayName} (Вы)</span>
-                    {isMuted && <div className="w-5 h-5 rounded-full bg-red-500/20 flex items-center justify-center"><MicOff className="w-2.5 h-2.5 text-red-400" /></div>}
+                    {isMuted && <div className="size-5 rounded-full bg-red-500/20 flex items-center justify-center"><MicOff className="size-2.5 text-red-400" /></div>}
                   </div>
                 </div>
               </div>
@@ -2260,9 +2260,9 @@ export default function MeetingRoomPage() {
               {peers.map(peer => (
                 <div key={peer.id} className={cn('meeting-video-tile relative rounded-2xl md:rounded-[20px] overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-lg shadow-black/20',
                   peer.isScreenShare && 'col-span-full')}>
-                  {peer.stream && peer.hasVideo !== false ? <video autoPlay playsInline className={cn('w-full h-full', peer.isScreenShare ? 'object-contain bg-black' : 'object-cover')}
-                    ref={el => { if (el && el.srcObject !== peer.stream) { el.srcObject = peer.stream; el.play().catch(() => {}) } }} />
-                  : <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-xl md:text-2xl font-bold text-white shadow-lg shadow-violet-500/20">{peer.name.charAt(0).toUpperCase()}</div></div>}
+                  {peer.stream && peer.hasVideo !== false ? <video autoPlay playsInline className={cn('size-full', peer.isScreenShare ? 'object-contain bg-black' : 'object-cover')}
+                    ref={el => { if (el && el.srcObject !== peer.stream) { el.srcObject = peer.stream; el.play().catch(() => {}) } }} ><track kind="captions" /></video>
+                  : <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="size-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-xl md:text-2xl font-bold text-white shadow-lg shadow-violet-500/20">{peer.name.charAt(0).toUpperCase()}</div></div>}
                   {peer.isScreenShare && <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-yellow-500 text-[10px] font-semibold text-black">Демонстрация</div>}
                   <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-2.5 md:p-3"><span className="text-[11px] md:text-xs font-medium truncate">{peer.name}</span></div>
                 </div>
@@ -2281,22 +2281,22 @@ export default function MeetingRoomPage() {
           )}>
             {isMobile && <div className="swipe-handle" />}
             <div className="flex border-b border-white/[0.06]">
-              <button onClick={() => { setShowChat(true); setShowParticipants(false) }}
+              <button type="button" onClick={() => { setShowChat(true); setShowParticipants(false) }}
                 className={cn('flex-1 py-3.5 text-xs font-medium flex flex-col items-center gap-1 transition-colors', showChat ? 'text-white border-b-2 border-yellow-400' : 'text-white/40 hover:text-white/70')}>
-                <MessageSquare className="w-4 h-4" />Чат</button>
-              <button onClick={() => { setShowParticipants(true); setShowChat(false) }}
+                <MessageSquare className="size-4" />Чат</button>
+              <button type="button" onClick={() => { setShowParticipants(true); setShowChat(false) }}
                 className={cn('flex-1 py-3.5 text-xs font-medium flex flex-col items-center gap-1 transition-colors', showParticipants ? 'text-white border-b-2 border-yellow-400' : 'text-white/40 hover:text-white/70')}>
-                <Users className="w-4 h-4" />Участники ({allParticipants.length})</button>
+                <Users className="size-4" />Участники ({allParticipants.length})</button>
               {isMobile && (
-                <button onClick={() => { setShowChat(false); setShowParticipants(false) }}
-                  className="px-4 py-3 min-h-[44px] text-white/40 hover:text-white/80 transition-colors"><X className="w-5 h-5" /></button>
+                <button type="button" onClick={() => { setShowChat(false); setShowParticipants(false) }}
+                  className="px-4 py-3 min-h-[44px] text-white/40 hover:text-white/80 transition-colors"><X className="size-5" /></button>
               )}
             </div>
             {showChat && <MeetingChat messages={chatMessages} input={chatInput} onInputChange={setChatInput} onSend={sendChat} onSendFile={sendFileChat} />}
             {showParticipants && (
               <div className="flex-1 overflow-y-auto p-4 space-y-1.5 meeting-scroll">
                 {/* Copy meeting link */}
-                <button
+                <button type="button"
                   onClick={() => {
                     navigator.clipboard.writeText(`${window.location.origin}/meeting/${roomId}`)
                     setLinkCopied(true)
@@ -2304,8 +2304,8 @@ export default function MeetingRoomPage() {
                   }}
                   className="w-full flex items-center gap-3 p-3 md:p-2.5 rounded-2xl bg-white/[0.06] hover:bg-white/[0.1] transition-colors mb-3 ring-1 ring-white/[0.06]"
                 >
-                  <div className="w-10 h-10 md:w-9 md:h-9 rounded-xl bg-white/[0.08] flex items-center justify-center shrink-0">
-                    {linkCopied ? <Check className="w-4 h-4 text-emerald-400" /> : <Link2 className="w-4 h-4 text-white/70" />}
+                  <div className="size-10 md:w-9 md:h-9 rounded-xl bg-white/[0.08] flex items-center justify-center shrink-0">
+                    {linkCopied ? <Check className="size-4 text-emerald-400" /> : <Link2 className="size-4 text-white/70" />}
                   </div>
                   <span className={cn('text-sm md:text-xs font-medium truncate', linkCopied ? 'text-emerald-400' : 'text-white/70')}>
                     {linkCopied ? 'Ссылка скопирована!' : 'Скопировать ссылку'}
@@ -2315,14 +2315,14 @@ export default function MeetingRoomPage() {
                 <p className="text-[10px] uppercase tracking-widest text-white/30 font-semibold px-1 pb-1">В звонке</p>
                 {allParticipants.map((p, i) => (
                   <div key={p.id} className="flex items-center gap-3 p-2.5 md:p-2 rounded-xl hover:bg-white/[0.04] transition-colors">
-                    <div className={cn('w-9 h-9 md:w-8 md:h-8 rounded-full flex items-center justify-center text-sm md:text-xs font-bold shrink-0 text-white shadow-md',
+                    <div className={cn('size-9 md:w-8 md:h-8 rounded-full flex items-center justify-center text-sm md:text-xs font-bold shrink-0 text-white shadow-md',
                       i === 0 ? 'bg-gradient-to-br from-yellow-400 to-orange-500 shadow-yellow-500/20' : 'bg-gradient-to-br from-violet-400 to-fuchsia-500 shadow-violet-500/20')}>
                       {p.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm md:text-xs font-medium truncate">{p.name} {p.isLocal && <span className="text-white/30">(Вы)</span>}</p>
                     </div>
-                    <div className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+                    <div className="size-2 rounded-full bg-emerald-400 shrink-0" />
                   </div>
                 ))}
               </div>
@@ -2358,36 +2358,36 @@ export default function MeetingRoomPage() {
       <div className="shrink-0 pb-3 md:pb-5 pt-1 px-2 md:px-4 safe-area-bottom flex justify-center">
         <div className="meeting-toolbar meeting-toolbar-landscape flex items-center gap-1 md:gap-1.5 px-2 md:px-3 py-2 md:py-2.5 rounded-2xl md:rounded-[20px] bg-zinc-900/70 backdrop-blur-2xl border border-white/[0.08] shadow-2xl shadow-black/40">
           <ToolbarBtn onClick={toggleMute} active={!isMuted} danger={isMuted} compact={isMobile}
-            icon={isMuted ? <MicOff className={cn(isMobile ? 'w-4 h-4' : 'w-[18px] h-[18px]')} /> : <Mic className={cn(isMobile ? 'w-4 h-4' : 'w-[18px] h-[18px]')} />} label="Микрофон" />
+            icon={isMuted ? <MicOff className={cn(isMobile ? 'size-4' : 'size-[18px]')} /> : <Mic className={cn(isMobile ? 'size-4' : 'size-[18px]')} />} label="Микрофон" />
           <ToolbarBtn onClick={toggleCamera} active={!isCameraOff} danger={isCameraOff} compact={isMobile}
-            icon={isCameraOff ? <VideoOff className={cn(isMobile ? 'w-4 h-4' : 'w-[18px] h-[18px]')} /> : <Video className={cn(isMobile ? 'w-4 h-4' : 'w-[18px] h-[18px]')} />} label="Камера" />
+            icon={isCameraOff ? <VideoOff className={cn(isMobile ? 'size-4' : 'size-[18px]')} /> : <Video className={cn(isMobile ? 'size-4' : 'size-[18px]')} />} label="Камера" />
           {!isMobile && (
             <>
               <ToolbarBtn onClick={toggleScreenShare} active={isSharing} accent={isSharing}
-                icon={isSharing ? <MonitorOff className="w-[18px] h-[18px]" /> : <MonitorUp className="w-[18px] h-[18px]" />} label="Экран" />
+                icon={isSharing ? <MonitorOff className="size-[18px]" /> : <MonitorUp className="size-[18px]" />} label="Экран" />
             </>
           )}
 
           <div className="w-px h-6 md:h-7 bg-white/[0.08] mx-0.5 md:mx-1 shrink-0" />
 
           <ToolbarBtn onClick={() => { setShowChat(!showChat); setShowParticipants(false); setShowCopilot(false); if (!showChat) setUnreadChat(0) }}
-            active={showChat} compact={isMobile} badge={unreadChat} icon={<MessageSquare className={cn(isMobile ? 'w-4 h-4' : 'w-[18px] h-[18px]')} />} label="Чат" />
+            active={showChat} compact={isMobile} badge={unreadChat} icon={<MessageSquare className={cn(isMobile ? 'size-4' : 'size-[18px]')} />} label="Чат" />
           {!isMobile && (
             <ToolbarBtn onClick={() => { setShowParticipants(!showParticipants); setShowChat(false); setShowCopilot(false) }}
-              active={showParticipants} icon={<Users className="w-[18px] h-[18px]" />} label="Участники" />
+              active={showParticipants} icon={<Users className="size-[18px]" />} label="Участники" />
           )}
           <ToolbarBtn onClick={() => { setShowCopilot(!showCopilot); setShowChat(false); setShowParticipants(false); setShowWhiteboard(false) }}
-            active={showCopilot} accent={showCopilot} compact={isMobile} icon={<Bot className={cn(isMobile ? 'w-5 h-5' : 'w-[22px] h-[22px]')} strokeWidth={2.5} />} label="Copilot" />
+            active={showCopilot} accent={showCopilot} compact={isMobile} icon={<Bot className={cn(isMobile ? 'size-5' : 'size-[22px]')} strokeWidth={2.5} />} label="Copilot" />
           <ToolbarBtn onClick={() => { setShowWhiteboard(!showWhiteboard); setShowChat(false); setShowParticipants(false); setShowCopilot(false) }}
             active={showWhiteboard} accent={showWhiteboard} compact={isMobile}
-            icon={<PencilRuler className={cn(isMobile ? 'w-4 h-4' : 'w-[18px] h-[18px]')} />} label="Доска" />
+            icon={<PencilRuler className={cn(isMobile ? 'size-4' : 'size-[18px]')} />} label="Доска" />
 
           {!isMobile && (
             <>
               <div className="w-px h-7 bg-white/[0.08] mx-1 shrink-0" />
               <ToolbarBtn onClick={isRecording ? stopRecording : startRecording}
                 active={isRecording} danger={isRecording}
-                icon={isRecording ? <Download className="w-[18px] h-[18px]" /> : <Circle className="w-[18px] h-[18px]" />}
+                icon={isRecording ? <Download className="size-[18px]" /> : <Circle className="size-[18px]" />}
                 label={isRecording ? 'Остановить запись' : 'Запись'} />
             </>
           )}
@@ -2396,22 +2396,22 @@ export default function MeetingRoomPage() {
           {isMobile && (
             <div className="relative">
               <ToolbarBtn onClick={() => setShowMobileMore(m => !m)} active={showMobileMore} compact
-                icon={<MoreVertical className="w-4 h-4" />} label="Ещё" />
+                icon={<MoreVertical className="size-4" />} label="Ещё" />
               {showMobileMore && createPortal(
                 <>
                   <div className="fixed inset-0 z-[9998]" role="button" tabIndex={0} aria-label="Close menu" onClick={() => setShowMobileMore(false)} onKeyDown={e => e.key === 'Enter' && setShowMobileMore(false)} />
                   <div className="fixed z-[9999] bottom-[80px] right-3 bg-zinc-800/95 backdrop-blur-xl border border-white/10 rounded-2xl p-2 min-w-[200px] shadow-2xl shadow-black/40 safe-area-bottom space-y-1">
-                    <button onClick={() => { setShowParticipants(!showParticipants); setShowChat(false); setShowCopilot(false); setShowWhiteboard(false); setShowMobileMore(false) }}
+                    <button type="button" onClick={() => { setShowParticipants(!showParticipants); setShowChat(false); setShowCopilot(false); setShowWhiteboard(false); setShowMobileMore(false) }}
                       className={cn('w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors', showParticipants ? 'text-white bg-white/[0.1]' : 'text-white/70 hover:bg-white/[0.06]')}>
-                      <Users className="w-4 h-4" />Участники
+                      <Users className="size-4" />Участники
                     </button>
-                    <button onClick={() => { setShowWhiteboard(!showWhiteboard); setShowChat(false); setShowParticipants(false); setShowCopilot(false); setShowMobileMore(false) }}
+                    <button type="button" onClick={() => { setShowWhiteboard(!showWhiteboard); setShowChat(false); setShowParticipants(false); setShowCopilot(false); setShowMobileMore(false) }}
                       className={cn('w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors', showWhiteboard ? 'text-white bg-white/[0.1]' : 'text-white/70 hover:bg-white/[0.06]')}>
-                      <PencilRuler className="w-4 h-4" />Доска
+                      <PencilRuler className="size-4" />Доска
                     </button>
-                    <button onClick={() => { isRecording ? stopRecording() : startRecording(); setShowMobileMore(false) }}
+                    <button type="button" onClick={() => { isRecording ? stopRecording() : startRecording(); setShowMobileMore(false) }}
                       className={cn('w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors', isRecording ? 'text-red-400 bg-red-500/10' : 'text-white/70 hover:bg-white/[0.06]')}>
-                      {isRecording ? <Download className="w-4 h-4" /> : <Circle className="w-4 h-4" />}
+                      {isRecording ? <Download className="size-4" /> : <Circle className="size-4" />}
                       {isRecording ? 'Остановить запись' : 'Запись'}
                     </button>
                   </div>
@@ -2423,10 +2423,10 @@ export default function MeetingRoomPage() {
 
           {/* Connection quality moved to header dot */}
 
-          <button onClick={handleLeave}
+          <button type="button" onClick={handleLeave}
             className={cn('flex items-center gap-1.5 md:gap-2 rounded-xl md:rounded-2xl bg-red-500 hover:bg-red-400 text-white active:scale-95 shrink-0 transition-all font-semibold shadow-lg shadow-red-500/25',
               isMobile ? 'h-10 px-3' : 'h-10 px-4')}>
-            <Phone className={cn(isMobile ? 'w-4 h-4' : 'w-[18px] h-[18px]', 'rotate-[135deg]')} />
+            <Phone className={cn(isMobile ? 'size-4' : 'size-[18px]', 'rotate-[135deg]')} />
             <span className="hidden sm:inline text-xs font-semibold">Выйти</span>
           </button>
         </div>
@@ -2439,9 +2439,9 @@ export default function MeetingRoomPage() {
           <div className="fixed z-[9999] bg-zinc-800/95 backdrop-blur-xl border border-white/10 rounded-xl p-1.5 min-w-[160px] shadow-2xl shadow-black/40 animate-in fade-in slide-in-from-top-2 duration-150"
             style={{ top: layoutMenuPos.top, right: layoutMenuPos.right }}>
             {([['auto', 'Авто', GalleryHorizontalEnd], ['grid', 'Сетка', LayoutGrid], ['spotlight', 'Спотлайт', Focus], ['sidebar', 'Боковая', PanelRight]] as const).map(([mode, label, Icon]) => (
-              <button key={mode} onClick={() => { setLayoutMode(mode as any); setShowLayoutMenu(false) }}
+              <button type="button" key={mode} onClick={() => { setLayoutMode(mode as any); setShowLayoutMenu(false) }}
                 className={cn('w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-colors', layoutMode === mode ? 'bg-white/10 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white/80')}>
-                <Icon className="w-4 h-4" />{label}
+                <Icon className="size-4" />{label}
               </button>
             ))}
           </div>
@@ -2460,9 +2460,9 @@ function ToolbarBtn({ icon, active, danger, accent, label, onClick, badge, compa
 }) {
   return (
     <div className="relative group shrink-0">
-      <button onClick={onClick} className={cn(
+      <button type="button" onClick={onClick} className={cn(
         'rounded-xl md:rounded-[14px] flex items-center justify-center transition-all duration-150 active:scale-90',
-        compact ? 'w-10 h-10' : 'w-10 h-10',
+        compact ? 'size-10' : 'size-10',
         !danger && !accent && (active ? 'bg-white/[0.12] text-white' : 'text-white/50 hover:bg-white/[0.07] hover:text-white/80'),
         danger && 'bg-red-500/20 text-red-400 ring-1 ring-red-500/25',
         accent && 'bg-yellow-500/15 text-yellow-400 ring-1 ring-yellow-500/20',

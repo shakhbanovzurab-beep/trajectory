@@ -90,13 +90,13 @@ export function VoiceMessageBubble({
           type="button"
           onClick={togglePlayback}
           className={cn(
-            'w-10 h-10 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90',
+            'size-10 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90',
             isOwn ? 'bg-primary-foreground/20 text-primary-foreground' : 'bg-primary/10 text-primary',
           )}
         >
           {playing
-            ? <Pause className="w-4 h-4" strokeWidth={2.5} fill="currentColor" />
-            : <Play className="w-4 h-4 ml-0.5" strokeWidth={2.5} fill="currentColor" />}
+            ? <Pause className="size-4" strokeWidth={2.5} fill="currentColor" />
+            : <Play className="size-4 ml-0.5" strokeWidth={2.5} fill="currentColor" />}
         </button>
 
         <div
@@ -127,7 +127,7 @@ export function VoiceMessageBubble({
         {onTranscribe && (
           <div className="relative shrink-0">
             {isBusy && (
-              <svg className="absolute inset-[-3px] w-[calc(100%+6px)] h-[calc(100%+6px)] animate-spin" viewBox="0 0 34 34">
+              <svg className="absolute inset-[-3px] size-[calc(100%+6px)] animate-spin" viewBox="0 0 34 34">
                 <circle cx="17" cy="17" r="15" fill="none" stroke={isOwn ? 'rgba(255,255,255,0.3)' : 'hsl(var(--primary) / 0.2)'} strokeWidth="2" />
                 <circle cx="17" cy="17" r="15" fill="none" stroke={isOwn ? 'rgba(255,255,255,0.8)' : 'hsl(var(--primary))'} strokeWidth="2" strokeLinecap="round" strokeDasharray="94" strokeDashoffset="70" />
               </svg>
@@ -136,7 +136,7 @@ export function VoiceMessageBubble({
               type="button"
               onClick={(e) => { e.stopPropagation(); onTranscribe() }}
               className={cn(
-                'w-7 h-7 rounded-lg flex items-center justify-center transition-all active:scale-90',
+                'size-7 rounded-lg flex items-center justify-center transition-all active:scale-90',
                 transcription
                   ? (isOwn ? 'bg-primary-foreground/30 text-primary-foreground' : 'bg-primary/20 text-primary')
                   : (isOwn ? 'bg-primary-foreground/10 text-primary-foreground/60 hover:bg-primary-foreground/20' : 'bg-primary/5 text-primary/40 hover:bg-primary/10'),

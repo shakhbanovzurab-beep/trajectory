@@ -98,7 +98,7 @@ export default function SkillGap() {
         <h1 className="text-2xl font-bold mb-2">{t.title}</h1>
         <Card>
           <CardContent className="p-8 text-center text-muted-foreground">
-            <AlertTriangle className="w-12 h-12 mx-auto mb-4 text-yellow-500" />
+            <AlertTriangle className="size-12 mx-auto mb-4 text-yellow-500" />
             <p className="text-lg">{t.noResume}</p>
           </CardContent>
         </Card>
@@ -119,7 +119,7 @@ export default function SkillGap() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card>
           <CardContent className="p-6 text-center">
-            <Target className="w-8 h-8 mx-auto mb-2 text-primary" />
+            <Target className="size-8 mx-auto mb-2 text-primary" />
             <p className="text-sm text-muted-foreground mb-1">{t.score}</p>
             <p className={`text-4xl font-bold ${scoreColor}`}>{data.score}%</p>
             <Progress value={data.score} className="mt-3" />
@@ -127,7 +127,7 @@ export default function SkillGap() {
         </Card>
         <Card>
           <CardContent className="p-6 text-center">
-            <CheckCircle2 className="w-8 h-8 mx-auto mb-2 text-green-500" />
+            <CheckCircle2 className="size-8 mx-auto mb-2 text-green-500" />
             <p className="text-sm text-muted-foreground mb-1">{t.yourSkills}</p>
             <p className="text-4xl font-bold">{data.userSkillsCount}</p>
             <p className="text-xs text-muted-foreground mt-1">
@@ -137,7 +137,7 @@ export default function SkillGap() {
         </Card>
         <Card>
           <CardContent className="p-6 text-center">
-            <TrendingUp className="w-8 h-8 mx-auto mb-2 text-blue-500" />
+            <TrendingUp className="size-8 mx-auto mb-2 text-blue-500" />
             <p className="text-sm text-muted-foreground mb-1">{t.analyzed}</p>
             <p className="text-4xl font-bold">{data.totalVacancies.toLocaleString()}</p>
             <p className="text-xs text-muted-foreground mt-1">{t.vacancies}</p>
@@ -150,7 +150,7 @@ export default function SkillGap() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <FileText className="w-5 h-5 text-primary" />
+              <FileText className="size-5 text-primary" />
               {t.resumeQuality}
             </CardTitle>
           </CardHeader>
@@ -166,7 +166,7 @@ export default function SkillGap() {
                 <p className="text-sm font-medium text-muted-foreground">{t.resumeTips}:</p>
                 {data.resumeQuality.tips.map((tip) => (
                   <div key={tip} className="flex items-start gap-2 text-sm">
-                    <AlertTriangle className="w-4 h-4 text-yellow-500 mt-0.5 shrink-0" />
+                    <AlertTriangle className="size-4 text-yellow-500 mt-0.5 shrink-0" />
                     <span>{tip}</span>
                   </div>
                 ))}
@@ -181,7 +181,7 @@ export default function SkillGap() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-green-500" />
+              <CheckCircle2 className="size-5 text-green-500" />
               {t.matching}
             </CardTitle>
           </CardHeader>
@@ -213,7 +213,7 @@ export default function SkillGap() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <XCircle className="w-5 h-5 text-red-500" />
+              <XCircle className="size-5 text-red-500" />
               {t.missing}
             </CardTitle>
           </CardHeader>
@@ -245,7 +245,7 @@ export default function SkillGap() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <AlertTriangle className="w-5 h-5 text-yellow-500" />
+              <AlertTriangle className="size-5 text-yellow-500" />
               {t.niche}
             </CardTitle>
           </CardHeader>

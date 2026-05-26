@@ -160,7 +160,7 @@ function StepContent({ currentStep, data, setData, toggleMulti, ru }: StepConten
       return (
         <div className="space-y-3">
           {EXPERIENCE_OPTIONS.map(opt => (
-            <button
+            <button type="button"
               key={opt.value}
               onClick={() => setData({ ...data, experience_level: opt.value })}
               className={cn(
@@ -181,7 +181,7 @@ function StepContent({ currentStep, data, setData, toggleMulti, ru }: StepConten
       return (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {ROLE_OPTIONS.map(role => (
-            <button
+            <button type="button"
               key={role}
               onClick={() => setData({ ...data, current_role: role })}
               className={cn(
@@ -201,7 +201,7 @@ function StepContent({ currentStep, data, setData, toggleMulti, ru }: StepConten
       return (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {DIRECTION_OPTIONS.map(opt => (
-            <button
+            <button type="button"
               key={opt.value}
               onClick={() => setData({ ...data, desired_direction: opt.value })}
               className={cn(
@@ -211,7 +211,7 @@ function StepContent({ currentStep, data, setData, toggleMulti, ru }: StepConten
                   : "border-transparent bg-muted/50 hover:bg-muted"
               )}
             >
-              <opt.icon className="w-5 h-5 text-primary shrink-0" />
+              <opt.icon className="size-5 text-primary shrink-0" />
               <span className="text-sm font-medium">{opt.label}</span>
             </button>
           ))}
@@ -222,7 +222,7 @@ function StepContent({ currentStep, data, setData, toggleMulti, ru }: StepConten
       return (
         <div className="space-y-3">
           {getGoalOptions(data.experience_level).map(opt => (
-            <button
+            <button type="button"
               key={opt.value}
               onClick={() => toggleMulti('goals', opt.value)}
               className={cn(
@@ -233,10 +233,10 @@ function StepContent({ currentStep, data, setData, toggleMulti, ru }: StepConten
               )}
             >
               <div className={cn(
-                "w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors",
+                "size-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors",
                 data.goals?.includes(opt.value) ? "border-primary bg-primary" : "border-muted-foreground/30"
               )}>
-                {data.goals?.includes(opt.value) && <Check className="w-3 h-3 text-primary-foreground" />}
+                {data.goals?.includes(opt.value) && <Check className="size-3 text-primary-foreground" />}
               </div>
               {opt.label}
             </button>
@@ -248,7 +248,7 @@ function StepContent({ currentStep, data, setData, toggleMulti, ru }: StepConten
       return (
         <div className="space-y-3">
           {getPainOptions(data.experience_level).map(opt => (
-            <button
+            <button type="button"
               key={opt.value}
               onClick={() => toggleMulti('pain_points', opt.value)}
               className={cn(
@@ -259,10 +259,10 @@ function StepContent({ currentStep, data, setData, toggleMulti, ru }: StepConten
               )}
             >
               <div className={cn(
-                "w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors",
+                "size-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors",
                 data.pain_points?.includes(opt.value) ? "border-primary bg-primary" : "border-muted-foreground/30"
               )}>
-                {data.pain_points?.includes(opt.value) && <Check className="w-3 h-3 text-primary-foreground" />}
+                {data.pain_points?.includes(opt.value) && <Check className="size-3 text-primary-foreground" />}
               </div>
               {opt.label}
             </button>
@@ -274,7 +274,7 @@ function StepContent({ currentStep, data, setData, toggleMulti, ru }: StepConten
       return (
         <div className="space-y-3">
           {SALARY_OPTIONS.map(opt => (
-            <button
+            <button type="button"
               key={opt.value}
               onClick={() => setData({ ...data, salary_expectation: opt.value })}
               className={cn(
@@ -411,7 +411,7 @@ export default function OnboardingLegacy({ isRetake, onComplete }: Props) {
               onClick={() => setCurrentStep(prev => prev - 1)}
               className="flex-1"
             >
-              <ChevronLeft className="w-4 h-4 mr-1" /> {ru ? 'Назад' : 'Back'}
+              <ChevronLeft className="size-4 mr-1" /> {ru ? 'Назад' : 'Back'}
             </Button>
           )}
           {currentStep < STEPS.length - 1 ? (
@@ -420,7 +420,7 @@ export default function OnboardingLegacy({ isRetake, onComplete }: Props) {
               disabled={!canProceed()}
               className="flex-1"
             >
-              {ru ? 'Далее' : 'Next'} <ChevronRight className="w-4 h-4 ml-1" />
+              {ru ? 'Далее' : 'Next'} <ChevronRight className="size-4 ml-1" />
             </Button>
           ) : (
             <Button
@@ -436,7 +436,7 @@ export default function OnboardingLegacy({ isRetake, onComplete }: Props) {
         </div>
 
         {!isRetake && (
-          <button
+          <button type="button"
             onClick={() => {
               if (currentStep < STEPS.length - 1) {
                 setCurrentStep(prev => prev + 1)

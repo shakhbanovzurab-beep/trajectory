@@ -66,7 +66,7 @@ export default function HasbullahEasterEgg() {
         playsInline
         onEnded={() => setShow(false)}
         className="max-h-[80vh] max-w-[90vw] rounded-2xl shadow-2xl animate-in zoom-in-95 duration-300"
-      />
+      ><track kind="captions" /></video>
     </div>
   )
 }

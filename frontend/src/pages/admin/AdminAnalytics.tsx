@@ -20,8 +20,8 @@ function StatCard({ title, value, sub, icon: Icon, color }: {
             <p className="text-2xl font-bold mt-1">{value}</p>
             {sub && <p className="text-xs text-muted-foreground mt-0.5">{sub}</p>}
           </div>
-          <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center", color)}>
-            <Icon className="w-5 h-5" />
+          <div className={cn("size-10 rounded-xl flex items-center justify-center", color)}>
+            <Icon className="size-5" />
           </div>
         </div>
       </CardContent>
@@ -111,7 +111,7 @@ function HourlyChart({ data }: { data: { hour: number; count: number }[] }) {
                 style={{ height: `${(d.count / max) * 100}%` }}
               />
               <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-popover border rounded px-1 py-0.5 text-[9px] opacity-0 group-hover:opacity-100 pointer-events-none z-10 shadow whitespace-nowrap">
-                {d.hour}:00 — {d.count}
+                {d.hour}:00 · {d.count}
               </div>
             </div>
           ))}
@@ -144,8 +144,8 @@ function DevicePie({ devices }: { devices: { type: string; count: number }[] }) 
           const pct = Math.round((d.count / total) * 100)
           return (
             <div key={d.type} className="flex items-center gap-3">
-              <div className={cn("w-8 h-8 rounded-lg flex items-center justify-center text-white", colors[d.type] || 'bg-gray-500')}>
-                <Icon className="w-4 h-4" />
+              <div className={cn("size-8 rounded-lg flex items-center justify-center text-white", colors[d.type] || 'bg-gray-500')}>
+                <Icon className="size-4" />
               </div>
               <div className="flex-1">
                 <div className="flex items-center justify-between text-xs mb-1">
@@ -182,7 +182,7 @@ export default function AdminAnalytics() {
   if (loading && !data) {
     return (
       <div className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+        <div className="animate-spin rounded-full size-8 border-b-2 border-primary" />
       </div>
     )
   }
@@ -199,7 +199,7 @@ export default function AdminAnalytics() {
         <div className="flex items-center gap-2">
           <div className="flex rounded-lg border overflow-hidden">
             {[7, 14, 30, 90].map((d) => (
-              <button
+              <button type="button"
                 key={d}
                 onClick={() => setDays(d)}
                 className={cn(
@@ -211,8 +211,8 @@ export default function AdminAnalytics() {
               </button>
             ))}
           </div>
-          <Button variant="outline" size="icon" className="h-8 w-8" onClick={load}>
-            <RefreshCw className={cn("w-4 h-4", loading && "animate-spin")} />
+          <Button variant="outline" size="icon" className="size-8" onClick={load}>
+            <RefreshCw className={cn("size-4", loading && "animate-spin")} />
           </Button>
         </div>
       </div>

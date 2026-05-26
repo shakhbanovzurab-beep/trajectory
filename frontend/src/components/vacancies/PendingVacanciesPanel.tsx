@@ -50,33 +50,33 @@ function PendingRow({
           )}
         </div>
         <div className="flex items-center gap-1 shrink-0">
-          <Button variant="ghost" size="icon" className="h-8 w-8" asChild>
+          <Button variant="ghost" size="icon" className="size-8" asChild>
             <a href={v.url} target="_blank" rel="noopener noreferrer" aria-label="Открыть пост">
-              <ExternalLink className="w-4 h-4" />
+              <ExternalLink className="size-4" />
             </a>
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8" onClick={onToggle} aria-label="Показать текст">
-            {expanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+          <Button variant="ghost" size="icon" className="size-8" onClick={onToggle} aria-label="Показать текст">
+            {expanded ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
           </Button>
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 text-green-600 hover:text-green-700"
+            className="size-8 text-green-600 hover:text-green-700"
             disabled={busy}
             onClick={() => onModerate('approve')}
             aria-label="Одобрить"
           >
-            <Check className="w-4 h-4" />
+            <Check className="size-4" />
           </Button>
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 text-red-600 hover:text-red-700"
+            className="size-8 text-red-600 hover:text-red-700"
             disabled={busy}
             onClick={() => onModerate('reject')}
             aria-label="Отклонить"
           >
-            <X className="w-4 h-4" />
+            <X className="size-4" />
           </Button>
         </div>
       </div>

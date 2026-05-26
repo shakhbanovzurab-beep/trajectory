@@ -22,7 +22,7 @@ function StarRow({ avg, total }: { avg: number | null; total: number }) {
   }
   return (
     <span className="inline-flex items-center gap-1 text-xs">
-      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+      <Star className="size-3.5 fill-amber-400 text-amber-400" />
       <span className="font-medium">{avg.toFixed(1)}</span>
       <span className="text-muted-foreground">({total})</span>
     </span>
@@ -35,7 +35,7 @@ function MetricChip({ icon: Icon, label, value, tone }: {
 }) {
   return (
     <div className="rounded-md bg-muted/40 px-2 py-1 text-[11px] flex items-center gap-1.5">
-      <Icon className={cn('w-3 h-3', tone)} />
+      <Icon className={cn('size-3', tone)} />
       <span className="text-muted-foreground">{label}</span>
       <span className="font-medium ml-auto">{value}</span>
     </div>

@@ -209,20 +209,20 @@ export function VoiceRecorder({ onSend, onCancel }: VoiceRecorderProps) {
   return (
     <div className="flex items-center gap-2 w-full animate-in fade-in duration-200">
       {/* Delete */}
-      <button onClick={handleDelete} className="p-2 text-destructive hover:text-destructive/80 transition-all active:scale-90 shrink-0">
-        <Trash2 className="w-5 h-5" />
+      <button type="button" onClick={handleDelete} className="p-2 text-destructive hover:text-destructive/80 transition-all active:scale-90 shrink-0">
+        <Trash2 className="size-5" />
       </button>
 
       {/* Waveform + timer */}
       <div className="flex-1 flex items-center gap-2 bg-muted rounded-xl px-3 py-2.5 min-h-[42px]">
         {!isPaused ? (
           <div className="flex items-center gap-2 shrink-0">
-            <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+            <div className="size-2 rounded-full bg-red-500 animate-pulse" />
             <span className="text-xs font-mono tabular-nums text-muted-foreground">{formatTime(elapsedTime)}</span>
           </div>
         ) : (
           <div className="flex items-center gap-2 shrink-0">
-            <div className="w-2 h-2 rounded-full bg-primary" />
+            <div className="size-2 rounded-full bg-primary" />
             <span className="text-xs font-mono tabular-nums text-muted-foreground">{formatTime(elapsedTime)}</span>
           </div>
         )}
@@ -239,19 +239,19 @@ export function VoiceRecorder({ onSend, onCancel }: VoiceRecorderProps) {
       </div>
 
       {/* Pause/Resume */}
-      <button
+      <button type="button"
         onClick={isPaused ? handleResume : handlePause}
         className="p-2 text-muted-foreground hover:text-foreground transition-all active:scale-90 shrink-0"
       >
-        {isPaused ? <Mic className="w-5 h-5" /> : <Pause className="w-5 h-5" />}
+        {isPaused ? <Mic className="size-5" /> : <Pause className="size-5" />}
       </button>
 
       {/* Send */}
-      <button
+      <button type="button"
         onClick={handleSend}
-        className="w-9 h-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center transition-all active:scale-90 shrink-0"
+        className="size-9 rounded-xl bg-primary text-primary-foreground flex items-center justify-center transition-all active:scale-90 shrink-0"
       >
-        <Send className="w-4 h-4" />
+        <Send className="size-4" />
       </button>
     </div>
   )

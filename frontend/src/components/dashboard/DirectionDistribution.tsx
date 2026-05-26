@@ -83,7 +83,7 @@ export default function DirectionDistribution({ data }: { data: DataItem[] }) {
       </CardHeader>
       <CardContent>
         <div className="flex flex-col lg:flex-row items-center gap-4">
-          <div className="h-[250px] w-[250px] shrink-0">
+          <div className="size-[250px] shrink-0">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
@@ -119,7 +119,7 @@ export default function DirectionDistribution({ data }: { data: DataItem[] }) {
               const idx = item.originalIndex
               const isActive = effectiveActive === idx
               return (
-                <button
+                <button type="button"
                   key={item.name}
                   className={cn(
                     "w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md text-left transition-all",
@@ -129,7 +129,7 @@ export default function DirectionDistribution({ data }: { data: DataItem[] }) {
                   onMouseLeave={() => setHoveredLegend(null)}
                 >
                   <span
-                    className="w-2.5 h-2.5 rounded-sm shrink-0"
+                    className="size-2.5 rounded-sm shrink-0"
                     style={{ backgroundColor: COLORS[idx % COLORS.length] }}
                   />
                   <span className="text-sm truncate flex-1 min-w-0">{item.name}</span>

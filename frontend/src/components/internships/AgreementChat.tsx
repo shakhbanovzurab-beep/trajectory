@@ -95,7 +95,7 @@ export default function AgreementChat({ agreementId, active }: Props) {
           className="resize-none min-h-9"
         />
         <Button size="icon" onClick={send} disabled={sending || !draft.trim()}>
-          <Send className="w-4 h-4" />
+          <Send className="size-4" />
         </Button>
       </div>
     </div>

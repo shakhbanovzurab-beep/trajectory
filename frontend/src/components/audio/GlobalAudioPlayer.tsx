@@ -53,11 +53,11 @@ export default function GlobalAudioPlayer({ variant = 'inline' }: Props) {
         type="button"
         onClick={togglePlay}
         aria-label={isPlaying ? 'Пауза' : 'Воспроизвести'}
-        className="w-7 h-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0 hover:bg-primary/90 transition-colors"
+        className="size-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center shrink-0 hover:bg-primary/90 transition-colors"
       >
         {isPlaying
-          ? <Pause className="w-3 h-3" fill="currentColor" />
-          : <Play className="w-3 h-3 ml-0.5" fill="currentColor" />}
+          ? <Pause className="size-3" fill="currentColor" />
+          : <Play className="size-3 ml-0.5" fill="currentColor" />}
       </button>
 
       <div className="flex-1 min-w-0">
@@ -106,22 +106,22 @@ export default function GlobalAudioPlayer({ variant = 'inline' }: Props) {
         onClick={() => setMuted((v) => !v)}
         aria-label={muted ? 'Включить звук' : 'Выключить звук'}
         className={cn(
-          'shrink-0 w-7 h-7 rounded-md items-center justify-center transition-colors',
+          'shrink-0 size-7 rounded-md items-center justify-center transition-colors',
           variant === 'bar' ? 'flex' : 'hidden sm:flex',
           muted
             ? 'text-rose-600 hover:bg-rose-50 dark:text-amber-400 dark:hover:bg-amber-500/15'
             : 'text-muted-foreground hover:text-foreground hover:bg-muted',
         )}
       >
-        {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+        {muted ? <VolumeX className="size-3.5" /> : <Volume2 className="size-3.5" />}
       </button>
       <button
         type="button"
         onClick={stop}
         aria-label="Закрыть плеер"
-        className="shrink-0 w-7 h-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+        className="shrink-0 size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
       >
-        <X className="w-3.5 h-3.5" />
+        <X className="size-3.5" />
       </button>
     </div>
   )

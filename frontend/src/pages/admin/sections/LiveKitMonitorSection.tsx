@@ -47,7 +47,7 @@ function RoomsTable({ data }: { data: LiveKitStats }) {
         <div key={r.sid} className="flex items-center justify-between text-sm border-b border-border/50 py-1.5">
           <span className="font-mono truncate max-w-[55%]">{r.name}</span>
           <div className="flex items-center gap-3 text-muted-foreground">
-            {r.active_recording && <Circle className="w-3 h-3 fill-red-500 text-red-500" />}
+            {r.active_recording && <Circle className="size-3 fill-red-500 text-red-500" />}
             <span>{r.num_participants} уч.</span>
             <span className="tabular-nums">{fmtDuration(r.creation_time)}</span>
           </div>
@@ -67,7 +67,7 @@ export default function LiveKitMonitorSection() {
   if (isLoading || !data) {
     return (
       <div className="space-y-4">
-        <h2 className="text-xl font-semibold tracking-tight">LiveKit — видеозвонки</h2>
+        <h2 className="text-xl font-semibold tracking-tight">LiveKit: видеозвонки</h2>
         <Skeleton className="h-[220px]" />
       </div>
     )
@@ -76,7 +76,7 @@ export default function LiveKitMonitorSection() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <h2 className="text-xl font-semibold tracking-tight">LiveKit — видеозвонки</h2>
+        <h2 className="text-xl font-semibold tracking-tight">LiveKit: видеозвонки</h2>
         {data.available
           ? <Badge className="bg-green-500/10 text-green-600 border-green-200">live</Badge>
           : <Badge variant="destructive">недоступен</Badge>}
@@ -85,7 +85,7 @@ export default function LiveKitMonitorSection() {
       {!data.available ? (
         <Card>
           <CardContent className="flex items-center gap-2 py-4 text-sm text-muted-foreground">
-            <AlertTriangle className="w-4 h-4 text-amber-600" />
+            <AlertTriangle className="size-4 text-amber-600" />
             LiveKit не отвечает: {data.detail || 'нет связи с сервером'}
           </CardContent>
         </Card>
@@ -93,15 +93,15 @@ export default function LiveKitMonitorSection() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
-              <Video className="w-4 h-4" />Текущая нагрузка
+              <Video className="size-4" />Текущая нагрузка
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
-              <StatTile icon={<Video className="w-5 h-5" />} label="Активных звонков" value={data.active_rooms} />
-              <StatTile icon={<Users className="w-5 h-5" />} label="Участников онлайн" value={data.total_participants} />
+              <StatTile icon={<Video className="size-5" />} label="Активных звонков" value={data.active_rooms} />
+              <StatTile icon={<Users className="size-5" />} label="Участников онлайн" value={data.total_participants} />
               <StatTile
-                icon={<Circle className="w-5 h-5" />}
+                icon={<Circle className="size-5" />}
                 label={`Загрузка ноды (из ~${data.soft_room_capacity} комнат)`}
                 value={<span className={loadColor(data.load_pct)}>{data.load_pct}%</span>}
               />
@@ -116,8 +116,8 @@ export default function LiveKitMonitorSection() {
               </div>
               {data.load_pct >= 60 && (
                 <p className="text-xs text-amber-600 mt-1.5 flex items-center gap-1">
-                  <AlertTriangle className="w-3 h-3" />
-                  Нагрузка растёт — пора планировать вторую ноду LiveKit (docs/livekit-multinode.md)
+                  <AlertTriangle className="size-3" />
+                  Нагрузка растёт: пора планировать вторую ноду LiveKit (docs/livekit-multinode.md)
                 </p>
               )}
             </div>

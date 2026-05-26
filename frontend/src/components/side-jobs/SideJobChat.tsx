@@ -145,7 +145,7 @@ export default function SideJobChat({ jobId, selfId }: Props) {
           disabled={busy}
         />
         <Button size="sm" onClick={send} disabled={busy || !text.trim()}>
-          <Send className="w-4 h-4" />
+          <Send className="size-4" />
         </Button>
       </div>
     </div>

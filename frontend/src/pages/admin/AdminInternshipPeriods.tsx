@@ -192,7 +192,7 @@ export default function AdminInternshipPeriods() {
               <div>
                 <p className="text-sm font-semibold">{p.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  {new Date(p.starts_at).toLocaleDateString('ru')} —{' '}
+                  {new Date(p.starts_at).toLocaleDateString('ru')} –{' '}
                   {new Date(p.ends_at).toLocaleDateString('ru')} · {p.status}
                 </p>
               </div>

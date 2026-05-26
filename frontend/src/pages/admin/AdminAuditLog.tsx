@@ -72,7 +72,7 @@ export default function AdminAuditLog() {
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-4">
       <Link to="/admin/side-jobs" className="text-xs text-muted-foreground hover:underline inline-flex items-center gap-1">
-        <ArrowLeft className="w-3 h-3" />К админке
+        <ArrowLeft className="size-3" />К админке
       </Link>
       <h1 className="text-xl font-bold">Audit log</h1>
       <div className="grid grid-cols-3 gap-2">

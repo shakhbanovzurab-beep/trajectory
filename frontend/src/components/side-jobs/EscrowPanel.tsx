@@ -34,7 +34,7 @@ function TxnRow({ txn }: { txn: EscrowItem }) {
   const Icon = txn.op_type === 'hold' ? ShieldCheck : (txn.op_type === 'refund' ? ArrowDownCircle : ArrowUpCircle)
   return (
     <div className="flex items-center gap-2 rounded border bg-card px-3 py-2 text-sm">
-      <Icon className="w-4 h-4 text-muted-foreground shrink-0" />
+      <Icon className="size-4 text-muted-foreground shrink-0" />
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-2">
           <span className="font-medium">{OP_LABEL[txn.op_type]}</span>
@@ -82,7 +82,7 @@ export default function EscrowPanel({ job, isEmployer }: Props) {
   return (
     <div className="rounded-lg border bg-card p-4 space-y-2">
       <div className="flex items-center gap-2 text-muted-foreground text-xs uppercase tracking-wide">
-        <Wallet className="w-3.5 h-3.5" />Escrow
+        <Wallet className="size-3.5" />Escrow
       </div>
       {txns.length === 0
         ? <p className="text-xs text-muted-foreground">Транзакций пока нет.</p>

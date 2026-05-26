@@ -184,9 +184,9 @@ export default function Analytics() {
             <SelectValue placeholder={t.placeholderDirections} />
           </SelectTrigger>
           <SelectContent>
-            {filters?.directions.filter(d => d.value).map(d => (
-              <SelectItem key={d.value} value={d.value}>{d.value} ({d.count})</SelectItem>
-            ))}
+            {filters?.directions.flatMap(d => d.value
+              ? [<SelectItem key={d.value} value={d.value}>{d.value} ({d.count})</SelectItem>]
+              : [])}
           </SelectContent>
         </Select>
 
@@ -207,15 +207,15 @@ export default function Analytics() {
             <SelectValue placeholder={t.placeholderAreas} />
           </SelectTrigger>
           <SelectContent>
-            {filters?.areas.filter(a => a.value).map(a => (
-              <SelectItem key={a.value} value={a.value}>{a.value} ({a.count})</SelectItem>
-            ))}
+            {filters?.areas.flatMap(a => a.value
+              ? [<SelectItem key={a.value} value={a.value}>{a.value} ({a.count})</SelectItem>]
+              : [])}
           </SelectContent>
         </Select>
 
         {hasFilters && (
           <Button variant="ghost" size="sm" onClick={resetFilters}>
-            <RotateCcw className="w-4 h-4 mr-1" />
+            <RotateCcw className="size-4 mr-1" />
             {t.reset}
           </Button>
         )}

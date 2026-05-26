@@ -122,8 +122,8 @@ function StatCard({ label, value, hint, icon: Icon, tone }: StatProps) {
     <div className="rounded-2xl border border-border/70 bg-card p-5 hover:border-border transition-colors">
       <div className="flex items-center justify-between">
         <p className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">{label}</p>
-        <span className={`flex items-center justify-center w-7 h-7 rounded-lg ${TONE_BG[tone]}`}>
-          <Icon className="w-3.5 h-3.5" />
+        <span className={`flex items-center justify-center size-7 rounded-lg ${TONE_BG[tone]}`}>
+          <Icon className="size-3.5" />
         </span>
       </div>
       <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground tabular-nums">{value}</p>
@@ -188,10 +188,10 @@ export default function StudentSideJobs() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:p-8 lg:py-10 space-y-6">
         {isBlocked && (
           <div className="flex items-start gap-3 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200/70 dark:border-amber-500/30 px-4 py-3 text-sm text-amber-900 dark:text-amber-200">
-            <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+            <AlertTriangle className="size-4 mt-0.5 shrink-0" />
             <div className="space-y-0.5">
               <p className="font-medium">Приём новых подработок временно ограничен</p>
               <p className="text-xs text-amber-800/80 dark:text-amber-200/80">
@@ -227,7 +227,7 @@ export default function StudentSideJobs() {
 
         <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-background/80 backdrop-blur-md space-y-3">
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
             <input
               value={query}
               onChange={e => dispatch({ type: 'query', query: e.target.value })}
@@ -273,8 +273,8 @@ export default function StudentSideJobs() {
 
         {!state.loading && !visible.length && (
           <div className="flex flex-col items-center justify-center text-center py-16 px-4 rounded-2xl border border-border/70 bg-card">
-            <span className="flex items-center justify-center w-12 h-12 rounded-2xl bg-muted mb-4">
-              <Inbox className="w-5 h-5 text-muted-foreground" />
+            <span className="flex items-center justify-center size-12 rounded-2xl bg-muted mb-4">
+              <Inbox className="size-5 text-muted-foreground" />
             </span>
             <p className="text-[15px] font-medium text-foreground">{empty.title}</p>
             <p className="text-[13px] text-muted-foreground mt-1 max-w-sm leading-relaxed">{empty.hint}</p>

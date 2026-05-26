@@ -23,7 +23,7 @@ export default function StudentCardItem({ card, to }: Props) {
           <p className="text-sm font-semibold truncate">{card.name}</p>
           {card.university && (
             <p className="text-xs text-muted-foreground truncate inline-flex items-center gap-1">
-              <GraduationCap className="w-3 h-3" />
+              <GraduationCap className="size-3" />
               {card.university}
               {card.course != null && ` · ${courseLabel(card.course)}`}
             </p>
@@ -33,13 +33,13 @@ export default function StudentCardItem({ card, to }: Props) {
       </div>
       {card.invitation_status === 'pending' && (
         <div className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-600">
-          <CheckCircle2 className="w-3.5 h-3.5" />
+          <CheckCircle2 className="size-3.5" />
           {t('btn_invited')}
         </div>
       )}
       {card.invitation_status === 'accepted' && (
         <div className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-600">
-          <CheckCircle2 className="w-3.5 h-3.5" />
+          <CheckCircle2 className="size-3.5" />
           {t('btn_invite_accepted')}
         </div>
       )}

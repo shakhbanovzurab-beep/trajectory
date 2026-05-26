@@ -85,12 +85,12 @@ export default function VacancyPublic() {
       {/* Header */}
       <header className="border-b bg-card">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
-          <button onClick={() => navigate('/')} className="hover:opacity-80">
+          <button type="button" onClick={() => navigate('/')} className="hover:opacity-80">
             <Logo className="h-7" />
           </button>
           {!token && (
             <Button variant="outline" size="sm" onClick={() => navigate('/login')}>
-              <LogIn className="w-4 h-4 mr-2" />
+              <LogIn className="size-4 mr-2" />
               {ru ? 'Войти' : 'Sign in'}
             </Button>
           )}
@@ -112,11 +112,11 @@ export default function VacancyPublic() {
           <h1 className="text-3xl font-bold">{vacancy.title}</h1>
           <div className="flex flex-wrap items-center gap-4 mt-2 text-muted-foreground">
             <span className="flex items-center gap-1">
-              <Building2 className="w-4 h-4" />
+              <Building2 className="size-4" />
               {vacancy.company}
             </span>
             <span className="flex items-center gap-1">
-              <MapPin className="w-4 h-4" />
+              <MapPin className="size-4" />
               {vacancy.area}
             </span>
           </div>
@@ -154,7 +154,7 @@ export default function VacancyPublic() {
         {vacancy.key_skills.length > 0 && (
           <div>
             <h3 className="font-semibold mb-2 flex items-center gap-2">
-              <Briefcase className="w-4 h-4" />
+              <Briefcase className="size-4" />
               {ru ? 'Ключевые навыки' : 'Key skills'}
             </h3>
             <div className="flex flex-wrap gap-2">
@@ -179,17 +179,17 @@ export default function VacancyPublic() {
             <Button asChild className="flex-1 sm:flex-initial">
               <a href={vacancy.url} target="_blank" rel="noopener noreferrer">
                 {ru ? 'Откликнуться' : 'Apply'}
-                <ExternalLink className="w-4 h-4 ml-2" />
+                <ExternalLink className="size-4 ml-2" />
               </a>
             </Button>
           ) : (
             <Button className="flex-1 sm:flex-initial" onClick={() => navigate('/login')}>
-              <LogIn className="w-4 h-4 mr-2" />
+              <LogIn className="size-4 mr-2" />
               {ru ? 'Войдите, чтобы откликнуться' : 'Sign in to apply'}
             </Button>
           )}
           <Button variant="outline" onClick={handleShare}>
-            <Share2 className="w-4 h-4 mr-2" />
+            <Share2 className="size-4 mr-2" />
             {ru ? 'Поделиться' : 'Share'}
           </Button>
         </div>

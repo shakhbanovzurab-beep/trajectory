@@ -1,29 +1,6 @@
 import { Briefcase, MapPin, Clock, ExternalLink } from 'lucide-react'
 import { cn } from '@/src/lib/utils'
-
-const VACANCY_PREFIX = '__VACANCY__'
-
-export interface VacancyCardData {
-  title: string
-  company: string
-  area: string
-  exp: string
-  salary: string
-  url: string
-}
-
-export function encodeVacancyCard(data: VacancyCardData): string {
-  return VACANCY_PREFIX + JSON.stringify(data)
-}
-
-export function decodeVacancyCard(text: string): VacancyCardData | null {
-  if (!text.startsWith(VACANCY_PREFIX)) return null
-  try {
-    return JSON.parse(text.slice(VACANCY_PREFIX.length)) as VacancyCardData
-  } catch {
-    return null
-  }
-}
+import type { VacancyCardData } from './VacancyCard.codec'
 
 interface Props {
   data: VacancyCardData
@@ -39,7 +16,7 @@ export default function VacancyCard({ data, isOwn }: Props) {
       <div className="px-3.5 pt-3 pb-2.5 space-y-1.5">
         <div className="flex items-start gap-2">
           <div className="rounded-lg p-1.5 shrink-0 mt-0.5 bg-primary/10">
-            <Briefcase className="w-3.5 h-3.5 text-primary" />
+            <Briefcase className="size-3.5 text-primary" />
           </div>
           <div className="min-w-0">
             <p className="text-sm font-semibold leading-tight line-clamp-2 text-card-foreground">{data.title}</p>
@@ -50,12 +27,12 @@ export default function VacancyCard({ data, isOwn }: Props) {
         <div className="flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
           {data.area && (
             <span className="flex items-center gap-1">
-              <MapPin className="w-3 h-3 shrink-0" />{data.area}
+              <MapPin className="size-3 shrink-0" />{data.area}
             </span>
           )}
           {data.exp && (
             <span className="flex items-center gap-1">
-              <Clock className="w-3 h-3 shrink-0" />{data.exp}
+              <Clock className="size-3 shrink-0" />{data.exp}
             </span>
           )}
         </div>
@@ -72,7 +49,7 @@ export default function VacancyCard({ data, isOwn }: Props) {
         onClick={e => e.stopPropagation()}
         className="flex items-center justify-center gap-1.5 w-full py-2 text-xs font-medium border-t border-border bg-primary/5 hover:bg-primary/10 text-primary transition-colors"
       >
-        <ExternalLink className="w-3 h-3" />
+        <ExternalLink className="size-3" />
         Открыть вакансию
       </a>
     </div>

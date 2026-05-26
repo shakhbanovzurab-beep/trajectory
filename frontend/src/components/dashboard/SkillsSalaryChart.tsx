@@ -118,7 +118,7 @@ export default function SkillsSalaryChart({ data }: { data: SkillData[] }) {
         <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 pt-3 border-t">
           {sorted.slice(0, 5).map((d, i) => (
             <div key={d.name} className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <span className="w-2 h-2 rounded-sm shrink-0" style={{ backgroundColor: BAR_COLORS[i] }} />
+              <span className="size-2 rounded-sm shrink-0" style={{ backgroundColor: BAR_COLORS[i] }} />
               <span>{d.name}: <span className="text-foreground font-medium">{d.count.toLocaleString()}</span> {ru ? 'вакансий' : 'vacancies'}</span>
             </div>
           ))}

@@ -145,7 +145,7 @@ export default function Recommendations() {
       {hasResume && !uploading && (
         <div className="flex items-center justify-center gap-4">
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <FileText className="w-4 h-4" />
+            <FileText className="size-4" />
             <span>{user.resume_filename}</span>
           </div>
           <Button
@@ -154,7 +154,7 @@ export default function Recommendations() {
             onClick={handleRefresh}
             disabled={initialLoading}
           >
-            <RefreshCw className={`w-4 h-4 mr-1 ${initialLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`size-4 mr-1 ${initialLoading ? 'animate-spin' : ''}`} />
             {ru ? 'Обновить' : 'Refresh'}
           </Button>
         </div>
@@ -165,8 +165,8 @@ export default function Recommendations() {
       )}
 
       {uploading && (
-        <div className="bg-card border rounded-xl p-12 flex flex-col items-center justify-center space-y-6 animate-in fade-in zoom-in duration-500">
-          <div className="relative w-24 h-24">
+        <div className="bg-card border rounded-xl p-12 flex flex-col items-center justify-center gap-y-6 animate-in fade-in zoom-in duration-500">
+          <div className="relative size-24">
             <div className="absolute inset-0 border-4 border-primary/20 rounded-full"></div>
             <div className="absolute inset-0 border-4 border-primary rounded-full border-t-transparent animate-spin"></div>
           </div>
@@ -200,7 +200,7 @@ export default function Recommendations() {
                 onHideDirection={(dir) => up({ recommendations: recommendations.filter(r => r.vacancy.direction !== dir) })}
               />
               <div ref={sentinelRef} className="h-10 flex items-center justify-center">
-                {loadingMore && <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />}
+                {loadingMore && <Loader2 className="size-5 animate-spin text-muted-foreground" />}
               </div>
             </div>
           ) : (

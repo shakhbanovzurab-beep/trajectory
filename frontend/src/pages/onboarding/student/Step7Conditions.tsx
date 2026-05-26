@@ -5,34 +5,7 @@ import Chips from '@/src/components/onboarding/Chips'
 import Section from '@/src/components/onboarding/Section'
 import SelectableGrid from '@/src/components/onboarding/SelectableGrid'
 import { softSkills, workFormats } from '@/src/lib/catalogues/construction'
-
-export interface Step7State {
-  soft_skills: string[]
-  work_format: string[]
-  weekly_load: string | null
-  practice_start: string
-  practice_end: string
-  pay_expectation: string | null
-  pay_min: string
-  travel_ready: string | null
-  own_laptop: string | null
-}
-
-export const STEP7_INITIAL: Step7State = {
-  soft_skills: [],
-  work_format: [],
-  weekly_load: null,
-  practice_start: '',
-  practice_end: '',
-  pay_expectation: null,
-  pay_min: '',
-  travel_ready: null,
-  own_laptop: null,
-}
-
-export function step7IsValid(s: Step7State): boolean {
-  return s.work_format.length > 0 && !!s.weekly_load
-}
+import type { Step7State } from './Step7Conditions.state'
 
 const SOFT_OPTS = softSkills.map(s => ({ slug: s.slug, label: s.label }))
 const FORMAT_OPTS = workFormats.map(w => ({ slug: w.slug, label: w.label }))

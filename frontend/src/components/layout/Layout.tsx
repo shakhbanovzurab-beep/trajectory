@@ -9,7 +9,7 @@ import { useAppStore } from '@/src/lib/store'
 import { cn } from '@/src/lib/utils'
 import { useGlobalWs, useWsNotifStore } from '@/src/lib/useWebSocket'
 import { api } from '@/src/lib/api'
-import { isProUser } from '@/src/components/ProGate'
+import { isProUser } from '@/src/components/ProGate.utils'
 
 export default function Layout() {
   const { sidebarOpen, user } = useAppStore()

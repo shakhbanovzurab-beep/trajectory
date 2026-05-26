@@ -44,7 +44,7 @@ export default function StudentJobCard({ job, onArchive }: Props) {
           className="absolute top-3 right-3 z-10 p-1.5 rounded-md text-muted-foreground hover:text-rose-600 hover:bg-rose-50 dark:hover:text-amber-300 dark:hover:bg-amber-500/15 opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity"
           title="Удалить из списка"
         >
-          <Trash2 className="w-3.5 h-3.5" />
+          <Trash2 className="size-3.5" />
         </button>
       )}
       <Link
@@ -55,7 +55,7 @@ export default function StudentJobCard({ job, onArchive }: Props) {
           <StatusPill status={job.status} />
           {overdue && (
             <span className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-amber-400">
-              <AlertTriangle className="w-3 h-3" />Просрочено
+              <AlertTriangle className="size-3" />Просрочено
             </span>
           )}
         </div>
@@ -70,13 +70,13 @@ export default function StudentJobCard({ job, onArchive }: Props) {
               <TemplateBadge template={job.template} />
               {job.assignment_kind === 'group' && (
                 <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground px-2 py-0.5 rounded-md bg-muted">
-                  <Users className="w-3 h-3" />Группа
+                  <Users className="size-3" />Группа
                 </span>
               )}
             </div>
             {deadline && (
               <span className={`inline-flex items-center gap-1 text-[12px] ${deadline.tone}`}>
-                <Calendar className="w-3 h-3" />{deadline.text}
+                <Calendar className="size-3" />{deadline.text}
               </span>
             )}
           </div>

@@ -120,7 +120,7 @@ export default function AdminAiAnalyst() {
     <div className="flex flex-col h-[calc(100vh-4rem)]">
       <div className="flex items-center justify-between px-6 py-4 border-b">
         <div className="flex items-center gap-2">
-          <Bot className="w-5 h-5 text-primary" />
+          <Bot className="size-5 text-primary" />
           <div>
             <h1 className="text-lg font-bold leading-none">AI-аналитик</h1>
             <p className="text-xs text-muted-foreground mt-0.5">На базе DeepSeek Reasoner</p>
@@ -128,7 +128,7 @@ export default function AdminAiAnalyst() {
         </div>
         <div className="flex gap-1 rounded-lg border p-1">
           {PERIOD_OPTIONS.map((p) => (
-            <button
+            <button type="button"
               key={p}
               onClick={() => setContextPeriod(p)}
               className={`text-xs px-2.5 py-1.5 rounded-md transition-colors ${contextPeriod === p ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'}`}
@@ -139,16 +139,16 @@ export default function AdminAiAnalyst() {
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 && (
           <div className="space-y-4">
             <div className="text-center py-8">
-              <Bot className="w-10 h-10 text-muted-foreground mx-auto mb-2" />
+              <Bot className="size-10 text-muted-foreground mx-auto mb-2" />
               <p className="text-sm text-muted-foreground">Задайте вопрос об аналитике продукта</p>
             </div>
             <div className="grid sm:grid-cols-2 gap-2">
               {QUICK_QUESTIONS.map((q) => (
-                <button
+                <button type="button"
                   key={q}
                   onClick={() => sendMessage(q)}
                   className="text-left text-xs p-3 rounded-lg border border-border/60 bg-muted/30 hover:bg-muted transition-colors text-muted-foreground hover:text-foreground"
@@ -188,16 +188,16 @@ export default function AdminAiAnalyst() {
             className="flex-1 resize-none text-sm rounded-lg border border-border bg-background px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40 placeholder:text-muted-foreground"
             disabled={loading}
           />
-          <button
+          <button type="button"
             onClick={() => sendMessage(input)}
             disabled={loading || !input.trim()}
             className="p-2.5 rounded-lg bg-primary text-primary-foreground disabled:opacity-50 hover:bg-primary/90 transition-colors shrink-0"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+            {loading ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
           </button>
         </div>
         <p className="text-[10px] text-muted-foreground mt-1.5">
-          Shift+Enter — новая строка. Контекст метрик: последние {contextPeriod} дней.
+          Shift+Enter: новая строка. Контекст метрик: последние {contextPeriod} дней.
         </p>
       </div>
     </div>

@@ -257,13 +257,13 @@ export default function EmployerCandidates() {
           className="max-w-sm"
         />
         <Button variant="outline" onClick={handleSearch}>
-          <Search className="w-4 h-4" />
+          <Search className="size-4" />
         </Button>
       </div>
 
       {loading ? (
         <div className="flex items-center justify-center h-32">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+          <div className="animate-spin rounded-full size-8 border-b-2 border-primary" />
         </div>
       ) : candidates.length === 0 ? (
         <Card>
@@ -284,7 +284,7 @@ export default function EmployerCandidates() {
                   <div className="flex gap-1">
                     {candidate.has_resume && (
                       <Badge className="bg-green-500/10 text-green-600 border-green-200 text-xs">
-                        <FileText className="w-3 h-3 mr-1" />
+                        <FileText className="size-3 mr-1" />
                         {t.resume}
                       </Badge>
                     )}
@@ -295,13 +295,13 @@ export default function EmployerCandidates() {
                 <div className="flex flex-wrap gap-2 text-sm text-muted-foreground">
                   {candidate.job_title && (
                     <span className="flex items-center gap-1">
-                      <Briefcase className="w-3.5 h-3.5" />
+                      <Briefcase className="size-3.5" />
                       {candidate.job_title}
                     </span>
                   )}
                   {candidate.location && (
                     <span className="flex items-center gap-1">
-                      <MapPin className="w-3.5 h-3.5" />
+                      <MapPin className="size-3.5" />
                       {candidate.location}
                     </span>
                   )}
@@ -312,7 +312,7 @@ export default function EmployerCandidates() {
 
                 {candidate.desired_direction && (
                   <div className="flex items-center gap-1.5 text-sm">
-                    <Target className="w-3.5 h-3.5 text-muted-foreground" />
+                    <Target className="size-3.5 text-muted-foreground" />
                     <span>{t.directionLabels[candidate.desired_direction] || candidate.desired_direction}</span>
                   </div>
                 )}
@@ -344,15 +344,15 @@ export default function EmployerCandidates() {
 
                 <div className="flex gap-2 flex-wrap">
                   <Button size="sm" variant="outline" onClick={() => openProfile(candidate)}>
-                    <Eye className="w-4 h-4 mr-2" />
+                    <Eye className="size-4 mr-2" />
                     {t.profile}
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => navigate(`/employer/candidates/${candidate.id}/portfolio`)}>
-                    <FolderOpen className="w-4 h-4 mr-2" />
+                    <FolderOpen className="size-4 mr-2" />
                     {language === 'ru' ? 'Портфолио' : 'Portfolio'}
                   </Button>
                   <Button size="sm" onClick={() => openInviteDialog(candidate)}>
-                    <Send className="w-4 h-4 mr-2" />
+                    <Send className="size-4 mr-2" />
                     {t.invite}
                   </Button>
                 </div>
@@ -366,12 +366,12 @@ export default function EmployerCandidates() {
         <div className="flex items-center justify-center gap-4">
           <Button variant="outline" size="sm" disabled={page <= 1}
             onClick={() => setPage(p => Math.max(1, p - 1))}>
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="size-4" />
           </Button>
           <span className="text-sm text-muted-foreground">{t.page} {page}</span>
           <Button variant="outline" size="sm"
             onClick={() => setPage(p => p + 1)}>
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="size-4" />
           </Button>
         </div>
       )}
@@ -382,7 +382,7 @@ export default function EmployerCandidates() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3">
               {viewCandidate?.avatar_url && (
-                <img src={viewCandidate.avatar_url} alt="" className="w-10 h-10 rounded-full object-cover" />
+                <img src={viewCandidate.avatar_url} alt="" className="size-10 rounded-full object-cover" />
               )}
               <span>
                 {viewCandidate?.name}
@@ -396,13 +396,13 @@ export default function EmployerCandidates() {
               <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
                 {viewCandidate.job_title && (
                   <span className="flex items-center gap-1">
-                    <Briefcase className="w-4 h-4" />
+                    <Briefcase className="size-4" />
                     {viewCandidate.job_title}
                   </span>
                 )}
                 {viewCandidate.location && (
                   <span className="flex items-center gap-1">
-                    <MapPin className="w-4 h-4" />
+                    <MapPin className="size-4" />
                     {viewCandidate.location}
                   </span>
                 )}
@@ -413,14 +413,14 @@ export default function EmployerCandidates() {
 
               {viewCandidate.desired_direction && (
                 <div className="flex items-center gap-2 text-sm">
-                  <Target className="w-4 h-4 text-muted-foreground" />
+                  <Target className="size-4 text-muted-foreground" />
                   <span>{t.directionLabel} <strong>{t.directionLabels[viewCandidate.desired_direction] || viewCandidate.desired_direction}</strong></span>
                 </div>
               )}
 
               {viewCandidate.salary_expectation && (
                 <div className="flex items-center gap-2 text-sm">
-                  <Briefcase className="w-4 h-4 text-muted-foreground" />
+                  <Briefcase className="size-4 text-muted-foreground" />
                   <span>{t.salaryLabel} <strong>{t.salaryLabels[viewCandidate.salary_expectation] || viewCandidate.salary_expectation}</strong></span>
                 </div>
               )}
@@ -449,7 +449,7 @@ export default function EmployerCandidates() {
                 <div className="border rounded-lg p-4">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-primary" />
+                      <FileText className="size-4 text-primary" />
                       <h4 className="font-semibold text-sm">
                         {t.resume}
                         {viewCandidate.resume_filename && (
@@ -465,7 +465,7 @@ export default function EmployerCandidates() {
                           .catch(() => toast.error(t.resumeUnavailable))
                       }}
                     >
-                      <Download className="w-4 h-4 mr-1" />
+                      <Download className="size-4 mr-1" />
                       {t.download}
                     </Button>
                   </div>
@@ -479,13 +479,13 @@ export default function EmployerCandidates() {
                     />
                   ) : (
                     <div className="flex items-center justify-center h-32">
-                      <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary" />
+                      <div className="animate-spin rounded-full size-6 border-b-2 border-primary" />
                     </div>
                   )}
                 </div>
               ) : (
                 <div className="border rounded-lg p-4 text-center text-muted-foreground text-sm">
-                  <FileText className="w-8 h-8 mx-auto mb-2 opacity-30" />
+                  <FileText className="size-8 mx-auto mb-2 opacity-30" />
                   {t.noResume}
                 </div>
               )}
@@ -501,7 +501,7 @@ export default function EmployerCandidates() {
                 openInviteDialog(candidate)
               }
             }}>
-              <Send className="w-4 h-4 mr-2" />
+              <Send className="size-4 mr-2" />
               {t.invite}
             </Button>
           </DialogFooter>
@@ -544,7 +544,7 @@ export default function EmployerCandidates() {
           <DialogFooter>
             <Button variant="outline" onClick={() => setInviteCandidate(null)}>{t.cancel}</Button>
             <Button onClick={handleSendInvite} disabled={!selectedVacancy || sending}>
-              <Send className="w-4 h-4 mr-2" />
+              <Send className="size-4 mr-2" />
               {sending ? t.sending : t.send}
             </Button>
           </DialogFooter>

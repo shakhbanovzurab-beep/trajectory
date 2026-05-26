@@ -51,7 +51,7 @@ function AddMemberForm({ jobId, onAdded }: AddFormProps) {
         />
       </div>
       <Button size="sm" onClick={add} disabled={busy}>
-        <UserPlus className="w-3.5 h-3.5 mr-1" />Добавить
+        <UserPlus className="size-3.5 mr-1" />Добавить
       </Button>
     </div>
   )
@@ -102,7 +102,7 @@ export default function AssigneesPanel({ job, isEmployer }: Props) {
           </div>
           {isEmployer && (
             <Button variant="ghost" size="sm" onClick={() => remove(m.student_id)}>
-              <Trash2 className="w-3.5 h-3.5" />
+              <Trash2 className="size-3.5" />
             </Button>
           )}
         </div>

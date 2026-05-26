@@ -209,15 +209,15 @@ export default function Profile() {
         <Card className="md:col-span-1">
           <CardContent className="pt-6 flex flex-col items-center text-center">
             <div className="relative group mb-4">
-              <Avatar className="w-32 h-32">
+              <Avatar className="size-32">
                 {user?.avatar_url && <AvatarImage src={user.avatar_url} />}
                 <AvatarFallback className="text-2xl">{initials}</AvatarFallback>
               </Avatar>
-              <button
+              <button type="button"
                 onClick={() => avatarInputRef.current?.click()}
                 className="absolute inset-0 rounded-full bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"
               >
-                <Camera className="w-6 h-6 text-white" />
+                <Camera className="size-6 text-white" />
               </button>
               <input
                 ref={avatarInputRef}
@@ -260,7 +260,7 @@ export default function Profile() {
               <Label htmlFor="username">{t.username}</Label>
               <div className="flex gap-2">
                 <div className="relative flex-1">
-                  <AtSign className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <AtSign className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                   <Input
                     id="username"
                     value={usernameInput}
@@ -270,10 +270,10 @@ export default function Profile() {
                     maxLength={30}
                   />
                   <div className="absolute right-2.5 top-2.5">
-                    {usernameStatus === 'checking' && <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />}
-                    {usernameStatus === 'available' && <CheckCircle className="w-4 h-4 text-green-500" />}
-                    {usernameStatus === 'taken' && <XCircle className="w-4 h-4 text-red-500" />}
-                    {usernameStatus === 'invalid' && <XCircle className="w-4 h-4 text-orange-500" />}
+                    {usernameStatus === 'checking' && <Loader2 className="size-4 animate-spin text-muted-foreground" />}
+                    {usernameStatus === 'available' && <CheckCircle className="size-4 text-green-500" />}
+                    {usernameStatus === 'taken' && <XCircle className="size-4 text-red-500" />}
+                    {usernameStatus === 'invalid' && <XCircle className="size-4 text-orange-500" />}
                   </div>
                 </div>
                 <Button
@@ -281,7 +281,7 @@ export default function Profile() {
                   disabled={usernameStatus !== 'available' || updateMutation.isPending}
                   onClick={handleUsernameSave}
                 >
-                  {updateMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : t.usernameSave}
+                  {updateMutation.isPending ? <Loader2 className="size-4 animate-spin" /> : t.usernameSave}
                 </Button>
               </div>
               <p className="text-[11px] text-muted-foreground">
@@ -296,7 +296,7 @@ export default function Profile() {
               <div className="space-y-2">
                 <Label htmlFor="name">{t.fullName}</Label>
                 <div className="relative">
-                  <User className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <User className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                   <Input
                     id="name"
                     defaultValue={user?.name || ''}
@@ -308,7 +308,7 @@ export default function Profile() {
               <div className="space-y-2">
                 <Label htmlFor="email">{t.email}</Label>
                 <div className="relative">
-                  <Mail className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Mail className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                   <Input
                     id="email"
                     defaultValue={user?.email || ''}
@@ -320,7 +320,7 @@ export default function Profile() {
               <div className="space-y-2">
                 <Label htmlFor="location">{t.location}</Label>
                 <div className="relative">
-                  <MapPin className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <MapPin className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                   <Input
                     id="location"
                     defaultValue={user?.location || ''}
@@ -332,7 +332,7 @@ export default function Profile() {
               <div className="space-y-2">
                 <Label htmlFor="job">{t.job}</Label>
                 <div className="relative">
-                  <Briefcase className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Briefcase className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                   <Input
                     id="job"
                     defaultValue={user?.job_title || ''}
@@ -347,7 +347,7 @@ export default function Profile() {
               <Label>{t.social}</Label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="relative">
-                  <Github className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Github className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                   <Input
                     defaultValue={user?.github || ''}
                     onBlur={(e) => handleBlur('GitHub', 'github', e.target.value)}
@@ -356,7 +356,7 @@ export default function Profile() {
                   />
                 </div>
                 <div className="relative">
-                  <Linkedin className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Linkedin className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
                   <Input
                     defaultValue={user?.linkedin || ''}
                     onBlur={(e) => handleBlur('LinkedIn', 'linkedin', e.target.value)}
@@ -375,7 +375,7 @@ export default function Profile() {
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <RotateCcw className="w-5 h-5" />
+                <RotateCcw className="size-5" />
                 {t.onboardingTitle}
               </CardTitle>
               <CardDescription>{t.onboardingDesc}</CardDescription>
@@ -402,7 +402,7 @@ export default function Profile() {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <FileText className="w-5 h-5" />
+            <FileText className="size-5" />
             {t.resume}
           </CardTitle>
           <CardDescription>{t.resumeDesc}</CardDescription>
@@ -410,7 +410,7 @@ export default function Profile() {
         <CardContent>
           {user?.resume_filename && (
             <div className="flex items-center gap-3 mb-4 p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
-              <CheckCircle2 className="w-5 h-5 text-green-500" />
+              <CheckCircle2 className="size-5 text-green-500" />
               <div>
                 <p className="text-sm font-medium">{t.currentResume}</p>
                 <p className="text-xs text-muted-foreground">{user.resume_filename}</p>
@@ -428,8 +428,8 @@ export default function Profile() {
             )}
           >
             <input {...getInputProps()} />
-            <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
-              <Upload className="w-6 h-6 text-primary" />
+            <div className="size-12 bg-primary/10 rounded-full flex items-center justify-center mb-4">
+              <Upload className="size-6 text-primary" />
             </div>
             <p className="text-sm font-medium">
               {resumeMutation.isPending ? t.resumeLoading : t.uploadResume}

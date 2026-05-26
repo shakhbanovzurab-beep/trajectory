@@ -99,12 +99,17 @@ export default function LocationPickerModal({ onSend, onClose, ru }: Props) {
     markerRef.current = marker
     leafletMap.current = map
 
-    marker.on('dragend', () => {
+    const onDragEnd = () => {
       const pos = marker.getLatLng()
       setState(s => ({ ...s, lat: pos.lat, lng: pos.lng }))
-    })
+    }
+    marker.on('dragend', onDragEnd)
 
-    return () => { map.remove(); leafletMap.current = null }
+    return () => {
+      marker.off('dragend', onDragEnd)
+      map.remove()
+      leafletMap.current = null
+    }
   }, [lat, lng, tileUrl])
 
   // Fetch nearby
@@ -116,14 +121,17 @@ export default function LocationPickerModal({ onSend, onClose, ru }: Props) {
       const res = await fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`)
       const data = await res.json()
       const places: NearbyPlace[] = (data.elements || [])
-        .filter((el: { tags?: { name?: string } }) => el.tags?.name)
-        .map((el: { lat: number; lon: number; tags: { name: string; amenity?: string; shop?: string } }) => ({
-          name: el.tags.name,
-          type: el.tags.amenity || (el.tags.shop ? 'shop' : 'default'),
-          lat: el.lat,
-          lng: el.lon,
-          dist: haversine(lat, lng, el.lat, el.lon),
-        }))
+        .flatMap((el: { lat: number; lon: number; tags?: { name?: string; amenity?: string; shop?: string } }) =>
+          el.tags?.name
+            ? [{
+                name: el.tags.name,
+                type: el.tags.amenity || (el.tags.shop ? 'shop' : 'default'),
+                lat: el.lat,
+                lng: el.lon,
+                dist: haversine(lat, lng, el.lat, el.lon),
+              }]
+            : [],
+        )
         .sort((a: NearbyPlace, b: NearbyPlace) => a.dist - b.dist)
         .slice(0, 15)
       setState(s => ({ ...s, nearby: places, loadingNearby: false }))
@@ -149,16 +157,16 @@ export default function LocationPickerModal({ onSend, onClose, ru }: Props) {
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b shrink-0">
-          <button onClick={onClose} className="text-muted-foreground hover:text-foreground">
-            <X className="w-5 h-5" />
+          <button type="button" onClick={onClose} className="text-muted-foreground hover:text-foreground">
+            <X className="size-5" />
           </button>
           <h3 className="font-semibold">{ru ? 'Геопозиция' : 'Location'}</h3>
-          <button
+          <button type="button"
             onClick={handleSend}
             disabled={!lat}
             className="text-primary hover:text-primary/80 disabled:opacity-30 transition-colors"
           >
-            <Navigation className="w-5 h-5" />
+            <Navigation className="size-5" />
           </button>
         </div>
 
@@ -166,7 +174,7 @@ export default function LocationPickerModal({ onSend, onClose, ru }: Props) {
         <div className="w-full h-[280px] bg-muted relative shrink-0">
           {loading && (
             <div className="absolute inset-0 flex items-center justify-center z-10">
-              <Loader2 className="w-8 h-8 text-primary animate-spin" />
+              <Loader2 className="size-8 text-primary animate-spin" />
             </div>
           )}
           {error && !loading && (
@@ -174,19 +182,19 @@ export default function LocationPickerModal({ onSend, onClose, ru }: Props) {
               {ru ? 'Не удалось определить местоположение' : 'Could not determine location'}
             </div>
           )}
-          <div ref={mapRef} className="w-full h-full" />
+          <div ref={mapRef} className="size-full" />
         </div>
 
         {/* Actions */}
         <div className="overflow-y-auto flex-1">
           {/* Send button */}
-          <button
+          <button type="button"
             onClick={handleSend}
             disabled={!lat}
-            className="flex items-center gap-4 w-full px-4 py-4 hover:bg-muted/50 transition-colors disabled:opacity-50 border-b"
+            className="flex items-center gap-4 w-full p-4 hover:bg-muted/50 transition-colors disabled:opacity-50 border-b"
           >
-            <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-              <MapPin className="w-6 h-6 text-primary" />
+            <div className="size-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+              <MapPin className="size-6 text-primary" />
             </div>
             <div className="text-left">
               <p className="text-sm font-medium">{ru ? 'Отправить геопозицию' : 'Send my location'}</p>
@@ -205,7 +213,7 @@ export default function LocationPickerModal({ onSend, onClose, ru }: Props) {
 
           {/* Nearby places */}
           {!showNearby ? (
-            <button
+            <button type="button"
               onClick={fetchNearby}
               disabled={!lat}
               className="flex items-center justify-center w-full py-4 text-sm text-primary hover:bg-muted/50 transition-colors disabled:opacity-50"
@@ -219,7 +227,7 @@ export default function LocationPickerModal({ onSend, onClose, ru }: Props) {
               </p>
               {loadingNearby && (
                 <div className="flex justify-center py-4">
-                  <Loader2 className="w-5 h-5 text-primary animate-spin" />
+                  <Loader2 className="size-5 text-primary animate-spin" />
                 </div>
               )}
               {!loadingNearby && nearby.length === 0 && (
@@ -230,13 +238,13 @@ export default function LocationPickerModal({ onSend, onClose, ru }: Props) {
               {nearby.map((place) => {
                 const Icon = placeIcon(place.type)
                 return (
-                  <button
+                  <button type="button"
                     key={`${place.name}-${place.lat}`}
                     onClick={() => handleSendPlace(place)}
                     className="flex items-center gap-3 w-full px-4 py-3 hover:bg-muted/50 transition-colors"
                   >
-                    <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center shrink-0">
-                      <Icon className="w-5 h-5 text-muted-foreground" />
+                    <div className="size-10 rounded-full bg-muted flex items-center justify-center shrink-0">
+                      <Icon className="size-5 text-muted-foreground" />
                     </div>
                     <div className="text-left min-w-0 flex-1">
                       <p className="text-sm font-medium truncate">{place.name}</p>

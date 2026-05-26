@@ -40,7 +40,7 @@ export default function KanbanCardItem({ card, onOpen, locked = false }: Props) 
       onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && onOpen(card)}
     >
       <div className="flex items-start gap-2">
-        <button
+        <button type="button"
           {...attributes}
           {...listeners}
           disabled={locked}
@@ -50,7 +50,7 @@ export default function KanbanCardItem({ card, onOpen, locked = false }: Props) 
           )}
           onClick={e => e.stopPropagation()}
         >
-          {card.is_primary ? <Pin className="w-3.5 h-3.5" /> : <GripVertical className="w-3.5 h-3.5" />}
+          {card.is_primary ? <Pin className="size-3.5" /> : <GripVertical className="size-3.5" />}
         </button>
         <div className="flex-1 min-w-0">
           {card.is_primary && (
@@ -66,7 +66,7 @@ export default function KanbanCardItem({ card, onOpen, locked = false }: Props) 
           )}
           {card.deadline && (
             <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-              <Clock className="w-3 h-3" />
+              <Clock className="size-3" />
               {new Date(card.deadline).toLocaleDateString('ru')}
             </p>
           )}

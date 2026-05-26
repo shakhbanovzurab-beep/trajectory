@@ -279,24 +279,24 @@ export default function Vacancies() {
     <div className="space-y-6">
       {/* Tabs */}
       <div className="flex items-center gap-1 border-b">
-        <button
+        <button type="button"
           onClick={() => setTab('vacancies')}
           className={cn(
             "px-4 py-2.5 text-sm font-medium border-b-2 transition-colors -mb-px",
             tab === 'vacancies' ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
           )}
         >
-          <Search className="w-4 h-4 inline mr-2" />
+          <Search className="size-4 inline mr-2" />
           {t.tabVacancies}
         </button>
-        <button
+        <button type="button"
           onClick={() => setTab('tracker')}
           className={cn(
             "px-4 py-2.5 text-sm font-medium border-b-2 transition-colors -mb-px",
             tab === 'tracker' ? "border-primary text-primary" : "border-transparent text-muted-foreground hover:text-foreground"
           )}
         >
-          <ClipboardList className="w-4 h-4 inline mr-2" />
+          <ClipboardList className="size-4 inline mr-2" />
           {t.tabTracker}
           {trackerItems.length > 0 && (
             <Badge variant="secondary" className="ml-2 text-[10px] px-1.5">{trackerItems.length}</Badge>
@@ -314,11 +314,11 @@ export default function Vacancies() {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" onClick={handleSaveSearch} disabled={savingSearch}>
-            <Bookmark className="w-4 h-4 mr-2" />
+            <Bookmark className="size-4 mr-2" />
             {t.saveSearch}
           </Button>
           <Button variant="outline" onClick={handleExport} disabled={!data?.data.length}>
-            <Download className="w-4 h-4 mr-2" />
+            <Download className="size-4 mr-2" />
             {t.exportCsv}
           </Button>
         </div>
@@ -327,7 +327,7 @@ export default function Vacancies() {
       {/* Search + filter toggle */}
       <div className="flex items-center gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
           <Input
             placeholder={t.searchPlaceholder}
             className="pl-9"
@@ -340,17 +340,17 @@ export default function Vacancies() {
           onClick={() => setFiltersOpen(!filtersOpen)}
           className="relative"
         >
-          <SlidersHorizontal className="w-4 h-4 mr-2" />
+          <SlidersHorizontal className="size-4 mr-2" />
           {t.filters}
           {activeFilterCount > 0 && (
-            <span className="ml-2 w-5 h-5 bg-primary-foreground text-primary text-xs font-bold rounded-full flex items-center justify-center">
+            <span className="ml-2 size-5 bg-primary-foreground text-primary text-xs font-bold rounded-full flex items-center justify-center">
               {activeFilterCount}
             </span>
           )}
         </Button>
         {activeFilterCount > 0 && (
           <Button variant="ghost" size="sm" onClick={clearFilters} className="text-muted-foreground">
-            <X className="w-4 h-4 mr-1" />
+            <X className="size-4 mr-1" />
             {t.reset}
           </Button>
         )}
@@ -369,11 +369,11 @@ export default function Vacancies() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__all__">{t.allDirections}</SelectItem>
-                  {filterOptions?.directions.filter(d => d.value).map(d => (
+                  {filterOptions?.directions.flatMap(d => d.value ? [(
                     <SelectItem key={d.value} value={d.value}>
                       {d.value} ({d.count})
                     </SelectItem>
-                  ))}
+                  )] : [])}
                 </SelectContent>
               </Select>
             </div>
@@ -387,11 +387,11 @@ export default function Vacancies() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__all__">{t.anyExperience}</SelectItem>
-                  {filterOptions?.experiences.filter(e => e.value).map(e => (
+                  {filterOptions?.experiences.flatMap(e => e.value ? [(
                     <SelectItem key={e.value} value={e.value}>
                       {EXP_LABELS[e.value] || e.value} ({e.count})
                     </SelectItem>
-                  ))}
+                  )] : [])}
                 </SelectContent>
               </Select>
             </div>
@@ -405,11 +405,11 @@ export default function Vacancies() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__all__">{t.allCities}</SelectItem>
-                  {filterOptions?.areas.filter(a => a.value).map(a => (
+                  {filterOptions?.areas.flatMap(a => a.value ? [(
                     <SelectItem key={a.value} value={a.value}>
                       {a.value} ({a.count})
                     </SelectItem>
-                  ))}
+                  )] : [])}
                 </SelectContent>
               </Select>
             </div>
@@ -440,11 +440,11 @@ export default function Vacancies() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="__all__">{t.allSkills}</SelectItem>
-                  {filterOptions?.skills.filter(s => s.value).map(s => (
+                  {filterOptions?.skills.flatMap(s => s.value ? [(
                     <SelectItem key={s.value} value={s.value}>
                       {s.value} ({s.count})
                     </SelectItem>
-                  ))}
+                  )] : [])}
                 </SelectContent>
               </Select>
             </div>
@@ -468,8 +468,8 @@ export default function Vacancies() {
             </div>
 
             {/* Has salary toggle */}
-            <div className="space-y-1.5 flex flex-col justify-end">
-              <button
+            <div className="gap-y-1.5 flex flex-col justify-end">
+              <button type="button"
                 onClick={() => { setHasSalary(!hasSalary); setPage(1) }}
                 className={cn(
                   "h-9 px-4 rounded-md border text-sm font-medium transition-colors",
@@ -489,37 +489,37 @@ export default function Vacancies() {
               {direction && (
                 <Badge variant="secondary" className="gap-1 pr-1">
                   {direction}
-                  <button onClick={() => setDirection('')} className="ml-1 hover:text-destructive"><X className="w-3 h-3" /></button>
+                  <button type="button" onClick={() => setDirection('')} className="ml-1 hover:text-destructive"><X className="size-3" /></button>
                 </Badge>
               )}
               {experience && (
                 <Badge variant="secondary" className="gap-1 pr-1">
                   {EXP_LABELS[experience] || experience}
-                  <button onClick={() => setExperience('')} className="ml-1 hover:text-destructive"><X className="w-3 h-3" /></button>
+                  <button type="button" onClick={() => setExperience('')} className="ml-1 hover:text-destructive"><X className="size-3" /></button>
                 </Badge>
               )}
               {area && (
                 <Badge variant="secondary" className="gap-1 pr-1">
                   {area}
-                  <button onClick={() => setArea('')} className="ml-1 hover:text-destructive"><X className="w-3 h-3" /></button>
+                  <button type="button" onClick={() => setArea('')} className="ml-1 hover:text-destructive"><X className="size-3" /></button>
                 </Badge>
               )}
               {salaryPreset > 0 && (
                 <Badge variant="secondary" className="gap-1 pr-1">
                   {SALARY_PRESETS[salaryPreset].label}
-                  <button onClick={() => setSalaryPreset(0)} className="ml-1 hover:text-destructive"><X className="w-3 h-3" /></button>
+                  <button type="button" onClick={() => setSalaryPreset(0)} className="ml-1 hover:text-destructive"><X className="size-3" /></button>
                 </Badge>
               )}
               {skill && (
                 <Badge variant="secondary" className="gap-1 pr-1">
                   {skill}
-                  <button onClick={() => setSkill('')} className="ml-1 hover:text-destructive"><X className="w-3 h-3" /></button>
+                  <button type="button" onClick={() => setSkill('')} className="ml-1 hover:text-destructive"><X className="size-3" /></button>
                 </Badge>
               )}
               {hasSalary && (
                 <Badge variant="secondary" className="gap-1 pr-1">
                   {t.withSalary}
-                  <button onClick={() => setHasSalary(false)} className="ml-1 hover:text-destructive"><X className="w-3 h-3" /></button>
+                  <button type="button" onClick={() => setHasSalary(false)} className="ml-1 hover:text-destructive"><X className="size-3" /></button>
                 </Badge>
               )}
             </div>
@@ -559,13 +559,13 @@ export default function Vacancies() {
           </div>
         ) : trackerItems.length === 0 ? (
           <div className="py-16 text-center text-muted-foreground">
-            <ClipboardList className="w-12 h-12 mx-auto mb-4 opacity-50" />
+            <ClipboardList className="size-12 mx-auto mb-4 opacity-50" />
             <p className="text-lg">{t.trackerEmpty}</p>
           </div>
         ) : (
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground flex items-center gap-2">
-              <ClipboardList className="w-4 h-4" />
+              <ClipboardList className="size-4" />
               {t.trackerTotal}: {trackerItems.length}
             </p>
             {trackerItems.map((item) => (

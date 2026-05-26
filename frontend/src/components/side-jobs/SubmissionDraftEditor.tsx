@@ -44,7 +44,7 @@ function AttachmentRow({ row, onRemove }: { row: DraftRow; onRemove: () => void 
   const Icon = isImage ? ImageIcon : FileIcon
   return (
     <div className="flex items-center gap-2 rounded border bg-muted/30 px-2 py-1.5 text-sm">
-      <Icon className="w-4 h-4 text-muted-foreground shrink-0" />
+      <Icon className="size-4 text-muted-foreground shrink-0" />
       <div className="flex-1 min-w-0">
         <p className="truncate font-medium">{row.data.filename}</p>
         <p className="text-xs text-muted-foreground">
@@ -52,7 +52,7 @@ function AttachmentRow({ row, onRemove }: { row: DraftRow; onRemove: () => void 
         </p>
       </div>
       <Button type="button" variant="ghost" size="sm" onClick={onRemove}>
-        <Trash2 className="w-3.5 h-3.5" />
+        <Trash2 className="size-3.5" />
       </Button>
     </div>
   )
@@ -79,7 +79,7 @@ function DropZone({ onFiles, busy }: { onFiles: (files: File[]) => void; busy: b
         drag ? 'border-primary bg-primary/5' : 'border-muted-foreground/30 hover:border-muted-foreground/50'
       }`}
     >
-      <Upload className="w-6 h-6 mx-auto mb-2 text-muted-foreground" />
+      <Upload className="size-6 mx-auto mb-2 text-muted-foreground" />
       <p className="text-sm font-medium">
         {busy ? 'Загрузка…' : 'Перетащите файлы или нажмите для выбора'}
       </p>
@@ -200,7 +200,7 @@ export default function SubmissionDraftEditor({ jobId, onSubmitted }: Props) {
       <DropZone onFiles={upload} busy={uploading} />
       {uploading && (
         <p className="text-xs text-muted-foreground flex items-center gap-2">
-          <Loader2 className="w-3.5 h-3.5 animate-spin" />Загрузка в S3…
+          <Loader2 className="size-3.5 animate-spin" />Загрузка в S3…
         </p>
       )}
       {rows.length > 0 && (

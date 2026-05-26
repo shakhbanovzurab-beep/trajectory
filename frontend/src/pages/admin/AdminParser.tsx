@@ -65,9 +65,9 @@ export default function AdminParser() {
           disabled={isRunning || runMutation.isPending}
         >
           {isRunning ? (
-            <><RefreshCw className="w-4 h-4 mr-2 animate-spin" />Выполняется...</>
+            <><RefreshCw className="size-4 mr-2 animate-spin" />Выполняется...</>
           ) : (
-            <><Play className="w-4 h-4 mr-2" />Запустить парсер</>
+            <><Play className="size-4 mr-2" />Запустить парсер</>
           )}
         </Button>
       </div>
@@ -79,7 +79,7 @@ export default function AdminParser() {
           </CardHeader>
           <CardContent>
             <div className={`flex items-center gap-3 p-4 rounded-lg ${cfg.bg}`}>
-              <StatusIcon className={`w-8 h-8 ${cfg.color} ${isRunning ? 'animate-spin' : ''}`} />
+              <StatusIcon className={`size-8 ${cfg.color} ${isRunning ? 'animate-spin' : ''}`} />
               <div>
                 <p className={`text-lg font-bold ${cfg.color}`}>{cfg.label}</p>
                 <p className="text-sm text-muted-foreground">
@@ -144,7 +144,7 @@ export default function AdminParser() {
               </div>
               {data.errors > 0 && (
                 <div className="flex items-center gap-2 p-3 rounded-lg bg-red-50 dark:bg-red-900/20 text-red-600">
-                  <AlertTriangle className="w-4 h-4" />
+                  <AlertTriangle className="size-4" />
                   <span className="text-sm">{data.errors} ошибок при последнем запуске</span>
                 </div>
               )}
