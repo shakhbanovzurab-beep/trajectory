@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { useAudioPlayer } from '@/src/lib/audioPlayerStore'
+import { generateWaveformBars } from '@/src/lib/audioWaveform'
 import { cn } from '@/src/lib/utils'
 
 const RATES = [1, 1.25, 1.5, 2]
@@ -12,31 +13,6 @@ function formatTime(s: number): string {
   const m = Math.floor(s / 60)
   const sec = Math.floor(s % 60)
   return `${m}:${sec.toString().padStart(2, '0')}`
-}
-
-function hashString(s: string): number {
-  let h = 2166136261
-  for (let i = 0; i < s.length; i++) {
-    h ^= s.charCodeAt(i)
-    h = Math.imul(h, 16777619)
-  }
-  return h >>> 0
-}
-
-interface BarShape { id: string; h: number }
-
-function genBars(seed: string, count: number): BarShape[] {
-  let x = hashString(seed) || 1
-  const out: BarShape[] = []
-  for (let i = 0; i < count; i++) {
-    x = (Math.imul(x, 1103515245) + 12345) & 0x7fffffff
-    const r = x / 0x7fffffff
-    const t = i / (count - 1)
-    const envelope = Math.sin(t * Math.PI) * 0.45 + 0.55
-    const h = Math.min(1, 0.18 + r * 0.55 + envelope * 0.25)
-    out.push({ id: `${seed}-${i}`, h })
-  }
-  return out
 }
 
 interface Props {
@@ -56,7 +32,7 @@ export default function GlobalAudioPlayer({ variant = 'inline' }: Props) {
   const isBar = variant === 'bar'
   const seed = track?.id || track?.title || 'voice'
   const bars = useMemo(
-    () => genBars(seed, isBar ? BAR_COUNT_BAR : BAR_COUNT_INLINE),
+    () => generateWaveformBars(seed, isBar ? BAR_COUNT_BAR : BAR_COUNT_INLINE),
     [seed, isBar],
   )
 
@@ -115,20 +91,20 @@ export default function GlobalAudioPlayer({ variant = 'inline' }: Props) {
             isBar ? 'h-6' : 'h-4',
           )}
         >
-          {bars.map((b, i) => {
+          {bars.map((h, i) => {
             const t = (i + 0.5) / bars.length
             const active = t <= progress
             return (
               <span
-                key={b.id}
+                key={`${seed}-${i}`}
                 className={cn(
-                  'flex-1 rounded-full transition-[background-color,transform] duration-150 ease-out origin-center',
+                  'flex-1 rounded-full transition-colors duration-150 ease-out',
                   active
                     ? 'bg-foreground'
                     : 'bg-foreground/20 dark:bg-foreground/25',
                 )}
                 style={{
-                  height: `${Math.round(b.h * 100)}%`,
+                  height: `${Math.round(h * 100)}%`,
                   minHeight: 2,
                 }}
               />

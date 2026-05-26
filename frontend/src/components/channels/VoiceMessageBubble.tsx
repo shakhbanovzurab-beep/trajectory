@@ -1,7 +1,9 @@
+import { useMemo } from 'react'
 import { Play, Pause } from 'lucide-react'
 import { cn } from '@/src/lib/utils'
 import { useAppStore } from '@/src/lib/store'
 import { useAudioPlayer } from '@/src/lib/audioPlayerStore'
+import { generateWaveformBars } from '@/src/lib/audioWaveform'
 
 interface VoiceMessageBubbleProps {
   audioUrl: string
@@ -64,7 +66,10 @@ export function VoiceMessageBubble({
     togglePlay()
   }
 
-  const bars = waveformData.length > 0 ? waveformData : new Array(40).fill(0.1)
+  const bars = useMemo(
+    () => (waveformData.length > 0 ? waveformData : generateWaveformBars(myKey, 40)),
+    [waveformData, myKey],
+  )
   const isBusy = isTranscribing || isTranslating
 
   const onWaveClick = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -91,21 +96,24 @@ export function VoiceMessageBubble({
         </button>
 
         <div
-          className="flex-1 min-w-0 flex items-center gap-[2px] h-7 overflow-hidden cursor-pointer"
+          className="flex-1 min-w-0 flex items-center gap-[2px] h-7 cursor-pointer"
           onClick={onWaveClick}
         >
           {bars.map((amp, bi) => {
-            const barProgress = bi / bars.length
+            const barProgress = (bi + 0.5) / bars.length
             const isPlayed = barProgress <= progress
             return (
-              <div
+              <span
                 key={`bar-${bi}`}
-                className="w-[3px] rounded-full transition-colors duration-100 shrink-0"
+                className={cn(
+                  'flex-1 rounded-full transition-colors duration-150 ease-out',
+                  isPlayed
+                    ? (isOwn ? 'bg-primary-foreground' : 'bg-primary')
+                    : (isOwn ? 'bg-primary-foreground/40' : 'bg-muted-foreground/40'),
+                )}
                 style={{
-                  height: `${Math.max(6, amp * 28)}px`,
-                  backgroundColor: isPlayed
-                    ? (isOwn ? 'hsl(var(--primary-foreground))' : 'hsl(var(--primary))')
-                    : (isOwn ? 'hsl(var(--primary-foreground) / 0.4)' : 'hsl(var(--muted-foreground))'),
+                  height: `${Math.round(Math.min(1, Math.max(0.18, amp)) * 100)}%`,
+                  minHeight: 2,
                 }}
               />
             )
