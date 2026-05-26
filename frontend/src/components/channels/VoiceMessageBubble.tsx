@@ -37,9 +37,14 @@ export function VoiceMessageBubble({
     load, togglePlay, requestSeek,
   } = useAudioPlayer()
 
-  const isMine = track?.src === audioUrl
+  // Presigned S3 URL содержит подпись (?X-Amz-Signature=...), которая может
+  // меняться при ререндере. Сравниваем по «чистому» ключу без query-string,
+  // чтобы isMine не сбрасывался зря — иначе бабл показывает props.duration
+  // (заниженный) вместо globalDur из плеера и прогресс убегает.
+  const stripQuery = (u: string) => u.split('?')[0]
+  const myKey = stripQuery(audioUrl)
+  const isMine = !!track && stripQuery(track.src) === myKey
   const playing = isMine && isPlaying
-  // Берём максимум всех источников — defends from server-stored too-low duration.
   const effectiveDur = isMine
     ? Math.max(globalDur, duration, currentTime)
     : duration
@@ -49,7 +54,7 @@ export function VoiceMessageBubble({
   const togglePlayback = () => {
     if (!isMine) {
       load({
-        id: audioUrl,
+        id: myKey,
         src: audioUrl,
         title: language === 'ru' ? 'Голосовое сообщение' : 'Voice message',
         duration: duration,
