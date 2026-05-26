@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import * as ac from './audioController'
 
 export interface AudioTrack {
   id: string
@@ -14,6 +15,8 @@ interface AudioPlayerState {
   currentTime: number
   duration: number
   playbackRate: number
+  /** Загружает дорожку и СИНХРОННО запускает play(), чтобы Safari
+   *  не потерял user-gesture. Возвращает Promise — но play уже стартовал. */
   load: (track: AudioTrack) => void
   setIsPlaying: (v: boolean) => void
   setCurrentTime: (t: number) => void
@@ -21,34 +24,58 @@ interface AudioPlayerState {
   togglePlay: () => void
   setRate: (r: number) => void
   stop: () => void
-  /** Requested seek target (seconds). GlobalAudioPlayer applies it and resets. */
-  seekTo: number | null
   requestSeek: (t: number) => void
-  consumeSeek: () => void
 }
 
-export const useAudioPlayer = create<AudioPlayerState>((set) => ({
+export const useAudioPlayer = create<AudioPlayerState>((set, get) => ({
   track: null,
   isPlaying: false,
   currentTime: 0,
   duration: 0,
   playbackRate: 1,
-  seekTo: null,
-  load: (track) => set({
-    track,
-    isPlaying: true,
-    currentTime: 0,
-    duration: track.duration,
-    seekTo: 0,
-  }),
+
+  load: (track) => {
+    ac.loadSrc(track.src)
+    ac.setRate(get().playbackRate)
+    // Синхронно стартуем play(), чтобы Safari увидел user-gesture.
+    ac.play().catch(() => set({ isPlaying: false }))
+    set({
+      track,
+      isPlaying: true,
+      currentTime: 0,
+      duration: track.duration,
+    })
+  },
+
   setIsPlaying: (v) => set({ isPlaying: v }),
   setCurrentTime: (t) => set({ currentTime: t }),
   setDuration: (d) => set((s) => (d > s.duration ? { duration: d } : {})),
-  togglePlay: () => set((s) => ({ isPlaying: !s.isPlaying })),
-  setRate: (r) => set({ playbackRate: r }),
-  stop: () => set({
-    track: null, isPlaying: false, currentTime: 0, duration: 0, playbackRate: 1, seekTo: null,
-  }),
-  requestSeek: (t) => set({ seekTo: t }),
-  consumeSeek: () => set({ seekTo: null }),
+
+  togglePlay: () => {
+    const playing = get().isPlaying
+    if (playing) {
+      ac.pause()
+      set({ isPlaying: false })
+    } else {
+      ac.play().catch(() => set({ isPlaying: false }))
+      set({ isPlaying: true })
+    }
+  },
+
+  setRate: (r) => {
+    ac.setRate(r)
+    set({ playbackRate: r })
+  },
+
+  stop: () => {
+    ac.reset()
+    set({
+      track: null, isPlaying: false, currentTime: 0, duration: 0, playbackRate: 1,
+    })
+  },
+
+  requestSeek: (t) => {
+    ac.seekTo(t)
+    set({ currentTime: t })
+  },
 }))
