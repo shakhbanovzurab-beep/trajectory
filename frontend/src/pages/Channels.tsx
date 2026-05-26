@@ -10,13 +10,14 @@ import { deleteChannelMessage } from '@/src/lib/chatDbSync'
 import { Avatar, AvatarFallback, AvatarImage } from '@/src/components/ui/avatar'
 import { Button } from '@/src/components/ui/button'
 import { Badge } from '@/src/components/ui/badge'
+import { DoubleCheckIcon } from '@/src/components/ui/DoubleCheckIcon'
 import { cn } from '@/src/lib/utils'
 import { toast } from 'sonner'
 import {
   Brain, BookOpen, BookMarked, Library, Compass, GraduationCap, Award,
   Hash, Send, Smile, X, Reply, Trash2, Users,
   FileText, Image as ImageIcon, Download, ChevronDown, Megaphone, Lock, Plus,
-  Mic, Video, Copy, SmilePlus, Languages, Pencil, Check, CheckCheck, ChevronLeft, Bot,
+  Mic, Video, Copy, SmilePlus, Languages, Pencil, Check, ChevronLeft, Bot,
   Camera, File, BarChart3, Briefcase, MapPin, Loader2,
   Search, MoreVertical, Info, BellOff, Bell, Radio,
 } from 'lucide-react'
@@ -538,7 +539,7 @@ const MessageBubble = memo(function MessageBubble({
           )}
           <p className={cn("text-[10px] mt-0.5 px-1 flex items-center gap-0.5", msg.is_mine ? "justify-end text-muted-foreground" : "text-muted-foreground")}>
             {formatTime(msg.created_at)}
-            {msg.is_mine && !msg._uploading && <CheckCheck className="w-3 h-3" />}
+            {msg.is_mine && !msg._uploading && <DoubleCheckIcon className="w-3.5 h-3" />}
           </p>
 
           {/* Smiley button on hover → opens reaction picker */}
@@ -831,7 +832,7 @@ const MessageBubble = memo(function MessageBubble({
               )}
               <p className={cn("text-[10px] mt-1 flex items-center gap-0.5", msg.is_mine ? "justify-end text-primary-foreground/60" : "text-muted-foreground")}>
                 {formatTime(msg.created_at)}
-                {msg.is_mine && !msg._uploading && <CheckCheck className="w-3 h-3" />}
+                {msg.is_mine && !msg._uploading && <DoubleCheckIcon className="w-3.5 h-3" />}
               </p>
             </div>
           )
