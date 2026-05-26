@@ -10,7 +10,7 @@ export default function Logo({ className = 'h-8', icon = false }: LogoProps) {
         role="img"
         aria-label="Траектория"
         className={`text-foreground ${className}`}
-        viewBox="60 80 205 210"
+        viewBox="50 65 225 230"
         fill="currentColor"
       >
         <g transform="translate(-9.79789 -8.04561)">
