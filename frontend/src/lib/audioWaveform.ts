@@ -7,19 +7,23 @@ function hashString(s: string): number {
   return h >>> 0
 }
 
-/** Сжимает массив амплитуд до targetCount столбиков усреднением соседей.
- *  Возвращает исходный массив, если он уже не длиннее target. */
+/** Сжимает массив амплитуд до targetCount столбиков: берёт пик в каждом
+ *  бакете и нормализует к глобальному максимуму — динамика сохраняется,
+ *  максимальный столбик всегда равен 1. */
 export function downsampleWaveform(data: number[], targetCount: number): number[] {
-  if (data.length <= targetCount) return data
-  const out: number[] = new Array(targetCount)
-  for (let i = 0; i < targetCount; i++) {
-    const start = Math.floor((i * data.length) / targetCount)
-    const end = Math.max(start + 1, Math.floor(((i + 1) * data.length) / targetCount))
-    let sum = 0
-    for (let j = start; j < end; j++) sum += data[j]
-    out[i] = sum / (end - start)
+  if (data.length === 0) return []
+  const buckets: number[] = new Array(Math.min(targetCount, data.length))
+  for (let i = 0; i < buckets.length; i++) {
+    const start = Math.floor((i * data.length) / buckets.length)
+    const end = Math.max(start + 1, Math.floor(((i + 1) * data.length) / buckets.length))
+    let peak = 0
+    for (let j = start; j < end; j++) if (data[j] > peak) peak = data[j]
+    buckets[i] = peak
   }
-  return out
+  let max = 0
+  for (const v of buckets) if (v > max) max = v
+  if (max <= 0) return buckets
+  return buckets.map((v) => v / max)
 }
 
 /** Детерминированный генератор столбиков waveform по строковому seed.
