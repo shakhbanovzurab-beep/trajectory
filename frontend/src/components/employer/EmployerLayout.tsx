@@ -8,6 +8,7 @@ import { cn } from '@/src/lib/utils'
 import { useGlobalWs } from '@/src/lib/useWebSocket'
 import { useIsMobile } from '@/src/lib/useMediaQuery'
 import AudioEngine from '@/src/components/audio/AudioEngine'
+import GlobalAudioPlayer from '@/src/components/audio/GlobalAudioPlayer'
 
 export default function EmployerLayout() {
   const { sidebarOpen } = useAppStore()
@@ -23,6 +24,7 @@ export default function EmployerLayout() {
       )}>
         <EmployerNavbar />
         <EmployerMobileHeader />
+        <GlobalAudioPlayer variant="bar" />
         <main className="flex-1 overflow-y-auto p-4 md:p-6 pb-20 lg:pb-4">
           <Outlet />
         </main>

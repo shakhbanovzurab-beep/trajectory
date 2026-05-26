@@ -4,6 +4,7 @@ import Sidebar from './Sidebar'
 import Navbar from './Navbar'
 import MobileMenu from './MobileMenu'
 import AudioEngine from '@/src/components/audio/AudioEngine'
+import GlobalAudioPlayer from '@/src/components/audio/GlobalAudioPlayer'
 import { useAppStore } from '@/src/lib/store'
 import { cn } from '@/src/lib/utils'
 import { useGlobalWs, useWsNotifStore } from '@/src/lib/useWebSocket'
@@ -51,6 +52,7 @@ export default function Layout() {
         sidebarOpen ? "lg:pl-64" : "lg:pl-20"
       )}>
         <Navbar />
+        <GlobalAudioPlayer variant="bar" />
         <main className="flex-1 overflow-y-auto p-4 md:p-6 pb-20 lg:pb-4">
           <Outlet />
         </main>

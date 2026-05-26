@@ -24,7 +24,6 @@ export default function AdminLayout() {
         {/* Mobile top header */}
         <header className="lg:hidden sticky top-0 z-40 bg-card border-b h-14 flex items-center justify-between px-4 shrink-0 gap-2">
           <Logo className="h-5" />
-          <GlobalAudioPlayer />
           <Button
             variant="ghost"
             size="icon"
@@ -33,6 +32,7 @@ export default function AdminLayout() {
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </Button>
         </header>
+        <GlobalAudioPlayer variant="bar" />
 
         <main className="flex-1 p-4 md:p-6 overflow-y-auto min-h-0 pb-20 lg:pb-6">
           <Outlet />

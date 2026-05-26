@@ -12,8 +12,15 @@ function formatTime(s: number): string {
   return `${m}:${sec.toString().padStart(2, '0')}`
 }
 
-/** Inline UI-bar for the global player. Audio element lives in <AudioEngine />. */
-export default function GlobalAudioPlayer() {
+interface Props {
+  variant?: 'inline' | 'bar'
+}
+
+/** UI for the global player. Audio element lives in <AudioEngine />.
+ *  - 'inline': компактный pill, ставится в navbar между поиском и темой (desktop).
+ *  - 'bar':    полноширинная полоса под header (mobile).
+ */
+export default function GlobalAudioPlayer({ variant = 'inline' }: Props) {
   const {
     track, isPlaying, currentTime, duration, playbackRate,
     togglePlay, setRate, stop, requestSeek,
@@ -36,8 +43,12 @@ export default function GlobalAudioPlayer() {
     setRate(RATES[(idx + 1) % RATES.length])
   }
 
+  const wrapper = variant === 'bar'
+    ? 'lg:hidden flex w-full items-center gap-2 h-12 px-3 bg-card border-b border-border/60 sticky top-14 z-30'
+    : 'hidden lg:flex flex-1 min-w-0 max-w-md mx-2 items-center gap-2 h-10 px-3 rounded-xl bg-muted/40 border border-border/60'
+
   return (
-    <div className="flex flex-1 min-w-0 sm:max-w-md mx-1 sm:mx-2 items-center gap-1.5 sm:gap-2 h-9 sm:h-10 px-2 sm:px-3 rounded-xl bg-muted/40 border border-border/60">
+    <div className={wrapper}>
       <button
         type="button"
         onClick={togglePlay}
@@ -51,10 +62,16 @@ export default function GlobalAudioPlayer() {
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center justify-between gap-1">
-          <p className="text-[11px] font-medium text-foreground truncate hidden sm:block">
+          <p className={cn(
+            'font-medium text-foreground truncate',
+            variant === 'bar' ? 'text-[13px]' : 'text-[11px] hidden sm:block',
+          )}>
             {track.title}
           </p>
-          <span className="text-[10px] text-muted-foreground tabular-nums shrink-0 ml-auto">
+          <span className={cn(
+            'text-muted-foreground tabular-nums shrink-0 ml-auto',
+            variant === 'bar' ? 'text-[11px]' : 'text-[10px]',
+          )}>
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
         </div>
@@ -77,7 +94,10 @@ export default function GlobalAudioPlayer() {
       <button
         type="button"
         onClick={cycleRate}
-        className="hidden sm:inline-flex shrink-0 h-7 px-1.5 rounded-md text-[10px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors tabular-nums"
+        className={cn(
+          'shrink-0 h-7 px-1.5 rounded-md text-[10px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted transition-colors tabular-nums',
+          variant === 'bar' ? 'inline-flex' : 'hidden sm:inline-flex',
+        )}
       >
         {playbackRate}x
       </button>
@@ -86,7 +106,8 @@ export default function GlobalAudioPlayer() {
         onClick={() => setMuted((v) => !v)}
         aria-label={muted ? 'Включить звук' : 'Выключить звук'}
         className={cn(
-          'hidden sm:flex shrink-0 w-7 h-7 rounded-md items-center justify-center transition-colors',
+          'shrink-0 w-7 h-7 rounded-md items-center justify-center transition-colors',
+          variant === 'bar' ? 'flex' : 'hidden sm:flex',
           muted
             ? 'text-rose-600 hover:bg-rose-50 dark:text-amber-400 dark:hover:bg-amber-500/15'
             : 'text-muted-foreground hover:text-foreground hover:bg-muted',

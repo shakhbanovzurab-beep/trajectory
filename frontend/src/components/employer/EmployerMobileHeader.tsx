@@ -7,7 +7,6 @@ import { useAppStore } from '@/src/lib/store'
 import { api } from '@/src/lib/api'
 import { employerApi } from '@/src/lib/employerApi'
 import Logo from '@/src/components/layout/Logo'
-import GlobalAudioPlayer from '@/src/components/audio/GlobalAudioPlayer'
 import { Button } from '@/src/components/ui/button'
 import {
   Popover, PopoverContent, PopoverTrigger,
@@ -195,7 +194,6 @@ export default function EmployerMobileHeader() {
     <header className="lg:hidden sticky top-0 z-40 bg-card/95 backdrop-blur border-b h-14 flex items-center gap-2 px-3">
       <Logo className="h-5 shrink-0" />
       <MobileSearchBar ru={ru} />
-      <GlobalAudioPlayer />
       <MobileNotifBell ru={ru} />
       <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
         {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
