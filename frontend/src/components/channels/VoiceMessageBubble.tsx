@@ -100,7 +100,7 @@ export function VoiceMessageBubble({
         </button>
 
         <div
-          className="flex-1 min-w-0 flex items-center gap-[3px] h-11 cursor-pointer"
+          className="flex-1 min-w-0 flex items-center gap-[3px] h-8 cursor-pointer"
           onClick={onWaveClick}
         >
           {bars.map((amp, bi) => {
