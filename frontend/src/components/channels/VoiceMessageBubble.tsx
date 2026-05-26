@@ -3,7 +3,9 @@ import { Play, Pause } from 'lucide-react'
 import { cn } from '@/src/lib/utils'
 import { useAppStore } from '@/src/lib/store'
 import { useAudioPlayer } from '@/src/lib/audioPlayerStore'
-import { generateWaveformBars } from '@/src/lib/audioWaveform'
+import { downsampleWaveform, generateWaveformBars } from '@/src/lib/audioWaveform'
+
+const BAR_COUNT = 26
 
 interface VoiceMessageBubbleProps {
   audioUrl: string
@@ -67,7 +69,9 @@ export function VoiceMessageBubble({
   }
 
   const bars = useMemo(
-    () => (waveformData.length > 0 ? waveformData : generateWaveformBars(myKey, 40)),
+    () => (waveformData.length > 0
+      ? downsampleWaveform(waveformData, BAR_COUNT)
+      : generateWaveformBars(myKey, BAR_COUNT)),
     [waveformData, myKey],
   )
   const isBusy = isTranscribing || isTranslating
@@ -96,7 +100,7 @@ export function VoiceMessageBubble({
         </button>
 
         <div
-          className="flex-1 min-w-0 flex items-center gap-[2px] h-7 cursor-pointer"
+          className="flex-1 min-w-0 flex items-center gap-[3px] h-9 cursor-pointer"
           onClick={onWaveClick}
         >
           {bars.map((amp, bi) => {
@@ -112,8 +116,8 @@ export function VoiceMessageBubble({
                     : (isOwn ? 'bg-primary-foreground/40' : 'bg-muted-foreground/40'),
                 )}
                 style={{
-                  height: `${Math.round(Math.min(1, Math.max(0.18, amp)) * 100)}%`,
-                  minHeight: 2,
+                  height: `${Math.round(Math.min(1, Math.max(0.22, amp)) * 100)}%`,
+                  minHeight: 3,
                 }}
               />
             )
