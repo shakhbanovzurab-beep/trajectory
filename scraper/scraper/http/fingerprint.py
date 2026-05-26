@@ -37,26 +37,32 @@ class UserAgentPool:
 class HeaderFingerprintFactory:
     """Build a coherent header set for a given User-Agent."""
 
-    def build(self, ua: str) -> dict[str, str]:
-        """Return a dict of headers compatible with ``ua``."""
+    def build(self, ua: str, *, referer: str | None = None) -> dict[str, str]:
+        """Return a dict of headers compatible with ``ua``.
+
+        When ``referer`` is provided we flip the navigation hints so the request
+        looks like an in-tab click on the previous page (``sec-fetch-site:
+        same-origin``) instead of a cold-load — that pattern is what an
+        anti-bot expects from a real browser opening ``/pdf`` from an article.
+        """
         is_chrome = "Chrome/" in ua and "Firefox" not in ua
         headers = {
             "User-Agent": ua,
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
             "Accept-Language": secrets.choice(_ACCEPT_LANGS),
-            # ``br`` omitted intentionally — httpx only decodes gzip/deflate
-            # without an optional brotli dependency.
             "Accept-Encoding": "gzip, deflate",
             "Cache-Control": "no-cache",
             "Pragma": "no-cache",
             "Upgrade-Insecure-Requests": "1",
         }
+        if referer:
+            headers["Referer"] = referer
         if is_chrome:
-            headers.update(_chrome_client_hints(ua))
+            headers.update(_chrome_client_hints(ua, has_referer=bool(referer)))
         return headers
 
 
-def _chrome_client_hints(ua: str) -> dict[str, str]:
+def _chrome_client_hints(ua: str, *, has_referer: bool) -> dict[str, str]:
     """Sec-CH-UA hints that match a Chromium User-Agent."""
     version = _major_chrome_version(ua)
     brand = _ch_ua_brand(version)
@@ -67,7 +73,7 @@ def _chrome_client_hints(ua: str) -> dict[str, str]:
         "sec-ch-ua-platform": f'"{platform}"',
         "sec-fetch-dest": "document",
         "sec-fetch-mode": "navigate",
-        "sec-fetch-site": "none",
+        "sec-fetch-site": "same-origin" if has_referer else "none",
         "sec-fetch-user": "?1",
     }
 

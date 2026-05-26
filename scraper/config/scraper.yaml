@@ -11,15 +11,17 @@ metrics_port: 9100
 http:
   base_delay_ms: 2000         # baseline polite delay — PDF needs extra patience
   jitter_ms: 1000             # uniform random jitter added on top of the delay
+  max_delay_ms: 180000        # 3 min ceiling for adaptive cooldown after blocks
   timeout_s: 30.0
-  max_retries: 5
+  max_retries: 6              # one extra retry covers the post-block cooldown
   backoff_base_s: 2.0         # exponential backoff base
   backoff_max_s: 120.0
   per_domain_concurrency: 2   # reduced: simultaneous in-flight requests per host
   flaresolverr_url: "http://127.0.0.1:8191"
-  flaresolverr_after_blocks: 1   # use FlareSolverr sooner for PDF
-  session_max_requests: 30       # retire session sooner to avoid pattern detection
+  flaresolverr_after_blocks: 2   # only escalate HTML; PDF recovers via cooldown
+  session_max_requests: 25       # retire session sooner to avoid pattern detection
   block_statuses: [403, 429, 503]
+  cooldown_floor_s_after_block: 20.0  # 20s × streak — capped by max_delay_ms
 
 storage:
   bucket: "scientific-articles-trajectory"

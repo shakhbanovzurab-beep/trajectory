@@ -12,7 +12,7 @@ from typing import AsyncIterator
 class AdaptiveThrottler:
     """Polite delay between requests; widens on blocks, narrows on sustained success."""
 
-    def __init__(self, *, base_ms: int, jitter_ms: int, max_ms: int = 30000) -> None:
+    def __init__(self, *, base_ms: int, jitter_ms: int, max_ms: int = 120000) -> None:
         self._base_ms = base_ms
         self._jitter_ms = jitter_ms
         self._max_ms = max_ms
@@ -39,6 +39,22 @@ class AdaptiveThrottler:
             self._current[domain] = min(self._max_ms, max(self._base_ms * 2, current * 2))
         elif 200 <= status < 300:
             self._current[domain] = max(float(self._base_ms), current * 0.9)
+
+    async def apply_cooldown(self, domain: str, seconds: float) -> None:
+        """Hold off any further requests to ``domain`` for at least ``seconds``.
+
+        Used when a server sends ``Retry-After`` or we choose to back off hard
+        after consecutive blocks. Stacks with the per-domain ``_current`` delay
+        and is capped at ``_max_ms`` to bound worst-case stalls.
+        """
+        if seconds <= 0:
+            return
+        bumped_ms = min(self._max_ms, seconds * 1000.0)
+        async with self._lock:
+            now = time.monotonic()
+            target = now + bumped_ms / 1000.0
+            current_next = self._next_allowed.get(domain, 0.0)
+            self._next_allowed[domain] = max(current_next, target)
 
     def current_delay(self, domain: str) -> float:
         """Current delay for ``domain`` in seconds — exposed for metrics."""

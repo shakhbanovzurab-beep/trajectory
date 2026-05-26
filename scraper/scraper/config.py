@@ -27,6 +27,7 @@ class HttpSettings(BaseModel):
 
     base_delay_ms: int = 800
     jitter_ms: int = 600
+    max_delay_ms: int = 120000
     timeout_s: float = 30.0
     max_retries: int = 5
     backoff_base_s: float = 2.0
@@ -36,6 +37,9 @@ class HttpSettings(BaseModel):
     flaresolverr_after_blocks: int = 2
     session_max_requests: int = 60
     block_statuses: list[int] = Field(default_factory=lambda: [403, 429, 503])
+    # Minimum cooldown after a block, multiplied by the consecutive-block streak.
+    # E.g. floor=15 → first block waits 15s, second 30s, third 45s, capped by max_delay_ms.
+    cooldown_floor_s_after_block: float = 15.0
 
 
 class StorageSettings(BaseModel):

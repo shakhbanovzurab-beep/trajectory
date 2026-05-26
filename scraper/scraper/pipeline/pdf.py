@@ -21,19 +21,18 @@ class PdfStage:
     async def handle(self, payload: TaskPayload) -> None:
         slug = payload.dedup_key
         category = str(payload.context.get("category", self._ctx.settings.category))
-        response = await self._ctx.client.get(payload.url, expect="pdf")
-
-        # Validate PDF magic header; skip if invalid (HTML error page, redirect, etc.)
+        # cyberleninka guards ``/article/n/<slug>/pdf`` with a cookie check —
+        # only real browsers that just rendered the article HTML page get a
+        # binary PDF; raw httpx requests get an HTML challenge page. We solve
+        # the article URL via FlareSolverr (real browser), inherit its cookies
+        # + UA, and replay ``/pdf`` with them.
+        article_url = payload.url[:-len("/pdf")] if payload.url.endswith("/pdf") else payload.url
+        response = await self._ctx.client.get(
+            payload.url, expect="pdf", referer=article_url, warmup_url=article_url,
+        )
         if not response.content.startswith(b"%PDF"):
-            logger.warning(
-                "pdf.invalid",
-                slug=slug,
-                content_size=len(response.content),
-                content_preview=response.content[:50].decode("utf-8", errors="ignore"),
-            )
             metrics.s3_uploads_total.labels(artifact="pdf", status="invalid").inc()
-            await self._ctx.dedup.mark(slug, TaskKind.DOWNLOAD_PDF)  # Skip this slug
-            return
+            raise RuntimeError(f"pdf.invalid leaked past client soft-block check: {payload.url}")
 
         year = await self._year(slug)
         s3_key = await self._ctx.storage.put_pdf(slug, year, category, response.content)
