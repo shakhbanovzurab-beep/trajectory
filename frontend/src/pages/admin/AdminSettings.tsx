@@ -29,7 +29,7 @@ function PriceInput({ label, value, onChange, suffix }: {
     <div className="flex items-center justify-between gap-4">
       <span className="text-sm text-muted-foreground shrink-0">{label}</span>
       <div className="flex items-center gap-1.5">
-        <input
+        <input aria-label="Поле ввода"
           type="number"
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}

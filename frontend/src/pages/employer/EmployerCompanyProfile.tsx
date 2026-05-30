@@ -210,7 +210,7 @@ export default function EmployerCompanyProfile() {
                 </span>
               </Button>
             </Label>
-            <input id="logo-upload" type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
+            <input aria-label="Выбор файла" id="logo-upload" type="file" accept="image/*" className="hidden" onChange={handleLogoUpload} />
             {isNew && pendingLogo && <p className="text-xs text-green-500 mt-1">{language === 'ru' ? 'Загрузится после создания профиля' : 'Will upload after profile creation'}</p>}
           </div>
         </CardContent>
@@ -286,7 +286,7 @@ export default function EmployerCompanyProfile() {
 
               <div className="space-y-2">
                 <Label htmlFor="description">{t.labelDescription}</Label>
-                <textarea
+                <textarea aria-label="https://company.ru"
                   id="description"
                   value={description}
                   onChange={(e) => updateForm('description', e.target.value)}

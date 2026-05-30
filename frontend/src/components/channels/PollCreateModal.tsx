@@ -120,7 +120,7 @@ export default function PollCreateModal({ onSubmit, onClose, ru }: Props) {
 
           <div className="p-4 space-y-4">
             <div className="relative">
-              <input
+              <input aria-label="Текст вопроса"
                 value={question}
                 onChange={e => set({ question: e.target.value })}
                 placeholder={ru ? 'Текст вопроса' : 'Question text'}
@@ -158,7 +158,7 @@ export default function PollCreateModal({ onSubmit, onClose, ru }: Props) {
                         {correctIndex === idx && <Check className="size-3 text-white" />}
                       </button>
                     )}
-                    <input
+                    <input aria-label="Ответ"
                       value={opt.text}
                       onChange={e => updateOption(opt.id, e.target.value)}
                       placeholder={ru ? 'Ответ' : 'Option'}

@@ -11,12 +11,14 @@ interface Props {
   onArchive?: (id: string) => void
 }
 
+const budgetFmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 })
+
 function formatBudget(job: SideJob): string | null {
   const total = job.total_budget ?? job.compensation?.amount
   if (total == null || total === '') return null
   const num = typeof total === 'string' ? Number(total) : total
   if (Number.isNaN(num)) return String(total)
-  return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(num) + ' ₽'
+  return budgetFmt.format(num) + ' ₽'
 }
 
 function deadlineLabel(deadline: string | null): { text: string; tone: string } | null {

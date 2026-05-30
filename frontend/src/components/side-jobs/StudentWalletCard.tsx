@@ -4,10 +4,12 @@ import { Button } from '@/src/components/ui/button'
 import { sideJobApi, WalletInfo } from '@/src/lib/sideJobApi'
 import { toast } from 'sonner'
 
+const moneyFmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 })
+
 function formatNum(value: string): string {
   const n = Number(value)
   if (Number.isNaN(n)) return value
-  return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(n)
+  return moneyFmt.format(n)
 }
 
 export default function StudentWalletCard() {

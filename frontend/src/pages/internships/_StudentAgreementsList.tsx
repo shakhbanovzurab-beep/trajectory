@@ -24,6 +24,15 @@ const STATUS_LABEL: Record<string, string> = {
   terminated: 'Расторгнута',
 }
 
+async function generateTrajectory(agreementId: string) {
+  try {
+    await internshipsApi.generateTrajectory(agreementId)
+    toast.success('Траектория формируется — мы пришлём уведомление')
+  } catch (e) {
+    toast.error(e instanceof Error ? e.message : 'Ошибка')
+  }
+}
+
 export default function StudentAgreementsList({ items, onChanged }: Props) {
   const t = useTr()
   const { user } = useAppStore()
@@ -50,15 +59,6 @@ export default function StudentAgreementsList({ items, onChanged }: Props) {
 
   if (items.length === 0) {
     return <p className="text-sm text-muted-foreground">Активных стажировок нет</p>
-  }
-
-  async function generateTrajectory(agreementId: string) {
-    try {
-      await internshipsApi.generateTrajectory(agreementId)
-      toast.success('Траектория формируется — мы пришлём уведомление')
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : 'Ошибка')
-    }
   }
 
   return (

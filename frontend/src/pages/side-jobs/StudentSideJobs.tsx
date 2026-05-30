@@ -98,8 +98,10 @@ const EMPTY_MESSAGES: Record<Tab, { title: string; hint: string; cta?: { label: 
   },
 }
 
+const budgetFmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 })
+
 function numberToBudget(value: number): string {
-  return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(value) + ' ₽'
+  return budgetFmt.format(value) + ' ₽'
 }
 
 
@@ -228,7 +230,7 @@ export default function StudentSideJobs() {
         <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-background/80 backdrop-blur-md space-y-3">
           <div className="relative">
             <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input
+            <input aria-label="Поиск по названию или описанию"
               value={query}
               onChange={e => dispatch({ type: 'query', query: e.target.value })}
               placeholder="Поиск по названию или описанию"

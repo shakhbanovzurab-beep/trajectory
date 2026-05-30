@@ -52,7 +52,7 @@ export default function LiveStreamChat({
       </div>
 
       <div className="flex items-center gap-2 px-3 py-2 border-t">
-        <input
+        <input aria-label="Поле ввода"
           value={chatText}
           onChange={e => onChatTextChange(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}

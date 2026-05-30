@@ -84,7 +84,7 @@ function DropZone({ onFiles, busy }: { onFiles: (files: File[]) => void; busy: b
         {busy ? 'Загрузка…' : 'Перетащите файлы или нажмите для выбора'}
       </p>
       <p className="text-xs text-muted-foreground mt-1">До 25 МБ на файл</p>
-      <input
+      <input aria-label="Выбор файла"
         ref={inputRef}
         type="file"
         multiple

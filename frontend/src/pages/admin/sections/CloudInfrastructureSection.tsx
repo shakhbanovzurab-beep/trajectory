@@ -94,7 +94,7 @@ function StorageCard({ cfg, draft, set }: { cfg: CloudConfig; draft: Draft; set:
               <Input defaultValue={cfg.yc_master_sa_id ?? ''} onChange={e => set({ yc_master_sa_id: e.target.value })} placeholder="aje..." />
             </Row>
             <Row label="Authorized key JSON">
-              <textarea
+              <textarea aria-label="••• сохранён, вставьте новый JSON для замены"
                 className="w-full min-h-[80px] text-xs font-mono px-2 py-1 rounded-md border border-input bg-background"
                 onChange={e => set({ yc_master_sa_key_json: e.target.value })}
                 placeholder={cfg.yc_master_sa_key_configured ? '••• сохранён, вставьте новый JSON для замены' : '{"id": "...", "service_account_id": "...", "private_key": "..."}'}

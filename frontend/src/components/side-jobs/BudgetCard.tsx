@@ -6,12 +6,14 @@ const RULE_LABEL: Record<string, string> = {
   equal_all_accepted: 'Поровну всем принятым',
 }
 
+const budgetFmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 })
+
 function formatBudget(job: SideJob): string {
   const total = job.total_budget ?? job.compensation?.amount
   if (total == null || total === '') return 'Не указан'
   const num = typeof total === 'string' ? Number(total) : total
   if (Number.isNaN(num)) return String(total)
-  return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(num)
+  return budgetFmt.format(num)
     + ' ' + (job.currency || 'RUB')
 }
 

@@ -56,6 +56,13 @@ type TabValue = 'all' | 'received' | 'sent'
 
 let optimisticId = -1
 
+const notifBadge = (count: number) =>
+  count > 0 ? (
+    <span className="ml-1.5 flex items-center justify-center text-[10px] font-bold rounded-full min-w-[18px] h-[18px] px-1 bg-red-500 dark:bg-yellow-500 text-white dark:text-black animate-pulse">
+      +{count}
+    </span>
+  ) : null
+
 export default function Invitations() {
   const { language } = useAppStore()
   const ru = language === 'ru'
@@ -228,13 +235,6 @@ export default function Invitations() {
       </div>
     )
   }
-
-  const notifBadge = (count: number) =>
-    count > 0 ? (
-      <span className="ml-1.5 flex items-center justify-center text-[10px] font-bold rounded-full min-w-[18px] h-[18px] px-1 bg-red-500 dark:bg-yellow-500 text-white dark:text-black animate-pulse">
-        +{count}
-      </span>
-    ) : null
 
   const renderInvitation = (inv: CandidateInvitation) => {
     const config = statusConfig[inv.status] || statusConfig.pending

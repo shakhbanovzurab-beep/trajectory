@@ -177,7 +177,7 @@ export default function AdminReviews() {
               Очистить импорт ({stats.imported_reviews})
             </Button>
           )}
-          <input
+          <input aria-label="Выбор файла"
             ref={fileRef}
             type="file"
             accept=".json"
@@ -293,7 +293,7 @@ export default function AdminReviews() {
                       <th className="py-2 px-4">Ответов</th>
                       <th className="py-2 px-4">Статус</th>
                       <th className="py-2 px-4">Дата</th>
-                      <th className="py-2 px-4" />
+                      <th className="py-2 px-4" aria-label="Действия" />
                     </tr>
                   </thead>
                   <tbody>

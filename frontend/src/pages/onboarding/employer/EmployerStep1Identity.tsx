@@ -156,7 +156,7 @@ export default function EmployerStep1Identity({ value, onChange }: Props) {
         />
       </Field>
       <Field label="Описание / EVP — зачем студенту идти к вам *">
-        <textarea
+        <textarea aria-label="Поле ввода"
           value={value.description}
           onChange={e => set('description', e.target.value)}
           rows={5}

@@ -151,7 +151,7 @@ export default function OverdueActionPanel({ job, onUpdated }: Props) {
           </Button>
         ) : (
           <div className="space-y-1.5 rounded-lg border bg-white/60 p-2">
-            <textarea
+            <textarea aria-label="Что нужно доработать"
               value={state.revisionNote}
               onChange={e => dispatch({ type: 'revisionNote', note: e.target.value })}
               rows={3}

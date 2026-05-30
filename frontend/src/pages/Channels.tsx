@@ -754,7 +754,7 @@ const MessageBubble = memo(function MessageBubble({
               {/* Inline editor */}
               {isEditing && (
                 <div className="flex flex-col gap-1.5">
-                  <textarea
+                  <textarea aria-label="Поле ввода"
                     ref={editRef}
                     value={editText}
                     onChange={(e) => setEditText(e.target.value)}
@@ -804,9 +804,9 @@ const MessageBubble = memo(function MessageBubble({
 
               {/* Video files */}
               {!isVoice && msg.file_url && msg.file_content_type && isVideoFile(msg.file_content_type) && (
-                <button type="button" className="block mt-1 cursor-pointer relative group" onClick={() => onMediaOpen?.({ url: msg.file_url!, type: 'video', name: msg.file_name || undefined })}>
+                <button type="button" aria-label="Открыть видео" className="block mt-1 cursor-pointer relative group" onClick={() => onMediaOpen?.({ url: msg.file_url!, type: 'video', name: msg.file_name || undefined })}>
                   <div className="min-h-[200px] min-w-[200px] rounded-lg bg-muted/30 overflow-hidden">
-                    <video src={`${msg.file_url}#t=0.1`} className="rounded-lg max-w-full max-h-[300px] object-cover" muted preload="metadata" poster={msg.thumbnail_url || undefined}><track kind="captions" /></video>
+                    <video aria-label="Видео" src={`${msg.file_url}#t=0.1`} className="rounded-lg max-w-full max-h-[300px] object-cover" muted preload="metadata" poster={msg.thumbnail_url || undefined}><track kind="captions" /></video>
                   </div>
                   <div className="absolute inset-0 flex items-center justify-center bg-gray-950/20 rounded-lg group-hover:bg-gray-950/30 transition-colors">
                     <div className="size-12 rounded-full bg-gray-950/60 flex items-center justify-center">
@@ -1168,7 +1168,7 @@ function ChatArea({
           </button>
           {cp.showMenu && (
             <>
-              <button type="button" className="fixed inset-0 z-40 cursor-default" onClick={() => setCp(s => ({ ...s, showMenu: false }))} />
+              <button type="button" aria-label="Закрыть меню" className="fixed inset-0 z-40 cursor-default" onClick={() => setCp(s => ({ ...s, showMenu: false }))} />
               <div className="absolute right-0 top-full mt-1 z-50 w-60 rounded-xl border bg-popover shadow-lg py-1.5 animate-in fade-in slide-in-from-top-2 duration-150">
                 <button type="button"
                   onClick={() => setCp(s => ({ ...s, showInfo: true, showMenu: false }))}
@@ -1255,7 +1255,7 @@ function ChatArea({
         <div className="border-b px-4 py-2 space-y-2">
           <div className="flex items-center gap-2">
             <Search className="size-4 text-muted-foreground shrink-0" />
-            <input
+            <input aria-label="Поиск сообщений..."
               ref={el => el?.focus()}
               value={cp.searchQuery}
               onChange={(e) => handleSearchChange(e.target.value)}
@@ -1630,8 +1630,8 @@ function ChatArea({
                 />
               )}
               <div className="flex items-center gap-2">
-                <input ref={fileInputRef} type="file" className="hidden" multiple accept={ALLOWED_ACCEPT} onChange={handleFileChange} />
-                <input ref={photoInputRef} type="file" className="hidden" multiple accept="image/*,video/*" onChange={handleFileChange} />
+                <input aria-label="Выбор файла" ref={fileInputRef} type="file" className="hidden" multiple accept={ALLOWED_ACCEPT} onChange={handleFileChange} />
+                <input aria-label="Выбор файла" ref={photoInputRef} type="file" className="hidden" multiple accept="image/*,video/*" onChange={handleFileChange} />
                 <div className="relative">
                   <Button variant="ghost" size="icon" className="shrink-0 size-[38px] [&_svg]:!size-5"
                     onClick={() => setShowPlusMenu(!showPlusMenu)}>

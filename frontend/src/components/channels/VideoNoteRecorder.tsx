@@ -12,6 +12,8 @@ const RING_RADIUS = 72
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
 const VIEW_SIZE = 160
 
+const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`
+
 export function VideoNoteRecorder({ onSend, onCancel }: VideoNoteRecorderProps) {
   const [st, setSt] = useState({ phase: 'recording' as 'recording' | 'paused' | 'stopped', elapsed: 0, previewUrl: null as string | null, playing: false, playback: 0 })
   const recordingState = st.phase
@@ -41,8 +43,6 @@ export function VideoNoteRecorder({ onSend, onCancel }: VideoNoteRecorderProps) 
   const onSendRef = useRef(onSend)
   onCancelRef.current = onCancel
   onSendRef.current = onSend
-
-  const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`
 
   const stopTimer = useCallback(() => {
     if (timerRef.current) { clearInterval(timerRef.current); timerRef.current = 0 }
@@ -239,11 +239,11 @@ export function VideoNoteRecorder({ onSend, onCancel }: VideoNoteRecorderProps) 
         </svg>
 
         {recordingState !== 'stopped' && (
-          <video ref={videoPreviewRef} autoPlay muted playsInline className="absolute inset-[3px] rounded-full object-cover bg-gray-950" style={{ width: VIEW_SIZE - 6, height: VIEW_SIZE - 6, transform: 'scaleX(-1)' }} ><track kind="captions" /></video>
+          <video aria-label="Видео" ref={videoPreviewRef} autoPlay muted playsInline className="absolute inset-[3px] rounded-full object-cover bg-gray-950" style={{ width: VIEW_SIZE - 6, height: VIEW_SIZE - 6, transform: 'scaleX(-1)' }} ><track kind="captions" /></video>
         )}
 
         {recordingState === 'stopped' && previewUrl && (
-          <video ref={playbackVideoRef} src={previewUrl} playsInline loop onClick={togglePreview} className="absolute inset-[3px] rounded-full object-cover bg-gray-950 cursor-pointer" style={{ width: VIEW_SIZE - 6, height: VIEW_SIZE - 6, transform: 'scaleX(-1)' }} ><track kind="captions" /></video>
+          <video aria-label="Видео" ref={playbackVideoRef} src={previewUrl} playsInline loop onClick={togglePreview} className="absolute inset-[3px] rounded-full object-cover bg-gray-950 cursor-pointer" style={{ width: VIEW_SIZE - 6, height: VIEW_SIZE - 6, transform: 'scaleX(-1)' }} ><track kind="captions" /></video>
         )}
 
         {recordingState === 'recording' && (

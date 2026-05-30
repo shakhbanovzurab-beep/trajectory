@@ -7,11 +7,8 @@
  * должен вызываться синхронно из onClick handler'а.
  */
 
-type Listener = () => void
-
 let audio: HTMLAudioElement | null = null
 let currentSrc: string | null = null
-const listeners = new Set<Listener>()
 
 function ensureAudio(): HTMLAudioElement {
   if (audio) return audio
@@ -57,10 +54,6 @@ export function seekTo(t: number): void {
   }
 }
 
-export function setMuted(m: boolean): void {
-  if (audio) audio.muted = m
-}
-
 export function reset(): void {
   if (audio) {
     audio.pause()
@@ -68,10 +61,4 @@ export function reset(): void {
     audio.load()
   }
   currentSrc = null
-  listeners.forEach((l) => l())
-}
-
-export function subscribe(cb: Listener): () => void {
-  listeners.add(cb)
-  return () => listeners.delete(cb)
 }

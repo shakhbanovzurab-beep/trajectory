@@ -229,7 +229,7 @@ export default function EmployerVacancies() {
                 <CheckSquare className="size-4 mr-2" />
                 {t.select}
               </Button>
-              <input
+              <input aria-label="Выбор файла"
                 ref={fileInputRef}
                 type="file"
                 accept=".csv,.xlsx,.xls,.xml"

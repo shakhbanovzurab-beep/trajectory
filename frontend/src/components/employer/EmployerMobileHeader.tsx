@@ -66,7 +66,7 @@ function MobileSearchBar({ ru }: { ru: boolean }) {
   return (
     <div className="relative flex-1">
       <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground pointer-events-none" />
-      <input
+      <input aria-label="Поиск"
         ref={inputRef}
         value={query}
         onChange={e => setQuery(e.target.value)}

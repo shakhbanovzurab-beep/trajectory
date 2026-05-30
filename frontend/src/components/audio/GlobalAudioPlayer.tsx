@@ -77,6 +77,7 @@ export default function GlobalAudioPlayer({ variant = 'inline' }: Props) {
         </div>
         <div
           role="slider"
+          aria-label="Перемотка"
           aria-valuenow={pct}
           aria-valuemin={0}
           aria-valuemax={100}

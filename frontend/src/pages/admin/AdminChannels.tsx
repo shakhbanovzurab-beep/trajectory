@@ -262,7 +262,7 @@ function BanDialog({ senderName, onConfirm, onCancel }: {
             <span className="font-medium text-foreground">{senderName}</span> не сможет писать в этом канале.
           </p>
         </div>
-        <input
+        <input aria-label="Причина (необязательно)"
           className="w-full bg-muted rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
           placeholder="Причина (необязательно)"
           value={reason}
@@ -500,9 +500,9 @@ function AdminMsgBubble({
                 </button>
               )}
               {!isVoice && msg.file_url && msg.file_content_type && isVideoFile && (
-                <button type="button" className="block mt-1 cursor-pointer relative group"
+                <button type="button" aria-label="Открыть видео" className="block mt-1 cursor-pointer relative group"
                   onClick={() => onMediaOpen?.({ url: msg.file_url!, type: 'video', name: msg.file_name || undefined })}>
-                  <video src={msg.file_url} className="rounded-lg max-w-full max-h-[300px] object-cover" muted preload="metadata" ><track kind="captions" /></video>
+                  <video aria-label="Видео" src={msg.file_url} className="rounded-lg max-w-full max-h-[300px] object-cover" muted preload="metadata" ><track kind="captions" /></video>
                   <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-lg group-hover:bg-black/30 transition-colors">
                     <div className="size-10 rounded-full bg-white/80 flex items-center justify-center">
                       <div className="size-0 border-t-[6px] border-b-[6px] border-l-[10px] border-transparent border-l-black/70 ml-0.5" />
@@ -549,7 +549,7 @@ interface InlineEditorProps {
 function InlineEditor({ text, isOwn, onChange, onConfirm, onCancel, ref }: InlineEditorProps) {
   return (
   <div className="flex flex-col gap-1.5">
-    <textarea
+    <textarea aria-label="Поле ввода"
       ref={ref} value={text}
       onChange={e => onChange(e.target.value)}
       onKeyDown={e => {
@@ -729,7 +729,7 @@ function ChannelAdminPanel({ channelId, onClose }: { channelId: number; onClose:
               <p className="text-xs font-medium text-muted-foreground mb-2">Назначить админа</p>
               <div className="relative mb-3">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-                <input value={st.search} onChange={e => setSt(s => ({ ...s, search: e.target.value }))}
+                <input aria-label="Поиск по имени..." value={st.search} onChange={e => setSt(s => ({ ...s, search: e.target.value }))}
                   placeholder="Поиск по имени..."
                   className="w-full bg-muted rounded-lg pl-9 pr-3 py-2 text-sm outline-none" />
               </div>
@@ -1123,7 +1123,7 @@ function AdminChatArea({
                 onClose={() => set({ showLocationPicker: false })}
               />
             )}
-            <input ref={fileInputRef} type="file" className="hidden" multiple accept={ALLOWED_ACCEPT}
+            <input aria-label="Выбор файла" ref={fileInputRef} type="file" className="hidden" multiple accept={ALLOWED_ACCEPT}
               onChange={e => {
                 const files = Array.from(e.target.files || [])
                 const valid = files.filter(f => ALLOWED_MIME.has(f.type))
@@ -1137,7 +1137,7 @@ function AdminChatArea({
                 e.target.value = ''
               }}
             />
-            <input ref={photoInputRef} type="file" className="hidden" multiple accept="image/*,video/*"
+            <input aria-label="Выбор файла" ref={photoInputRef} type="file" className="hidden" multiple accept="image/*,video/*"
               onChange={e => {
                 const files = Array.from(e.target.files || [])
                 if (files.length > 0) setPendingFiles(prev => {
@@ -1180,7 +1180,7 @@ function AdminChatArea({
                 )}
               </div>
               <div className="flex-1 relative">
-                <textarea
+                <textarea aria-label="Написать от имени «Траектории»..."
                   ref={taRef} value={text}
                   onChange={e => { set({ text: e.target.value }); setTimeout(autoResize, 0) }}
                   onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleSend() } }}

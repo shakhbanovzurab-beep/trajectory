@@ -112,7 +112,7 @@ function MentionInput({ value, onChange, onKeyDown, slug, placeholder, className
   const showPopup = trigger && suggestions.length > 0
   return (
     <div className="relative w-full">
-      <textarea
+      <textarea aria-label="Поле ввода"
         ref={setTextAreaRef}
         value={value}
         onChange={handleChange}

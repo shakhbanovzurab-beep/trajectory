@@ -36,21 +36,21 @@ function useElapsedTime(startedAt: string | null) {
   return elapsed
 }
 
+// PiP removed here since we now use ref callbacks — left button non-functional fallback
+async function handlePiP() {
+  // Find the visible video element
+  const el = document.querySelector<HTMLVideoElement>('video[data-livestream="1"]')
+  if (el && document.pictureInPictureEnabled) {
+    try { await el.requestPictureInPicture() } catch { /* ignore */ }
+  }
+}
+
 export default function LiveStreamPlayer({
   localVideoRef, remoteVideoRef, isHost, videoOn,
   viewerCount, startedAt, fullscreen, onToggleFullscreen,
   reactions, ru,
 }: Props) {
   const elapsed = useElapsedTime(startedAt)
-
-  // PiP removed here since we now use ref callbacks — left button non-functional fallback
-  const handlePiP = async () => {
-    // Find the visible video element
-    const el = document.querySelector<HTMLVideoElement>('video[data-livestream="1"]')
-    if (el && document.pictureInPictureEnabled) {
-      try { await el.requestPictureInPicture() } catch { /* ignore */ }
-    }
-  }
 
   return (
     <div className={cn(
@@ -60,12 +60,12 @@ export default function LiveStreamPlayer({
       {/* Host's own video or remote host video */}
       {isHost ? (
         videoOn ? (
-          <video ref={localVideoRef} data-livestream="1" autoPlay muted playsInline className="size-full object-cover" ><track kind="captions" /></video>
+          <video aria-label="Видео" ref={localVideoRef} data-livestream="1" autoPlay muted playsInline className="size-full object-cover" ><track kind="captions" /></video>
         ) : (
           <AudioOnlyIndicator ru={ru} />
         )
       ) : (
-        <video ref={remoteVideoRef} data-livestream="1" autoPlay playsInline className="size-full object-cover" ><track kind="captions" /></video>
+        <video aria-label="Видео" ref={remoteVideoRef} data-livestream="1" autoPlay playsInline className="size-full object-cover" ><track kind="captions" /></video>
       )}
 
       {/* Overlays */}

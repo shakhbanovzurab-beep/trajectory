@@ -149,7 +149,18 @@ export const useChatCache = create<ChatCacheState>((set, get) => ({
  *  3. Otherwise fetch from server (background sync) */
 export async function preloadChatData() {
   // Step 1: hydrate from IndexedDB → instant UI
-  await hydrateFromIndexedDB()
+  const hydrated = await hydrateFromIndexedDB()
+  const initial = useChatCache.getState()
+  if (hydrated.channels.length) initial.setChannels(hydrated.channels)
+  if (hydrated.conversations.length) initial.setConversations(hydrated.conversations)
+  hydrated.channelMessages.forEach(({ slug, msgs, hasMore }) => {
+    initial.setChannelMessages(slug, msgs)
+    initial.setChannelHasMore(slug, hasMore)
+  })
+  hydrated.dmMessages.forEach(({ userId, msgs, hasMore }) => {
+    initial.setDMMessages(userId, msgs)
+    initial.setDMHasMore(userId, hasMore)
+  })
 
   // Step 2: if data was synced recently, skip API calls
   const stale = await isCacheStale('lastSync', 60_000)

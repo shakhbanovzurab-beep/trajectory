@@ -178,7 +178,7 @@ export default function AdminAiAnalyst() {
 
       <div className="border-t px-4 py-3">
         <div className="flex gap-2 items-end">
-          <textarea
+          <textarea aria-label="Задайте вопрос об аналитике... (Enter для отправки)"
             ref={textareaRef}
             value={input}
             onChange={(e) => setInput(e.target.value)}

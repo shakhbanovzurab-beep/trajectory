@@ -168,6 +168,7 @@ function ColorWidthSelector({ s, dispatch }: ColorWidthSelectorProps) {
   return (
     <div className="relative">
       <button type="button"
+        aria-label="Цвет и толщина"
         onClick={() => setOpen(o => !o)}
         className={cn(
           'flex items-center justify-center size-8 rounded transition-colors',
@@ -197,6 +198,7 @@ function ColorWidthSelector({ s, dispatch }: ColorWidthSelectorProps) {
               {COLORS.map(c => (
                 <button type="button"
                   key={c}
+                  aria-label={`Цвет ${c}`}
                   title={c}
                   onClick={() => dispatch({ type: 'SET_COLOR', color: c })}
                   className={cn(
@@ -215,6 +217,7 @@ function ColorWidthSelector({ s, dispatch }: ColorWidthSelectorProps) {
               {WIDTHS.map(([w]) => (
                 <button type="button"
                   key={w}
+                  aria-label={`Толщина ${w}`}
                   onClick={() => {
                     dispatch({ type: 'SET_WIDTH', width: w })
                     dispatch({ type: 'SET_TOOL', tool: 'pen' })
@@ -273,7 +276,7 @@ function TextCardView({ card, isEditing, onEdit, onUpdate, onConfirm, onRemove }
       )}>
         {isEditing ? (
           <div className="flex flex-col gap-1 p-1.5">
-            <textarea
+            <textarea aria-label="Содержимое заметки"
               ref={textareaRefCb}
               className="bg-zinc-900 text-white text-sm rounded p-2 w-64 min-h-[80px] resize-y font-mono outline-none border border-zinc-600 focus:border-blue-500"
               value={card.content}

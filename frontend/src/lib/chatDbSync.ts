@@ -6,9 +6,15 @@
 import { chatDb } from './chatDb'
 import type { StoredChannelMessage, StoredDMMessage } from './chatDb'
 import type { ChannelInfo, ChannelMessageData, DMConversation, DMMessage } from './api'
-import { useChatCache } from './chatCache'
 
 const MAX_MESSAGES_PER_KEY = 500
+
+export interface HydratedChatData {
+  channels: ChannelInfo[]
+  conversations: DMConversation[]
+  channelMessages: { slug: string; msgs: ChannelMessageData[]; hasMore: boolean }[]
+  dmMessages: { userId: string; msgs: DMMessage[]; hasMore: boolean }[]
+}
 
 // ─── Transient field stripping ──────────────────────────────────
 
@@ -147,8 +153,8 @@ export function touchCacheTimestamp(key: string) {
 
 // ─── Hydration: IDB → Zustand ───────────────────────────────────
 
-export async function hydrateFromIndexedDB() {
-  const cache = useChatCache.getState()
+export async function hydrateFromIndexedDB(): Promise<HydratedChatData> {
+  const empty: HydratedChatData = { channels: [], conversations: [], channelMessages: [], dmMessages: [] }
 
   try {
     // Load channels & conversations in parallel
@@ -157,12 +163,12 @@ export async function hydrateFromIndexedDB() {
       chatDb.conversations.toArray(),
     ])
 
-    if (channels.length) cache.setChannels(channels)
-    if (conversations.length) cache.setConversations(conversations)
-
     // Load messages for top-5 channels and top-5 conversations
     const topChannels = channels.slice(0, 5)
     const topConvs = conversations.slice(0, 5)
+
+    const channelMessages: HydratedChatData['channelMessages'] = []
+    const dmMessages: HydratedChatData['dmMessages'] = []
 
     const msgTasks = [
       ...topChannels.map(async (ch) => {
@@ -175,8 +181,7 @@ export async function hydrateFromIndexedDB() {
         if (msgs.length) {
           // Reverse back to chronological order
           msgs.reverse()
-          cache.setChannelMessages(ch.slug, msgs as unknown as ChannelMessageData[])
-          cache.setChannelHasMore(ch.slug, msgs.length >= 50)
+          channelMessages.push({ slug: ch.slug, msgs: msgs as unknown as ChannelMessageData[], hasMore: msgs.length >= 50 })
         }
       }),
       ...topConvs.map(async (conv) => {
@@ -188,15 +193,16 @@ export async function hydrateFromIndexedDB() {
           .toArray()
         if (msgs.length) {
           msgs.reverse()
-          cache.setDMMessages(conv.user_id, msgs as unknown as DMMessage[])
-          cache.setDMHasMore(conv.user_id, msgs.length >= 50)
+          dmMessages.push({ userId: conv.user_id, msgs: msgs as unknown as DMMessage[], hasMore: msgs.length >= 50 })
         }
       }),
     ]
 
     await Promise.all(msgTasks)
+    return { channels, conversations, channelMessages, dmMessages }
   } catch {
     // IndexedDB may be unavailable (private browsing, etc.) — silently continue
+    return empty
   }
 }
 

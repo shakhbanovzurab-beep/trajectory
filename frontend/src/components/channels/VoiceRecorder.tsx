@@ -9,6 +9,12 @@ interface VoiceRecorderProps {
 
 const NUM_BARS = 48
 
+function formatTime(seconds: number) {
+  const mins = Math.floor(seconds / 60)
+  const secs = seconds % 60
+  return `${mins}:${secs.toString().padStart(2, '0')}`
+}
+
 export function VoiceRecorder({ onSend, onCancel }: VoiceRecorderProps) {
   const [isPaused, setIsPaused] = useState(false)
   const [elapsedTime, setElapsedTime] = useState(0)
@@ -29,11 +35,6 @@ export function VoiceRecorder({ onSend, onCancel }: VoiceRecorderProps) {
   onCancelRef.current = onCancel
   onSendRef.current = onSend
 
-  const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60)
-    const secs = seconds % 60
-    return `${mins}:${secs.toString().padStart(2, '0')}`
-  }
 
   const stopWaveform = useCallback(() => {
     if (animFrameRef.current) {

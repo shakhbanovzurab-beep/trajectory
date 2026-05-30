@@ -126,12 +126,15 @@ function HourlyChart({ data }: { data: { hour: number; count: number }[] }) {
   )
 }
 
+const deviceIcons: Record<string, any> = { desktop: Monitor, mobile: Smartphone, tablet: Tablet }
+const deviceColors: Record<string, string> = {
+  desktop: 'bg-blue-500', mobile: 'bg-green-500', tablet: 'bg-orange-500',
+}
+
 function DevicePie({ devices }: { devices: { type: string; count: number }[] }) {
   const total = devices.reduce((a, b) => a + b.count, 0) || 1
-  const icons: Record<string, any> = { desktop: Monitor, mobile: Smartphone, tablet: Tablet }
-  const colors: Record<string, string> = {
-    desktop: 'bg-blue-500', mobile: 'bg-green-500', tablet: 'bg-orange-500',
-  }
+  const icons = deviceIcons
+  const colors = deviceColors
 
   return (
     <Card>

@@ -61,6 +61,41 @@ function durationMins(start: string, end: string) {
   return Math.max(15, (new Date(end).getTime() - new Date(start).getTime()) / 60000)
 }
 
+function toLocal(d: Date) {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+// Overlap column assignment for events in a day
+function layoutEvents(dayEvs: CalendarEvent[], dayKey?: string) {
+  if (!dayEvs.length) return []
+  const clampStart = (ev: CalendarEvent) => dayKey && ev.start_at.slice(0,10) < dayKey ? 0 : minsFromMidnight(ev.start_at)
+  const clampEnd = (ev: CalendarEvent) => dayKey && ev.end_at.slice(0,10) > dayKey ? 1440 : minsFromMidnight(ev.end_at)
+  const sorted = dayEvs.toSorted((a,b) => clampStart(a) - clampStart(b))
+  const laid: { ev: CalendarEvent; col: number; totalCols: number }[] = []
+  const cols: { end: number }[] = []
+
+  for (const ev of sorted) {
+    const start = clampStart(ev)
+    const end = Math.max(start + 15, clampEnd(ev))
+    let placed = false
+    for (let c = 0; c < cols.length; c++) {
+      if (start >= cols[c].end) {
+        cols[c].end = end
+        laid.push({ ev, col: c, totalCols: 0 })
+        placed = true
+        break
+      }
+    }
+    if (!placed) {
+      laid.push({ ev, col: cols.length, totalCols: 0 })
+      cols.push({ end })
+    }
+  }
+  const totalCols = cols.length
+  return laid.map(l => ({ ...l, totalCols }))
+}
+
 /* ================================================================
    EventModal — reused across views
    ================================================================ */
@@ -80,11 +115,6 @@ function EventModal({ event, initialDate, initialHour, onSave, onDelete, onClose
     { value: 'task',      label: ru ? 'Задача'        : 'Task',      emoji: '📋' },
     { value: 'reminder',  label: ru ? 'Напоминание'   : 'Reminder',  emoji: '🔔' },
   ]
-
-  const toLocal = (d: Date) => {
-    const pad = (n: number) => String(n).padStart(2, '0')
-    return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
-  }
 
   const now = new Date()
   const nextHour = initialHour ?? (now.getMinutes() > 0 || now.getSeconds() > 0 ? now.getHours() + 1 : now.getHours())
@@ -208,7 +238,7 @@ function EventModal({ event, initialDate, initialHour, onSave, onDelete, onClose
               </label>
             </div>
           </div>
-          <textarea placeholder={ru ? 'Описание' : 'Description'} value={description} onChange={e=>setDescription(e.target.value)} rows={2} className="w-full px-3 py-2.5 text-sm rounded-lg bg-muted border border-border outline-none focus:ring-2 focus:ring-primary/30 resize-none"/>
+          <textarea aria-label="Описание" placeholder={ru ? 'Описание' : 'Description'} value={description} onChange={e=>setDescription(e.target.value)} rows={2} className="w-full px-3 py-2.5 text-sm rounded-lg bg-muted border border-border outline-none focus:ring-2 focus:ring-primary/30 resize-none"/>
 
           {/* Candidate selection */}
           {!event && (eventType==='interview'||eventType==='meeting') && (
@@ -311,7 +341,7 @@ function EventModal({ event, initialDate, initialHour, onSave, onDelete, onClose
           <div className="flex items-center gap-3">
             <span className="text-xs text-muted-foreground">{ru ? 'Цвет' : 'Color'}</span>
             <div className="flex gap-1.5">{COLORS.map(c=>(
-              <button type="button" key={c} onClick={()=>setColor(c)} className={cn('size-6 rounded-full transition-all', color===c?'ring-2 ring-offset-2 ring-offset-card ring-primary scale-110':'hover:scale-110')} style={{backgroundColor:c}}/>
+              <button type="button" key={c} aria-label={`Цвет ${c}`} onClick={()=>setColor(c)} className={cn('size-6 rounded-full transition-all', color===c?'ring-2 ring-offset-2 ring-offset-card ring-primary scale-110':'hover:scale-110')} style={{backgroundColor:c}}/>
             ))}</div>
           </div>
         </div>
@@ -382,36 +412,6 @@ function TimelineGrid({
     }
     return m
   }, [events])
-
-  // Overlap column assignment for events in a day
-  function layoutEvents(dayEvs: CalendarEvent[], dayKey?: string) {
-    if (!dayEvs.length) return []
-    const clampStart = (ev: CalendarEvent) => dayKey && ev.start_at.slice(0,10) < dayKey ? 0 : minsFromMidnight(ev.start_at)
-    const clampEnd = (ev: CalendarEvent) => dayKey && ev.end_at.slice(0,10) > dayKey ? 1440 : minsFromMidnight(ev.end_at)
-    const sorted = [...dayEvs].sort((a,b) => clampStart(a) - clampStart(b))
-    const laid: { ev: CalendarEvent; col: number; totalCols: number }[] = []
-    const cols: { end: number }[] = []
-
-    for (const ev of sorted) {
-      const start = clampStart(ev)
-      const end = Math.max(start + 15, clampEnd(ev))
-      let placed = false
-      for (let c = 0; c < cols.length; c++) {
-        if (start >= cols[c].end) {
-          cols[c].end = end
-          laid.push({ ev, col: c, totalCols: 0 })
-          placed = true
-          break
-        }
-      }
-      if (!placed) {
-        laid.push({ ev, col: cols.length, totalCols: 0 })
-        cols.push({ end })
-      }
-    }
-    const totalCols = cols.length
-    return laid.map(l => ({ ...l, totalCols }))
-  }
 
   const totalHeight = 24 * hourHeight
 
@@ -866,7 +866,7 @@ function IntegrationsPanel({ onClose, integrations, icalUrl, onToggle, onCopyUrl
           </p>
           {icalUrl ? (
             <div className="flex gap-2">
-              <input type="text" readOnly value={icalUrl} className="flex-1 bg-muted rounded-lg px-3 py-2 text-xs font-mono text-muted-foreground truncate border" />
+              <input aria-label="Поле ввода" type="text" readOnly value={icalUrl} className="flex-1 bg-muted rounded-lg px-3 py-2 text-xs font-mono text-muted-foreground truncate border" />
               <Button size="sm" variant={icalCopied ? 'default' : 'outline'} onClick={onCopyUrl} className="shrink-0">
                 {icalCopied
                   ? <><Check className="size-3.5 mr-1" />{ru ? 'Скопировано' : 'Copied'}</>
@@ -1270,7 +1270,7 @@ export default function EmployerCalendar() {
           {view !== 'month' && (
             <div className="hidden md:flex items-center gap-1 text-[10px] text-muted-foreground mr-1">
               <span>Zoom</span>
-              <input type="range" min="0.4" max="2.5" step="0.1" value={zoom} onChange={e=>setZoom(Number(e.target.value))} className="w-16 h-1 accent-primary" />
+              <input aria-label="Поле ввода" type="range" min="0.4" max="2.5" step="0.1" value={zoom} onChange={e=>setZoom(Number(e.target.value))} className="w-16 h-1 accent-primary" />
               <span className="tabular-nums w-7">{Math.round(zoom*100)}%</span>
             </div>
           )}

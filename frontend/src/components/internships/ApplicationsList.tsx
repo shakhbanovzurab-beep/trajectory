@@ -145,14 +145,15 @@ function Avatar({ url }: { url: string | null }) {
   )
 }
 
+const STATUS_PILL_MAP: Record<ApplicationStatus, TranslationKey> = {
+  pending: 'appl_status_pending',
+  accepted: 'appl_status_accepted',
+  rejected: 'appl_status_rejected',
+  withdrawn: 'appl_status_withdrawn',
+  auto_rejected: 'appl_status_auto_rejected',
+}
+
 function StatusPill({ status }: { status: ApplicationStatus }) {
   const t = useTr()
-  const map: Record<ApplicationStatus, TranslationKey> = {
-    pending: 'appl_status_pending',
-    accepted: 'appl_status_accepted',
-    rejected: 'appl_status_rejected',
-    withdrawn: 'appl_status_withdrawn',
-    auto_rejected: 'appl_status_auto_rejected',
-  }
-  return <span className="text-xs">{t(map[status])}</span>
+  return <span className="text-xs">{t(STATUS_PILL_MAP[status])}</span>
 }

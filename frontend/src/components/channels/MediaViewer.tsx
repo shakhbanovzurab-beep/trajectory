@@ -100,7 +100,7 @@ export default function MediaViewer({ items, startIndex = 0, onClose }: Props) {
             draggable={false}
           />
         ) : (
-          <video
+          <video aria-label="Видео"
             src={current.url}
             controls
             autoPlay

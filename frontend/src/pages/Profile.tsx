@@ -219,7 +219,7 @@ export default function Profile() {
               >
                 <Camera className="size-6 text-white" />
               </button>
-              <input
+              <input aria-label="Выбор файла"
                 ref={avatarInputRef}
                 type="file"
                 accept="image/*"

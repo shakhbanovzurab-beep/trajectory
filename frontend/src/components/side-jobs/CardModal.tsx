@@ -113,7 +113,7 @@ export default function CardModal({ jobId, card, onClose, onUpdated }: Props) {
 
           <div className="space-y-1">
             <label className="text-xs font-medium text-muted-foreground">Описание</label>
-            <textarea
+            <textarea aria-label="Имя файла"
               value={s.description}
               onChange={set('description')}
               rows={4}

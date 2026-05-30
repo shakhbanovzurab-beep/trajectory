@@ -7,6 +7,8 @@ import { downsampleWaveform, generateWaveformBars } from '@/src/lib/audioWavefor
 
 const BAR_COUNT = 18
 
+const stripQuery = (u: string) => u.split('?')[0]
+
 interface VoiceMessageBubbleProps {
   audioUrl: string
   duration: number
@@ -45,7 +47,6 @@ export function VoiceMessageBubble({
   // меняться при ререндере. Сравниваем по «чистому» ключу без query-string,
   // чтобы isMine не сбрасывался зря — иначе бабл показывает props.duration
   // (заниженный) вместо globalDur из плеера и прогресс убегает.
-  const stripQuery = (u: string) => u.split('?')[0]
   const myKey = stripQuery(audioUrl)
   const isMine = !!track && stripQuery(track.src) === myKey
   const playing = isMine && isPlaying

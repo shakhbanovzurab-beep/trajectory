@@ -191,14 +191,14 @@ function NeuroLawyerInput({ text, streaming, ru, file, onTextChange, onSend, onS
         >
           <Paperclip className="size-4" />
         </button>
-        <input
+        <input aria-label="Выбор файла"
           ref={fileRef}
           type="file"
           accept={ACCEPTED_FILE_TYPES}
           className="hidden"
           onChange={handleFileInput}
         />
-        <textarea
+        <textarea aria-label="Спросите о трудовом праве..."
           ref={textRef}
           value={text}
           onChange={(e) => { onTextChange(e.target.value); autoResize() }}

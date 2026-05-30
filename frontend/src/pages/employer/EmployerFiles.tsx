@@ -557,7 +557,7 @@ function PreviewBody({ url, content, csvRows, loading, error, type, file, t, ru,
   )
   if (!url) return null
   if (type === 'image') return <img src={url} alt={file.name} className="max-w-full max-h-full object-contain mx-auto rounded-lg shadow-xl" />
-  if (type === 'video') return <video src={url} controls className="max-w-full max-h-full mx-auto rounded-lg shadow-xl" ><track kind="captions" /></video>
+  if (type === 'video') return <video aria-label="Видео" src={url} controls className="max-w-full max-h-full mx-auto rounded-lg shadow-xl" ><track kind="captions" /></video>
   if (type === 'pdf') return <iframe src={url} title={file.name} className="w-full flex-1 rounded-lg border border-white/10 min-h-[70vh]" sandbox="" />
   if (type === 'csv') return <CsvTable rows={csvRows ?? []} t={t} />
   if (type === 'code' && content !== null) return <CodeViewer content={content} file={file} />
@@ -826,7 +826,7 @@ function ShareUrlModal({ url, t, onClose }: ShareUrlModalProps) {
             <Loader2 className="size-6 animate-spin text-muted-foreground" />
           </div>
         ) : (
-          <input readOnly className="w-full border rounded-md px-3 py-2 text-xs bg-muted font-mono" value={url} />
+          <input aria-label="Поле ввода" readOnly className="w-full border rounded-md px-3 py-2 text-xs bg-muted font-mono" value={url} />
         )}
         <div className="flex gap-2">
           <Button className="flex-1" onClick={handleCopy} disabled={loading}>
@@ -892,7 +892,7 @@ function FileCard({ item, selected, renameId, renameName, ru, t, onCtrlClick, on
         )}
       </div>
       {isRenaming ? (
-        <input
+        <input aria-label="Поле ввода"
           ref={inputRefCb}
           className="w-full text-xs text-center border rounded px-1 bg-background"
           value={renameName}
@@ -998,7 +998,7 @@ function ListRow({ item, selected, renameId, renameName, ru, t, onCtrlClick, onR
         <div className="flex items-center gap-2">
           <FileIcon mime={item.mime_type} isFolder={item.is_folder} className="size-5 shrink-0" />
           {isRenaming ? (
-            <input
+            <input aria-label="Поле ввода"
               ref={inputRefCb}
               className="border rounded px-1 text-sm bg-background flex-1"
               value={renameName}
@@ -1038,11 +1038,11 @@ function ListView(props: ViewProps) {
     <table className="w-full text-sm">
       <thead>
         <tr className="border-b text-muted-foreground text-xs">
-          <th className="w-8 py-2 pl-3" />
+          <th className="w-8 py-2 pl-3" aria-label="Тип" />
           <th className="text-left p-2 font-medium">{props.t.name}</th>
           <th className="text-right py-2 px-3 font-medium">{props.t.size}</th>
           <th className="text-right py-2 px-3 font-medium">{props.t.date}</th>
-          <th className="w-8" />
+          <th className="w-8" aria-label="Действия" />
         </tr>
       </thead>
       <tbody>
@@ -1311,7 +1311,7 @@ export default function EmployerFiles() {
         />
       )}
 
-      <input ref={fileInputRef} type="file" multiple className="hidden" onChange={e => uploadFiles(e.target.files)} />
+      <input aria-label="Выбор файла" ref={fileInputRef} type="file" multiple className="hidden" onChange={e => uploadFiles(e.target.files)} />
 
       <DropZone
         dragOver={s.dragOver}
@@ -1413,6 +1413,7 @@ function FileHeader({ stats, usedPct, viewMode, uploading, searchQuery, ru, t, o
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
             <input
               type="search"
+              aria-label="Поиск"
               placeholder={t.searchPlaceholder}
               value={searchQuery}
               onChange={e => onSearch(e.target.value)}
@@ -1464,7 +1465,7 @@ function NewFolderDialog({ name, inputRef, t, onNameChange, onCreate, onClose }:
           <h3 className="font-semibold">{t.newFolder}</h3>
           <button type="button" onClick={onClose} aria-label={t.close}><X className="size-4" /></button>
         </div>
-        <input
+        <input aria-label="Поле ввода"
           ref={inputRef}
           className="w-full border rounded-md px-3 py-2 text-sm bg-background"
           placeholder={t.folderNamePlaceholder}

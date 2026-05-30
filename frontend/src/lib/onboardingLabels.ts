@@ -1,4 +1,4 @@
-export const ONBOARDING_LABELS_RU: Record<string, string> = {
+const ONBOARDING_LABELS_RU: Record<string, string> = {
   data_science: 'Data Science', ml_engineering: 'ML Engineering',
   data_analytics: 'Аналитика данных', data_engineering: 'Data Engineering',
   nlp_llm: 'NLP / LLM', computer_vision: 'Computer Vision',
@@ -18,7 +18,7 @@ export const ONBOARDING_LABELS_RU: Record<string, string> = {
   too_many_skills: 'Слишком много технологий', none: 'Всё отлично',
 }
 
-export const ONBOARDING_LABELS_EN: Record<string, string> = {
+const ONBOARDING_LABELS_EN: Record<string, string> = {
   data_science: 'Data Science', ml_engineering: 'ML Engineering',
   data_analytics: 'Data Analytics', data_engineering: 'Data Engineering',
   nlp_llm: 'NLP / LLM', computer_vision: 'Computer Vision',

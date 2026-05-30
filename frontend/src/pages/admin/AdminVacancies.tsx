@@ -34,6 +34,20 @@ const EXP_LABELS: Record<string, string> = {
   moreThan6: '6+ лет',
 }
 
+const emptyCreate: CreateVacancyRequest = {
+  title: '', company: '', description: '', salary_from: null, salary_to: null,
+  experience: 'noExperience', area: '', direction: 'Data Analyst',
+  key_skills: [], hr_contact_url: '',
+}
+
+const fmtSalary = (v: AdminVacancy) => {
+  if (!v.salary_from && !v.salary_to) return '—'
+  const parts = []
+  if (v.salary_from) parts.push(`от ${v.salary_from.toLocaleString()}`)
+  if (v.salary_to) parts.push(`до ${v.salary_to.toLocaleString()}`)
+  return parts.join(' ') + ' ₽'
+}
+
 export default function AdminVacancies() {
   const { language } = useAppStore()
   const qc = useQueryClient()
@@ -86,11 +100,6 @@ export default function AdminVacancies() {
     },
   })
 
-  const emptyCreate: CreateVacancyRequest = {
-    title: '', company: '', description: '', salary_from: null, salary_to: null,
-    experience: 'noExperience', area: '', direction: 'Data Analyst',
-    key_skills: [], hr_contact_url: '',
-  }
   const [createForm, setCreateForm] = useState<CreateVacancyRequest>(emptyCreate)
 
   const createMutation = useMutation({
@@ -121,13 +130,6 @@ export default function AdminVacancies() {
 
   const totalPages = data ? Math.ceil(data.total / LIMIT) : 0
 
-  const fmtSalary = (v: AdminVacancy) => {
-    if (!v.salary_from && !v.salary_to) return '—'
-    const parts = []
-    if (v.salary_from) parts.push(`от ${v.salary_from.toLocaleString()}`)
-    if (v.salary_to) parts.push(`до ${v.salary_to.toLocaleString()}`)
-    return parts.join(' ') + ' ₽'
-  }
 
   return (
     <div className="space-y-6 h-full overflow-y-auto">

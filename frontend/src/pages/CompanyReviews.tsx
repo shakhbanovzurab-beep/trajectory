@@ -89,6 +89,8 @@ const fmtSalary = (v: number) => {
   return String(v)
 }
 
+const RATING_KEYS = ['satisfaction', 'culture', 'growth', 'work_life_balance'] as const
+
 export default function CompanyReviews() {
   const { language } = useAppStore()
   const ru = language === 'ru'
@@ -347,8 +349,7 @@ export default function CompanyReviews() {
       ? [{ job_title: m.job_title, salary: m.salary, bonus: m.bonus || 0 }]
       : [])
 
-    const ratingKeys = ['satisfaction', 'culture', 'growth', 'work_life_balance'] as const
-    const detailRatings = ratingKeys.flatMap(key => {
+    const detailRatings = RATING_KEYS.flatMap(key => {
       const vals = detailMetrics.flatMap((m: any) => {
         const v = m[key]
         return v != null ? [v] : []

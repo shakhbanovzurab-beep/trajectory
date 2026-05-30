@@ -361,30 +361,33 @@ function DeleteConvModal({ userName, onConfirm, onCancel, language }: {
 }) {
   const [forAll, setForAll] = useState(false)
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" role="button" tabIndex={0} aria-label="Close" onClick={onCancel} onKeyDown={e => e.key === 'Enter' && onCancel()}>
-      <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5 dark:border dark:border-white/10" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+    <dialog open className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" onClick={onCancel}>
+      <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5 dark:border dark:border-white/10" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
         <h3 className="font-semibold text-base text-center mb-4">
           {language === 'ru' ? 'Удалить выбранный чат?' : 'Delete this chat?'}
         </h3>
         <label className="flex items-center gap-2.5 mb-5 cursor-pointer select-none justify-center">
-          <div
-            role="checkbox"
-            aria-checked={forAll}
-            tabIndex={0}
+          <input
+            type="checkbox"
+            checked={forAll}
+            onChange={() => setForAll(!forAll)}
+            aria-label={language === 'ru' ? `Удалить у меня и у ${userName}` : `Also delete for ${userName}`}
+            className="sr-only"
+          />
+          <span
+            aria-hidden="true"
             className={cn(
               "size-5 rounded-full border-2 flex items-center justify-center transition-colors shrink-0",
               forAll ? "bg-red-500 border-red-500" : "border-muted-foreground/40"
             )}
-            onClick={() => setForAll(!forAll)}
-            onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setForAll(!forAll) } }}
           >
             {forAll && (
               <svg viewBox="0 0 12 12" className="size-3 text-white" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <polyline points="2 6 5 9 10 3" />
               </svg>
             )}
-          </div>
-          <span className="text-sm" role="button" tabIndex={0} onClick={() => setForAll(!forAll)} onKeyDown={e => { if (e.key === 'Enter') setForAll(!forAll) }}>
+          </span>
+          <span className="text-sm">
             {language === 'ru' ? `Удалить у меня и у ${userName}` : `Also delete for ${userName}`}
           </span>
         </label>
@@ -397,7 +400,7 @@ function DeleteConvModal({ userName, onConfirm, onCancel, language }: {
           </Button>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }
 
@@ -407,8 +410,8 @@ function BlockConfirmModal({ userName, onConfirm, onCancel, language }: {
 }) {
   const t = T[language as keyof typeof T] ?? T.en
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" role="button" tabIndex={0} aria-label="Close" onClick={onCancel} onKeyDown={e => e.key === 'Enter' && onCancel()}>
-      <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5 dark:border dark:border-white/10" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+    <dialog open className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" onClick={onCancel}>
+      <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5 dark:border dark:border-white/10" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
         <h3 className="font-semibold text-base text-center mb-2">{t.blockTitle(userName)}</h3>
         <p className="text-xs text-muted-foreground text-center mb-5">{t.blockHint}</p>
         <div className="flex gap-3">
@@ -416,7 +419,7 @@ function BlockConfirmModal({ userName, onConfirm, onCancel, language }: {
           <Button className="flex-1 bg-red-500 hover:bg-red-600 text-white dark:bg-yellow-500 dark:hover:bg-yellow-600 dark:text-black" onClick={onConfirm}>{t.blockBtn}</Button>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }
 
@@ -455,8 +458,8 @@ function UserInfoModal({ userId, fallbackName, fallbackAvatar, onClose, language
 
   return (
     <>
-      <div className="fixed inset-0 z-50 bg-black/60 flex items-center md:items-center justify-center" role="button" tabIndex={0} aria-label="Close" onClick={onClose} onKeyDown={e => e.key === 'Enter' && onClose()}>
-        <div className="bg-card md:rounded-2xl shadow-2xl w-full md:max-w-md md:my-4 max-h-screen md:max-h-[90vh] flex flex-col overflow-hidden dark:border dark:border-white/10" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+      <dialog open className="fixed inset-0 z-50 bg-black/60 flex items-center md:items-center justify-center" onClick={onClose}>
+        <div className="bg-card md:rounded-2xl shadow-2xl w-full md:max-w-md md:my-4 max-h-screen md:max-h-[90vh] flex flex-col overflow-hidden dark:border dark:border-white/10" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
           {/* Sticky header */}
           <div className="flex justify-between items-center px-4 h-12 border-b shrink-0 bg-card/95 backdrop-blur">
             <h3 className="font-semibold text-base">{t.profileTitle}</h3>
@@ -542,7 +545,7 @@ function UserInfoModal({ userId, fallbackName, fallbackAvatar, onClose, language
             </div>
           )}
         </div>
-      </div>
+      </dialog>
 
       {avatarViewer && avatar && (
         <MediaViewer
@@ -692,12 +695,12 @@ function UserSearchModal({ onSelect, onClose }: { onSelect: (user: DMSearchUser)
   }, [query])
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center pt-20" role="button" tabIndex={0} aria-label="Close" onClick={onClose} onKeyDown={e => e.key === 'Enter' && onClose()}>
-      <div className="bg-card rounded-xl shadow-2xl w-full max-w-md mx-4 dark:border dark:border-white/10" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+    <dialog open className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center pt-20" onClick={onClose}>
+      <div className="bg-card rounded-xl shadow-2xl w-full max-w-md mx-4 dark:border dark:border-white/10" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
         <div className="p-4 border-b">
           <div className="flex items-center gap-2">
             <Search className="size-4 text-muted-foreground" />
-            <input
+            <input aria-label="Поиск пользователей..."
               ref={inputRef}
               value={query}
               onChange={e => setQuery(e.target.value)}
@@ -733,7 +736,7 @@ function UserSearchModal({ onSelect, onClose }: { onSelect: (user: DMSearchUser)
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }
 
@@ -963,9 +966,9 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
           {showEmojiPicker && emojiAnchor && (
             <>
               <button type="button" aria-label="Закрыть" className="fixed inset-0 z-50 cursor-default" onClick={() => { setShowEmojiPicker(false); setHovered(false) }} />
-              <div role="dialog" className="fixed z-50" style={emojiPickerStyle(emojiAnchor)} onKeyDown={e => e.stopPropagation()}>
+              <dialog open className="fixed z-50" style={emojiPickerStyle(emojiAnchor)} onKeyDown={e => e.stopPropagation()}>
                 <Picker data={emojiData} i18n={language === 'ru' ? emojiI18nRu : undefined} onEmojiSelect={(e: any) => { onReaction(msg.id, e.native, false); setShowEmojiPicker(false); setShowReactions(false); setHovered(false) }} theme={theme} locale={language === 'ru' ? 'ru' : 'en'} previewPosition="none" skinTonePosition="none" maxFrequentRows={1} perLine={8} />
-              </div>
+              </dialog>
             </>
           )}
           {msg.reactions && msg.reactions.length > 0 && (
@@ -1076,9 +1079,9 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
 
           {/* Video files */}
           {!isVoice && msg.file_url && msg.file_content_type && isVideoFile(msg.file_content_type) && (
-            <button type="button" className="block mt-1 cursor-pointer relative group" onClick={() => onMediaOpen?.({ url: msg.file_url!, type: 'video', name: msg.file_name || undefined })}>
+            <button type="button" aria-label="Открыть видео" className="block mt-1 cursor-pointer relative group" onClick={() => onMediaOpen?.({ url: msg.file_url!, type: 'video', name: msg.file_name || undefined })}>
               <div className="min-h-[200px] min-w-[200px] rounded-lg bg-muted/30 overflow-hidden">
-                <video src={`${msg.file_url}#t=0.1`} className="rounded-lg max-w-full max-h-[300px] object-cover" muted preload="metadata" poster={msg.thumbnail_url || undefined}><track kind="captions" /></video>
+                <video aria-label="Видео" src={`${msg.file_url}#t=0.1`} className="rounded-lg max-w-full max-h-[300px] object-cover" muted preload="metadata" poster={msg.thumbnail_url || undefined}><track kind="captions" /></video>
               </div>
               <div className="absolute inset-0 flex items-center justify-center bg-black/20 rounded-lg group-hover:bg-black/30 transition-colors">
                 <div className="size-12 rounded-full bg-black/60 flex items-center justify-center">
@@ -1135,9 +1138,9 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
         {showEmojiPicker && emojiAnchor && (
           <>
             <button type="button" aria-label="Закрыть" className="fixed inset-0 z-50 cursor-default" onClick={() => { setShowEmojiPicker(false); setHovered(false) }} />
-            <div role="dialog" className="fixed z-50" style={emojiPickerStyle(emojiAnchor)} onKeyDown={e => e.stopPropagation()}>
+            <dialog open className="fixed z-50" style={emojiPickerStyle(emojiAnchor)} onKeyDown={e => e.stopPropagation()}>
               <Picker data={emojiData} i18n={language === 'ru' ? emojiI18nRu : undefined} onEmojiSelect={(e: any) => { onReaction(msg.id, e.native, false); setShowEmojiPicker(false); setShowReactions(false); setHovered(false) }} theme={theme} locale={language === 'ru' ? 'ru' : 'en'} previewPosition="none" skinTonePosition="none" maxFrequentRows={1} perLine={8} />
-            </div>
+            </dialog>
           </>
         )}
         </div>
@@ -1514,8 +1517,8 @@ function ChatArea({
             />
           )}
           <div className="flex items-center gap-2">
-            <input ref={fileInputRef} type="file" className="hidden" onChange={handleFileChange} />
-            <input ref={photoInputRef} type="file" className="hidden" accept="image/*,video/*" onChange={handleFileChange} />
+            <input aria-label="Выбор файла" ref={fileInputRef} type="file" className="hidden" onChange={handleFileChange} />
+            <input aria-label="Выбор файла" ref={photoInputRef} type="file" className="hidden" accept="image/*,video/*" onChange={handleFileChange} />
             <div className="relative">
               <Button variant="ghost" size="icon" className="shrink-0 size-9 [&_svg]:!size-5"
                 onClick={() => setShowPlusMenu(!showPlusMenu)}>
@@ -1583,7 +1586,7 @@ function ChatArea({
                   />
                 </div>
               )}
-              <textarea
+              <textarea aria-label="Сообщение..."
                 ref={textareaRef}
                 value={text}
                 onChange={e => setText(e.target.value)}

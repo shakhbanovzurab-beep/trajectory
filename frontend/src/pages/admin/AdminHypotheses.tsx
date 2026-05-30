@@ -190,7 +190,7 @@ function AddHypothesisModal({ onClose, onSave }: { onClose: () => void; onSave: 
                     <span>{{ impact: 'Impact (Влияние)', confidence: 'Confidence (Уверенность)', ease: 'Ease (Лёгкость)' }[k]}</span>
                     <span className="font-bold text-foreground">{form[k]}</span>
                   </div>
-                  <input type="range" min={1} max={10} value={form[k]} onChange={e => set(k, Number(e.target.value))} className="w-full accent-primary" />
+                  <input aria-label="Поле ввода" type="range" min={1} max={10} value={form[k]} onChange={e => set(k, Number(e.target.value))} className="w-full accent-primary" />
                 </div>
               ))}
             </div>
@@ -290,7 +290,7 @@ export default function AdminHypotheses() {
             className="rounded-lg border bg-card px-3 py-1.5 text-sm"
           >
             <option value="">Все категории</option>
-            {[...new Set(hypotheses.map(h => h.category))].sort().map(c => (
+            {Array.from(new Set(hypotheses.map(h => h.category))).toSorted().map(c => (
               <option key={c} value={c}>{c}</option>
             ))}
           </select>

@@ -141,8 +141,8 @@ export default function SkillMindmap() {
 
   const topSkills = useMemo(() => {
     if (!graphData) return []
-    return [...graphData.nodes]
-      .sort((a, b) => {
+    return graphData.nodes
+      .toSorted((a, b) => {
         const valA = (a as any).val?.count ?? ((a as any).val || 0)
         const valB = (b as any).val?.count ?? ((b as any).val || 0)
         return valB - valA

@@ -764,7 +764,7 @@ export const objectTypes = [
   }
 ] as const;
 
-export const directionPrograms = [
+const directionPrograms = [
   {
     "slug": "construction",
     "label": "Строительство"

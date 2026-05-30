@@ -80,7 +80,7 @@ function ColumnAddRow({ jobId, column, onAdded }: { jobId: string; column: Colum
 
   return (
     <div className="space-y-1.5">
-      <textarea
+      <textarea aria-label="Название карточки…"
         value={title}
         onChange={e => setTitle(e.target.value)}
         onKeyDown={e => {

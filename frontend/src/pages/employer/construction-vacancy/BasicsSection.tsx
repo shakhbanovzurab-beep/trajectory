@@ -39,7 +39,7 @@ export default function BasicsSection({ value, onChange }: Props) {
         />
       </Field>
       <Field label="Описание задач *">
-        <textarea
+        <textarea aria-label="Поле ввода"
           value={value.description}
           onChange={e => set('description', e.target.value)}
           rows={6}

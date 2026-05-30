@@ -245,7 +245,7 @@ function DisputeForm({ jobId, onClose, onCreated }: DisputeFormProps) {
         <ShieldAlert className="size-4 text-rose-700 dark:text-amber-300" />
         <p className="text-sm font-medium text-rose-900 dark:text-amber-200">Открыть спор</p>
       </div>
-      <textarea
+      <textarea aria-label="Что не так и чего вы ждёте от другой стороны?"
         value={desc}
         onChange={e => setDesc(e.target.value)}
         rows={4}

@@ -145,7 +145,7 @@ function EmployerGlobalSearch() {
     <div className="relative flex-1 max-w-lg">
       <div className="relative">
         <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground pointer-events-none" />
-        <input
+        <input aria-label="Поиск"
           ref={inputRef}
           type="text"
           value={query}

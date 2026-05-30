@@ -214,7 +214,7 @@ export default function EmployerInternshipsHub() {
             <div className="grid gap-2 sm:grid-cols-[1fr_auto_auto]">
               <div className="relative">
                 <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                <input
+                <input aria-label="Поле ввода"
                   value={state.skill}
                   onChange={(e) => dispatch({ type: 'skill', v: e.target.value })}
                   placeholder={t('filter_skill')}

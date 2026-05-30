@@ -125,7 +125,7 @@ export default function LiveStreamSetup({ channelName, slug, ru, onStart, onClos
 
           {source === 'device' && (
             <div className="rounded-xl bg-black/90 aspect-video overflow-hidden relative">
-              <video ref={previewRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>
+              <video aria-label="Видео" ref={previewRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>
               <div className="absolute inset-0 flex items-center justify-center text-white/40 text-xs pointer-events-none">
                 {ru ? 'Превью камеры' : 'Camera preview'}
               </div>

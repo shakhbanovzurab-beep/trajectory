@@ -447,6 +447,23 @@ function MindMapTab({ mapData, isLoading, isFullscreen, onToggleFullscreen, onRe
 
 /* ─── CopilotPanel ──────────────────────────────────────── */
 
+const defaultChat: ChatMsg[] = [{ id: 'welcome', role: 'assistant', content: 'Привет! Я ассистент встречи. Задайте вопрос о ходе обсуждения.' }]
+
+const copilotTabs = [
+  { id: 'transcript' as const, label: 'Эфир', icon: MessageSquare },
+  { id: 'chat' as const, label: 'Чат', icon: BrainCircuit },
+  { id: 'insights' as const, label: 'Смыслы', icon: Zap },
+  { id: 'mindmap' as const, label: 'Карта', icon: Network },
+]
+
+function insightMeta(type: Insight['type']) {
+  switch (type) {
+    case 'summary': return { icon: FileText, color: 'text-yellow-400', bg: 'bg-yellow-500/[0.08]', border: 'ring-yellow-500/15', label: 'Решение' }
+    case 'task': return { icon: ListChecks, color: 'text-emerald-400', bg: 'bg-emerald-500/[0.08]', border: 'ring-emerald-500/15', label: 'Задача' }
+    case 'idea': return { icon: Lightbulb, color: 'text-violet-400', bg: 'bg-violet-500/[0.08]', border: 'ring-violet-500/15', label: 'Идея' }
+  }
+}
+
 function CopilotPanel({
   onClose, transcriptEntries, onSyncInsights, onSyncMindmap,
   initialChat, initialInsights, initialMindmap, onPersist, isMobile,
@@ -461,7 +478,6 @@ function CopilotPanel({
   onPersist?: (data: { copilotChat: ChatMsg[]; copilotInsights: Insight[]; copilotMindmap: MindMapData | null }) => void
   isMobile?: boolean
 }) {
-  const defaultChat: ChatMsg[] = [{ id: 'welcome', role: 'assistant', content: 'Привет! Я ассистент встречи. Задайте вопрос о ходе обсуждения.' }]
   const [cp, setCp] = useState({
     activeTab: 'transcript' as 'transcript' | 'chat' | 'insights' | 'mindmap',
     chatMessages: (initialChat?.length ? initialChat : defaultChat) as ChatMsg[],
@@ -600,21 +616,6 @@ function CopilotPanel({
     }
   }, [transcriptEntries])
 
-  const insightMeta = (type: Insight['type']) => {
-    switch (type) {
-      case 'summary': return { icon: FileText, color: 'text-yellow-400', bg: 'bg-yellow-500/[0.08]', border: 'ring-yellow-500/15', label: 'Решение' }
-      case 'task': return { icon: ListChecks, color: 'text-emerald-400', bg: 'bg-emerald-500/[0.08]', border: 'ring-emerald-500/15', label: 'Задача' }
-      case 'idea': return { icon: Lightbulb, color: 'text-violet-400', bg: 'bg-violet-500/[0.08]', border: 'ring-violet-500/15', label: 'Идея' }
-    }
-  }
-
-  const tabs = [
-    { id: 'transcript' as const, label: 'Эфир', icon: MessageSquare },
-    { id: 'chat' as const, label: 'Чат', icon: BrainCircuit },
-    { id: 'insights' as const, label: 'Смыслы', icon: Zap },
-    { id: 'mindmap' as const, label: 'Карта', icon: Network },
-  ]
-
   return (
     <div className={cn(
       'flex flex-col shrink-0 animate-in slide-in-from-right duration-200',
@@ -632,7 +633,7 @@ function CopilotPanel({
         <button type="button" onClick={onClose} className="size-11 md:w-8 md:h-8 rounded-xl hover:bg-white/[0.06] flex items-center justify-center text-white/40 hover:text-white/70 transition-colors"><X size={16} /></button>
       </div>
       <div className="flex border-b border-white/[0.06]">
-        {tabs.map(tab => (
+        {copilotTabs.map(tab => (
           <button type="button" key={tab.id} onClick={() => setActiveTab(tab.id)}
             className={cn('flex-1 py-3.5 flex flex-col items-center gap-1.5 text-[9px] font-semibold uppercase tracking-widest border-b-2 transition-colors',
               activeTab === tab.id ? 'border-yellow-400 text-white' : 'border-transparent text-white/30 hover:text-white/50')}>
@@ -695,7 +696,7 @@ function CopilotPanel({
             </div>
             <div className="px-4 pb-3">
               <div className="rounded-2xl p-1 flex items-center bg-white/[0.05] ring-1 ring-white/[0.08]">
-                <input type="text" placeholder="Спросите..." className="meeting-input flex-1 bg-transparent border-none outline-none px-3 py-2 text-xs text-white placeholder-white/25"
+                <input aria-label="Спросите..." type="text" placeholder="Спросите..." className="meeting-input flex-1 bg-transparent border-none outline-none px-3 py-2 text-xs text-white placeholder-white/25"
                   value={chatInput} onChange={e => setChatInput(e.target.value)} onKeyDown={e => e.key === 'Enter' && sendChatMessage(chatInput)} disabled={isChatLoading} />
                 <button type="button" onClick={() => sendChatMessage(chatInput)} disabled={isChatLoading || !chatInput.trim()}
                   className="size-8 rounded-xl flex items-center justify-center bg-yellow-500 text-black hover:bg-yellow-400 disabled:opacity-30 disabled:bg-white/[0.06] transition-all shadow-lg shadow-yellow-500/20 disabled:shadow-none">
@@ -808,7 +809,7 @@ function WaitingRoom({ roomId, userName, isGuest, onJoin, onCancel, onNameChange
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
                 <div className="size-14 sm:w-16 sm:h-16 rounded-full bg-muted-foreground/10 flex items-center justify-center"><VideoOff className="size-5 sm:w-6 sm:h-6 text-muted-foreground" /></div>
                 <p className="text-xs text-muted-foreground">Камера выключена</p></div>
-            ) : <video ref={videoRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
+            ) : <video aria-label="Видео" ref={videoRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
             <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-2 p-1.5 rounded-2xl bg-black/50 backdrop-blur-sm border border-white/10">
               <button type="button" onClick={() => setIsMuted(!isMuted)} className={cn('size-10 rounded-xl flex items-center justify-center', isMuted ? 'bg-red-500/80 text-white' : 'bg-white/10 text-white hover:bg-white/20')}>
                 {isMuted ? <MicOff className="size-4" /> : <Mic className="size-4" />}</button>
@@ -909,6 +910,14 @@ function formatFileSize(bytes: number) {
   return `${(bytes / (1024 * 1024)).toFixed(1)} МБ`
 }
 
+const isImageFile = (type: string) => type.startsWith('image/')
+
+// Check if message is a single emoji (1-3 emojis, no other text)
+const isSingleEmoji = (text: string) => {
+  const emojiRegex = /^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}){1,3}$/u
+  return emojiRegex.test(text.trim())
+}
+
 function MeetingChat({ messages, input, onInputChange, onSend, onSendFile }: {
   messages: { id: number; sender: string; text: string; time: string; file?: ChatFileAttachment }[]
   input: string; onInputChange: (v: string) => void; onSend: () => void
@@ -984,13 +993,6 @@ function MeetingChat({ messages, input, onInputChange, onSend, onSendFile }: {
     setPendingFile(null)
   }
 
-  const isImageFile = (type: string) => type.startsWith('image/')
-
-  // Check if message is a single emoji (1-3 emojis, no other text)
-  const isSingleEmoji = (text: string) => {
-    const emojiRegex = /^(?:\p{Emoji_Presentation}|\p{Extended_Pictographic}){1,3}$/u
-    return emojiRegex.test(text.trim())
-  }
 
   // Group consecutive messages from the same sender
   const grouped = useMemo(() => {
@@ -1098,7 +1100,7 @@ function MeetingChat({ messages, input, onInputChange, onSend, onSendFile }: {
             </button>
           </div>
         )}
-        <input ref={fileInputRef} type="file" className="hidden"
+        <input aria-label="Выбор файла" ref={fileInputRef} type="file" className="hidden"
           accept={ALLOWED_FILE_TYPES.join(',')}
           onChange={handleFileSelect} />
         <div className="flex gap-1.5 items-end bg-white/[0.05] rounded-2xl p-1.5 ring-1 ring-white/[0.06]">
@@ -1111,7 +1113,7 @@ function MeetingChat({ messages, input, onInputChange, onSend, onSendFile }: {
             className="size-11 md:w-9 md:h-9 rounded-xl flex items-center justify-center shrink-0 text-white/30 hover:text-white/50 hover:bg-white/[0.04] transition-colors">
             <Paperclip className="size-4" />
           </button>
-          <textarea ref={textareaRef} value={input} onChange={e => onInputChange(e.target.value)}
+          <textarea aria-label="Сообщение..." ref={textareaRef} value={input} onChange={e => onInputChange(e.target.value)}
             onKeyDown={handleKeyDown} placeholder="Сообщение..."
             rows={1}
             className="meeting-input flex-1 bg-transparent py-2 px-1 text-sm md:text-xs outline-none resize-none max-h-[120px] leading-relaxed placeholder:text-white/25" />
@@ -1189,6 +1191,8 @@ function cleanupExpiredMeetings() {
 cleanupExpiredMeetings()
 
 /* ─── Main MeetingRoom page ─────────────────────────────── */
+
+const formatDuration = (s: number) => [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map(v => String(v).padStart(2, '0')).join(':')
 
 export default function MeetingRoomPage() {
   const { roomId } = useParams<{ roomId: string }>()
@@ -1316,7 +1320,6 @@ export default function MeetingRoomPage() {
     return () => clearInterval(durationRef.current)
   }, [phase])
 
-  const formatDuration = (s: number) => [Math.floor(s / 3600), Math.floor((s % 3600) / 60), s % 60].map(v => String(v).padStart(2, '0')).join(':')
 
   // Prefetch LiveKit token during WaitingRoom — only for authenticated users.
   // Guests: token fetched at Join time so the latest guest_name is used.
@@ -2162,12 +2165,12 @@ export default function MeetingRoomPage() {
               <div className="meeting-video-tile flex-1 relative rounded-2xl md:rounded-[20px] overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-lg shadow-black/20">
                 {remoteScreenPeer ? (
                   /* Remote screen share — show as main video */
-                  <video autoPlay playsInline className="size-full object-contain bg-gray-950"
+                  <video aria-label="Видео" autoPlay playsInline className="size-full object-contain bg-gray-950"
                     ref={el => { if (el && el.srcObject !== remoteScreenPeer.stream) { el.srcObject = remoteScreenPeer.stream; el.play().catch(() => {}) } }} ><track kind="captions" /></video>
                 ) : isCameraOff ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900">
                     <div className="size-24 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-3xl font-bold text-white shadow-lg shadow-yellow-500/20">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
-                ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
+                ) : <video aria-label="Видео" ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
                 {(isSharing || remoteScreenPeer) && <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-yellow-500 text-[10px] font-semibold text-black shadow-lg shadow-yellow-500/30">Демонстрация{remoteScreenPeer ? ` — ${remoteScreenPeer.name.replace(' — Демонстрация', '')}` : ''}</div>}
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-3">
                   <div className="flex items-center gap-1.5">
@@ -2183,13 +2186,13 @@ export default function MeetingRoomPage() {
                   <div className="meeting-video-tile relative rounded-2xl overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-md shadow-black/20 shrink-0 aspect-video h-full">
                     {isCameraOff ? (
                       <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="size-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-sm font-bold text-white">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
-                    ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
+                    ) : <video aria-label="Видео" ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-1.5"><span className="text-[10px] font-medium truncate">{displayName} (Вы)</span></div>
                   </div>
                 )}
                 {peers.flatMap(peer => peer.id === remoteScreenPeer?.id ? [] : [(
                   <div key={peer.id} className="meeting-video-tile relative rounded-2xl overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-md shadow-black/20 shrink-0 aspect-video h-full">
-                    {peer.stream && peer.hasVideo !== false ? <video autoPlay playsInline className={cn('size-full', peer.isScreenShare ? 'object-contain bg-black' : 'object-cover')}
+                    {peer.stream && peer.hasVideo !== false ? <video aria-label="Видео" autoPlay playsInline className={cn('size-full', peer.isScreenShare ? 'object-contain bg-black' : 'object-cover')}
                       ref={el => { if (el && el.srcObject !== peer.stream) { el.srcObject = peer.stream; el.play().catch(() => {}) } }} ><track kind="captions" /></video>
                     : <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="size-10 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-sm font-bold text-white">{peer.name.charAt(0).toUpperCase()}</div></div>}
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-1.5"><span className="text-[10px] font-medium truncate">{peer.name}</span></div>
@@ -2202,12 +2205,12 @@ export default function MeetingRoomPage() {
             <div className="size-full flex gap-2 md:gap-3">
               <div className="meeting-video-tile flex-1 relative rounded-2xl md:rounded-[20px] overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-lg shadow-black/20">
                 {remoteScreenPeer ? (
-                  <video autoPlay playsInline className="size-full object-contain bg-gray-950"
+                  <video aria-label="Видео" autoPlay playsInline className="size-full object-contain bg-gray-950"
                     ref={el => { if (el && el.srcObject !== remoteScreenPeer.stream) { el.srcObject = remoteScreenPeer.stream; el.play().catch(() => {}) } }} ><track kind="captions" /></video>
                 ) : isCameraOff ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900">
                     <div className="size-24 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-3xl font-bold text-white shadow-lg shadow-yellow-500/20">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
-                ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
+                ) : <video aria-label="Видео" ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
                 {(isSharing || remoteScreenPeer) && <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-yellow-500 text-[10px] font-semibold text-black shadow-lg shadow-yellow-500/30">Демонстрация</div>}
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-3">
                   <div className="flex items-center gap-1.5">
@@ -2221,13 +2224,13 @@ export default function MeetingRoomPage() {
                   <div className="meeting-video-tile relative rounded-2xl overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-md shadow-black/20 shrink-0 aspect-video w-full">
                     {isCameraOff ? (
                       <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="size-10 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-sm font-bold text-white">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
-                    ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
+                    ) : <video aria-label="Видео" ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-1.5"><span className="text-[10px] font-medium truncate">{displayName} (Вы)</span></div>
                   </div>
                 )}
                 {peers.flatMap(peer => peer.id === remoteScreenPeer?.id ? [] : [(
                   <div key={peer.id} className="meeting-video-tile relative rounded-2xl overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-md shadow-black/20 shrink-0 aspect-video w-full">
-                    {peer.stream && peer.hasVideo !== false ? <video autoPlay playsInline className={cn('size-full', peer.isScreenShare ? 'object-contain bg-black' : 'object-cover')}
+                    {peer.stream && peer.hasVideo !== false ? <video aria-label="Видео" autoPlay playsInline className={cn('size-full', peer.isScreenShare ? 'object-contain bg-black' : 'object-cover')}
                       ref={el => { if (el && el.srcObject !== peer.stream) { el.srcObject = peer.stream; el.play().catch(() => {}) } }} ><track kind="captions" /></video>
                     : <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="size-10 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-sm font-bold text-white">{peer.name.charAt(0).toUpperCase()}</div></div>}
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent p-1.5"><span className="text-[10px] font-medium truncate">{peer.name}</span></div>
@@ -2247,7 +2250,7 @@ export default function MeetingRoomPage() {
                 {isCameraOff ? (
                   <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900">
                     <div className="size-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-xl md:text-2xl font-bold text-white shadow-lg shadow-yellow-500/20">{(displayName || 'V').charAt(0).toUpperCase()}</div></div>
-                ) : <video ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
+                ) : <video aria-label="Видео" ref={localVideoCallbackRef} autoPlay muted playsInline className="size-full object-cover scale-x-[-1]" ><track kind="captions" /></video>}
                 {isSharing && <div className="absolute top-2.5 left-2.5 md:top-3 md:left-3 px-2.5 py-1 rounded-full bg-yellow-500 text-[10px] md:text-xs font-semibold text-black shadow-lg shadow-yellow-500/30">Демонстрация</div>}
                 <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent p-2.5 md:p-3">
                   <div className="flex items-center gap-1.5">
@@ -2260,7 +2263,7 @@ export default function MeetingRoomPage() {
               {peers.map(peer => (
                 <div key={peer.id} className={cn('meeting-video-tile relative rounded-2xl md:rounded-[20px] overflow-hidden bg-zinc-800/80 ring-1 ring-white/[0.08] shadow-lg shadow-black/20',
                   peer.isScreenShare && 'col-span-full')}>
-                  {peer.stream && peer.hasVideo !== false ? <video autoPlay playsInline className={cn('size-full', peer.isScreenShare ? 'object-contain bg-black' : 'object-cover')}
+                  {peer.stream && peer.hasVideo !== false ? <video aria-label="Видео" autoPlay playsInline className={cn('size-full', peer.isScreenShare ? 'object-contain bg-black' : 'object-cover')}
                     ref={el => { if (el && el.srcObject !== peer.stream) { el.srcObject = peer.stream; el.play().catch(() => {}) } }} ><track kind="captions" /></video>
                   : <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-zinc-900"><div className="size-16 md:w-20 md:h-20 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-xl md:text-2xl font-bold text-white shadow-lg shadow-violet-500/20">{peer.name.charAt(0).toUpperCase()}</div></div>}
                   {peer.isScreenShare && <div className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-yellow-500 text-[10px] font-semibold text-black">Демонстрация</div>}

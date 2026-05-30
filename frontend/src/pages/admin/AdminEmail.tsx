@@ -194,7 +194,7 @@ export default function AdminEmail() {
       {/* Preview modal */}
       {s.previewHtml && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60" role="dialog" aria-modal="true">
-          <button type="button" className="absolute inset-0 cursor-default" onClick={() => set({ previewHtml: null })} />
+          <button type="button" aria-label="Закрыть" className="absolute inset-0 cursor-default" onClick={() => set({ previewHtml: null })} />
           <div className="relative z-10 bg-white rounded-2xl shadow-2xl w-full max-w-xl mx-4 max-h-[85vh] flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-4 py-3 border-b bg-gray-50">
               <span className="text-sm font-semibold text-gray-900">Предпросмотр письма</span>

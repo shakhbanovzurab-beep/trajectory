@@ -22,10 +22,32 @@ function _urlBase64ToUint8Array(base64String: string): Uint8Array {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0))
 }
 
+const _subscribePush = async () => {
+  const [reg, { public_key }] = await Promise.all([
+    navigator.serviceWorker.ready,
+    pushApi.getVapidPublicKey(),
+  ])
+  const sub = await reg.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: _urlBase64ToUint8Array(public_key),
+  })
+  await pushApi.subscribe(sub.toJSON())
+}
+
+const _unsubscribePush = async () => {
+  if (!('serviceWorker' in navigator)) return
+  const reg = await navigator.serviceWorker.ready
+  const sub = await reg.pushManager.getSubscription()
+  if (!sub) return
+  await pushApi.unsubscribe(sub.toJSON())
+  await sub.unsubscribe()
+}
+
 function CustomSwitch({ checked, onCheckedChange }: { checked: boolean, onCheckedChange: (val: boolean) => void }) {
   return (
     <button type="button"
       role="switch"
+      aria-label="Переключатель"
       aria-checked={checked}
       onClick={() => onCheckedChange(!checked)}
       className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background ${checked ? 'bg-primary' : 'bg-input'}`}
@@ -190,25 +212,6 @@ export default function Settings() {
     } catch {
       toast.error(t.error)
     }
-  }
-
-  const _subscribePush = async () => {
-    const reg = await navigator.serviceWorker.ready
-    const { public_key } = await pushApi.getVapidPublicKey()
-    const sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: _urlBase64ToUint8Array(public_key),
-    })
-    await pushApi.subscribe(sub.toJSON())
-  }
-
-  const _unsubscribePush = async () => {
-    if (!('serviceWorker' in navigator)) return
-    const reg = await navigator.serviceWorker.ready
-    const sub = await reg.pushManager.getSubscription()
-    if (!sub) return
-    await pushApi.unsubscribe(sub.toJSON())
-    await sub.unsubscribe()
   }
 
   return (

@@ -165,6 +165,25 @@ function AttachedVacancyBadge({ vacancy, onRemove, ru }: { vacancy: Vacancy; onR
 }
 
 
+function buildFullMessage(text: string, vacancy: Vacancy | null): string {
+  if (!vacancy) return text
+  const salary = (vacancy.salary_from || vacancy.salary_to)
+    ? [vacancy.salary_from && `от ${vacancy.salary_from.toLocaleString()}`, vacancy.salary_to && `до ${vacancy.salary_to.toLocaleString()}`].filter(Boolean).join(' ') + ' руб.'
+    : 'не указана'
+  const skills = vacancy.key_skills.length > 0 ? vacancy.key_skills.join(', ') : 'не указаны'
+  return `[Прикреплённая вакансия]
+Название: ${vacancy.title}
+Компания: ${vacancy.company}
+Город: ${vacancy.area}
+Направление: ${vacancy.direction}
+Опыт: ${EXP_MAP[vacancy.experience] || vacancy.experience}
+Зарплата: ${salary}
+Навыки: ${skills}
+Ссылка: ${vacancy.url}
+
+${text}`
+}
+
 export default function Chat() {
   const { user, theme, language } = useAppStore()
   useSeoMeta({
@@ -213,25 +232,6 @@ export default function Chat() {
     el.style.height = 'auto'
     el.style.height = `${Math.min(el.scrollHeight, 160)}px`
   }, [input])
-
-  const buildFullMessage = (text: string, vacancy: Vacancy | null): string => {
-    if (!vacancy) return text
-    const salary = (vacancy.salary_from || vacancy.salary_to)
-      ? [vacancy.salary_from && `от ${vacancy.salary_from.toLocaleString()}`, vacancy.salary_to && `до ${vacancy.salary_to.toLocaleString()}`].filter(Boolean).join(' ') + ' руб.'
-      : 'не указана'
-    const skills = vacancy.key_skills.length > 0 ? vacancy.key_skills.join(', ') : 'не указаны'
-    return `[Прикреплённая вакансия]
-Название: ${vacancy.title}
-Компания: ${vacancy.company}
-Город: ${vacancy.area}
-Направление: ${vacancy.direction}
-Опыт: ${EXP_MAP[vacancy.experience] || vacancy.experience}
-Зарплата: ${salary}
-Навыки: ${skills}
-Ссылка: ${vacancy.url}
-
-${text}`
-  }
 
   const sendMessage = async (text: string) => {
     if (!text.trim() || isStreaming) return

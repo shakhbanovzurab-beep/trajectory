@@ -51,7 +51,7 @@ export default function RatingDialog({ jobId, rateeId, rateeName, onDone }: Prop
           </button>
         ))}
       </div>
-      <textarea
+      <textarea aria-label="Комментарий (необязательно)"
         value={comment}
         onChange={e => setComment(e.target.value)}
         placeholder="Комментарий (необязательно)"

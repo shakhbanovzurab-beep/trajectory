@@ -59,7 +59,7 @@ export default function HasbullahEasterEgg() {
       onClick={() => setShow(false)}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') setShow(false) }}
     >
-      <video
+      <video aria-label="Видео"
         ref={videoRef}
         src={VIDEO_SRC}
         autoPlay

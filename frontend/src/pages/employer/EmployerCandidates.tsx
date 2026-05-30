@@ -17,6 +17,13 @@ import { employerApi, EmployerCandidate, EmployerCandidateDetail, EmployerVacanc
 import { useAppStore } from '@/src/lib/store'
 import { toast } from 'sonner'
 
+const expMap: Record<string, string> = {
+  junior: 'Junior',
+  middle: 'Middle',
+  senior: 'Senior',
+  lead: 'Lead',
+}
+
 export default function EmployerCandidates() {
   const navigate = useNavigate()
   const { language } = useAppStore()
@@ -235,13 +242,6 @@ export default function EmployerCandidates() {
       toast.error(t.inviteFailed)
     }
     setSending(false)
-  }
-
-  const expMap: Record<string, string> = {
-    junior: 'Junior',
-    middle: 'Middle',
-    senior: 'Senior',
-    lead: 'Lead',
   }
 
   return (
@@ -531,7 +531,7 @@ export default function EmployerCandidates() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="invite-message">{t.messageLabel}</Label>
-              <textarea
+              <textarea aria-label="Поле ввода"
                 id="invite-message"
                 value={inviteMessage}
                 onChange={(e) => setInviteMessage(e.target.value)}
