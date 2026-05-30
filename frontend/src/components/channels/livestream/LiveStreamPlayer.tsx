@@ -36,6 +36,15 @@ function useElapsedTime(startedAt: string | null) {
   return elapsed
 }
 
+// Stable pseudo-random horizontal offset (0–60px) derived from the reaction id,
+// so the position doesn't jitter on re-render (and stays SSR-safe).
+function reactionOffset(id: string | number): number {
+  const s = String(id)
+  let h = 0
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 61
+  return h
+}
+
 // PiP removed here since we now use ref callbacks — left button non-functional fallback
 async function handlePiP() {
   // Find the visible video element
@@ -101,7 +110,7 @@ export default function LiveStreamPlayer({
           <span
             key={r.id}
             className="absolute bottom-0 text-2xl animate-float-up"
-            style={{ right: `${Math.random() * 60}px` }}
+            style={{ right: `${reactionOffset(r.id)}px` }}
           >
             {r.emoji}
           </span>

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { adminApi, AnalyticsData } from '@/src/lib/adminApi'
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/ui/card'
 import { Button } from '@/src/components/ui/button'
@@ -172,15 +172,15 @@ export default function AdminAnalytics() {
   const [loading, setLoading] = useState(true)
   const [days, setDays] = useState(30)
 
-  const load = () => {
+  const load = useCallback(() => {
     setLoading(true)
     adminApi.getAnalytics(days)
       .then(setData)
       .catch(() => {})
       .finally(() => setLoading(false))
-  }
+  }, [days])
 
-  useEffect(() => { load() }, [days])
+  useEffect(() => { load() }, [load])
 
   if (loading && !data) {
     return (

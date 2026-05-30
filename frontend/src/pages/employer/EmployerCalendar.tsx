@@ -66,6 +66,8 @@ function toLocal(d: Date) {
   return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
+const nowIso = () => new Date().toISOString()
+
 // Overlap column assignment for events in a day
 function layoutEvents(dayEvs: CalendarEvent[], dayKey?: string) {
   if (!dayEvs.length) return []
@@ -211,8 +213,9 @@ function EventModal({ event, initialDate, initialHour, onSave, onDelete, onClose
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="button" tabIndex={0} aria-label="Close" onClick={onClose} onKeyDown={e => e.key === 'Enter' && onClose()}>
-      <div className="bg-card rounded-2xl w-full max-w-lg shadow-2xl border animate-in fade-in zoom-in-95 duration-200" role="dialog" onClick={e=>e.stopPropagation()} onKeyDown={e=>e.stopPropagation()}>
+    <dialog open className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+      <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative bg-card rounded-2xl w-full max-w-lg shadow-2xl border animate-in fade-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between px-5 py-4 border-b">
           <h3 className="font-semibold">{event ? (ru ? 'Редактировать' : 'Edit') : (ru ? 'Новое событие' : 'New Event')}</h3>
           <button type="button" onClick={onClose} className="size-8 rounded-full flex items-center justify-center hover:bg-muted"><X className="size-4"/></button>
@@ -354,7 +357,7 @@ function EventModal({ event, initialDate, initialHour, onSave, onDelete, onClose
           </Button>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }
 
@@ -426,12 +429,10 @@ function TimelineGrid({
             const isToday = key === todayKey
             const dow = (d.getDay() + 6) % 7
             return (
-              <div
+              <button
+                type="button"
                 key={key}
-                role="button"
-                tabIndex={0}
                 onClick={() => onDayClick(d)}
-                onKeyDown={e => e.key === 'Enter' && onDayClick(d)}
                 className={cn(
                   'flex-1 flex flex-col items-center py-2 cursor-pointer transition-colors hover:bg-accent/30',
                   'border-r',
@@ -443,7 +444,7 @@ function TimelineGrid({
                   'text-lg font-bold tabular-nums mt-0.5 size-8 rounded-full flex items-center justify-center',
                   isToday && 'bg-primary text-primary-foreground'
                 )}>{d.getDate()}</span>
-              </div>
+              </button>
             )
           })}
         </div>
@@ -479,18 +480,16 @@ function TimelineGrid({
             >
               {/* Hour lines */}
               {HOURS.map(h => (
-                <div
+                <button
+                  type="button"
                   key={h}
-                  role="button"
-                  tabIndex={0}
                   className="absolute left-0 right-0 border-t border-border/40 cursor-pointer hover:bg-accent/20 transition-colors"
                   style={{ top: h * hourHeight, height: hourHeight }}
                   onClick={() => onClickSlot(key, h)}
-                  onKeyDown={e => e.key === 'Enter' && onClickSlot(key, h)}
                 >
                   {/* half-hour dashed line */}
                   <div className="absolute left-0 right-0 border-t border-dashed border-border/20" style={{ top: hourHeight / 2 }} />
-                </div>
+                </button>
               ))}
 
               {/* Events */}
@@ -507,13 +506,11 @@ function TimelineGrid({
                 const width = colW
 
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={ev.id}
-                    role="button"
-                    tabIndex={0}
                     onClick={(e) => { e.stopPropagation(); onClickEvent(ev) }}
-                    onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); onClickEvent(ev) } }}
-                    className="absolute rounded-md border border-l-[3px] cursor-pointer overflow-hidden group transition-shadow hover:shadow-lg hover:z-30"
+                    className="absolute rounded-md border border-l-[3px] cursor-pointer overflow-hidden group transition-shadow hover:shadow-lg hover:z-30 text-left"
                     style={{
                       top, height,
                       left: `calc(${left}% + 2px)`,
@@ -540,7 +537,7 @@ function TimelineGrid({
                         </div>
                       )}
                     </div>
-                  </div>
+                  </button>
                 )
               })}
 
@@ -671,8 +668,8 @@ function MonthView({ year, month, events, todayKey, selectedDate, onSelectDate, 
       </div>
       {/* Grid */}
       <div className="flex-1 grid" style={{ gridTemplateRows: `repeat(${rows.length}, 1fr)` }}>
-        {rows.map((week,wi) => (
-          <div key={wi} className="grid grid-cols-7 min-h-0">
+        {rows.map((week) => (
+          <div key={week[0].key} className="grid grid-cols-7 min-h-0">
             {week.map(cell => {
               const dayEvs = evMap[cell.key] || []
               const isToday = cell.key === todayKey
@@ -680,19 +677,21 @@ function MonthView({ year, month, events, todayKey, selectedDate, onSelectDate, 
               return (
                 <div
                   key={cell.key}
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => onSelectDate(cell.key)}
-                  onKeyDown={e => e.key === 'Enter' && onSelectDate(cell.key)}
-                  onDoubleClick={() => onDoubleClickDay(cell.key)}
                   className={cn(
-                    'border-b border-r p-1 cursor-pointer transition-colors overflow-hidden relative group',
+                    'border-b border-r p-1 transition-colors overflow-hidden relative group',
                     !cell.cur && 'bg-muted/20',
                     cell.we && cell.cur && 'bg-muted/10',
                     isSel && 'bg-primary/5 ring-1 ring-inset ring-primary/20',
                     !isSel && 'hover:bg-accent/30',
                   )}
                 >
+                  <button
+                    type="button"
+                    aria-label={`День ${cell.day}`}
+                    onClick={() => onSelectDate(cell.key)}
+                    onDoubleClick={() => onDoubleClickDay(cell.key)}
+                    className="absolute inset-0 cursor-pointer"
+                  />
                   <div className="flex items-center justify-between mb-0.5">
                     <span className={cn(
                       'text-xs font-medium inline-flex items-center justify-center size-6 rounded-full',
@@ -700,14 +699,14 @@ function MonthView({ year, month, events, todayKey, selectedDate, onSelectDate, 
                       !cell.cur && 'text-muted-foreground/40',
                       cell.cur && !isToday && 'text-foreground',
                     )}>{cell.day}</span>
-                    <button type="button" onClick={e=>{e.stopPropagation();onDoubleClickDay(cell.key)}} className="size-5 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-muted transition-all">
+                    <button type="button" aria-label="Добавить событие" onClick={e=>{e.stopPropagation();onDoubleClickDay(cell.key)}} className="relative z-10 size-5 rounded flex items-center justify-center opacity-0 group-hover:opacity-100 hover:bg-muted transition-all">
                       <Plus className="size-3 text-muted-foreground"/>
                     </button>
                   </div>
                   <div className="space-y-[1px] overflow-hidden">
                     {dayEvs.slice(0,3).map(ev => (
                       <button type="button" key={ev.id} onClick={e=>{e.stopPropagation();onClickEvent(ev)}}
-                        className="w-full text-left text-[10px] leading-tight truncate px-1.5 py-[2px] rounded-[3px] font-medium hover:opacity-80"
+                        className="relative z-10 w-full text-left text-[10px] leading-tight truncate px-1.5 py-[2px] rounded-[3px] font-medium hover:opacity-80"
                         style={{backgroundColor:ev.color+'18',color:ev.color}}>
                         {fmtT(ev.start_at)} {ev.title}
                       </button>
@@ -843,8 +842,9 @@ function IntegrationsPanel({ onClose, integrations, icalUrl, onToggle, onCopyUrl
   const PROVIDERS = getProviders(ru)
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm" role="button" tabIndex={0} aria-label="Close" onClick={onClose} onKeyDown={e => e.key === 'Enter' && onClose()}>
-      <div className="bg-card border rounded-2xl shadow-2xl w-full max-w-lg mx-4 max-h-[85vh] overflow-y-auto" role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+    <dialog open className="fixed inset-0 z-50 flex items-center justify-center">
+      <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative bg-card border rounded-2xl shadow-2xl w-full max-w-lg mx-4 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between p-5 border-b">
           <div>
             <h2 className="text-lg font-bold">{ru ? 'Интеграции' : 'Integrations'}</h2>
@@ -992,7 +992,7 @@ function IntegrationsPanel({ onClose, integrations, icalUrl, onToggle, onCopyUrl
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }
 
@@ -1346,7 +1346,7 @@ export default function EmployerCalendar() {
                   <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">{ru ? 'Ближайшие' : 'Upcoming'}</p>
                   <div className="space-y-1">
                     {events
-                      .filter(e => e.start_at >= new Date().toISOString() && !e.is_cancelled)
+                      .filter(e => e.start_at >= nowIso() && !e.is_cancelled)
                       .sort((a,b) => a.start_at.localeCompare(b.start_at))
                       .slice(0, 5)
                       .map(ev => (
@@ -1361,7 +1361,7 @@ export default function EmployerCalendar() {
                         </button>
                       ))
                     }
-                    {events.filter(e => e.start_at >= new Date().toISOString() && !e.is_cancelled).length === 0 && (
+                    {events.filter(e => e.start_at >= nowIso() && !e.is_cancelled).length === 0 && (
                       <p className="text-xs text-muted-foreground text-center py-2">{ru ? 'Нет предстоящих' : 'No upcoming events'}</p>
                     )}
                   </div>

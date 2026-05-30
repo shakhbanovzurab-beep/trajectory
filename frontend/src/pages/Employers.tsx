@@ -64,6 +64,8 @@ const HOW_IT_WORKS = [
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 function EmpNav() {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/60">
@@ -253,7 +255,7 @@ function EmpFooter() {
           <Link to="/direction/data-scientist" className="hover:text-foreground">Вакансии DS</Link>
           <Link to="/login" className="hover:text-foreground">Войти</Link>
         </div>
-        <p>&copy; {new Date().getFullYear()} Траектория</p>
+        <p>&copy; {CURRENT_YEAR} Траектория</p>
       </div>
     </footer>
   )

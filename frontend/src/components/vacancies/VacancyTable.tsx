@@ -65,7 +65,7 @@ function SortHeader({ label, column, sortBy, onSort }: {
   const isActive = current?.column === column
   const dir = isActive ? current.dir : null
 
-  const handleClick = () => {
+  const toggleSort = () => {
     if (!isActive || dir === 'asc') {
       onSort(SORT_KEYS[column].desc)
     } else {
@@ -75,7 +75,7 @@ function SortHeader({ label, column, sortBy, onSort }: {
 
   return (
     <button type="button"
-      onClick={handleClick}
+      onClick={toggleSort}
       className="flex items-center gap-1 hover:text-foreground transition-colors -ml-1 px-1 py-0.5 rounded"
     >
       {label}

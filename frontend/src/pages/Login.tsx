@@ -399,7 +399,7 @@ export default function Login() {
 
   const storePendingConsent = () => {
     try {
-      sessionStorage.setItem('pending_oauth_consent', JSON.stringify({
+      sessionStorage.setItem('pending_oauth_consent:v1', JSON.stringify({
         accept_marketing: acceptMarketing,
         ts: Date.now(),
       }))
@@ -861,20 +861,14 @@ export default function Login() {
       </div>
 
       {oauthModal && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4"
-          role="dialog"
-          aria-modal="true"
+        <dialog
+          open
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
           aria-labelledby="oauth-modal-title"
-          tabIndex={-1}
-          onClick={() => setOauthModal(null)}
-          onKeyDown={(e) => { if (e.key === 'Escape') setOauthModal(null) }}
         >
+          <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setOauthModal(null)} />
           <div
-            className="w-full max-w-sm rounded-2xl bg-card border border-border shadow-xl p-6 space-y-5"
-            role="document"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
+            className="relative w-full max-w-sm rounded-2xl bg-card border border-border shadow-xl p-6 space-y-5"
           >
             <div className="flex items-center gap-3">
               <img
@@ -968,7 +962,7 @@ export default function Login() {
               </Button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   )

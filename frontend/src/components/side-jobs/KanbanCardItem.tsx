@@ -28,24 +28,21 @@ export default function KanbanCardItem({ card, onOpen, locked = false }: Props) 
     <div
       ref={setNodeRef}
       style={style}
-      role="button"
-      tabIndex={0}
       title={locked ? 'Требуется решение работодателя' : undefined}
       className={cn(
-        'bg-background rounded-2xl border p-3 shadow-sm transition-colors',
+        'relative bg-background rounded-2xl border p-3 shadow-sm transition-colors',
         locked ? 'cursor-not-allowed opacity-70' : 'cursor-pointer hover:border-primary/40',
         card.is_primary && 'border-primary/50 ring-1 ring-primary/20 bg-primary/[0.03]',
       )}
-      onClick={() => onOpen(card)}
-      onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && onOpen(card)}
     >
+      <button type="button" aria-label={card.title} onClick={() => onOpen(card)} className="absolute inset-0 cursor-pointer" />
       <div className="flex items-start gap-2">
         <button type="button"
           {...attributes}
           {...listeners}
           disabled={locked}
           className={cn(
-            'mt-0.5 text-muted-foreground hover:text-foreground',
+            'relative z-10 mt-0.5 text-muted-foreground hover:text-foreground',
             locked ? 'cursor-not-allowed' : 'cursor-grab',
           )}
           onClick={e => e.stopPropagation()}

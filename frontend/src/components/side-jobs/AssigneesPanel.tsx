@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Trash2, UserPlus } from 'lucide-react'
 import { Button } from '@/src/components/ui/button'
 import { Input } from '@/src/components/ui/input'
@@ -58,21 +59,15 @@ function AddMemberForm({ jobId, onAdded }: AddFormProps) {
 }
 
 export default function AssigneesPanel({ job, isEmployer }: Props) {
-  const [list, setList] = useState<SideJobAssignee[]>([])
-  const [loading, setLoading] = useState(true)
-
-  const reload = useCallback(async () => {
-    const items = await sideJobApi.listAssignees(job.id).catch(() => [])
-    setList(items)
-    setLoading(false)
-  }, [job.id])
-
-  useEffect(() => { reload() }, [reload])
+  const { data: list = [], isLoading: loading, refetch } = useQuery({
+    queryKey: ['side-job-assignees', job.id],
+    queryFn: () => sideJobApi.listAssignees(job.id).catch(() => [] as SideJobAssignee[]),
+  })
 
   const remove = async (studentId: string) => {
     try {
       await sideJobApi.removeAssignee(job.id, studentId)
-      reload()
+      refetch()
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Ошибка') }
   }
 
@@ -107,7 +102,7 @@ export default function AssigneesPanel({ job, isEmployer }: Props) {
           )}
         </div>
       ))}
-      {isEmployer && job.assignment_kind === 'group' && <AddMemberForm jobId={job.id} onAdded={reload} />}
+      {isEmployer && job.assignment_kind === 'group' && <AddMemberForm jobId={job.id} onAdded={() => refetch()} />}
     </div>
   )
 }

@@ -470,7 +470,7 @@ export default function CompanyReviews() {
               </h3>
               <div className="space-y-2">
                 {detailData.questions.map((qBlock: any, qi: number) => (
-                  <Card key={qi} className="overflow-hidden">
+                  <Card key={qBlock.question} className="overflow-hidden">
                     <button type="button"
                       className="w-full flex items-center justify-between p-4 text-left hover:bg-accent/50 transition-colors"
                       onClick={() => setExpandedQuestion(expandedQuestion === qi ? null : qi)}
@@ -488,8 +488,8 @@ export default function CompanyReviews() {
                     </button>
                     {expandedQuestion === qi && (
                       <CardContent className="pt-0 pb-4 px-4 space-y-3 border-t">
-                        {qBlock.answers.map((a: any, ai: number) => (
-                          <div key={ai} className="border-l-2 border-primary/30 pl-3 py-1.5">
+                        {qBlock.answers.map((a: any) => (
+                          <div key={`${a.job_title}-${a.answer}`} className="border-l-2 border-primary/30 pl-3 py-1.5">
                             <p className="text-sm">{a.answer}</p>
                             <p className="text-xs text-muted-foreground mt-0.5">{a.job_title}</p>
                           </div>

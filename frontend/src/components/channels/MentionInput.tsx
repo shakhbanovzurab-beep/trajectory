@@ -63,7 +63,7 @@ function MentionInput({ value, onChange, onKeyDown, slug, placeholder, className
     else if (ref) (ref as React.MutableRefObject<HTMLTextAreaElement | null>).current = el
   }
 
-  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+  const updateMentionText = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const next = e.target.value
     onChange(next)
     const caret = e.target.selectionStart ?? next.length
@@ -115,7 +115,7 @@ function MentionInput({ value, onChange, onKeyDown, slug, placeholder, className
       <textarea aria-label="Поле ввода"
         ref={setTextAreaRef}
         value={value}
-        onChange={handleChange}
+        onChange={updateMentionText}
         onSelect={handleSelect}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}

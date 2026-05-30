@@ -500,7 +500,7 @@ const MessageBubble = memo(function MessageBubble({
         <div className={cn("relative", msg.is_mine && "items-end")}>
           {!msg.is_mine && (
             <span className="text-xs font-medium text-primary mb-0.5 flex items-center gap-1">
-              <span role="button" tabIndex={0} className="cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); if (!isBot && !isTrajectory) navigate(`/messages/${msg.sender_id}`) }} onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); if (!isBot && !isTrajectory) navigate(`/messages/${msg.sender_id}`) } }}>{msg.sender_name}</span>
+              <button type="button" className="cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); if (!isBot && !isTrajectory) navigate(`/messages/${msg.sender_id}`) }}>{msg.sender_name}</button>
               {isTrajectory && <Badge className="text-[9px] px-1 py-0 h-4 bg-primary/20 text-primary border-0">admin</Badge>}
               {isBot && <Badge className="text-[9px] px-1 py-0 h-4 bg-violet-500/20 text-violet-600 border-0">Bot</Badge>}
             </span>
@@ -575,9 +575,9 @@ const MessageBubble = memo(function MessageBubble({
           {showEmojiPicker && emojiAnchor && (
             <>
               <button type="button" aria-label="Закрыть" className="fixed inset-0 z-50 cursor-default" onClick={() => { setShowEmojiPicker(false); setHovered(false) }} />
-              <div role="dialog" className="fixed z-50" style={emojiPickerStyle(emojiAnchor)} onKeyDown={e => e.stopPropagation()}>
+              <dialog open className="fixed z-50" style={emojiPickerStyle(emojiAnchor)}>
                 <Picker data={emojiData} i18n={language === 'ru' ? emojiI18nRu : undefined} onEmojiSelect={(e: any) => { onReaction(msg.id, e.native, false); setShowEmojiPicker(false); setShowReactions(false); setHovered(false) }} theme={theme} locale={language === 'ru' ? 'ru' : 'en'} previewPosition="none" skinTonePosition="none" maxFrequentRows={1} perLine={8} />
-              </div>
+              </dialog>
             </>
           )}
           {msg.reactions.length > 0 && (
@@ -630,7 +630,7 @@ const MessageBubble = memo(function MessageBubble({
       <div className={cn("max-w-[70%] min-w-[120px]", msg.is_mine && "items-end")}>
         {!msg.is_mine && (
           <span className="text-xs font-medium text-primary mb-0.5 flex items-center gap-1">
-            <span role="button" tabIndex={0} className="cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); if (!isBot && !isTrajectory) navigate(`/messages/${msg.sender_id}`) }} onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); if (!isBot && !isTrajectory) navigate(`/messages/${msg.sender_id}`) } }}>{msg.sender_name}</span>
+            <button type="button" className="cursor-pointer hover:underline" onClick={(e) => { e.stopPropagation(); if (!isBot && !isTrajectory) navigate(`/messages/${msg.sender_id}`) }}>{msg.sender_name}</button>
             {isTrajectory && <Badge className="text-[9px] px-1 py-0 h-4 bg-primary/20 text-primary border-0">admin</Badge>}
             {isBot && <Badge className="text-[9px] px-1 py-0 h-4 bg-violet-500/20 text-violet-600 border-0">Bot</Badge>}
           </span>
@@ -874,9 +874,9 @@ const MessageBubble = memo(function MessageBubble({
         {showEmojiPicker && emojiAnchor && (
           <>
             <button type="button" aria-label="Закрыть" className="fixed inset-0 z-50 cursor-default" onClick={() => { setShowEmojiPicker(false); setHovered(false) }} />
-            <div role="dialog" className="fixed z-50" style={emojiPickerStyle(emojiAnchor)} onKeyDown={e => e.stopPropagation()}>
+            <dialog open className="fixed z-50" style={emojiPickerStyle(emojiAnchor)}>
               <Picker data={emojiData} i18n={language === 'ru' ? emojiI18nRu : undefined} onEmojiSelect={(e: any) => { onReaction(msg.id, e.native, false); setShowEmojiPicker(false); setShowReactions(false); setHovered(false) }} theme={theme} locale={language === 'ru' ? 'ru' : 'en'} previewPosition="none" skinTonePosition="none" maxFrequentRows={1} perLine={8} />
-            </div>
+            </dialog>
           </>
         )}
         </div>

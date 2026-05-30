@@ -302,19 +302,17 @@ function SwipeableConvRow({
       </div>
 
       {/* Conversation row */}
-      <div
+      <button
+        type="button"
         className={cn(
-          "relative flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/50 bg-card cursor-pointer",
+          "relative w-full flex items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-accent/50 bg-card cursor-pointer",
           isActive && "bg-accent"
         )}
         style={{
           transform: `translateX(${offsetX}px)`,
           transition: swiping ? 'none' : 'transform 0.2s ease-out',
         }}
-        role="button"
-        tabIndex={0}
         onClick={() => { if (offsetX === 0) onSelect() }}
-        onKeyDown={(e) => { if (e.key === 'Enter' && offsetX === 0) onSelect() }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
@@ -350,7 +348,7 @@ function SwipeableConvRow({
             )}
           </div>
         </div>
-      </div>
+      </button>
     </div>
   )
 }
@@ -361,8 +359,9 @@ function DeleteConvModal({ userName, onConfirm, onCancel, language }: {
 }) {
   const [forAll, setForAll] = useState(false)
   return (
-    <dialog open className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" onClick={onCancel}>
-      <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5 dark:border dark:border-white/10" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+    <dialog open className="fixed inset-0 z-50 flex items-center justify-center">
+      <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/50" onClick={onCancel} />
+      <div className="relative bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5 dark:border dark:border-white/10">
         <h3 className="font-semibold text-base text-center mb-4">
           {language === 'ru' ? 'Удалить выбранный чат?' : 'Delete this chat?'}
         </h3>
@@ -410,8 +409,9 @@ function BlockConfirmModal({ userName, onConfirm, onCancel, language }: {
 }) {
   const t = T[language as keyof typeof T] ?? T.en
   return (
-    <dialog open className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center" onClick={onCancel}>
-      <div className="bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5 dark:border dark:border-white/10" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+    <dialog open className="fixed inset-0 z-50 flex items-center justify-center">
+      <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/50" onClick={onCancel} />
+      <div className="relative bg-card rounded-xl shadow-2xl w-full max-w-sm mx-4 p-5 dark:border dark:border-white/10">
         <h3 className="font-semibold text-base text-center mb-2">{t.blockTitle(userName)}</h3>
         <p className="text-xs text-muted-foreground text-center mb-5">{t.blockHint}</p>
         <div className="flex gap-3">
@@ -458,8 +458,9 @@ function UserInfoModal({ userId, fallbackName, fallbackAvatar, onClose, language
 
   return (
     <>
-      <dialog open className="fixed inset-0 z-50 bg-black/60 flex items-center md:items-center justify-center" onClick={onClose}>
-        <div className="bg-card md:rounded-2xl shadow-2xl w-full md:max-w-md md:my-4 max-h-screen md:max-h-[90vh] flex flex-col overflow-hidden dark:border dark:border-white/10" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+      <dialog open className="fixed inset-0 z-50 flex items-center md:items-center justify-center">
+        <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/60" onClick={onClose} />
+        <div className="relative bg-card md:rounded-2xl shadow-2xl w-full md:max-w-md md:my-4 max-h-screen md:max-h-[90vh] flex flex-col overflow-hidden dark:border dark:border-white/10">
           {/* Sticky header */}
           <div className="flex justify-between items-center px-4 h-12 border-b shrink-0 bg-card/95 backdrop-blur">
             <h3 className="font-semibold text-base">{t.profileTitle}</h3>
@@ -695,8 +696,9 @@ function UserSearchModal({ onSelect, onClose }: { onSelect: (user: DMSearchUser)
   }, [query])
 
   return (
-    <dialog open className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center pt-20" onClick={onClose}>
-      <div className="bg-card rounded-xl shadow-2xl w-full max-w-md mx-4 dark:border dark:border-white/10" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+    <dialog open className="fixed inset-0 z-50 flex items-start justify-center pt-20">
+      <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div className="relative bg-card rounded-xl shadow-2xl w-full max-w-md mx-4 dark:border dark:border-white/10">
         <div className="p-4 border-b">
           <div className="flex items-center gap-2">
             <Search className="size-4 text-muted-foreground" />
@@ -966,7 +968,7 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
           {showEmojiPicker && emojiAnchor && (
             <>
               <button type="button" aria-label="Закрыть" className="fixed inset-0 z-50 cursor-default" onClick={() => { setShowEmojiPicker(false); setHovered(false) }} />
-              <dialog open className="fixed z-50" style={emojiPickerStyle(emojiAnchor)} onKeyDown={e => e.stopPropagation()}>
+              <dialog open className="fixed z-50" style={emojiPickerStyle(emojiAnchor)}>
                 <Picker data={emojiData} i18n={language === 'ru' ? emojiI18nRu : undefined} onEmojiSelect={(e: any) => { onReaction(msg.id, e.native, false); setShowEmojiPicker(false); setShowReactions(false); setHovered(false) }} theme={theme} locale={language === 'ru' ? 'ru' : 'en'} previewPosition="none" skinTonePosition="none" maxFrequentRows={1} perLine={8} />
               </dialog>
             </>
@@ -1138,7 +1140,7 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
         {showEmojiPicker && emojiAnchor && (
           <>
             <button type="button" aria-label="Закрыть" className="fixed inset-0 z-50 cursor-default" onClick={() => { setShowEmojiPicker(false); setHovered(false) }} />
-            <dialog open className="fixed z-50" style={emojiPickerStyle(emojiAnchor)} onKeyDown={e => e.stopPropagation()}>
+            <dialog open className="fixed z-50" style={emojiPickerStyle(emojiAnchor)}>
               <Picker data={emojiData} i18n={language === 'ru' ? emojiI18nRu : undefined} onEmojiSelect={(e: any) => { onReaction(msg.id, e.native, false); setShowEmojiPicker(false); setShowReactions(false); setHovered(false) }} theme={theme} locale={language === 'ru' ? 'ru' : 'en'} previewPosition="none" skinTonePosition="none" maxFrequentRows={1} perLine={8} />
             </dialog>
           </>

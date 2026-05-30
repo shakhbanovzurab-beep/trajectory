@@ -37,6 +37,8 @@ const ICON_MAP: Record<string, typeof Briefcase> = {
   recommendation: Star,
 }
 
+const cacheBust = () => Date.now()
+
 function getStoredSet(key: string): Set<string> {
   try {
     const raw = localStorage.getItem(key)
@@ -402,7 +404,7 @@ function GlobalSearchDropdown() {
                       <button type="button"
                         key={m.message_id}
                         onClick={() => handleItemClick(() => {
-                          const ts = Date.now()
+                          const ts = cacheBust()
                           isChannel ? navigate(`/channels/${m.channel_slug}?highlight=${m.message_id}&_t=${ts}`) : navigate(`/messages/${m.user_id}?highlight=${m.message_id}&_t=${ts}`)
                         })}
                         className={cn(
@@ -607,28 +609,22 @@ export default function Navbar() {
                     return (
                       <div
                         key={notif.id}
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => {
-                          markRead(notif.id)
-                          if (notif.type === 'recommendation' && notif.url) {
-                            safeOpenInNewTab(notif.url)
-                          }
-                        }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault()
+                        className={cn(
+                          "px-4 py-3 flex gap-3 hover:bg-accent transition-colors border-b last:border-b-0 relative group",
+                          !isRead && "bg-primary/5"
+                        )}
+                      >
+                        <button
+                          type="button"
+                          aria-label={notif.title}
+                          onClick={() => {
                             markRead(notif.id)
                             if (notif.type === 'recommendation' && notif.url) {
                               safeOpenInNewTab(notif.url)
                             }
-                          }
-                        }}
-                        className={cn(
-                          "w-full text-left px-4 py-3 flex gap-3 hover:bg-accent transition-colors border-b last:border-b-0 cursor-pointer relative group",
-                          !isRead && "bg-primary/5"
-                        )}
-                      >
+                          }}
+                          className="absolute inset-0 cursor-pointer"
+                        />
                         <div className={cn(
                           "size-8 rounded-full flex items-center justify-center shrink-0 mt-0.5",
                           !isRead ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
@@ -645,9 +641,9 @@ export default function Navbar() {
                           <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{notif.description}</p>
                           <p className="text-[11px] text-muted-foreground/60 mt-1">{formatDistanceToNow(new Date(notif.time), { addSuffix: true, locale: ru })}</p>
                         </div>
-                        <button type="button"
+                        <button type="button" aria-label="Скрыть"
                           onClick={(e) => dismiss(e, notif.id)}
-                          className="absolute top-2 right-2 size-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted-foreground/10 text-muted-foreground"
+                          className="absolute top-2 right-2 z-10 size-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted-foreground/10 text-muted-foreground"
                         >
                           <X className="size-3" />
                         </button>

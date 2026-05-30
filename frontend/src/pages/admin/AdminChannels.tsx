@@ -249,12 +249,9 @@ function BanDialog({ senderName, onConfirm, onCancel }: {
 }) {
   const [reason, setReason] = useState('')
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50"
-      role="button" tabIndex={0} aria-label="Close" onClick={onCancel}
-      onKeyDown={e => e.key === 'Escape' && onCancel()}
-    >
-      <div className="bg-card rounded-2xl p-6 w-[90%] max-w-sm shadow-2xl space-y-4"
-        role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}
+    <dialog open className="fixed inset-0 z-[200] flex items-center justify-center">
+      <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/50" onClick={onCancel} />
+      <div className="relative bg-card rounded-2xl p-6 w-[90%] max-w-sm shadow-2xl space-y-4"
       >
         <div>
           <h3 className="font-semibold">Заблокировать в канале?</h3>
@@ -277,7 +274,7 @@ function BanDialog({ senderName, onConfirm, onCancel }: {
           </Button>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }
 
@@ -684,11 +681,9 @@ function ChannelAdminPanel({ channelId, onClose }: { channelId: number; onClose:
   }
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50"
-      role="button" tabIndex={0} aria-label="Close" onClick={onClose}
-      onKeyDown={e => e.key === 'Escape' && onClose()}>
-      <div className="bg-card rounded-2xl w-[90%] max-w-md shadow-2xl max-h-[80vh] flex flex-col"
-        role="dialog" onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}>
+    <dialog open className="fixed inset-0 z-[200] flex items-center justify-center">
+      <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/50" onClick={onClose} />
+      <div className="relative bg-card rounded-2xl w-[90%] max-w-md shadow-2xl max-h-[80vh] flex flex-col">
         <div className="flex items-center justify-between px-5 py-4 border-b shrink-0">
           <h3 className="font-semibold flex items-center gap-2">
             <Crown className="size-4 text-yellow-500" /> Админы канала
@@ -754,7 +749,7 @@ function ChannelAdminPanel({ channelId, onClose }: { channelId: number; onClose:
           </div>
         )}
       </div>
-    </div>
+    </dialog>
   )
 }
 

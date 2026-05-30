@@ -522,7 +522,7 @@ function FilePreviewModal({ file, token, t, ru, onClose, onDownload }: PreviewPr
   }, [file.id, file.size, type, token, t.filesTooBig, t.errorLoadFile])
 
   return (
-    <div className="fixed inset-0 z-[200] flex flex-col bg-black/80 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={file.name}>
+    <dialog open className="fixed inset-0 z-[200] flex flex-col bg-black/80 backdrop-blur-sm" aria-label={file.name}>
       <div className="flex items-center justify-between px-4 py-2 bg-zinc-900 border-b border-white/10 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <FileIcon mime={file.mime_type} isFolder={false} className="size-4 shrink-0" />
@@ -537,7 +537,7 @@ function FilePreviewModal({ file, token, t, ru, onClose, onDownload }: PreviewPr
       <div className="flex-1 overflow-auto flex flex-col min-h-0 p-4">
         <PreviewBody url={ps.url} content={ps.content} csvRows={ps.csvRows} loading={ps.loading} error={ps.error} type={type} file={file} t={t} ru={ru} onDownload={onDownload} />
       </div>
-    </div>
+    </dialog>
   )
 }
 
@@ -596,16 +596,16 @@ function CsvTable({ rows, t }: { rows: string[][]; t: Translations }) {
       <table className="min-w-full text-xs">
         <thead className="bg-zinc-800 sticky top-0">
           <tr>
-            {headers.map((h, hIdx) => (
-              <th key={`h-${hIdx}`} className="px-3 py-2 text-left font-medium text-muted-foreground border-b border-white/10 whitespace-nowrap">{h}</th>
+            {headers.map((h) => (
+              <th key={h} className="px-3 py-2 text-left font-medium text-muted-foreground border-b border-white/10 whitespace-nowrap">{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {body.map((row, rowIdx) => (
-            <tr key={`r-${rowIdx}`} className={rowIdx % 2 === 0 ? 'bg-zinc-900' : 'bg-zinc-800/50'}>
+            <tr key={row.join('\u0001')} className={rowIdx % 2 === 0 ? 'bg-zinc-900' : 'bg-zinc-800/50'}>
               {row.map((cell, colIdx) => (
-                <td key={`c-${colIdx}`} className="px-3 py-1.5 border-b border-white/5 whitespace-nowrap max-w-[200px] truncate">{cell}</td>
+                <td key={headers[colIdx] ?? `c${colIdx}`} className="px-3 py-1.5 border-b border-white/5 whitespace-nowrap max-w-[200px] truncate">{cell}</td>
               ))}
             </tr>
           ))}
@@ -659,33 +659,34 @@ function MoveFolderDialog({ file, token, t, onClose, onMoved }: MoveFolderDialog
   })
 
   const currentId = ms.crumbs[ms.crumbs.length - 1].id
-  const headers = token ? { Authorization: `Bearer ${token}` } : {}
+  const headersRef = useRef<Record<string, string>>({})
+  headersRef.current = token ? { Authorization: `Bearer ${token}` } : {}
 
   const loadFolders = useCallback(async (parentId: string | null) => {
     mDispatch({ type: 'LOADING' })
     const qs = parentId ? `?parent_id=${parentId}` : ''
-    const res = await fetch(`/api/student/portfolio/list${qs}`, { headers })
+    const res = await fetch(`/api/student/portfolio/list${qs}`, { headers: headersRef.current })
     if (!res.ok) { mDispatch({ type: 'LOADED', folders: [] }); return }
     const all: FileItem[] = await res.json()
     mDispatch({ type: 'LOADED', folders: all.filter(f => f.is_folder && f.id !== file.id) })
-  }, [file.id, token])
+  }, [file.id])
 
   useEffect(() => { loadFolders(currentId) }, [currentId, loadFolders])
 
   const handleMove = useCallback(async () => {
     const res = await fetch(`/api/student/portfolio/${file.id}/move`, {
       method: 'PATCH',
-      headers: { ...headers, 'Content-Type': 'application/json' },
+      headers: { ...headersRef.current, 'Content-Type': 'application/json' },
       body: JSON.stringify({ parent_id: currentId }),
     })
     if (!res.ok) { toast.error(t.errorMove); return }
     toast.success(t.moved)
     onMoved()
     onClose()
-  }, [file.id, currentId, token, onMoved, onClose, t.errorMove, t.moved])
+  }, [file.id, currentId, onMoved, onClose, t.errorMove, t.moved])
 
   return (
-    <div className="fixed inset-0 z-[400] flex items-center justify-center bg-black/60" role="dialog" aria-modal="true" aria-label={t.move}>
+    <dialog open className="fixed inset-0 z-[400] flex items-center justify-center bg-black/60" aria-label={t.move}>
       <div className="bg-card rounded-xl border p-5 w-[420px] space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold">{t.moveDialogTitle(file.name)}</h3>
@@ -728,7 +729,7 @@ function MoveFolderDialog({ file, token, t, onClose, onMoved }: MoveFolderDialog
           </Button>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }
 
@@ -815,7 +816,7 @@ function ShareUrlModal({ url, t, onClose }: ShareUrlModalProps) {
   }, [url, t.linkCopied])
 
   return (
-    <div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/50" role="dialog" aria-modal="true" aria-label={t.shareDialogTitle}>
+    <dialog open className="fixed inset-0 z-[300] flex items-center justify-center bg-black/50" aria-label={t.shareDialogTitle}>
       <div className="bg-card rounded-xl border p-5 w-[480px] space-y-4 shadow-2xl">
         <div className="flex items-center justify-between">
           <h3 className="font-semibold">{t.shareDialogTitle}</h3>
@@ -837,7 +838,7 @@ function ShareUrlModal({ url, t, onClose }: ShareUrlModalProps) {
           </Button>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }
 
@@ -863,7 +864,7 @@ function FileCard({ item, selected, renameId, renameName, ru, t, onCtrlClick, on
   const isRenaming = renameId === item.id
   const inputRefCb = useCallback((el: HTMLInputElement | null) => { if (el && isRenaming) el.focus() }, [isRenaming])
 
-  const handleClick = useCallback((e: React.MouseEvent) => {
+  const selectOrOpenFile = useCallback((e: React.MouseEvent) => {
     if (e.ctrlKey || e.metaKey) { onCtrlClick(); return }
     if (item.is_folder) onOpenFolder()
     else onPreview()
@@ -876,15 +877,19 @@ function FileCard({ item, selected, renameId, renameName, ru, t, onCtrlClick, on
 
   return (
     <div
-      role="button"
-      tabIndex={0}
-      className={cn('group relative flex flex-col items-center gap-2 p-3 rounded-xl border transition-colors select-none cursor-pointer',
+      className={cn('group relative flex w-full flex-col items-center gap-2 p-3 rounded-xl border transition-colors select-none',
         selected ? 'border-primary bg-primary/10' : 'border-transparent hover:border-primary/40 hover:bg-accent/50',
       )}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      onContextMenu={e => { e.preventDefault(); onContextMenu(e.clientX, e.clientY) }}
     >
+      <button
+        type="button"
+        aria-label={item.name}
+        className="absolute inset-0 z-10 cursor-pointer"
+        onClick={selectOrOpenFile}
+        onKeyDown={handleKeyDown}
+        onDoubleClick={() => onStartRename()}
+        onContextMenu={e => { e.preventDefault(); onContextMenu(e.clientX, e.clientY) }}
+      />
       <div className="relative">
         <FileIcon mime={item.mime_type} isFolder={item.is_folder} className="size-10" />
         {selected && (
@@ -894,7 +899,7 @@ function FileCard({ item, selected, renameId, renameName, ru, t, onCtrlClick, on
       {isRenaming ? (
         <input aria-label="Поле ввода"
           ref={inputRefCb}
-          className="w-full text-xs text-center border rounded px-1 bg-background"
+          className="relative z-20 w-full text-xs text-center border rounded px-1 bg-background"
           value={renameName}
           onChange={e => onRenameChange(e.target.value)}
           onBlur={onRenameConfirm}
@@ -902,17 +907,11 @@ function FileCard({ item, selected, renameId, renameName, ru, t, onCtrlClick, on
           onClick={e => e.stopPropagation()}
         />
       ) : (
-        <p
-          role="button"
-          tabIndex={-1}
-          className="text-xs text-center line-clamp-2 leading-tight"
-          onDoubleClick={e => { e.stopPropagation(); onStartRename() }}
-          onKeyDown={e => { if (e.key === 'F2' || e.key === 'Enter') onStartRename() }}
-        >{item.name}</p>
+        <p className="text-xs text-center line-clamp-2 leading-tight">{item.name}</p>
       )}
       {!item.is_folder && <p className="text-[10px] text-muted-foreground">{formatBytes(item.size, ru)}</p>}
       <button type="button"
-        className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-accent transition-opacity"
+        className="absolute top-1 right-1 z-20 opacity-0 group-hover:opacity-100 p-0.5 rounded hover:bg-accent transition-opacity"
         onClick={e => { e.stopPropagation(); onContextMenu(e.clientX, e.clientY) }}
         aria-label={t.menuLabel}
       >
@@ -971,7 +970,7 @@ function ListRow({ item, selected, renameId, renameName, ru, t, onCtrlClick, onR
   const isRenaming = renameId === item.id
   const inputRefCb = useCallback((el: HTMLInputElement | null) => { if (el && isRenaming) el.focus() }, [isRenaming])
 
-  const handleClick = useCallback((e: React.MouseEvent) => {
+  const selectOrOpenFile = useCallback((e: React.MouseEvent) => {
     if (e.ctrlKey || e.metaKey) { onCtrlClick(item.id); return }
     if (item.is_folder) onOpenFolder(item); else onPreview(item)
   }, [item, onCtrlClick, onOpenFolder, onPreview])
@@ -985,7 +984,7 @@ function ListRow({ item, selected, renameId, renameName, ru, t, onCtrlClick, onR
     <tr
       className={cn('border-b last:border-0 transition-colors cursor-pointer group', selected ? 'bg-primary/10' : 'hover:bg-accent/50')}
       tabIndex={0}
-      onClick={handleClick}
+      onClick={selectOrOpenFile}
       onKeyDown={handleKeyDown}
       onContextMenu={e => { e.preventDefault(); onContextMenu({ x: e.clientX, y: e.clientY, file: item }) }}
     >
@@ -1009,11 +1008,8 @@ function ListRow({ item, selected, renameId, renameName, ru, t, onCtrlClick, onR
             />
           ) : (
             <span
-              role="button"
-              tabIndex={-1}
               className="truncate max-w-[260px]"
               onDoubleClick={e => { e.stopPropagation(); onStartRename(item.id) }}
-              onKeyDown={e => { if (e.key === 'F2' || e.key === 'Enter') onStartRename(item.id) }}
             >{item.name}</span>
           )}
         </div>
@@ -1069,14 +1065,15 @@ export default function StudentPortfolio() {
   const ru = language === 'ru'
   const t = buildTranslations(ru)
   const [s, dispatch] = useReducer(reducer, INITIAL)
-  const [consentAccepted, setConsentAccepted] = useState<boolean | null>(null)
+  const consentAccepted = useRef<boolean | null>(null)
   const [consentDialogOpen, setConsentDialogOpen] = useState(false)
-  const [pendingAction, setPendingAction] = useState<'upload' | 'folder' | null>(null)
+  const pendingAction = useRef<'upload' | 'folder' | null>(null)
   const [consentSaving, setConsentSaving] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const contextMenuRef = useRef<HTMLDivElement>(null)
   const folderNameInputRef = useRef<HTMLInputElement>(null)
-  const authHeaders = token ? { Authorization: `Bearer ${token}` } : {}
+  const authHeadersRef = useRef<Record<string, string>>({})
+  authHeadersRef.current = token ? { Authorization: `Bearer ${token}` } : {}
 
   const currentFolderId = s.crumbs[s.crumbs.length - 1].id
 
@@ -1102,29 +1099,29 @@ export default function StudentPortfolio() {
     dispatch({ type: 'SET_LOADING', loading: true })
     try {
       const qs = currentFolderId ? `?parent_id=${currentFolderId}` : ''
-      const res = await fetch(`/api/student/portfolio/list${qs}`, { headers: authHeaders })
+      const res = await fetch(`/api/student/portfolio/list${qs}`, { headers: authHeadersRef.current })
       if (!res.ok) throw new Error()
       dispatch({ type: 'SET_FILES', files: await res.json() })
     } catch {
       toast.error(t.errorUploadFiles)
       dispatch({ type: 'SET_LOADING', loading: false })
     }
-  }, [currentFolderId, token])
+  }, [currentFolderId, t.errorUploadFiles])
 
   const loadStats = useCallback(async () => {
     try {
-      const res = await fetch('/api/student/portfolio/storage-stats', { headers: authHeaders })
+      const res = await fetch('/api/student/portfolio/storage-stats', { headers: authHeadersRef.current })
       if (res.ok) dispatch({ type: 'SET_STATS', stats: await res.json() })
     } catch { /* ignore */ }
-  }, [token])
+  }, [])
 
   const loadConsent = useCallback(async () => {
     if (!token) return
     try {
-      const res = await fetch('/api/student/portfolio/consent', { headers: authHeaders })
+      const res = await fetch('/api/student/portfolio/consent', { headers: authHeadersRef.current })
       if (res.ok) {
         const data = await res.json()
-        setConsentAccepted(!!data.accepted)
+        consentAccepted.current = !!data.accepted
       }
     } catch { /* ignore */ }
   }, [token])
@@ -1135,12 +1132,12 @@ export default function StudentPortfolio() {
     if (!token || consentSaving) return
     setConsentSaving(true)
     try {
-      const res = await fetch('/api/student/portfolio/consent', { method: 'POST', headers: authHeaders })
+      const res = await fetch('/api/student/portfolio/consent', { method: 'POST', headers: authHeadersRef.current })
       if (res.ok) {
-        setConsentAccepted(true)
+        consentAccepted.current = true
         setConsentDialogOpen(false)
-        const action = pendingAction
-        setPendingAction(null)
+        const action = pendingAction.current
+        pendingAction.current = null
         if (action === 'upload') setTimeout(() => fileInputRef.current?.click(), 0)
         else if (action === 'folder') dispatch({ type: 'SET_FOLDER_DIALOG', open: true })
         toast.success(ru ? 'Согласие принято' : 'Consent accepted')
@@ -1152,17 +1149,17 @@ export default function StudentPortfolio() {
     } finally {
       setConsentSaving(false)
     }
-  }, [token, consentSaving, pendingAction, ru])
+  }, [token, consentSaving, ru])
 
   const handleUploadClick = useCallback(() => {
-    if (consentAccepted) fileInputRef.current?.click()
-    else { setPendingAction('upload'); setConsentDialogOpen(true) }
-  }, [consentAccepted])
+    if (consentAccepted.current) fileInputRef.current?.click()
+    else { pendingAction.current = 'upload'; setConsentDialogOpen(true) }
+  }, [])
 
   const handleNewFolderClick = useCallback(() => {
-    if (consentAccepted) dispatch({ type: 'SET_FOLDER_DIALOG', open: true })
-    else { setPendingAction('folder'); setConsentDialogOpen(true) }
-  }, [consentAccepted])
+    if (consentAccepted.current) dispatch({ type: 'SET_FOLDER_DIALOG', open: true })
+    else { pendingAction.current = 'folder'; setConsentDialogOpen(true) }
+  }, [])
 
   /* ── Upload ──────────────────────────────────────────────── */
   const uploadFiles = useCallback(async (fileList: FileList | null) => {
@@ -1174,14 +1171,13 @@ export default function StudentPortfolio() {
     const onProgress = (id: string, progress: number, done: boolean, error: string | null) => {
       dispatch({ type: 'UPDATE_UPLOAD_TASK', id, progress, done, error })
     }
-    let ok = 0
-    for (let i = 0; i < tasks.length; i++) {
-      const success = await uploadOneFile(
-        fileList[i], tasks[i].id, currentFolderId, token,
+    const results = await Promise.all(tasks.map((task, i) =>
+      uploadOneFile(
+        fileList[i], task.id, currentFolderId, token,
         t.errorLoading, t.errorNetwork, onProgress,
       )
-      if (success) ok++
-    }
+    ))
+    const ok = results.filter(Boolean).length
     if (ok > 0) { toast.success(t.uploadedCount(ok)); loadFiles(); loadStats() }
   }, [currentFolderId, token, loadFiles, loadStats, t.errorLoading, t.errorNetwork, t.uploadedCount])
 
@@ -1191,54 +1187,54 @@ export default function StudentPortfolio() {
     if (!name) return
     try {
       const res = await fetch('/api/student/portfolio/folder', {
-        method: 'POST', headers: { ...authHeaders, 'Content-Type': 'application/json' },
+        method: 'POST', headers: { ...authHeadersRef.current, 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, parent_id: currentFolderId }),
       })
       if (!res.ok) throw new Error()
       dispatch({ type: 'SET_FOLDER_DIALOG', open: false })
       loadFiles()
     } catch { toast.error(t.errorCreateFolder) }
-  }, [s.newFolderName, currentFolderId, token, loadFiles, t.errorCreateFolder])
+  }, [s.newFolderName, currentFolderId, loadFiles, t.errorCreateFolder])
 
   /* ── Rename ──────────────────────────────────────────────── */
   const confirmRename = useCallback(async () => {
     if (!s.renameId || !s.renameName.trim()) { dispatch({ type: 'SET_RENAME_ID', id: null }); return }
     try {
       const res = await fetch(`/api/student/portfolio/${s.renameId}`, {
-        method: 'PATCH', headers: { ...authHeaders, 'Content-Type': 'application/json' },
+        method: 'PATCH', headers: { ...authHeadersRef.current, 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: s.renameName.trim() }),
       })
       if (!res.ok) throw new Error()
       loadFiles()
     } catch { toast.error(t.errorRename) }
     dispatch({ type: 'SET_RENAME_ID', id: null })
-  }, [s.renameId, s.renameName, token, loadFiles, t.errorRename])
+  }, [s.renameId, s.renameName, loadFiles, t.errorRename])
 
   /* ── Delete ──────────────────────────────────────────────── */
   const deleteItem = useCallback(async (item: FileItem) => {
     dispatch({ type: 'SET_CONTEXT', menu: null })
     if (!confirm(`${t.delete} "${item.name}"?`)) return
     try {
-      const res = await fetch(`/api/student/portfolio/${item.id}`, { method: 'DELETE', headers: authHeaders })
+      const res = await fetch(`/api/student/portfolio/${item.id}`, { method: 'DELETE', headers: authHeadersRef.current })
       if (!res.ok) throw new Error()
       toast.success(t.deleted)
       loadFiles(); loadStats()
     } catch { toast.error(t.errorDelete) }
-  }, [token, loadFiles, loadStats, t.delete, t.deleted, t.errorDelete])
+  }, [loadFiles, loadStats, t.delete, t.deleted, t.errorDelete])
 
   /* ── Bulk delete ─────────────────────────────────────────── */
   const bulkDelete = useCallback(async () => {
     if (!s.selected.length || !confirm(`${t.delete} ${s.selected.length}?`)) return
     try {
       const res = await fetch('/api/student/portfolio/bulk-delete', {
-        method: 'POST', headers: { ...authHeaders, 'Content-Type': 'application/json' },
+        method: 'POST', headers: { ...authHeadersRef.current, 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids: s.selected }),
       })
       if (!res.ok) throw new Error()
       toast.success(`${t.deleted}: ${s.selected.length}`)
       loadFiles(); loadStats()
     } catch { toast.error(t.errorBulkDelete) }
-  }, [s.selected, token, loadFiles, loadStats, t.delete, t.deleted, t.errorBulkDelete])
+  }, [s.selected, loadFiles, loadStats, t.delete, t.deleted, t.errorBulkDelete])
 
   /* ── Download ────────────────────────────────────────────── */
   const downloadItem = useCallback(async (item: FileItem) => {
@@ -1258,7 +1254,7 @@ export default function StudentPortfolio() {
     }
     dispatch({ type: 'SET_SHARE_URL', url: '' })
     try {
-      const res = await fetch(`/api/student/portfolio/${item.id}/share`, { method: 'POST', headers: authHeaders })
+      const res = await fetch(`/api/student/portfolio/${item.id}/share`, { method: 'POST', headers: authHeadersRef.current })
       if (!res.ok) throw new Error()
       const { url } = await res.json()
       dispatch({ type: 'SET_SHARE_URL', url: url as string })
@@ -1266,7 +1262,7 @@ export default function StudentPortfolio() {
       dispatch({ type: 'SET_SHARE_URL', url: null })
       toast.error(t.errorShare)
     }
-  }, [token, t.errorShare])
+  }, [t.errorShare])
 
   /* ── Render ──────────────────────────────────────────────── */
   const usedPct = s.stats ? Math.min((s.stats.used_bytes / s.stats.limit_bytes) * 100, 100) : 0
@@ -1344,7 +1340,7 @@ export default function StudentPortfolio() {
           ru={ru}
           saving={consentSaving}
           onAccept={acceptConsent}
-          onCancel={() => { setConsentDialogOpen(false); setPendingAction(null) }}
+          onCancel={() => { setConsentDialogOpen(false); pendingAction.current = null }}
         />
       )}
 
@@ -1524,8 +1520,7 @@ interface DropZoneProps {
 
 function DropZone({ dragOver, label, onDragOver, onDragLeave, onDrop, children }: DropZoneProps) {
   return (
-    <div
-      role="region"
+    <section
       aria-label={label}
       className={cn('min-h-[300px] rounded-xl border-2 border-dashed transition-colors p-2', dragOver ? 'border-primary bg-primary/5' : 'border-transparent')}
       onDragOver={e => { e.preventDefault(); onDragOver() }}
@@ -1533,7 +1528,7 @@ function DropZone({ dragOver, label, onDragOver, onDragLeave, onDrop, children }
       onDrop={e => { e.preventDefault(); onDrop(e.dataTransfer.files) }}
     >
       {children}
-    </div>
+    </section>
   )
 }
 

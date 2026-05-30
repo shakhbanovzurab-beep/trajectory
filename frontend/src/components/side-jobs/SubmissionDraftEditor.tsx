@@ -135,7 +135,7 @@ export default function SubmissionDraftEditor({ jobId, onSubmitted }: Props) {
   const upload = async (files: File[]) => {
     dispatch({ type: 'uploading', v: true })
     try {
-      for (const f of files) {
+      await Promise.all(files.map(async (f) => {
         const r = await sideJobApi.uploadFile(jobId, f)
         dispatch({
           type: 'addRow',
@@ -151,7 +151,7 @@ export default function SubmissionDraftEditor({ jobId, onSubmitted }: Props) {
             },
           },
         })
-      }
+      }))
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Ошибка загрузки')
     } finally {

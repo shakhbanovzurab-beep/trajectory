@@ -9,14 +9,14 @@ interface MentionSpanProps {
 
 export default function MentionSpan({ username, userId, isSelf }: MentionSpanProps) {
   const navigate = useNavigate()
-  const handleClick = (e: React.MouseEvent) => {
+  const openUserChat = (e: React.MouseEvent) => {
     e.stopPropagation()
     if (userId) navigate(`/messages/${userId}`)
   }
   return (
     <button
       type="button"
-      onClick={handleClick}
+      onClick={openUserChat}
       className={cn(
         'inline-flex items-center px-1.5 py-0.5 rounded font-medium text-[0.92em] transition-colors',
         isSelf

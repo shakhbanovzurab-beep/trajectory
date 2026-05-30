@@ -31,6 +31,8 @@ const LABELS = {
   en: { back: 'Home', unavailable: 'The document is temporarily unavailable.', other: 'Русский', loading: 'Loading…' },
 }
 
+const CURRENT_YEAR = new Date().getFullYear()
+
 function detectLocale(): Locale {
   try {
     const stored = localStorage.getItem('trajectory-lang')
@@ -103,7 +105,7 @@ export default function LegalPage({ slug }: LegalPageProps) {
         )}
       </main>
       <footer className="border-t border-border/30 py-6 text-center text-xs text-muted-foreground">
-        &copy; {new Date().getFullYear()} {brand} · info@x-trajectory.ru
+        &copy; {CURRENT_YEAR} {brand} · info@x-trajectory.ru
       </footer>
     </div>
   )

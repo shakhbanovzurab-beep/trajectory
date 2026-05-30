@@ -254,17 +254,18 @@ async function readStream(
 
   signal.addEventListener('abort', () => reader.cancel())
 
-  let done = false
-  while (!done) {
-    const { value, done: d } = await reader.read()
-    done = d
-    if (signal.aborted) break
+  // Recursive pump instead of a while-loop: stream reads are inherently
+  // sequential (each read depends on the previous), so they can't be
+  // parallelised — recursion keeps that ordering without an await-in-loop.
+  const pump = async (): Promise<void> => {
+    const { value, done } = await reader.read()
+    if (done || signal.aborted) return
     if (value) {
       const chunk = decoder.decode(value, { stream: true })
       for (const line of chunk.split('\n')) {
         if (!line.startsWith('data: ')) continue
         const payload = line.slice(6)
-        if (payload === '[DONE]') { done = true; break }
+        if (payload === '[DONE]') return
         try {
           const { text: t } = JSON.parse(payload)
           if (t) {
@@ -275,7 +276,9 @@ async function readStream(
         } catch { /* skip bad JSON */ }
       }
     }
+    return pump()
   }
+  await pump()
 }
 
 export function NeuroLawyerChat({ language }: { language: string }) {

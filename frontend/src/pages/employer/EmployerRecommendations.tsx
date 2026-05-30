@@ -356,12 +356,10 @@ export default function EmployerRecommendations() {
 
       {/* Candidate detail modal */}
       {selectedCandidate && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4" role="button" tabIndex={0} aria-label={t.closeLabel} onClick={() => setSelectedCandidate(null)} onKeyDown={e => e.key === 'Enter' && setSelectedCandidate(null)}>
+        <dialog open className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+          <button type="button" aria-label={t.closeLabel} className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setSelectedCandidate(null)} />
           <div
-            className="bg-card rounded-2xl w-full max-w-2xl shadow-2xl border max-h-[85vh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
-            role="dialog"
-            onClick={e => e.stopPropagation()}
-            onKeyDown={e => e.stopPropagation()}
+            className="relative bg-card rounded-2xl w-full max-w-2xl shadow-2xl border max-h-[85vh] flex flex-col animate-in fade-in zoom-in-95 duration-200"
           >
             <div className="flex items-center justify-between px-5 py-4 border-b shrink-0">
               <h3 className="font-semibold text-lg">{t.candidateProfileTitle}</h3>
@@ -460,7 +458,7 @@ export default function EmployerRecommendations() {
               </Button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
 
       {candidateLoading && (

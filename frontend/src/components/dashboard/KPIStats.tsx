@@ -12,7 +12,7 @@ export default function KPIStats({ stats }: { stats: DashboardStats }) {
       title: ru ? 'Всего вакансий' : 'Total vacancies',
       value: stats.totalVacancies.toLocaleString(),
       icon: Briefcase,
-      description: ru ? 'Активные позиции в DS/ML' : 'Active positions in DS/ML',
+      description: ru ? 'Активные позиции' : 'Active positions',
       color: 'text-blue-500',
     },
     {

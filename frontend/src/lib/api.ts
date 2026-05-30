@@ -420,6 +420,18 @@ export const api = {
     return response.json();
   },
 
+  deleteResume: async (): Promise<UserProfile> => {
+    const response = await fetch('/api/auth/resume', {
+      method: 'DELETE',
+      headers: getAuthHeaders(),
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.detail || 'Delete failed');
+    }
+    return response.json();
+  },
+
   uploadAvatar: async (file: File): Promise<UserProfile> => {
     const formData = new FormData();
     formData.append('file', file);

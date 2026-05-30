@@ -68,16 +68,15 @@ export function VideoNoteBubble({
 
   return (
     <div className="flex flex-col items-start gap-1">
-      <div
-        className={cn("relative group", !isUnavailable && "cursor-pointer")}
-        role="button"
-        tabIndex={isUnavailable ? -1 : 0}
-        aria-label="Play video"
-        aria-disabled={isUnavailable}
-        onClick={isUnavailable ? undefined : togglePlayback}
-        onKeyDown={e => !isUnavailable && e.key === 'Enter' && togglePlayback()}
-      >
+      <div className={cn("relative group", !isUnavailable && "cursor-pointer")}>
         <div style={{ width: SIZE, height: SIZE }} className="relative">
+          <button
+            type="button"
+            aria-label="Play video"
+            disabled={isUnavailable}
+            onClick={togglePlayback}
+            className="absolute inset-0 z-10 rounded-full"
+          />
           <svg className="absolute inset-0 -rotate-90 size-full" viewBox={`0 0 ${SIZE} ${SIZE}`}>
             <circle cx={SIZE / 2} cy={SIZE / 2} r={RING_RADIUS} fill="none" stroke={isOwn ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--muted))'} strokeWidth="3" />
             {isPlaying && (
@@ -133,18 +132,16 @@ export function VideoNoteBubble({
           {onTranscribe && !isUnavailable && (() => {
             const isBusy = isTranscribing || isTranslating
             return (
-              <div className="absolute top-2 right-2">
+              <div className="absolute top-2 right-2 z-20">
                 {isBusy && (
                   <svg className="absolute inset-[-4px] size-[calc(100%+8px)] animate-spin" viewBox="0 0 36 36">
                     <circle cx="18" cy="18" r="16" fill="none" stroke="rgba(255,255,255,0.2)" strokeWidth="2" />
                     <circle cx="18" cy="18" r="16" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeDasharray="100" strokeDashoffset="75" />
                   </svg>
                 )}
-                <div
-                  role="button"
-                  tabIndex={0}
+                <button
+                  type="button"
                   onClick={(e) => { e.stopPropagation(); if (!isBusy) onTranscribe() }}
-                  onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); if (!isBusy) onTranscribe() } }}
                   className={cn(
                     "size-7 rounded-full flex items-center justify-center cursor-pointer transition-all active:scale-90",
                     transcription ? "bg-primary text-primary-foreground" : "bg-black/50 backdrop-blur-sm text-white/70 hover:bg-black/70"
@@ -152,7 +149,7 @@ export function VideoNoteBubble({
                   title={transcription ? (language === 'ru' ? 'Скрыть' : 'Hide') : (language === 'ru' ? 'Расшифровать' : 'Transcribe')}
                 >
                   <span className="text-[12px] font-semibold leading-none select-none">A</span>
-                </div>
+                </button>
               </div>
             )
           })()}

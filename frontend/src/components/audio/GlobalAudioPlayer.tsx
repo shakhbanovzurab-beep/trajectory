@@ -32,12 +32,6 @@ export default function GlobalAudioPlayer({ variant = 'inline' }: Props) {
   const live = Math.max(duration, currentTime, 1)
   const pct = Math.min(100, (currentTime / live) * 100)
 
-  const onSeekBar = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
-    requestSeek(ratio * live)
-  }
-
   const cycleRate = () => {
     const idx = RATES.indexOf(playbackRate)
     setRate(RATES[(idx + 1) % RATES.length])
@@ -75,19 +69,21 @@ export default function GlobalAudioPlayer({ variant = 'inline' }: Props) {
             {formatTime(currentTime)} / {formatTime(duration)}
           </span>
         </div>
-        <div
-          role="slider"
-          aria-label="Перемотка"
-          aria-valuenow={pct}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          tabIndex={0}
-          onClick={onSeekBar}
-          className="mt-0.5 h-1 rounded-full bg-muted cursor-pointer overflow-hidden"
-        >
-          <div
-            className="h-full bg-primary transition-[width] duration-100"
-            style={{ width: `${pct}%` }}
+        <div className="relative mt-0.5">
+          <div className="h-1 rounded-full bg-muted overflow-hidden">
+            <div
+              className="h-full bg-primary transition-[width] duration-100"
+              style={{ width: `${pct}%` }}
+            />
+          </div>
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={pct}
+            aria-label="Перемотка"
+            onChange={(e) => requestSeek((Number(e.target.value) / 100) * live)}
+            className="absolute inset-0 size-full cursor-pointer opacity-0"
           />
         </div>
       </div>

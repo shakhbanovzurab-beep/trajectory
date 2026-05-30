@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { useState, useEffect, useRef, useCallback, useMemo, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import WhiteboardPanel from '@/src/components/meeting/WhiteboardPanel'
 import type { WhiteboardPanelHandle, WbMessage } from '@/src/components/meeting/WhiteboardPanel'
@@ -64,40 +64,28 @@ interface MindMapData { root: string; branches: MindMapBranch[] }
 
 /* ─── Responsive hooks ─────────────────────────────────── */
 
+function useMediaQuery(query: string): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(query)
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    },
+    () => window.matchMedia(query).matches,
+    () => false,
+  )
+}
+
 function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 768px)')
-    setIsMobile(mq.matches)
-    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
-  return isMobile
+  return useMediaQuery('(max-width: 768px)')
 }
 
 function useIsTablet() {
-  const [isTablet, setIsTablet] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia('(min-width: 769px) and (max-width: 1024px)')
-    setIsTablet(mq.matches)
-    const handler = (e: MediaQueryListEvent) => setIsTablet(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
-  return isTablet
+  return useMediaQuery('(min-width: 769px) and (max-width: 1024px)')
 }
 
 function useIsLandscape() {
-  const [isLandscape, setIsLandscape] = useState(false)
-  useEffect(() => {
-    const mq = window.matchMedia('(orientation: landscape) and (max-height: 500px)')
-    setIsLandscape(mq.matches)
-    const handler = (e: MediaQueryListEvent) => setIsLandscape(e.matches)
-    mq.addEventListener('change', handler)
-    return () => mq.removeEventListener('change', handler)
-  }, [])
-  return isLandscape
+  return useMediaQuery('(orientation: landscape) and (max-height: 500px)')
 }
 
 /* ─── Swipe-to-dismiss hook ─────────────────────────────── */
@@ -1019,10 +1007,10 @@ function MeetingChat({ messages, input, onInputChange, onSend, onSendFile }: {
             <p className="text-white/30 text-xs">Начните общение</p>
           </div>
         )}
-        {grouped.map((group, gi) => {
+        {grouped.map((group) => {
           const initial = group.sender.charAt(0).toUpperCase()
           return (
-            <div key={gi} className="flex gap-3 items-start">
+            <div key={group.messages[0].id} className="flex gap-3 items-start">
               <div className="size-8 md:w-7 md:h-7 rounded-full bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-[11px] md:text-[10px] font-bold text-white shrink-0 mt-0.5 shadow-md shadow-yellow-500/20">
                 {initial}
               </div>
@@ -1268,7 +1256,8 @@ export default function MeetingRoomPage() {
   const recordingCanvasRef = useRef<HTMLCanvasElement | null>(null)
   const recordingRafRef = useRef<number>(0)
   const recordingAudioCtxRef = useRef<AudioContext | null>(null)
-  const recordingVideoEls = useRef<Map<string, HTMLVideoElement>>(new Map())
+  const recordingVideoEls = useRef<Map<string, HTMLVideoElement> | null>(null)
+  if (recordingVideoEls.current === null) recordingVideoEls.current = new Map()
 
   // Auto-save chat & transcript to localStorage (debounced)
   const saveTimerRef = useRef<ReturnType<typeof setTimeout>>()
@@ -1354,14 +1343,16 @@ export default function MeetingRoomPage() {
     let hasCameraVideo = false
     let hasScreenVideo = false
     for (const pub of p.trackPublications.values()) {
-      if (!pub.track?.mediaStreamTrack) continue
+      const track = pub.track
+      if (!track?.mediaStreamTrack) continue
+      const isVideoOn = track.kind === Track.Kind.Video && !track.isMuted
       const isScreen = pub.source === Track.Source.ScreenShare || pub.source === Track.Source.ScreenShareAudio
       if (isScreen) {
-        screenStream.addTrack(pub.track.mediaStreamTrack)
-        if (pub.track.kind === Track.Kind.Video && !pub.track.isMuted) hasScreenVideo = true
+        screenStream.addTrack(track.mediaStreamTrack)
+        if (isVideoOn) hasScreenVideo = true
       } else {
-        cameraStream.addTrack(pub.track.mediaStreamTrack)
-        if (pub.track.kind === Track.Kind.Video && !pub.track.isMuted) hasCameraVideo = true
+        cameraStream.addTrack(track.mediaStreamTrack)
+        if (isVideoOn) hasCameraVideo = true
       }
     }
     const result: Peer[] = []
@@ -1490,8 +1481,12 @@ export default function MeetingRoomPage() {
             isFinal: false,
           }
           setTranscriptEntries(prev => {
-            const idx = prev.findIndex(e => e.id === iid)
-            if (idx >= 0) { const next = [...prev]; next[idx] = interim; return next }
+            // The interim entry being updated is always the most recent one,
+            // so a tail check is O(1) instead of scanning the whole list.
+            const last = prev.length - 1
+            if (last >= 0 && prev[last].id === iid) {
+              const next = [...prev]; next[last] = interim; return next
+            }
             return [...prev, interim]
           })
         }
@@ -1868,7 +1863,7 @@ export default function MeetingRoomPage() {
     recordingCanvasRef.current = canvas
 
     // Create hidden <video> elements for each stream so we can drawImage
-    const videoEls = recordingVideoEls.current
+    const videoEls = recordingVideoEls.current!
     videoEls.clear()
 
     const makeVideoEl = (id: string, stream: MediaStream) => {
@@ -2019,8 +2014,8 @@ export default function MeetingRoomPage() {
     recordingCanvasRef.current = null
     recordingAudioCtxRef.current?.close()
     recordingAudioCtxRef.current = null
-    for (const v of recordingVideoEls.current.values()) { v.srcObject = null }
-    recordingVideoEls.current.clear()
+    for (const v of recordingVideoEls.current!.values()) { v.srcObject = null }
+    recordingVideoEls.current!.clear()
     setIsRecording(false)
     clearInterval(recordingTimerRef.current)
   }, [roomId])
@@ -2402,7 +2397,7 @@ export default function MeetingRoomPage() {
                 icon={<MoreVertical className="size-4" />} label="Ещё" />
               {showMobileMore && createPortal(
                 <>
-                  <div className="fixed inset-0 z-[9998]" role="button" tabIndex={0} aria-label="Close menu" onClick={() => setShowMobileMore(false)} onKeyDown={e => e.key === 'Enter' && setShowMobileMore(false)} />
+                  <button type="button" className="fixed inset-0 z-[9998]" aria-label="Close menu" onClick={() => setShowMobileMore(false)} />
                   <div className="fixed z-[9999] bottom-[80px] right-3 bg-zinc-800/95 backdrop-blur-xl border border-white/10 rounded-2xl p-2 min-w-[200px] shadow-2xl shadow-black/40 safe-area-bottom space-y-1">
                     <button type="button" onClick={() => { setShowParticipants(!showParticipants); setShowChat(false); setShowCopilot(false); setShowWhiteboard(false); setShowMobileMore(false) }}
                       className={cn('w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-colors', showParticipants ? 'text-white bg-white/[0.1]' : 'text-white/70 hover:bg-white/[0.06]')}>
@@ -2438,7 +2433,7 @@ export default function MeetingRoomPage() {
       {/* Layout menu — rendered via portal to escape stacking context */}
       {showLayoutMenu && layoutMenuPos && createPortal(
         <>
-          <div className="fixed inset-0 z-[9998]" role="button" tabIndex={0} aria-label="Close menu" onClick={() => setShowLayoutMenu(false)} onKeyDown={e => e.key === 'Enter' && setShowLayoutMenu(false)} />
+          <button type="button" className="fixed inset-0 z-[9998]" aria-label="Close menu" onClick={() => setShowLayoutMenu(false)} />
           <div className="fixed z-[9999] bg-zinc-800/95 backdrop-blur-xl border border-white/10 rounded-xl p-1.5 min-w-[160px] shadow-2xl shadow-black/40 animate-in fade-in slide-in-from-top-2 duration-150"
             style={{ top: layoutMenuPos.top, right: layoutMenuPos.right }}>
             {([['auto', 'Авто', GalleryHorizontalEnd], ['grid', 'Сетка', LayoutGrid], ['spotlight', 'Спотлайт', Focus], ['sidebar', 'Боковая', PanelRight]] as const).map(([mode, label, Icon]) => (

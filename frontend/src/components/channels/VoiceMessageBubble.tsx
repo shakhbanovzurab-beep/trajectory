@@ -77,7 +77,7 @@ export function VoiceMessageBubble({
   )
   const isBusy = isTranscribing || isTranslating
 
-  const onWaveClick = (e: React.MouseEvent<HTMLDivElement>) => {
+  const onWaveClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (!isMine || effectiveDur <= 0) return
     const rect = e.currentTarget.getBoundingClientRect()
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width))
@@ -100,7 +100,9 @@ export function VoiceMessageBubble({
             : <Play className="size-4 ml-0.5" strokeWidth={2.5} fill="currentColor" />}
         </button>
 
-        <div
+        <button
+          type="button"
+          aria-label="Перемотка"
           className="flex-1 min-w-0 flex items-center gap-[3px] h-8 cursor-pointer"
           onClick={onWaveClick}
         >
@@ -123,7 +125,7 @@ export function VoiceMessageBubble({
               />
             )
           })}
-        </div>
+        </button>
 
         {onTranscribe && (
           <div className="relative shrink-0">

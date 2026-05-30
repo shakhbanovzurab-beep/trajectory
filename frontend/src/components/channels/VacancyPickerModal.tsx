@@ -60,15 +60,14 @@ export default function VacancyPickerModal({ onSelect, onClose }: Props) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center bg-black/50"
-      role="button" tabIndex={0} aria-label="Close" onClick={onClose}
-      onKeyDown={e => e.key === 'Escape' && onClose()}
+    <dialog
+      open
+      className="fixed inset-0 z-[200] flex items-end sm:items-center justify-center"
     >
+      <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div
-        className="bg-card rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[75vh] flex flex-col shadow-2xl"
-        role="dialog" aria-labelledby="vpm-title"
-        onClick={e => e.stopPropagation()} onKeyDown={e => e.stopPropagation()}
+        className="relative bg-card rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md max-h-[75vh] flex flex-col shadow-2xl"
+        aria-labelledby="vpm-title"
       >
         <div className="flex items-center justify-between px-4 pt-4 pb-3 border-b">
           <h3 id="vpm-title" className="font-semibold text-sm">Поделиться вакансией</h3>
@@ -128,6 +127,6 @@ export default function VacancyPickerModal({ onSelect, onClose }: Props) {
           <Button variant="outline" className="w-full" onClick={onClose}>Отмена</Button>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

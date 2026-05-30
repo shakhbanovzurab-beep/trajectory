@@ -428,6 +428,28 @@ async def upload_resume(
     return _user_response(user)
 
 
+@router.delete("/resume", response_model=UserResponse)
+async def delete_resume(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if user.resume_s3_key:
+        s3_service.delete_resume(user.resume_s3_key)
+
+    user.resume_text = None
+    user.resume_filename = None
+    user.resume_s3_key = None
+    user.resume_content_type = None
+    user.resume_data = None
+
+    from app.services.embedding_service import embed_user
+    user.embedding = embed_user(user)
+
+    await db.commit()
+    await db.refresh(user)
+    return _user_response(user)
+
+
 @router.post("/avatar", response_model=UserResponse)
 async def upload_avatar(
     file: UploadFile = File(...),

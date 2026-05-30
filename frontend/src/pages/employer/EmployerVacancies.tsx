@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useEffectEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/ui/card'
 import { Button } from '@/src/components/ui/button'
@@ -142,7 +142,8 @@ export default function EmployerVacancies() {
     }
   }
 
-  useEffect(() => { loadVacancies() }, [page])
+  const loadForPage = useEffectEvent((_page: number) => { loadVacancies() })
+  useEffect(() => { loadForPage(page) }, [page])
 
   const handleSearch = () => {
     setPage(1)

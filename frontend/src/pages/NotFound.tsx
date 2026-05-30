@@ -153,7 +153,7 @@ export default function NotFound() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <div className="relative min-h-[34vh] flex-1">
-        <canvas ref={canvasRef} className="absolute inset-0 size-full" aria-hidden="true" />
+        <canvas ref={canvasRef} className="absolute inset-0 size-full" />
       </div>
       <div className="flex flex-col items-center px-6 pb-[12vh] text-center">
         <p className="mb-3 font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">

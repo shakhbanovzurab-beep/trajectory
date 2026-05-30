@@ -149,11 +149,10 @@ export default function LocationPickerModal({ onSend, onClose, ru }: Props) {
   }
 
   return (
-    <div role="dialog" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50" onClick={onClose} onKeyDown={e => e.key === 'Escape' && onClose()}>
+    <dialog open className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+      <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div
-        role="presentation"
-        className="bg-background rounded-t-2xl sm:rounded-2xl w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col"
-        onClick={e => e.stopPropagation()}
+        className="relative bg-background rounded-t-2xl sm:rounded-2xl w-full max-w-md overflow-hidden max-h-[85vh] flex flex-col"
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b shrink-0">
@@ -257,6 +256,6 @@ export default function LocationPickerModal({ onSend, onClose, ru }: Props) {
           )}
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useCallback } from 'react'
+import { useEffect, useReducer, useCallback, useRef } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, FolderOpen, Folder, FileText, Download, Eye, HardDrive } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
@@ -66,7 +66,8 @@ export default function EmployerCandidatePortfolio() {
   const navigate = useNavigate()
   const { token, language } = useAppStore()
   const ru = language === 'ru'
-  const headers = token ? { Authorization: `Bearer ${token}` } : {}
+  const headersRef = useRef<Record<string, string>>({})
+  headersRef.current = token ? { Authorization: `Bearer ${token}` } : {}
 
   const [state, dispatch] = useReducer(portfolioReducer, {
     files: [],
@@ -83,7 +84,7 @@ export default function EmployerCandidatePortfolio() {
     if (!studentId) return
     dispatch({ type: 'loadStart' })
     const qs = currentId ? `?parent_id=${currentId}` : ''
-    const res = await fetch(`/api/student/portfolio/by-student/${studentId}/list${qs}`, { headers })
+    const res = await fetch(`/api/student/portfolio/by-student/${studentId}/list${qs}`, { headers: headersRef.current })
     if (res.status === 403) {
       dispatch({ type: 'loadError', error: ru ? 'Студент не дал согласие на просмотр портфолио' : 'Student has not consented to portfolio visibility' })
       return
@@ -93,15 +94,15 @@ export default function EmployerCandidatePortfolio() {
       return
     }
     dispatch({ type: 'loadDone', files: await res.json() })
-  }, [studentId, currentId, ru, token])
+  }, [studentId, currentId, ru])
 
   const loadStats = useCallback(async () => {
     if (!studentId) return
     try {
-      const res = await fetch(`/api/student/portfolio/by-student/${studentId}/storage-stats`, { headers })
+      const res = await fetch(`/api/student/portfolio/by-student/${studentId}/storage-stats`, { headers: headersRef.current })
       if (res.ok) dispatch({ type: 'statsLoaded', stats: await res.json() })
     } catch { /* ignore */ }
-  }, [studentId, token])
+  }, [studentId])
 
   useEffect(() => { load(); loadStats() }, [load, loadStats])
 
@@ -115,7 +116,7 @@ export default function EmployerCandidatePortfolio() {
 
   const downloadFile = async (file: FileItem) => {
     try {
-      const res = await fetch(`/api/student/portfolio/by-student/${studentId}/download-url/${file.id}`, { headers })
+      const res = await fetch(`/api/student/portfolio/by-student/${studentId}/download-url/${file.id}`, { headers: headersRef.current })
       if (!res.ok) {
         toast.error(ru ? 'Не удалось получить ссылку' : 'Failed to get URL')
         return
@@ -130,7 +131,7 @@ export default function EmployerCandidatePortfolio() {
   const previewFile = async (file: FileItem) => {
     if (file.is_folder) return
     try {
-      const res = await fetch(`/api/student/portfolio/by-student/${studentId}/content/${file.id}`, { headers })
+      const res = await fetch(`/api/student/portfolio/by-student/${studentId}/content/${file.id}`, { headers: headersRef.current })
       if (!res.ok) {
         toast.error(ru ? 'Не удалось открыть файл' : 'Failed to open file')
         return

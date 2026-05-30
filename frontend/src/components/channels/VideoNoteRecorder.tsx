@@ -259,11 +259,11 @@ export function VideoNoteRecorder({ onSend, onCancel }: VideoNoteRecorderProps) 
         )}
 
         {recordingState === 'stopped' && !isPreviewPlaying && (
-          <div className="absolute inset-[3px] rounded-full bg-black/30 flex items-center justify-center cursor-pointer" role="button" tabIndex={0} aria-label="Play preview" onClick={togglePreview} onKeyDown={e => e.key === 'Enter' && togglePreview()}>
+          <button type="button" className="absolute inset-[3px] rounded-full bg-black/30 flex items-center justify-center cursor-pointer" aria-label="Play preview" onClick={togglePreview}>
             <div className="size-10 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
               <Play className="size-5 text-white ml-0.5" fill="white" />
             </div>
-          </div>
+          </button>
         )}
       </div>
 

@@ -82,11 +82,10 @@ export default function PollCreateModal({ onSubmit, onClose, ru }: Props) {
   }
 
   return (
-    <div role="dialog" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50" onClick={onClose} onKeyDown={e => e.key === 'Escape' && onClose()}>
+    <dialog open className="fixed inset-0 z-50 flex items-end sm:items-center justify-center">
+      <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/50" onClick={onClose} />
       <div
-        role="presentation"
         className="relative w-full max-w-md"
-        onClick={e => e.stopPropagation()}
       >
         {/* Emoji picker overlay — on top of the modal */}
         {emojiTarget && (
@@ -229,6 +228,6 @@ export default function PollCreateModal({ onSubmit, onClose, ru }: Props) {
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

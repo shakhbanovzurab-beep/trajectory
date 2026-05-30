@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Info } from 'lucide-react'
 import { sideJobApi, SideJob, SideJobAttachment, SideJobSubmission } from '@/src/lib/sideJobApi'
 import SubmissionCard from './SubmissionCard'
@@ -55,21 +55,19 @@ function StatusBanner({ text }: { text: string }) {
 
 
 export default function SubmissionsPanel({ job, isEmployer, canSubmit, bothSigned }: Props) {
-  const [subs, setSubs] = useState<SideJobSubmission[]>([])
-  const [atts, setAtts] = useState<SideJobAttachment[]>([])
-  const [loading, setLoading] = useState(true)
-
-  const reload = useCallback(async () => {
-    const list = await sideJobApi.listSubmissions(job.id)
-    setSubs(list)
-    const attLists = await Promise.all(
-      list.flatMap(s => s.is_final ? [sideJobApi.submissionAttachments(job.id, s.id).catch(() => [])] : []),
-    )
-    setAtts(attLists.flat())
-    setLoading(false)
-  }, [job.id])
-
-  useEffect(() => { reload() }, [reload])
+  const { data, isLoading: loading, refetch } = useQuery({
+    queryKey: ['side-job-submissions', job.id],
+    queryFn: async () => {
+      const list = await sideJobApi.listSubmissions(job.id)
+      const attLists = await Promise.all(
+        list.flatMap(s => s.is_final ? [sideJobApi.submissionAttachments(job.id, s.id).catch(() => [])] : []),
+      )
+      return { subs: list, atts: attLists.flat() as SideJobAttachment[] }
+    },
+  })
+  const subs = data?.subs ?? []
+  const atts = data?.atts ?? []
+  const reload = () => { refetch() }
 
   const finals = subs.filter(s => s.is_final).sort((a, b) => b.id - a.id)
   const drafts = subs.filter(s => !s.is_final).sort((a, b) => b.id - a.id)

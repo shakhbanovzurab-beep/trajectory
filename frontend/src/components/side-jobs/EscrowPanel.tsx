@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { ArrowDownCircle, ArrowUpCircle, ShieldCheck, Wallet } from 'lucide-react'
 import { sideJobApi, SideJob } from '@/src/lib/sideJobApi'
 
@@ -68,16 +68,12 @@ interface Props {
 
 
 export default function EscrowPanel({ job, isEmployer }: Props) {
-  const [txns, setTxns] = useState<EscrowItem[]>([])
-
-  const reload = useCallback(async () => {
-    try {
-      const items = await sideJobApi.jobTransactions(job.id)
-      setTxns(items as unknown as EscrowItem[])
-    } catch { /* ignore */ }
-  }, [job.id])
-
-  useEffect(() => { reload() }, [reload])
+  const { data: txns = [] } = useQuery({
+    queryKey: ['side-job-txns', job.id],
+    queryFn: () => sideJobApi.jobTransactions(job.id)
+      .then(items => items as unknown as EscrowItem[])
+      .catch(() => [] as EscrowItem[]),
+  })
 
   return (
     <div className="rounded-lg border bg-card p-4 space-y-2">

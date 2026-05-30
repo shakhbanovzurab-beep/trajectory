@@ -50,23 +50,16 @@ export default function HasbullahEasterEgg() {
   if (!show) return null
 
   return (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-label="Закрыть"
-      autoFocus
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 backdrop-blur-sm animate-in fade-in duration-200"
-      onClick={() => setShow(false)}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') setShow(false) }}
-    >
+    <dialog open className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
+      <button type="button" aria-label="Закрыть" autoFocus className="absolute inset-0" onClick={() => setShow(false)} />
       <video aria-label="Видео"
         ref={videoRef}
         src={VIDEO_SRC}
         autoPlay
         playsInline
         onEnded={() => setShow(false)}
-        className="max-h-[80vh] max-w-[90vw] rounded-2xl shadow-2xl animate-in zoom-in-95 duration-300"
+        className="relative max-h-[80vh] max-w-[90vw] rounded-2xl shadow-2xl animate-in zoom-in-95 duration-300"
       ><track kind="captions" /></video>
-    </div>
+    </dialog>
   )
 }

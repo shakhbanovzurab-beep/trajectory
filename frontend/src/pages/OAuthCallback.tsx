@@ -254,9 +254,9 @@ export default function OAuthCallback({ provider }: { provider: 'hh' | 'telegram
   useEffect(() => {
     const readPendingConsent = (): boolean => {
       try {
-        const raw = sessionStorage.getItem('pending_oauth_consent')
+        const raw = sessionStorage.getItem('pending_oauth_consent:v1')
         if (!raw) return false
-        sessionStorage.removeItem('pending_oauth_consent')
+        sessionStorage.removeItem('pending_oauth_consent:v1')
         const parsed = JSON.parse(raw)
         return Boolean(parsed?.accept_marketing)
       } catch {

@@ -296,17 +296,15 @@ export default function EmployerDashboard() {
                   const isPast = new Date(ev.end_at) < now
                   const isNow = new Date(ev.start_at) <= now && new Date(ev.end_at) >= now
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={ev.id}
-                      role="button"
-                      tabIndex={0}
                       className={cn(
-                        "flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors hover:bg-accent/50",
+                        "w-full text-left flex items-center gap-3 p-2 rounded-lg cursor-pointer transition-colors hover:bg-accent/50",
                         isPast && "opacity-50",
                         isNow && "bg-accent/30 ring-1 ring-primary/20"
                       )}
                       onClick={() => navigate('/employer/calendar')}
-                      onKeyDown={e => e.key === 'Enter' && navigate('/employer/calendar')}
                     >
                       <div className="w-1 h-8 rounded-full shrink-0" style={{ backgroundColor: ev.color }} />
                       <div className="min-w-0 flex-1">
@@ -319,7 +317,7 @@ export default function EmployerDashboard() {
                         </p>
                       </div>
                       {isNow && <span className="text-[10px] font-medium text-primary bg-primary/10 px-1.5 py-0.5 rounded-full shrink-0">{t.nowLabel}</span>}
-                    </div>
+                    </button>
                   )
                 })}
               </div>

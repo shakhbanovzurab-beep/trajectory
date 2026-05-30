@@ -352,15 +352,12 @@ export default function EmployerNavbar() {
                   return (
                     <div
                       key={notif.id}
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => markRead(notif.id)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); markRead(notif.id) } }}
                       className={cn(
-                        "w-full text-left px-4 py-3 flex gap-3 hover:bg-accent transition-colors border-b last:border-b-0 cursor-pointer relative group",
+                        "px-4 py-3 flex gap-3 hover:bg-accent transition-colors border-b last:border-b-0 relative group",
                         !isRead && "bg-primary/5"
                       )}
                     >
+                      <button type="button" aria-label={notif.title} onClick={() => markRead(notif.id)} className="absolute inset-0 cursor-pointer" />
                       <div className={cn(
                         "size-8 rounded-full flex items-center justify-center shrink-0 mt-0.5",
                         !isRead ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
@@ -377,9 +374,9 @@ export default function EmployerNavbar() {
                           {formatDistanceToNow(new Date(notif.time), { addSuffix: true, locale: ru })}
                         </p>
                       </div>
-                      <button type="button"
+                      <button type="button" aria-label="Скрыть"
                         onClick={(e) => dismiss(e, notif.id)}
-                        className="absolute top-2 right-2 size-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted-foreground/10 text-muted-foreground"
+                        className="absolute top-2 right-2 z-10 size-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted-foreground/10 text-muted-foreground"
                       >
                         <X className="size-3" />
                       </button>

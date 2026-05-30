@@ -1,4 +1,4 @@
-import { useEffect, useReducer } from 'react'
+import { useEffect, useReducer, useEffectEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { Input } from '@/src/components/ui/input'
@@ -67,7 +67,8 @@ export default function AdminAuditLog() {
     }
   }
 
-  useEffect(() => { load() }, [])
+  const loadOnMount = useEffectEvent(() => { load() })
+  useEffect(() => { loadOnMount() }, [])
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-4">

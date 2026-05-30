@@ -1,4 +1,5 @@
-import { useEffect, useState, useCallback } from 'react'
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Check, X } from 'lucide-react'
 import { Button } from '@/src/components/ui/button'
 import { Textarea } from '@/src/components/ui/textarea'
@@ -83,22 +84,18 @@ function StudentApplyForm({ jobId, onApplied }: { jobId: string; onApplied: () =
 
 export default function ApplicationsPanel(props: Props) {
   const { job, isEmployer } = props
-  const [list, setList] = useState<SideJobApplication[]>([])
-  const [mine, setMine] = useState<SideJobApplication | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  const reload = useCallback(async () => {
-    if (isEmployer) {
-      const apps = await sideJobApi.listApplications(job.id).catch(() => [])
-      setList(apps)
-    } else {
-      const my = await sideJobApi.myApplication(job.id).catch(() => null)
-      setMine(my)
-    }
-    setLoading(false)
-  }, [job.id, isEmployer])
-
-  useEffect(() => { reload() }, [reload])
+  const { data, isLoading: loading, refetch } = useQuery({
+    queryKey: ['side-job-applications', job.id, isEmployer],
+    queryFn: async () => {
+      if (isEmployer) {
+        return { list: await sideJobApi.listApplications(job.id).catch(() => [] as SideJobApplication[]), mine: null as SideJobApplication | null }
+      }
+      return { list: [] as SideJobApplication[], mine: await sideJobApi.myApplication(job.id).catch(() => null) }
+    },
+  })
+  const list = data?.list ?? []
+  const mine = data?.mine ?? null
+  const reload = () => { refetch() }
 
   if (loading && !list.length && !mine) {
     return (

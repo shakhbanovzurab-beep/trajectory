@@ -112,19 +112,22 @@ BOT_USERS = [
 DEFAULT_CHANNELS = [
     ("announcements", "Важное", True, 1),
     ("general", "Общий чат", False, 2),
-    ("course_bs_2", "БС · 2 курс", False, 10),
-    ("course_bs_3", "БС · 3 курс", False, 11),
-    ("course_bs_4", "БС · 4 курс", False, 12),
-    ("course_spec_5", "Спец · 5 курс", False, 13),
-    ("course_mag_1", "Маг · 1 курс", False, 14),
-    ("course_mag_2", "Маг · 2 курс", False, 15),
-    ("course_graduates", "Выпускники", False, 16),
+    ("dir_architecture", "Архитектура", False, 10),
+    ("dir_urban_planning", "Градостроительство", False, 11),
+    ("dir_restoration", "Реставрация и наследие", False, 12),
+    ("dir_construction", "Строительство", False, 13),
+    ("dir_transport", "Транспортная инфраструктура", False, 14),
+    ("dir_engineering", "Инженерные системы", False, 15),
+    ("dir_digital", "Цифровое строительство", False, 16),
+    ("dir_materials", "Материалы и экспертиза", False, 17),
 ]
 
-# Topic channels replaced by course-cohort channels — removed on db_init.
+# Topic/cohort channels replaced by construction-direction channels — removed on db_init.
 OBSOLETE_CHANNELS = [
     "data_science", "ml_engineering", "data_analytics", "data_engineering",
     "nlp_llm", "computer_vision", "mlops", "recsys", "time_series",
+    "course_bs_2", "course_bs_3", "course_bs_4", "course_spec_5",
+    "course_mag_1", "course_mag_2", "course_graduates",
 ]
 
 CALENDAR_DDL = [

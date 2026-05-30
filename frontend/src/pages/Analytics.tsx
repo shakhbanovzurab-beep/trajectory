@@ -21,6 +21,13 @@ const ResumeViews = lazy(() => import('@/src/pages/ResumeViews'))
 
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16']
 
+const TOOLTIP_STYLE = {
+  backgroundColor: 'hsl(var(--card))',
+  borderColor: 'hsl(var(--border))',
+  borderRadius: '8px',
+}
+const BAR_CURSOR = { fill: 'hsl(var(--muted) / 0.3)' }
+
 const fmtSalary = (v: number) => {
   if (v >= 1000000) return `${(v / 1000000).toFixed(1)}M`
   if (v >= 1000) return `${Math.round(v / 1000)}K`
@@ -234,7 +241,7 @@ export default function Analytics() {
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="label" tick={{ fontSize: 12 }} />
                   <YAxis tickFormatter={fmtSalary} />
-                  <Tooltip formatter={(v: number) => `${v.toLocaleString()} ₽`} />
+                  <Tooltip cursor={BAR_CURSOR} contentStyle={TOOLTIP_STYLE} formatter={(v: number) => `${v.toLocaleString()} ₽`} />
                   <Legend />
                   <Bar dataKey="minSalary" name={t.min} fill="#94a3b8" radius={[2, 2, 0, 0]} />
                   <Bar dataKey="avgSalary" name={t.avg} fill="#3b82f6" radius={[2, 2, 0, 0]} />
@@ -265,7 +272,7 @@ export default function Analytics() {
                       <Cell key={entry.name} fill={COLORS[i % COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(v: number) => t.vacancies(v)} />
+                  <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number) => t.vacancies(v)} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -286,7 +293,7 @@ export default function Analytics() {
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis type="number" />
                   <YAxis dataKey="company" type="category" tick={{ fontSize: 11 }} width={95} />
-                  <Tooltip formatter={(v: number) => t.vacancies(v)} />
+                  <Tooltip cursor={BAR_CURSOR} contentStyle={TOOLTIP_STYLE} formatter={(v: number) => t.vacancies(v)} />
                   <Bar dataKey="count" name={t.jobsLabel} fill="#10b981" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -305,7 +312,7 @@ export default function Analytics() {
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis type="number" tickFormatter={fmtSalary} />
                   <YAxis dataKey="area" type="category" tick={{ fontSize: 11 }} width={95} />
-                  <Tooltip formatter={(v: number) => `${v.toLocaleString()} ₽`} />
+                  <Tooltip cursor={BAR_CURSOR} contentStyle={TOOLTIP_STYLE} formatter={(v: number) => `${v.toLocaleString()} ₽`} />
                   <Bar dataKey="avgSalary" name={t.avgSalary} fill="#8b5cf6" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -334,7 +341,7 @@ export default function Analytics() {
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="month" />
                   <YAxis />
-                  <Tooltip />
+                  <Tooltip contentStyle={TOOLTIP_STYLE} />
                   <Legend />
                   {data.skillsTrend.skills.map((s, i) => (
                     <Line
@@ -366,7 +373,7 @@ export default function Analytics() {
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="direction" tick={{ fontSize: 10 }} angle={-25} textAnchor="end" />
                   <YAxis tickFormatter={fmtSalary} />
-                  <Tooltip formatter={(v: number) => `${v.toLocaleString()} ₽`} />
+                  <Tooltip cursor={BAR_CURSOR} contentStyle={TOOLTIP_STYLE} formatter={(v: number) => `${v.toLocaleString()} ₽`} />
                   <Bar dataKey="avgSalary" name={t.avgSalary} fill="#f59e0b" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -393,7 +400,7 @@ export default function Analytics() {
                     <Cell fill="#3b82f6" />
                     <Cell fill="#f59e0b" />
                   </Pie>
-                  <Tooltip formatter={(v: number) => t.vacancies(v)} />
+                  <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(v: number) => t.vacancies(v)} />
                   <Legend />
                 </PieChart>
               </ResponsiveContainer>

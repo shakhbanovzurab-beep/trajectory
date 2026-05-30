@@ -6,7 +6,7 @@ import { Input } from '@/src/components/ui/input'
 import { Label } from '@/src/components/ui/label'
 import { Avatar, AvatarFallback, AvatarImage } from '@/src/components/ui/avatar'
 import { Badge } from '@/src/components/ui/badge'
-import { User, Mail, MapPin, Briefcase, Github, Linkedin, Camera, Upload, FileText, CheckCircle2, RotateCcw, AtSign, CheckCircle, XCircle, Loader2 } from 'lucide-react'
+import { User, Mail, MapPin, Briefcase, Github, Linkedin, Camera, Upload, FileText, CheckCircle2, RotateCcw, AtSign, CheckCircle, XCircle, Loader2, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { useAppStore } from '@/src/lib/store'
 import { api } from '@/src/lib/api'
@@ -55,6 +55,9 @@ export default function Profile() {
       resumeUploaded: 'Резюме загружено',
       resumeLoading: 'Загрузка...',
       currentResume: 'Текущее резюме',
+      deleteResume: 'Удалить резюме',
+      resumeDeleted: 'Резюме удалено',
+      deleteFailed: 'Не удалось удалить',
       onboardingTitle: 'Цели и предпочтения',
       onboardingDesc: 'Пройдите онбординг заново, чтобы обновить свои цели',
       retakeOnboarding: 'Перепройти онбординг',
@@ -85,6 +88,9 @@ export default function Profile() {
       resumeUploaded: 'Resume uploaded',
       resumeLoading: 'Uploading...',
       currentResume: 'Current resume',
+      deleteResume: 'Delete resume',
+      resumeDeleted: 'Resume deleted',
+      deleteFailed: 'Delete failed',
       onboardingTitle: 'Goals & Preferences',
       onboardingDesc: 'Retake onboarding to update your goals',
       retakeOnboarding: 'Retake onboarding',
@@ -110,6 +116,18 @@ export default function Profile() {
     },
     onError: () => {
       toast.error(t.uploadFailed)
+    }
+  })
+
+  const deleteResumeMutation = useMutation({
+    mutationFn: () => api.deleteResume(),
+    onSuccess: (updated) => {
+      setUser(updated)
+      queryClient.invalidateQueries({ queryKey: ['me'] })
+      toast.success(t.resumeDeleted)
+    },
+    onError: () => {
+      toast.error(t.deleteFailed)
     }
   })
 
@@ -410,11 +428,21 @@ export default function Profile() {
         <CardContent>
           {user?.resume_filename && (
             <div className="flex items-center gap-3 mb-4 p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
-              <CheckCircle2 className="size-5 text-green-500" />
-              <div>
+              <CheckCircle2 className="size-5 text-green-500 shrink-0" />
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium">{t.currentResume}</p>
-                <p className="text-xs text-muted-foreground">{user.resume_filename}</p>
+                <p className="text-xs text-muted-foreground truncate">{user.resume_filename}</p>
               </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="shrink-0 text-destructive hover:text-destructive"
+                disabled={deleteResumeMutation.isPending}
+                onClick={() => deleteResumeMutation.mutate()}
+              >
+                <Trash2 className="size-4 mr-1" />
+                {t.deleteResume}
+              </Button>
             </div>
           )}
           <div

@@ -100,6 +100,7 @@ export default function Vacancies() {
     sortExpAsc: ru ? 'Опыт (возр.)' : 'Experience (asc)',
     onlyWithSalary: ru ? 'Только с зарплатой' : 'With salary only',
     withSalary: ru ? 'С зарплатой' : 'With salary',
+    directEmployer: ru ? 'Прямой работодатель' : 'Direct employer',
     searchSaved: ru ? 'Поиск сохранён!' : 'Search saved!',
     tabVacancies: ru ? 'Вакансии' : 'Vacancies',
     tabTracker: ru ? 'Отклики' : 'Applications',
@@ -139,9 +140,10 @@ export default function Vacancies() {
     direction: searchParams.get('direction') || '', experience: searchParams.get('experience') || '',
     area: searchParams.get('area') || '', salaryPreset: 0,
     skill: searchParams.get('skill') || '', hasSalary: searchParams.get('has_salary') === 'true',
+    directEmployer: searchParams.get('source') === 'employer',
     sortBy: 'date',
   })
-  const { search, debouncedSearch, page, selectedVacancy, filtersOpen, savingSearch, direction, experience, area, salaryPreset, skill, hasSalary, sortBy } = st
+  const { search, debouncedSearch, page, selectedVacancy, filtersOpen, savingSearch, direction, experience, area, salaryPreset, skill, hasSalary, directEmployer, sortBy } = st
   const setSearch = (v: string) => setSt(s => ({ ...s, search: v }))
   const setPage = (v: number) => setSt(s => ({ ...s, page: v }))
   const setSelectedVacancy = (v: Vacancy | null) => setSt(s => ({ ...s, selectedVacancy: v }))
@@ -153,6 +155,7 @@ export default function Vacancies() {
   const setSalaryPreset = (v: number) => setSt(s => ({ ...s, salaryPreset: v }))
   const setSkill = (v: string) => setSt(s => ({ ...s, skill: v }))
   const setHasSalary = (v: boolean) => setSt(s => ({ ...s, hasSalary: v }))
+  const setDirectEmployer = (v: boolean) => setSt(s => ({ ...s, directEmployer: v }))
   const setSortBy = (v: string) => setSt(s => ({ ...s, sortBy: v }))
 
   // Sync from URL ?q= param (e.g. navigated from global search)
@@ -183,7 +186,7 @@ export default function Vacancies() {
   const salaryRange = SALARY_PRESETS[salaryPreset]
 
   const { data, isLoading } = useQuery({
-    queryKey: ['vacancies', page, debouncedSearch, direction, experience, area, salaryPreset, skill, hasSalary, sortBy],
+    queryKey: ['vacancies', page, debouncedSearch, direction, experience, area, salaryPreset, skill, hasSalary, directEmployer, sortBy],
     queryFn: () => api.getVacancies({
       page,
       search: debouncedSearch,
@@ -195,6 +198,7 @@ export default function Vacancies() {
       salary_to: salaryRange.to,
       skill: skill || undefined,
       has_salary: hasSalary || undefined,
+      source: directEmployer ? 'employer' : undefined,
       sort_by: sortBy,
     }),
     staleTime: 2 * 60 * 1000,
@@ -204,6 +208,7 @@ export default function Vacancies() {
   const activeFilterCount = [direction, experience, area, skill].filter(Boolean).length
     + (salaryPreset > 0 ? 1 : 0)
     + (hasSalary ? 1 : 0)
+    + (directEmployer ? 1 : 0)
 
   const clearFilters = () => {
     setDirection('')
@@ -212,6 +217,7 @@ export default function Vacancies() {
     setSalaryPreset(0)
     setSkill('')
     setHasSalary(false)
+    setDirectEmployer(false)
     setSortBy('date')
     setPage(1)
   }
@@ -243,6 +249,7 @@ export default function Vacancies() {
     if (salaryRange.to) f.salary_to = salaryRange.to
     if (skill) f.skill = skill
     if (hasSalary) f.has_salary = true
+    if (directEmployer) f.source = 'employer'
     return f
   }
 
@@ -481,6 +488,21 @@ export default function Vacancies() {
                 {t.onlyWithSalary}
               </button>
             </div>
+
+            {/* Direct employer toggle */}
+            <div className="gap-y-1.5 flex flex-col justify-end">
+              <button type="button"
+                onClick={() => { setDirectEmployer(!directEmployer); setPage(1) }}
+                className={cn(
+                  "h-9 px-4 rounded-md border text-sm font-medium transition-colors",
+                  directEmployer
+                    ? "bg-primary text-primary-foreground border-primary"
+                    : "bg-background hover:bg-accent border-input"
+                )}
+              >
+                {t.directEmployer}
+              </button>
+            </div>
           </div>
 
           {/* Active filters badges */}
@@ -520,6 +542,12 @@ export default function Vacancies() {
                 <Badge variant="secondary" className="gap-1 pr-1">
                   {t.withSalary}
                   <button type="button" onClick={() => setHasSalary(false)} className="ml-1 hover:text-destructive"><X className="size-3" /></button>
+                </Badge>
+              )}
+              {directEmployer && (
+                <Badge variant="secondary" className="gap-1 pr-1">
+                  {t.directEmployer}
+                  <button type="button" onClick={() => setDirectEmployer(false)} className="ml-1 hover:text-destructive"><X className="size-3" /></button>
                 </Badge>
               )}
             </div>

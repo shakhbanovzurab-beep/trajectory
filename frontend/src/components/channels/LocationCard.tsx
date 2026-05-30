@@ -22,8 +22,9 @@ function tileUrl(lat: number, lng: number, zoom: number, dark: boolean): string 
 
 function LocationMapView({ data, onClose }: { data: LocationData; onClose: () => void }) {
   return (
-    <div role="dialog" className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center" onClick={onClose} onKeyDown={e => e.key === 'Escape' && onClose()}>
-      <div role="presentation" className="w-full max-w-2xl mx-4" onClick={e => e.stopPropagation()}>
+    <dialog open className="fixed inset-0 z-50 flex items-center justify-center">
+      <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/80" onClick={onClose} />
+      <div className="relative w-full max-w-2xl mx-4">
         <div className="bg-background rounded-2xl overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b">
             <h3 className="font-semibold flex items-center gap-2">
@@ -38,10 +39,11 @@ function LocationMapView({ data, onClose }: { data: LocationData; onClose: () =>
             src={`https://www.openstreetmap.org/export/embed.html?bbox=${data.lng - 0.008},${data.lat - 0.005},${data.lng + 0.008},${data.lat + 0.005}&layer=mapnik&marker=${data.lat},${data.lng}`}
             className="w-full h-[400px] border-0"
             title="Map"
+            sandbox="allow-scripts allow-popups"
           />
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }
 

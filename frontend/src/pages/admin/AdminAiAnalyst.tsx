@@ -35,9 +35,12 @@ async function streamChat(
   const decoder = new TextDecoder()
   let buffer = ''
 
-  while (true) {
+  // Recursive pump instead of a while-loop: SSE stream reads are inherently
+  // sequential and can't be parallelised, so recursion preserves the ordering
+  // (and the running `buffer`) without an await-in-loop.
+  const pump = async (): Promise<void> => {
     const { done, value } = await reader.read()
-    if (done) break
+    if (done) return
     buffer += decoder.decode(value, { stream: true })
     const lines = buffer.split('\n')
     buffer = lines.pop() ?? ''
@@ -52,7 +55,9 @@ async function streamChat(
         // ignore malformed chunks
       }
     }
+    return pump()
   }
+  await pump()
 }
 
 export default function AdminAiAnalyst() {

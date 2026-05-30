@@ -112,10 +112,9 @@ export default function EmployerVacancyForm() {
   ]
 
   const DIRECTIONS = [
-    'Data Scientist', 'Data Analyst', 'Data Engineer', 'ML Engineer',
-    'Deep Learning Engineer', 'MLOps Engineer', 'BI Analyst',
-    'NLP Engineer', 'LLM Engineer', 'CV Engineer',
-    'RecSys Engineer', 'Time Series Specialist', t.dirOther,
+    'Архитектура', 'Градостроительство', 'Реставрация и наследие', 'Строительство',
+    'Транспортная инфраструктура', 'Инженерные системы', 'Цифровое строительство',
+    'Материалы и экспертиза', t.dirOther,
   ]
 
   interface VacancyAnalytics {

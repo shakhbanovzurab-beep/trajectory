@@ -248,3 +248,15 @@
 - Articles created: (none — all 9 articles created in prior incremental passes)
 - Articles updated: (none — all updates applied in prior incremental passes)
 - Note: Full compilation verified complete. All 6 sessions compiled: (04:22) onboarding-form-prefill-pattern, pydantic-type-coercion, trajectory-onboarding-flow; (05:00) trajectory-onboarding-flow + react-doctor-lint-patterns; (08:59) dadata-inn-lookup, auth-loading-state-pattern + deployment-env-propagation update; (15:38) side-jobs-module, sqlalchemy-postgresql-type-mapping, trajectory-api-client-pattern; (18:17) nep-digital-signature + sqlalchemy-postgresql-type-mapping/side-jobs-module updates. Index has 72 entries. All 4 untracked concept files confirmed present on disk.
+
+## [2026-05-30T00:00:00+00:00] compile | 2026-04-13.md (re-verification)
+- Source: daily/2026-04-13.md
+- Articles created: (none — all 8 articles + 2 connections created in prior incremental passes 11:18, 12:10, 22:55)
+- Articles updated: (none — all updates applied in prior passes)
+- Note: Re-verification pass. Daily log fully compiled across three incremental passes on 2026-04-13: (11:18) initial 4-phase performance plan → chat-performance-optimization-plan, database-indexing-chat-tables, s3-presigned-url-caching, message-list-virtualization, sql-reaction-query-optimization, connections/indexing-and-virtualization; (12:10) implementation session → component-extraction-closure-pitfalls, sql-filter-pushdown, connections/virtualization-and-memoization + updates; (22:55) Flutter feasibility → flutter-migration-planning. Memory flush entries (FLUSH_OK / FLUSH_ERROR) contained no substantive content. All concepts present in index.
+
+## [2026-05-30T12:06:12+00:00] compile | 2026-04-14.md (re-verification)
+- Source: daily/2026-04-14.md
+- Articles created: (none — all 10 articles + 3 connections created in prior incremental passes 09:37, 10:41, 13:20, 14:05, 18:05)
+- Articles updated: (none — all updates applied in prior passes)
+- Note: Re-verification pass. Daily log fully compiled across five incremental passes on 2026-04-14: (09:37) livestream + admin parity → livekit-livestream-channels, livestream-access-control, admin-panel-feature-parity, react-doctor-lint-patterns, connections/admin-parity-and-access-control; (10:41) shop parser debugging → shop-parser-architecture, pydantic-422-error-handling, bulk-operation-scalability; (13:20) SSE + table editing + alpinabook/eksmo → sse-streaming-parser, inline-table-editing, connections/sse-and-bulk-scalability + updates; (14:05) per-channel admin system → channel-admin-system + updates; (18:05) cross-panel state invalidation → cross-panel-state-invalidation, connections/state-invalidation-and-channel-admins + updates. Memory flush entries (FLUSH_OK / FLUSH_ERROR) contained no substantive content. All concepts present in index.

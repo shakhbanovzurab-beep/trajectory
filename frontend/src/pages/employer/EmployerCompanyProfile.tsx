@@ -250,7 +250,7 @@ export default function EmployerCompanyProfile() {
                   <span>{industry}</span>
                 </div>
               )}
-              {employeeCount && (
+              {Boolean(employeeCount) && (
                 <div className="flex items-center gap-2 text-sm">
                   <Users className="size-4 text-muted-foreground shrink-0" />
                   <span>{employeeCount} {t.employees}</span>

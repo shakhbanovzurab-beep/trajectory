@@ -184,13 +184,11 @@ function ColorWidthSelector({ s, dispatch }: ColorWidthSelectorProps) {
 
       {open && (
         <>
-          <div
+          <button
+            type="button"
             className="fixed inset-0 z-40"
-            role="button"
-            tabIndex={-1}
             aria-label="Закрыть"
             onClick={() => setOpen(false)}
-            onKeyDown={e => { if (e.key === 'Escape') setOpen(false) }}
           />
           <div className="absolute top-full left-0 mt-1.5 z-50 bg-[#1a2035] rounded-xl border border-white/10 shadow-2xl p-3 flex flex-col gap-2.5 min-w-[188px]">
             {/* Color swatches */}

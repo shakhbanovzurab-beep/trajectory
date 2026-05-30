@@ -168,13 +168,14 @@ function MobileNotifBell({ ru }: { ru: boolean }) {
             : visible.map(n => {
               const isRead = readIds.has(n.id)
               return (
-                <div key={n.id} role="button" tabIndex={0} onClick={() => markRead(n.id)} onKeyDown={e => e.key === 'Enter' && markRead(n.id)} className={cn('px-4 py-3 flex gap-3 border-b last:border-b-0 cursor-pointer hover:bg-accent relative group', !isRead && 'bg-primary/5')}>
+                <div key={n.id} className={cn('px-4 py-3 flex gap-3 border-b last:border-b-0 hover:bg-accent relative group', !isRead && 'bg-primary/5')}>
+                  <button type="button" aria-label={n.title} onClick={() => markRead(n.id)} className="absolute inset-0 cursor-pointer" />
                   <div className={cn('size-8 rounded-full flex items-center justify-center shrink-0 mt-0.5', !isRead ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground')}><Bell className="size-4" /></div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5"><span className={cn('text-sm', !isRead && 'font-semibold')}>{n.title}</span>{!isRead && <span className="size-2 bg-primary rounded-full shrink-0" />}</div>
                     <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.description}</p>
                   </div>
-                  <button type="button" onClick={e => dismiss(e, n.id)} className="absolute top-2 right-2 size-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted-foreground/10 text-muted-foreground"><X className="size-3" /></button>
+                  <button type="button" aria-label="Скрыть" onClick={e => dismiss(e, n.id)} className="absolute top-2 right-2 z-10 size-5 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-muted-foreground/10 text-muted-foreground"><X className="size-3" /></button>
                 </div>
               )
             })

@@ -88,6 +88,8 @@ function PageLoader() {
   )
 }
 
+const readAuthToken = () => localStorage.getItem('auth_token')
+
 function RequireOnboarding({ children }: { children: React.ReactNode }) {
   const { user } = useAppStore()
   if (user && !user.onboarding) {
@@ -99,7 +101,7 @@ function RequireOnboarding({ children }: { children: React.ReactNode }) {
 function RequireAdmin({ children }: { children: React.ReactNode }) {
   const { user } = useAppStore()
   if (!user) {
-    return localStorage.getItem('auth_token') ? null : <Navigate to="/login" replace />
+    return readAuthToken() ? null : <Navigate to="/login" replace />
   }
   if (!user.is_admin) {
     return <Navigate to="/dashboard" replace />
@@ -110,7 +112,7 @@ function RequireAdmin({ children }: { children: React.ReactNode }) {
 function RequireEmployer({ children }: { children: React.ReactNode }) {
   const { user } = useAppStore()
   if (!user) {
-    return localStorage.getItem('auth_token') ? null : <Navigate to="/login" replace />
+    return readAuthToken() ? null : <Navigate to="/login" replace />
   }
   if (!user.is_employer) {
     return <Navigate to="/dashboard" replace />
@@ -162,7 +164,7 @@ export default function App() {
   useEffect(() => { initTracker() }, [])
 
   useEffect(() => {
-    const savedToken = localStorage.getItem('auth_token')
+    const savedToken = readAuthToken()
     if (savedToken && !user) {
       api.getMe().then(u => {
         setAuth(savedToken, u)

@@ -44,11 +44,9 @@ function buildSegments(text: string, mentions?: MessageMention[]): Segment[] {
 function TagChip({ value, onTagClick }: { value: string; onTagClick?: (tag: string) => void }) {
   const tag = value.slice(1)
   return (
-    <span
-      role="button"
-      tabIndex={0}
+    <button
+      type="button"
       onClick={() => onTagClick?.(tag)}
-      onKeyDown={(e) => { if (e.key === 'Enter') onTagClick?.(tag) }}
       className={cn(
         'inline-flex items-center px-1.5 py-0.5 rounded-md text-[11px] font-semibold',
         'bg-violet-600 text-white ring-1 ring-violet-800/30 transition-colors',
@@ -56,7 +54,7 @@ function TagChip({ value, onTagClick }: { value: string; onTagClick?: (tag: stri
       )}
     >
       {value}
-    </span>
+    </button>
   )
 }
 
