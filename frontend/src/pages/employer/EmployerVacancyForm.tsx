@@ -142,7 +142,7 @@ export default function EmployerVacancyForm() {
   }, [isEdit])
 
   useEffect(() => {
-    if (!isEdit) return
+    if (!id || id === 'new') return
     setSt(s => ({ ...s, loading: true }))
     Promise.all([
       employerApi.getVacancy(id),
@@ -163,7 +163,7 @@ export default function EmployerVacancyForm() {
         },
       }))
     }).catch(() => navigate('/employer/vacancies'))
-  }, [id])
+  }, [id, navigate])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -218,7 +218,7 @@ export default function EmployerVacancyForm() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="title">{t.labelTitle}</Label>
-              <Input id="title" value={form.title} onChange={(e) => upd('title', e.target.value)} placeholder="Senior Data Scientist" required />
+              <Input id="title" value={form.title} onChange={(e) => upd('title', e.target.value)} placeholder="Ведущий инженер-проектировщик ПГС" required />
             </div>
 
             <div className="space-y-2">
@@ -265,7 +265,7 @@ export default function EmployerVacancyForm() {
 
             <div className="space-y-2">
               <Label htmlFor="skills">{t.labelSkills}</Label>
-              <Input id="skills" value={form.skillsText} onChange={(e) => upd('skillsText', e.target.value)} placeholder="Python, SQL, Machine Learning, TensorFlow" />
+              <Input id="skills" value={form.skillsText} onChange={(e) => upd('skillsText', e.target.value)} placeholder="AutoCAD, Revit, BIM, сметное дело, ГОСТ" />
             </div>
 
             <div className="space-y-2">
