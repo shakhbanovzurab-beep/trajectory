@@ -1,5 +1,23 @@
 # Build Log
 
+## [2026-05-30T22:14:51+00:00] compile | 2026-04-21.md
+- Source: daily/2026-04-21.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Log contained no compilable knowledge — all sessions were memory flush errors (FLUSH_ERROR: Command failed with exit code 1, Control request timeout: initialize) plus two FLUSH_OK entries with "Nothing worth saving from this session"; no substantive conversations, decisions, or lessons present
+
+## [2026-05-30T22:14:00+00:00] compile | 2026-04-17.md (re-review)
+- Source: daily/2026-04-17.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log was already fully compiled on 2026-04-17T18:41:55. The single substantive Session (18:41) — quality sprint from 4/10 to 9/10 industrial maturity, 107-test honesty assessment, test/production environment gap, systematic N+1 debt — is fully captured in [[concepts/industrial-maturity-rating]], [[concepts/test-coverage-honesty]], [[concepts/test-production-environment-gap]], [[concepts/n-plus-one-query-systematic-debt]], [[connections/testing-vs-production-validation]], with [[concepts/trajectory-security-audit]] and [[concepts/sql-reaction-query-optimization]] updated. Remaining action items in the log (Alembic baseline, Sentry DSN config, k6 baseline, MeetingRoom.tsx refactor, CI secret scanning) are project TODOs rather than concept-worthy knowledge. No new articles or material updates warranted.
+
+## [2026-05-30T22:12:38+00:00] compile | 2026-04-16.md (re-review)
+- Source: daily/2026-04-16.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log was already fully compiled in two prior runs (2026-04-16T16:37 and 2026-04-16T21:13) plus the 2026-04-17T00:38 duplicate cleanup. Re-reviewed all sessions against existing articles — Session 16:37 content fully captured in [[concepts/shop-quick-buy-flow]] and [[concepts/usereducer-migration-pitfalls]]; Sessions 21:12/21:13 (security audit) fully captured in [[concepts/trajectory-security-audit]], [[concepts/sandbox-hardening]], [[concepts/sql-like-injection-prevention]], [[concepts/websocket-auth-patterns]], and [[connections/security-and-code-quality]]. No new concepts or material updates warranted.
+
 ## [2026-05-01T04:22:16+00:00] compile | 2026-04-30.md
 - Source: daily/2026-04-30.md
 - Articles created: (none)
@@ -260,3 +278,15 @@
 - Articles created: (none — all 10 articles + 3 connections created in prior incremental passes 09:37, 10:41, 13:20, 14:05, 18:05)
 - Articles updated: (none — all updates applied in prior passes)
 - Note: Re-verification pass. Daily log fully compiled across five incremental passes on 2026-04-14: (09:37) livestream + admin parity → livekit-livestream-channels, livestream-access-control, admin-panel-feature-parity, react-doctor-lint-patterns, connections/admin-parity-and-access-control; (10:41) shop parser debugging → shop-parser-architecture, pydantic-422-error-handling, bulk-operation-scalability; (13:20) SSE + table editing + alpinabook/eksmo → sse-streaming-parser, inline-table-editing, connections/sse-and-bulk-scalability + updates; (14:05) per-channel admin system → channel-admin-system + updates; (18:05) cross-panel state invalidation → cross-panel-state-invalidation, connections/state-invalidation-and-channel-admins + updates. Memory flush entries (FLUSH_OK / FLUSH_ERROR) contained no substantive content. All concepts present in index.
+
+## [2026-05-30T22:15:41+00:00] compile | 2026-04-23.md (re-verification)
+- Source: daily/2026-04-23.md
+- Articles created: (none — all 6 articles + 1 connection created in prior incremental passes)
+- Articles updated: (none — all updates applied in prior passes)
+- Note: Re-verification pass. Daily log fully compiled across four prior passes (11:25, 17:45, 00:00 on 2026-04-23, plus 09:37 on 2026-04-28). Session (11:24) — LLM course planning — produced llm-course-curriculum-design and llm-course-reviewer-rubric. Session (11:25) — 14-item notebook improvement sprint — produced pyodide-web-worker-architecture, monaco-editor-dynamic-height, lms-notebook-platform-features, react-array-dependency-trap, connections/web-worker-and-cross-origin-isolation, plus updates to browser-python-runner (Web Worker architecture section) and lms-step-component-architecture (dual-width layout, notebook features link). Memory Flush entries (FLUSH_ERROR / FLUSH_OK) contained no substantive content. All concepts present in index and cite daily/2026-04-23.md as source.
+
+## [2026-05-30T22:15:09+00:00] compile | 2026-04-22.md (re-verification)
+- Source: daily/2026-04-22.md
+- Articles created: (none — all 5 articles + 1 connection created in prior incremental pass)
+- Articles updated: (none — all updates applied in prior passes)
+- Note: Re-verification pass. Daily log fully compiled in earlier session. Session (21:35) — complete rewrite of LMS step components — produced: lms-step-component-architecture, lms-quiz-modes, monaco-editor-self-hosting, browser-python-runner, css-theme-variable-debugging (updated from 2026-04-15), connections/self-hosting-and-csp. Memory Flush entries at top of log were FLUSH_OK with "Nothing worth saving." All concepts present in index and cite daily/2026-04-22.md as source.

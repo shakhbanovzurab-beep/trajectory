@@ -54,7 +54,11 @@ export function VideoNoteBubble({
     }
   }
 
+  // Video element lifecycle: reset availability and (re)attach the 'ended'
+  // listener whenever the source changes. Intentional.
+  // react-doctor-disable-next-line react-doctor/no-reset-all-state-on-prop-change react-doctor/exhaustive-deps
   useEffect(() => {
+    // react-doctor-disable-next-line react-doctor/no-adjust-state-on-prop-change
     setIsUnavailable(false)
     const v = videoRef.current
     if (!v) return

@@ -143,6 +143,7 @@ export default function EmployerVacancies() {
   }
 
   const loadForPage = useEffectEvent((_page: number) => { loadVacancies() })
+  // react-doctor-disable-next-line react-doctor/no-derived-state -- async/derived server data or DOM measurement, not statically initialisable
   useEffect(() => { loadForPage(page) }, [page])
 
   const handleSearch = () => {

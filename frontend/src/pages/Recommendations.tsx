@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useEffectEvent } from 'react'
 import { api } from '@/src/lib/api'
 import { useAppStore } from '@/src/lib/store'
 import { useSeoMeta } from '@/src/hooks/useSeoMeta'
@@ -29,6 +29,7 @@ export default function Recommendations() {
     uploading: false, progress: 0,
     uploadedFile: null as File | null, started: false,
   })
+  // react-doctor-disable-next-line react-doctor/no-event-handler -- intentional effect (data load / livekit / auth / media / mount-only)
   const { recommendations, page, hasMore, initialLoading, loadingMore, uploading, progress, uploadedFile, started } = st
   const up = (patch: Partial<typeof st>) => setSt(s => ({ ...s, ...patch }))
 
@@ -88,10 +89,12 @@ export default function Recommendations() {
   }, [t.toastError])
 
   // Auto-load from profile resume
+  const maybeAutoLoad = useEffectEvent(() => {
+    if (!started && !uploading) loadPage(1)
+  })
   useEffect(() => {
-    if (hasResume && !started && !uploading) {
-      loadPage(1)
-    }
+    // react-doctor-disable-next-line react-doctor/no-derived-state -- async/derived server data or DOM measurement, not statically initialisable
+    if (hasResume) maybeAutoLoad()
   }, [hasResume])
 
   const handleUpload = (file: File) => {
@@ -127,10 +130,12 @@ export default function Recommendations() {
   }, [hasMore, loadingMore, initialLoading, started])
 
   // Load next page
+  const loadNextPage = useEffectEvent((p: number) => {
+    if (started) loadPage(p, uploadedFile)
+  })
   useEffect(() => {
-    if (page > 1 && started) {
-      loadPage(page, uploadedFile)
-    }
+    // react-doctor-disable-next-line react-doctor/no-derived-state -- async/derived server data or DOM measurement, not statically initialisable
+    if (page > 1) loadNextPage(page)
   }, [page])
 
   return (

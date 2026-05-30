@@ -26,9 +26,13 @@ export default function StudentPicker({ selected, onSelect }: Props) {
   const [open, setOpen] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  useEffect(() => {
+  // Sync the input to the selected student during render (React-recommended
+  // "adjust state on prop change" pattern) instead of via an effect.
+  const prevSelectedRef = useRef(selected)
+  if (selected !== prevSelectedRef.current) {
+    prevSelectedRef.current = selected
     setQuery(selected?.name ?? '')
-  }, [selected])
+  }
 
   const handleChange = (val: string) => {
     setQuery(val)

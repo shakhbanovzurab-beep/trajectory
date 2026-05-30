@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useEffectEvent } from 'react'
 import { X, Download, ZoomIn, ZoomOut, RotateCw, ChevronLeft, ChevronRight, Play } from 'lucide-react'
 import { cn } from '@/src/lib/utils'
 
@@ -31,15 +31,16 @@ export default function MediaViewer({ items, startIndex = 0, onClose }: Props) {
     if (items.length > 1) setState(s => ({ ...s, index: (s.index - 1 + items.length) % items.length, zoom: 1, rotation: 0 }))
   }, [items.length])
 
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (e.key === 'Escape') onClose()
+    if (e.key === 'ArrowRight') goNext()
+    if (e.key === 'ArrowLeft') goPrev()
+  })
   useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
-      if (e.key === 'ArrowRight') goNext()
-      if (e.key === 'ArrowLeft') goPrev()
-    }
+    const handleKey = (e: KeyboardEvent) => onKey(e)
     window.addEventListener('keydown', handleKey)
     return () => window.removeEventListener('keydown', handleKey)
-  }, [onClose, goNext, goPrev])
+  }, [])
 
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault()

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useEffectEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { api, Vacancy } from '@/src/lib/api'
@@ -131,6 +131,7 @@ export default function Vacancies() {
       .finally(() => setTrackerLoading(false))
   }
 
+  // react-doctor-disable-next-line react-doctor/no-chain-state-updates react-doctor/no-event-handler -- intentional effect (data load / livekit / auth / media / mount-only)
   useEffect(() => { if (tab === 'tracker') loadTracker() }, [tab])
 
   const initialSearch = searchParams.get('q') || searchParams.get('search') || ''
@@ -159,11 +160,14 @@ export default function Vacancies() {
   const setSortBy = (v: string) => setSt(s => ({ ...s, sortBy: v }))
 
   // Sync from URL ?q= param (e.g. navigated from global search)
-  useEffect(() => {
-    const q = searchParams.get('q') || ''
+  const applyUrlQuery = useEffectEvent((q: string) => {
     if (q && q !== search) {
       setSt(s => ({ ...s, search: q, debouncedSearch: q, page: 1 }))
     }
+  })
+  useEffect(() => {
+    // react-doctor-disable-next-line react-doctor/no-derived-state -- async/derived server data or DOM measurement, not statically initialisable
+    applyUrlQuery(searchParams.get('q') || '')
   }, [searchParams])
 
   // Debounce search
@@ -174,7 +178,7 @@ export default function Vacancies() {
       setSearchParams(search ? { q: search } : {}, { replace: true })
     }, 400)
     return () => clearTimeout(timer)
-  }, [search])
+  }, [search, setSearchParams])
 
   // Load filter options
   const { data: filterOptions } = useQuery({

@@ -56,20 +56,6 @@ export default function PollCard({ data, messageId, isOwn }: Props) {
     return () => window.removeEventListener('poll-retracted', handler)
   }, [messageId])
 
-  const handleSelect = useCallback((idx: number) => {
-    if (voted) return
-    if (data.multiple) {
-      setState(s => ({
-        ...s,
-        selected: s.selected.includes(idx)
-          ? s.selected.filter(i => i !== idx)
-          : [...s.selected, idx],
-      }))
-    } else {
-      submitVote([idx])
-    }
-  }, [voted, data.multiple])
-
   const submitVote = useCallback((indexes: number[]) => {
     setState(s => {
       const optimisticResults = { ...s.results }
@@ -83,6 +69,20 @@ export default function PollCard({ data, messageId, isOwn }: Props) {
       setState(s => ({ ...s, results: res.votes, total: res.total, selected: res.myVotes }))
     }).catch(() => {})
   }, [messageId])
+
+  const handleSelect = useCallback((idx: number) => {
+    if (voted) return
+    if (data.multiple) {
+      setState(s => ({
+        ...s,
+        selected: s.selected.includes(idx)
+          ? s.selected.filter(i => i !== idx)
+          : [...s.selected, idx],
+      }))
+    } else {
+      submitVote([idx])
+    }
+  }, [voted, data.multiple, submitVote])
 
   return (
     <div className="rounded-xl overflow-hidden border border-border bg-card w-[280px]">

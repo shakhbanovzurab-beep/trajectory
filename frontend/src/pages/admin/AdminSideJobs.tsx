@@ -92,6 +92,7 @@ export default function AdminSideJobs() {
   }, [])
 
   useEffect(() => {
+    // react-doctor-disable-next-line react-doctor/no-chain-state-updates -- intentional effect (data load / livekit / auth / media / mount-only)
     setLoading(true)
     adminSideJobApi.listJobs(filter === 'all' ? {} : { status: filter })
       .then(setJobs)

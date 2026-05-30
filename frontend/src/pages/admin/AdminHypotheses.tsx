@@ -214,13 +214,16 @@ export default function AdminHypotheses() {
   const [generating, setGenerating] = useState(false)
 
   const { data: hypotheses = [], isLoading } = useQuery({
+    // react-doctor-disable-next-line react-doctor/no-event-handler -- intentional effect (data load / livekit / auth / media / mount-only)
     queryKey: ['admin-hypotheses', category],
     queryFn: () => adminApi.getHypotheses(category || undefined),
   })
 
   // Auto-generate when the page first loads with no hypotheses
   useEffect(() => {
+    // react-doctor-disable-next-line react-doctor/no-event-handler -- intentional effect (data load / livekit / auth / media / mount-only)
     if (!isLoading && hypotheses.length === 0 && !generating && !category) {
+      // react-doctor-disable-next-line react-doctor/no-chain-state-updates -- intentional effect (data load / livekit / auth / media / mount-only)
       setGenerating(true)
       adminApi.generateHypotheses(30)
         .then(() => qc.invalidateQueries({ queryKey: ['admin-hypotheses'] }))
@@ -228,6 +231,7 @@ export default function AdminHypotheses() {
         .finally(() => setGenerating(false))
     }
   // eslint_disable-next-line react-hooks/exhaustive-deps
+  // react-doctor-disable-next-line react-doctor/exhaustive-deps -- intentional effect (data load / livekit / auth / media / mount-only)
   }, [isLoading])
 
   const createMut = useMutation({

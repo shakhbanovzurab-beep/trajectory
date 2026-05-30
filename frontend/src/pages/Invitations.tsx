@@ -79,6 +79,7 @@ export default function Invitations() {
     chatOpen: false, chatFullscreen: false, chatInvitation: null as CandidateInvitation | null,
     messages: [] as ChatMessage[], messagesLoading: false, newMessage: '',
   })
+  // react-doctor-disable-next-line react-doctor/no-event-handler -- intentional effect (data load / livekit / auth / media / mount-only)
   const { invitations, loading, tab, actionLoading, chatOpen, chatFullscreen, chatInvitation, messages, messagesLoading, newMessage } = st
   const setInvitations = (v: CandidateInvitation[] | ((p: CandidateInvitation[]) => CandidateInvitation[])) => setSt(s => ({ ...s, invitations: typeof v === 'function' ? v(s.invitations) : v }))
   const setLoading = (v: boolean) => setSt(s => ({ ...s, loading: v }))

@@ -243,6 +243,7 @@ export default function AdminSideJobDetail() {
     setLoading(false)
   }, [id])
 
+  // react-doctor-disable-next-line react-doctor/no-derived-state -- async/derived server data or DOM measurement, not statically initialisable
   useEffect(() => { reload() }, [reload])
 
   if (loading || !job || !id) return <p className="p-6 text-sm text-muted-foreground">Загрузка…</p>

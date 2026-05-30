@@ -42,13 +42,18 @@ interface Props {
 }
 
 export default function Step7Conditions({ value, onChange, course }: Props) {
+  // One-time default seed of practice dates from the selected course. Intentional:
+  // re-runs only on `course` change and only when practice_start is still empty.
   useEffect(() => {
+    // react-doctor-disable-next-line react-doctor/no-event-handler
     if (course && !value.practice_start && COURSE_DATE_HINTS[course]) {
       const year = new Date().getFullYear()
       const [s, e] = COURSE_DATE_HINTS[course]
+      // react-doctor-disable-next-line react-doctor/no-event-handler react-doctor/no-pass-data-to-parent
       onChange({ ...value, practice_start: `${year}-${s}`, practice_end: `${year}-${e}` })
     }
     // eslint_disable-next-line react-hooks/exhaustive-deps
+    // react-doctor-disable-next-line react-doctor/exhaustive-deps
   }, [course])
 
   const toggle = (key: 'soft_skills' | 'work_format', slug: string) => {

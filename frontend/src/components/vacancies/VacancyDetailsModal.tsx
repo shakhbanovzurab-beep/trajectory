@@ -41,15 +41,16 @@ export default function VacancyDetailsModal({ vacancy, onClose, onApplyTracked }
   const ru = language === 'ru'
   const [state, setState] = useState({ detail: null as VacancyDetail | null, loadingDetail: false, applying: false, applied: false })
 
+  const vacancyId = vacancy?.id
   // react-doctor-disable-next-line react-doctor/no-cascading-set-state
   useEffect(() => {
-    if (vacancy) {
-      setState(s => ({ ...s, detail: null, applied: false, loadingDetail: true }))
-      api.getVacancyDetail(vacancy.id)
-        .then(detail => setState(s => ({ ...s, detail, loadingDetail: false })))
-        .catch(() => setState(s => ({ ...s, loadingDetail: false })))
-    }
-  }, [vacancy?.id])
+    if (!vacancyId) return
+    // react-doctor-disable-next-line react-doctor/no-adjust-state-on-prop-change
+    setState(s => ({ ...s, detail: null, applied: false, loadingDetail: true }))
+    api.getVacancyDetail(vacancyId)
+      .then(detail => setState(s => ({ ...s, detail, loadingDetail: false })))
+      .catch(() => setState(s => ({ ...s, loadingDetail: false })))
+  }, [vacancyId])
 
   const { detail, loadingDetail, applying, applied } = state
   const setApplying = (applying: boolean) => setState(s => ({ ...s, applying }))

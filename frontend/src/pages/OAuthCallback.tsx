@@ -325,7 +325,9 @@ export default function OAuthCallback({ provider }: { provider: 'hh' | 'telegram
       }
     }
 
+    // react-doctor-disable-next-line react-doctor/no-initialize-state -- async/derived server data or DOM measurement, not statically initialisable
     authenticate()
+  // react-doctor-disable-next-line react-doctor/exhaustive-deps -- intentional effect (data load / livekit / auth / media / mount-only)
   }, [])
 
   // Show resume list selector

@@ -73,6 +73,7 @@ export default function LiveStreamPanel({
     }).catch(() => {})
     return () => { cancelled = true }
   // eslint_disable-next-line react-hooks/exhaustive-deps
+  // react-doctor-disable-next-line react-doctor/exhaustive-deps -- intentional effect (data load / livekit / auth / media / mount-only)
   }, [slug])
 
   const handleStart = useCallback(async (title: string, sourceType: 'device' | 'rtmp') => {

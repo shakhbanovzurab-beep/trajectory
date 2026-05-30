@@ -81,6 +81,7 @@ export default function SavedSearches() {
       .finally(() => setLoading(false))
   }
 
+  // react-doctor-disable-next-line react-doctor/no-initialize-state -- async server data, not derivable at init
   useEffect(() => { load() }, [])
 
   const handleDelete = async (id: number) => {

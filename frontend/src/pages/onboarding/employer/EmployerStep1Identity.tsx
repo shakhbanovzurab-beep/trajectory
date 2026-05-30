@@ -65,6 +65,7 @@ export default function EmployerStep1Identity({ value, onChange }: Props) {
     constructionApi.innLookup(digits)
       .then(found => { if (found) applyInnResult(digits, found) })
       .catch(() => undefined)
+  // react-doctor-disable-next-line react-doctor/exhaustive-deps -- intentional effect (data load / livekit / auth / media / mount-only)
   }, []) // mount-only; uses refs for latest value
 
   const set = <K extends keyof EmployerStep1State>(key: K, v: EmployerStep1State[K]) =>

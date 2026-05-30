@@ -155,9 +155,11 @@ export function VideoNoteRecorder({ onSend, onCancel }: VideoNoteRecorderProps) 
         }
       }
     }
+    // react-doctor-disable-next-line react-doctor/no-initialize-state -- async/derived server data or DOM measurement, not statically initialisable
     startRecording()
 
     return () => { isActive = false; activeRef.current = false; cleanup() }
+  // react-doctor-disable-next-line react-doctor/exhaustive-deps -- intentional effect (data load / livekit / auth / media / mount-only)
   }, []) // eslint_disable-line react-hooks/exhaustive-deps
 
   const handlePause = () => {

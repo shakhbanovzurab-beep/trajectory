@@ -59,7 +59,7 @@ export default function PaymentResult() {
       cancelled = true
       if (timer) clearTimeout(timer)
     }
-  }, [result])
+  }, [result, setUser])
 
   if (state.status === 'loading') {
     return (

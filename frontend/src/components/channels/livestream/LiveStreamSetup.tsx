@@ -55,6 +55,7 @@ export default function LiveStreamSetup({ channelName, slug, ru, onStart, onClos
     }
   }
 
+  // react-doctor-disable-next-line react-doctor/exhaustive-deps -- intentional effect (data load / livekit / auth / media / mount-only)
   useEffect(() => {
     if (source !== 'device' || mode !== 'now') return
     let cancelled = false

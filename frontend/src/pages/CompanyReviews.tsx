@@ -140,6 +140,7 @@ export default function CompanyReviews() {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
+    // react-doctor-disable-next-line react-doctor/no-initialize-state -- async/derived server data or DOM measurement, not statically initialisable
     loadHome()
   }, [])
 

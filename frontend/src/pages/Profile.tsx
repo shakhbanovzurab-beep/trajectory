@@ -180,7 +180,7 @@ export default function Profile() {
     if (acceptedFiles.length > 0) {
       resumeMutation.mutate(acceptedFiles[0])
     }
-  }, [])
+  }, [resumeMutation])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,

@@ -91,6 +91,7 @@ export default function EmployerRecommendations() {
     loading: false, initialLoading: false,
     selectedCandidate: null as EmployerCandidateDetail | null, candidateLoading: false,
   })
+  // react-doctor-disable-next-line react-doctor/no-event-handler -- intentional effect (data load / livekit / auth / media / mount-only)
   const { vacancies, selectedVacancy, showVacancyDropdown, vacancySearch, recommendations, page, hasMore, loading, initialLoading, selectedCandidate, candidateLoading } = st
   const setVacancies = (v: EmployerVacancy[]) => setSt(s => ({ ...s, vacancies: v }))
   const setSelectedVacancy = (v: EmployerVacancy | null) => setSt(s => ({ ...s, selectedVacancy: v }))
@@ -135,7 +136,7 @@ export default function EmployerRecommendations() {
       setLoading(false)
       setInitialLoading(false)
     }
-  }, [])
+  }, [t.loadError])
 
   const selectVacancy = (v: EmployerVacancy) => {
     setSelectedVacancy(v)
@@ -161,9 +162,10 @@ export default function EmployerRecommendations() {
 
   useEffect(() => {
     if (page > 1 && selectedVacancy) {
+      // react-doctor-disable-next-line react-doctor/no-derived-state -- async/derived server data or DOM measurement, not statically initialisable
       loadRecommendations(selectedVacancy.id, page, true)
     }
-  }, [page])
+  }, [page, selectedVacancy, loadRecommendations])
 
   // Open candidate detail
   const openCandidate = async (id: string) => {

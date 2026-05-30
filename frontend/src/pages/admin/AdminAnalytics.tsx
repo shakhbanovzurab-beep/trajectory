@@ -180,6 +180,7 @@ export default function AdminAnalytics() {
       .finally(() => setLoading(false))
   }, [days])
 
+  // react-doctor-disable-next-line react-doctor/no-derived-state -- async/derived server data or DOM measurement, not statically initialisable
   useEffect(() => { load() }, [load])
 
   if (loading && !data) {

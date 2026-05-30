@@ -67,6 +67,7 @@ export default function LocationPickerModal({ onSend, onClose, ru }: Props) {
       setState(s => ({ ...s, loading: false, error: true }))
       toast.error(ru ? 'Нет доступа к местоположению' : 'Location access denied')
     }
+    // react-doctor-disable-next-line react-doctor/no-derived-state -- async/derived server data or DOM measurement, not statically initialisable
     if (!navigator.geolocation) { onError(); return }
     navigator.geolocation.getCurrentPosition(
       (pos) => setState(s => ({

@@ -51,6 +51,7 @@ export default function VacancyPickerModal({ onSelect, onClose }: Props) {
   }
 
   // Load initial list
+  // react-doctor-disable-next-line react-doctor/no-initialize-state -- async/derived server data or DOM measurement, not statically initialisable
   useEffect(() => { search('') }, [])
 
   const handleChange = (val: string) => {

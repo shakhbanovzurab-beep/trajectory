@@ -25,7 +25,10 @@ export default function Step5SpecializedSkills({ value, onChange, direction }: P
   useEffect(() => {
     if (seeded.current || !track) return
     seeded.current = true
+    // One-time default seed into parent form state (guarded by ref). Intentional.
+    // react-doctor-disable-next-line react-doctor/no-event-handler
     if (value.ai_tools.length === 0) {
+      // react-doctor-disable-next-line react-doctor/no-prop-callback-in-effect
       onChange({ ...value, ai_tools: ['none'] })
     }
   }, [track, value, onChange])

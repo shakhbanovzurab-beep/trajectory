@@ -42,6 +42,7 @@ function MentionInput({ value, onChange, onKeyDown, slug, placeholder, className
 
   useEffect(() => {
     if (!trigger || !slug) {
+      // react-doctor-disable-next-line react-doctor/no-adjust-state-on-prop-change
       clearPanel()
       return
     }

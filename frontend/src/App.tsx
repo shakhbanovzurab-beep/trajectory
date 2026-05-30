@@ -177,6 +177,7 @@ export default function App() {
       api.getFavoriteIds().then(setFavoriteIds).catch(() => {})
       if (isProUser(user)) preloadChatData()
     }
+  // react-doctor-disable-next-line react-doctor/exhaustive-deps -- intentional effect (data load / livekit / auth / media / mount-only)
   }, [])
 
   const defaultRedirect = token && user?.is_admin

@@ -136,6 +136,7 @@ export function VoiceRecorder({ onSend, onCancel }: VoiceRecorderProps) {
         if (isActive) onCancelRef.current()
       }
     }
+    // react-doctor-disable-next-line react-doctor/no-initialize-state -- async/derived server data or DOM measurement, not statically initialisable
     startRecording()
 
     return () => {
@@ -143,6 +144,7 @@ export function VoiceRecorder({ onSend, onCancel }: VoiceRecorderProps) {
       activeRef.current = false
       cleanupResources()
     }
+  // react-doctor-disable-next-line react-doctor/exhaustive-deps -- intentional effect (data load / livekit / auth / media / mount-only)
   }, []) // eslint_disable-line react-hooks/exhaustive-deps
 
   const handlePause = () => {

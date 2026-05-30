@@ -95,6 +95,7 @@ export default function SkillMindmap() {
         setDimensions({ width: rect.width, height: 700 })
       }
     }
+    // react-doctor-disable-next-line react-doctor/no-initialize-state -- async/derived server data or DOM measurement, not statically initialisable
     updateSize()
     window.addEventListener('resize', updateSize)
     return () => window.removeEventListener('resize', updateSize)

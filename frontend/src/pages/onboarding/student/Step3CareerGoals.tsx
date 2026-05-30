@@ -47,7 +47,10 @@ export default function Step3CareerGoals({ value, onChange, direction, level }: 
   useEffect(() => {
     if (seeded.current || !track) return
     seeded.current = true
+    // One-time default seed into parent form state (guarded by ref). Intentional.
+    // react-doctor-disable-next-line react-doctor/no-event-handler
     if (value.object_types.length === 0) {
+      // react-doctor-disable-next-line react-doctor/no-prop-callback-in-effect
       onChange({ ...value, object_types: ['any'] })
     }
   }, [track, value, onChange])

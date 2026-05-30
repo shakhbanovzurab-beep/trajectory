@@ -1,6 +1,23 @@
 import { useEffect, useRef } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { useAudioPlayer } from '@/src/lib/audioPlayerStore'
 import { getAudio, getCurrentSrc } from '@/src/lib/audioController'
+
+async function probeAudioDuration(): Promise<number | null> {
+  const src = getCurrentSrc()
+  if (!src) return null
+  const url = new URL(src, window.location.origin)
+  const m = url.pathname.match(/^\/[^/]+\/(.+)$/)
+  const key = m ? m[1] : null
+  if (!key) return null
+  const token = localStorage.getItem('auth_token')
+  const apiRes = await fetch(`/api/audio/duration?key=${encodeURIComponent(key)}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (!apiRes.ok) return null
+  const data = await apiRes.json()
+  return typeof data.duration === 'number' && data.duration > 0 ? data.duration : null
+}
 
 /** Привязывает события глобального audio-элемента к стору.
  *  Сам audio-элемент создаётся в audioController (singleton, вне React),
@@ -13,7 +30,6 @@ export default function AudioEngine() {
   const setDuration = useAudioPlayer((s) => s.setDuration)
   const track = useAudioPlayer((s) => s.track)
   const fixedRef = useRef(false)
-  const probedSrcRef = useRef<string | null>(null)
 
   // 1) Слушаем события audio
   useEffect(() => {
@@ -69,34 +85,21 @@ export default function AudioEngine() {
     }
   }, [setIsPlaying, setCurrentTime, setDuration])
 
-  // 2) При смене трека сбрасываем WebM-hack и пробитем backend ffprobe.
-  useEffect(() => {
-    if (!track) return
-    fixedRef.current = false
-    const src = getCurrentSrc()
-    if (!src || src === probedSrcRef.current) return
-    probedSrcRef.current = src
+  // 2) При смене трека сбрасываем WebM-hack.
+  useEffect(() => { fixedRef.current = false }, [track?.id])
 
-    let cancelled = false
-    ;(async () => {
-      try {
-        const url = new URL(src, window.location.origin)
-        const m = url.pathname.match(/^\/[^/]+\/(.+)$/)
-        const key = m ? m[1] : null
-        if (!key) return
-        const token = localStorage.getItem('auth_token')
-        const apiRes = await fetch(`/api/audio/duration?key=${encodeURIComponent(key)}`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        })
-        if (!apiRes.ok) return
-        const data = await apiRes.json()
-        if (!cancelled && typeof data.duration === 'number' && data.duration > 0) {
-          setDuration(data.duration)
-        }
-      } catch { /* noop */ }
-    })()
-    return () => { cancelled = true }
-  }, [track?.id, setDuration])
+  // 3) Пробитем backend ffprobe для точной длительности (useQuery дедуплицирует по track.id).
+  const { data: probedDuration } = useQuery({
+    queryKey: ['audio-duration', track?.id],
+    queryFn: () => probeAudioDuration().catch(() => null),
+    enabled: !!track?.id,
+    staleTime: Infinity,
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
+  useEffect(() => {
+    if (probedDuration && probedDuration > 0) setDuration(probedDuration)
+  }, [probedDuration, setDuration])
 
   return null
 }

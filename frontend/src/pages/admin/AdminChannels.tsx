@@ -1248,15 +1248,16 @@ export default function AdminChannels() {
       setSt(s => ({ ...s, messages: msgs, hasMore: msgs.length >= 50, loading: false }))
     }).catch(() => set({ loading: false }))
     return () => setActiveChannel(null)
-  }, [st.activeSlug])
+  }, [st.activeSlug, resetChannel])
 
   // Load bans when channel changes
+  const bansChannelId = activeChannel?.id
   useEffect(() => {
-    if (!activeChannel) return
-    adminApi.getChannelBans(activeChannel.id).then(bans => {
+    if (!bansChannelId) return
+    adminApi.getChannelBans(bansChannelId).then(bans => {
       set({ bannedIds: new Set(bans.map((b: any) => b.user_id)) })
     }).catch(() => {})
-  }, [activeChannel?.id])
+  }, [bansChannelId])
 
   // Load live stream status when channel changes
   useEffect(() => {
