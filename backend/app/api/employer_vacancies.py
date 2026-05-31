@@ -15,6 +15,7 @@ from app.models.vacancy import Vacancy
 from app.models.company_profile import CompanyProfile
 from app.models.interview_invitation import InterviewInvitation
 from app.services.auth_service import get_employer_user
+from app.services.company_member_service import resolve_owner_id
 from app.api.employer_helpers import (
     parse_csv, parse_xlsx, parse_xml,
     CandidateRecommendation, vector_search_candidates,
@@ -41,8 +42,9 @@ async def get_employer_vacancies(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
+    owner_id = await resolve_owner_id(db, user)
     query = select(Vacancy).where(
-        Vacancy.created_by == user.id,
+        Vacancy.created_by == owner_id,
         Vacancy.source == "employer",
     )
     if search:
@@ -83,7 +85,8 @@ async def create_employer_vacancy(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
-    profile_result = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == user.id))
+    owner_id = await resolve_owner_id(db, user)
+    profile_result = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == owner_id))
     profile = profile_result.scalar_one_or_none()
 
     vacancy = Vacancy(
@@ -101,7 +104,7 @@ async def create_employer_vacancy(
         url="",
         published_at=datetime.utcnow(),
         source="employer",
-        created_by=user.id,
+        created_by=owner_id,
         employer_logo=profile.logo_url if profile else None,
         employer_url=profile.website if profile else None,
     )
@@ -120,7 +123,8 @@ async def get_employer_vacancy(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == user.id))
+    owner_id = await resolve_owner_id(db, user)
+    result = await db.execute(select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == owner_id))
     vacancy = result.scalar_one_or_none()
     if not vacancy:
         raise HTTPException(status_code=404, detail="Vacancy not found")
@@ -151,8 +155,9 @@ async def vacancy_analytics(
     from app.models.vacancy_interaction import VacancyInteraction
     from app.models.favorite_vacancy import FavoriteVacancy
 
+    owner_id = await resolve_owner_id(db, user)
     result = await db.execute(
-        select(Vacancy.id).where(Vacancy.id == vacancy_id, Vacancy.created_by == user.id)
+        select(Vacancy.id).where(Vacancy.id == vacancy_id, Vacancy.created_by == owner_id)
     )
     if not result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Vacancy not found")
@@ -190,8 +195,9 @@ async def vacancy_improvement_tips(
     db: AsyncSession = Depends(get_db),
 ):
     """Auto-suggest improvements to a vacancy description."""
+    owner_id = await resolve_owner_id(db, user)
     result = await db.execute(
-        select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == user.id)
+        select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == owner_id)
     )
     vacancy = result.scalar_one_or_none()
     if not vacancy:
@@ -207,7 +213,8 @@ async def update_employer_vacancy(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == user.id))
+    owner_id = await resolve_owner_id(db, user)
+    result = await db.execute(select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == owner_id))
     vacancy = result.scalar_one_or_none()
     if not vacancy:
         raise HTTPException(status_code=404, detail="Vacancy not found")
@@ -225,7 +232,8 @@ async def archive_employer_vacancy(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == user.id))
+    owner_id = await resolve_owner_id(db, user)
+    result = await db.execute(select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == owner_id))
     vacancy = result.scalar_one_or_none()
     if not vacancy:
         raise HTTPException(status_code=404, detail="Vacancy not found")
@@ -248,7 +256,8 @@ async def bulk_vacancy_action(
     if payload.action not in ("archive", "unarchive", "delete"):
         raise HTTPException(status_code=400, detail="Invalid action")
 
-    result = await db.execute(select(Vacancy).where(Vacancy.id.in_(payload.ids), Vacancy.created_by == user.id))
+    owner_id = await resolve_owner_id(db, user)
+    result = await db.execute(select(Vacancy).where(Vacancy.id.in_(payload.ids), Vacancy.created_by == owner_id))
     vacancies = list(result.scalars().all())
 
     if payload.action == "archive":
@@ -293,7 +302,8 @@ async def import_vacancies(
     if not parsed:
         raise HTTPException(status_code=400, detail="No valid vacancies found in file")
 
-    profile_result = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == user.id))
+    owner_id = await resolve_owner_id(db, user)
+    profile_result = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == owner_id))
     profile = profile_result.scalar_one_or_none()
 
     from app.services.embedding_service import embed_vacancy
@@ -314,7 +324,7 @@ async def import_vacancies(
             url="",
             published_at=datetime.utcnow(),
             source="employer",
-            created_by=user.id,
+            created_by=owner_id,
             employer_logo=profile.logo_url if profile else None,
             employer_url=profile.website if profile else None,
         )
@@ -335,7 +345,8 @@ async def get_vacancy_recommendations(
     db: AsyncSession = Depends(get_db),
 ):
     """AI-powered candidate recommendations for a specific vacancy."""
-    result = await db.execute(select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == user.id))
+    owner_id = await resolve_owner_id(db, user)
+    result = await db.execute(select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == owner_id))
     vacancy = result.scalar_one_or_none()
     if not vacancy:
         raise HTTPException(status_code=404, detail="Vacancy not found")

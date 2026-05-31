@@ -13,11 +13,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.models.company_profile import CompanyProfile
 from app.models.employer_file import EmployerFile
-from app.models.user import User
 from app.services import cloud_config_service
 from app.services.s3_service import S3Bucket, S3Config, global_s3_config
 from app.services.url_shortener import shorten
-from app.services.auth_service import get_employer_user
+from app.services.company_member_service import get_owner_id
 
 logger = logging.getLogger(__name__)
 
@@ -209,7 +208,7 @@ async def _validate_parent_folder(
 
 @router.get("/storage-stats", response_model=StorageStatsSchema)
 async def get_storage_stats(
-    user: User = Depends(get_employer_user),
+    owner_id: str = Depends(get_owner_id),
     db: AsyncSession = Depends(get_db),
 ):
     result = await db.execute(
@@ -217,7 +216,7 @@ async def get_storage_stats(
             func.coalesce(func.sum(EmployerFile.size), 0),
             func.count(EmployerFile.id),
         ).where(
-            EmployerFile.employer_id == user.id,
+            EmployerFile.employer_id == owner_id,
             EmployerFile.is_folder == False,  # noqa: E712
         )
     )
@@ -232,14 +231,14 @@ async def get_storage_stats(
 @router.get("/list", response_model=list[FileItemSchema])
 async def list_files(
     parent_id: Optional[str] = Query(None),
-    user: User = Depends(get_employer_user),
+    owner_id: str = Depends(get_owner_id),
     db: AsyncSession = Depends(get_db),
 ):
     rows = (
         await db.execute(
             select(EmployerFile)
             .where(
-                EmployerFile.employer_id == user.id,
+                EmployerFile.employer_id == owner_id,
                 EmployerFile.parent_id == parent_id,
             )
             .order_by(EmployerFile.is_folder.desc(), EmployerFile.name)
@@ -251,13 +250,13 @@ async def list_files(
 @router.post("/folder", response_model=FileItemSchema, status_code=201)
 async def create_folder(
     body: CreateFolderBody,
-    user: User = Depends(get_employer_user),
+    owner_id: str = Depends(get_owner_id),
     db: AsyncSession = Depends(get_db),
 ):
-    await _validate_parent_folder(body.parent_id, user.id, db)
+    await _validate_parent_folder(body.parent_id, owner_id, db)
     folder = EmployerFile(
         id=str(uuid.uuid4()),
-        employer_id=user.id,
+        employer_id=owner_id,
         name=body.name.strip()[:500],
         is_folder=True,
         parent_id=body.parent_id,
@@ -272,15 +271,15 @@ async def create_folder(
 async def upload_file(
     file: UploadFile,
     parent_id: Optional[str] = Query(None),
-    user: User = Depends(get_employer_user),
+    owner_id: str = Depends(get_owner_id),
     db: AsyncSession = Depends(get_db),
 ):
-    await _validate_parent_folder(parent_id, user.id, db)
+    await _validate_parent_folder(parent_id, owner_id, db)
 
     content = await file.read()
     file_size = len(content)
 
-    used = await _used_bytes(user.id, db)
+    used = await _used_bytes(owner_id, db)
     if used + file_size > STORAGE_LIMIT_BYTES:
         raise HTTPException(413, "Storage quota exceeded (15 GB)")
 
@@ -288,13 +287,13 @@ async def upload_file(
     filename = file.filename or "file"
     mime = file.content_type or "application/octet-stream"
 
-    bucket = await _employer_bucket(user.id, db)
-    s3_key = bucket.upload_employer_file(user.id, file_id, filename, content, mime)
+    bucket = await _employer_bucket(owner_id, db)
+    s3_key = bucket.upload_employer_file(owner_id, file_id, filename, content, mime)
     short = shorten(bucket.public_url(s3_key))
 
     record = EmployerFile(
         id=file_id,
-        employer_id=user.id,
+        employer_id=owner_id,
         name=filename[:500],
         is_folder=False,
         parent_id=parent_id,
@@ -312,18 +311,18 @@ async def upload_file(
 @router.get("/content/{file_id}")
 async def get_file_content(
     file_id: str,
-    user: User = Depends(get_employer_user),
+    owner_id: str = Depends(get_owner_id),
     db: AsyncSession = Depends(get_db),
 ):
     """Proxy file content through backend (avoids CORS with S3)."""
-    row = await _get_file_or_404(file_id, user.id, db)
+    row = await _get_file_or_404(file_id, owner_id, db)
     if row.is_folder or not row.s3_key:
         raise HTTPException(400, "Cannot fetch content of a folder")
     if row.size > MAX_PREVIEW_BYTES:
         raise HTTPException(413, "File too large for preview")
     mime = row.mime_type or "application/octet-stream"
     try:
-        bucket = await _employer_bucket(user.id, db)
+        bucket = await _employer_bucket(owner_id, db)
         content, _ = bucket.get_content(row.s3_key)
     except ClientError:
         raise HTTPException(404, "File not found in storage")
@@ -333,13 +332,13 @@ async def get_file_content(
 @router.get("/download/{file_id}")
 async def download_file(
     file_id: str,
-    user: User = Depends(get_employer_user),
+    owner_id: str = Depends(get_owner_id),
     db: AsyncSession = Depends(get_db),
 ):
-    row = await _get_file_or_404(file_id, user.id, db)
+    row = await _get_file_or_404(file_id, owner_id, db)
     if row.is_folder or not row.s3_key:
         raise HTTPException(400, "Cannot download a folder")
-    bucket = await _employer_bucket(user.id, db)
+    bucket = await _employer_bucket(owner_id, db)
     url = bucket.presigned_url(row.s3_key, expires_in=300)
     return RedirectResponse(url, status_code=302)
 
@@ -347,15 +346,15 @@ async def download_file(
 @router.get("/download-url/{file_id}", response_model=ShareLinkSchema)
 async def get_download_url(
     file_id: str,
-    user: User = Depends(get_employer_user),
+    owner_id: str = Depends(get_owner_id),
     db: AsyncSession = Depends(get_db),
 ):
     """Return a short-lived presigned URL for direct browser download."""
-    row = await _get_file_or_404(file_id, user.id, db)
+    row = await _get_file_or_404(file_id, owner_id, db)
     if row.is_folder or not row.s3_key:
         raise HTTPException(400, "Cannot download a folder")
     if not row.short_url:
-        bucket = await _employer_bucket(user.id, db)
+        bucket = await _employer_bucket(owner_id, db)
         row.short_url = shorten(bucket.public_url(row.s3_key))
         await db.commit()
     return ShareLinkSchema(url=row.short_url, expires_in=3600)
@@ -364,15 +363,15 @@ async def get_download_url(
 @router.post("/bulk-delete", status_code=204)
 async def bulk_delete_files(
     body: BulkDeleteBody,
-    user: User = Depends(get_employer_user),
+    owner_id: str = Depends(get_owner_id),
     db: AsyncSession = Depends(get_db),
 ):
     all_keys: list[str] = []
     for fid in body.ids[:200]:
-        keys = await _delete_one_record(fid, user.id, db)
+        keys = await _delete_one_record(fid, owner_id, db)
         all_keys.extend(keys)
     if all_keys:
-        bucket = await _employer_bucket(user.id, db)
+        bucket = await _employer_bucket(owner_id, db)
         bucket.delete_files(all_keys)
     await db.commit()
 
@@ -381,10 +380,10 @@ async def bulk_delete_files(
 async def rename_file(
     file_id: str,
     body: RenameBody,
-    user: User = Depends(get_employer_user),
+    owner_id: str = Depends(get_owner_id),
     db: AsyncSession = Depends(get_db),
 ):
-    row = await _get_file_or_404(file_id, user.id, db)
+    row = await _get_file_or_404(file_id, owner_id, db)
     row.name = body.name.strip()[:500]
     await db.commit()
     await db.refresh(row)
@@ -395,11 +394,11 @@ async def rename_file(
 async def move_file(
     file_id: str,
     body: MoveBody,
-    user: User = Depends(get_employer_user),
+    owner_id: str = Depends(get_owner_id),
     db: AsyncSession = Depends(get_db),
 ):
-    row = await _get_file_or_404(file_id, user.id, db)
-    await _validate_parent_folder(body.parent_id, user.id, db)
+    row = await _get_file_or_404(file_id, owner_id, db)
+    await _validate_parent_folder(body.parent_id, owner_id, db)
     row.parent_id = body.parent_id
     await db.commit()
     await db.refresh(row)
@@ -409,14 +408,14 @@ async def move_file(
 @router.delete("/{file_id}", status_code=204)
 async def delete_file(
     file_id: str,
-    user: User = Depends(get_employer_user),
+    owner_id: str = Depends(get_owner_id),
     db: AsyncSession = Depends(get_db),
 ):
-    row = await _get_file_or_404(file_id, user.id, db)
+    row = await _get_file_or_404(file_id, owner_id, db)
 
-    bucket = await _employer_bucket(user.id, db)
+    bucket = await _employer_bucket(owner_id, db)
     if row.is_folder:
-        keys = await _collect_descendant_keys(file_id, user.id, db)
+        keys = await _collect_descendant_keys(file_id, owner_id, db)
         bucket.delete_files(keys)
         await db.execute(delete(EmployerFile).where(EmployerFile.id == file_id))
     else:
@@ -430,14 +429,14 @@ async def delete_file(
 @router.post("/{file_id}/share", response_model=ShareLinkSchema)
 async def share_file(
     file_id: str,
-    user: User = Depends(get_employer_user),
+    owner_id: str = Depends(get_owner_id),
     db: AsyncSession = Depends(get_db),
 ):
-    row = await _get_file_or_404(file_id, user.id, db)
+    row = await _get_file_or_404(file_id, owner_id, db)
     if row.is_folder or not row.s3_key:
         raise HTTPException(400, "Cannot share a folder")
     if not row.short_url:
-        bucket = await _employer_bucket(user.id, db)
+        bucket = await _employer_bucket(owner_id, db)
         row.short_url = shorten(bucket.public_url(row.s3_key))
         await db.commit()
     expires_in = 7 * 24 * 3600

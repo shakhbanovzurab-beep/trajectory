@@ -73,6 +73,7 @@ const EmployerCompanyProfile = lazy(() => import('@/src/pages/employer/EmployerC
 const EmployerCalendar = lazy(() => import('@/src/pages/employer/EmployerCalendar'))
 const EmployerAIChat = lazy(() => import('@/src/pages/employer/EmployerAIChat'))
 const EmployerFiles = lazy(() => import('@/src/pages/employer/EmployerFiles'))
+const EmployerTeam = lazy(() => import('@/src/pages/employer/EmployerTeam'))
 const EmployerProfile = lazy(() => import('@/src/pages/employer/EmployerProfile'))
 const EmployerSettings = lazy(() => import('@/src/pages/Settings'))
 const EmployerIntegrations = lazy(() => import('@/src/pages/employer/EmployerIntegrations'))
@@ -248,6 +249,7 @@ export default function App() {
             <Route path="/employer/settings/integrations" element={<EmployerIntegrations />} />
             <Route path="/employer/ai-chat" element={<EmployerAIChat />} />
             <Route path="/employer/files" element={<EmployerFiles />} />
+            <Route path="/employer/team" element={<EmployerTeam />} />
             <Route path="/employer/profile" element={<EmployerProfile />} />
             <Route path="/employer/settings" element={<EmployerSettings />} />
             <Route path="/employer/internships" element={<EmployerInternshipsHub />} />

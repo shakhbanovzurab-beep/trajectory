@@ -4,6 +4,7 @@ from app.models.skill import SkillRelationship
 from app.models.user import User
 from app.models.auth_refresh import RefreshToken
 from app.models.company_profile import CompanyProfile
+from app.models.company_member import CompanyMember
 from app.models.interview_invitation import InterviewInvitation
 from app.models.employer_subscription import EmployerSubscription
 from app.models.user_event_log import UserEventLog
@@ -56,6 +57,7 @@ __all__ = [
     "User",
     "RefreshToken",
     "CompanyProfile",
+    "CompanyMember",
     "InterviewInvitation",
     "EmployerSubscription",
     "UserEventLog",

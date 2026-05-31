@@ -9,6 +9,7 @@ from app.database import get_db
 from app.models.user import User
 from app.models.company_profile import CompanyProfile
 from app.services.auth_service import get_employer_user
+from app.services.company_member_service import resolve_owner_id
 from app.services import cloud_config_service, timeweb_service, yandex_cloud_service
 from app.services.cloud_config_service import load_config_row
 from app.schemas.employer import (
@@ -120,7 +121,8 @@ async def get_company_profile(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == user.id))
+    owner_id = await resolve_owner_id(db, user)
+    result = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == owner_id))
     return result.scalar_one_or_none()
 
 
@@ -130,6 +132,9 @@ async def create_company_profile(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
+    owner_id = await resolve_owner_id(db, user)
+    if owner_id != user.id:
+        raise HTTPException(status_code=403, detail="Вы уже состоите в компании")
     existing = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == user.id))
     if existing.scalar_one_or_none():
         raise HTTPException(status_code=400, detail="Company profile already exists")
@@ -150,7 +155,8 @@ async def update_company_profile(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == user.id))
+    owner_id = await resolve_owner_id(db, user)
+    result = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == owner_id))
     profile = result.scalar_one_or_none()
     if not profile:
         raise HTTPException(status_code=404, detail="Company profile not found")
@@ -168,7 +174,8 @@ async def upload_company_logo(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
-    result = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == user.id))
+    owner_id = await resolve_owner_id(db, user)
+    result = await db.execute(select(CompanyProfile).where(CompanyProfile.user_id == owner_id))
     profile = result.scalar_one_or_none()
     if not profile:
         raise HTTPException(status_code=404, detail="Company profile not found")

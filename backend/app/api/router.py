@@ -20,6 +20,7 @@ from app.api.favorites import router as favorites_router
 from app.api.employer import router as employer_router
 from app.api.employer_vacancies import router as employer_vacancies_router
 from app.api.employer_candidates import router as employer_candidates_router
+from app.api.employer_members import router as employer_members_router
 from app.api.invitations import router as invitations_router
 from app.api.company_reviews import router as company_reviews_router
 from app.api.channels import router as channels_router
@@ -102,6 +103,7 @@ api_router.include_router(favorites_router)
 api_router.include_router(employer_router)
 api_router.include_router(employer_vacancies_router)
 api_router.include_router(employer_candidates_router)
+api_router.include_router(employer_members_router)
 api_router.include_router(invitations_router)
 api_router.include_router(company_reviews_router)
 api_router.include_router(channels_router, dependencies=[Depends(require_pro)])

@@ -12,7 +12,7 @@ import {
   DialogFooter,
 } from '@/src/components/ui/dialog'
 import { Label } from '@/src/components/ui/label'
-import { Search, Send, MapPin, Briefcase, ChevronLeft, ChevronRight, FileText, Eye, Target, Download, FolderOpen } from 'lucide-react'
+import { Search, Send, MapPin, Briefcase, ChevronLeft, ChevronRight, FileText, Eye, Target, Download, FolderOpen, GraduationCap, Link2 } from 'lucide-react'
 import { employerApi, EmployerCandidate, EmployerCandidateDetail, EmployerVacancy } from '@/src/lib/employerApi'
 import { useAppStore } from '@/src/lib/store'
 import { toast } from 'sonner'
@@ -22,6 +22,16 @@ const expMap: Record<string, string> = {
   middle: 'Middle',
   senior: 'Senior',
   lead: 'Lead',
+}
+
+function ProfileLink({ url, label }: { url: string | null; label: string }) {
+  // Only render http(s) links — guards against javascript:/data: URIs in user-set fields.
+  if (!url || !/^https?:\/\//i.test(url)) return null
+  return (
+    <a href={url} target="_blank" rel="noreferrer" className="text-violet-500 hover:underline">
+      {label}
+    </a>
+  )
 }
 
 export default function EmployerCandidates() {
@@ -41,6 +51,13 @@ export default function EmployerCandidates() {
       salaryLabel: 'Ожидаемая зарплата:',
       goalsLabel: 'Цели:',
       skillsLabel: 'Навыки:',
+      educationLabel: 'Образование:',
+      courseLabel: 'курс',
+      linksLabel: 'Ссылки:',
+      aboutLabel: 'О себе:',
+      rolesLabel: 'Желаемые роли:',
+      softSkillsLabel: 'Soft skills:',
+      languagesLabel: 'Языки:',
       noResume: 'Кандидат не загрузил резюме',
       download: 'Скачать',
       close: 'Закрыть',
@@ -101,6 +118,13 @@ export default function EmployerCandidates() {
       salaryLabel: 'Expected salary:',
       goalsLabel: 'Goals:',
       skillsLabel: 'Skills:',
+      educationLabel: 'Education:',
+      courseLabel: 'year',
+      linksLabel: 'Links:',
+      aboutLabel: 'About:',
+      rolesLabel: 'Desired roles:',
+      softSkillsLabel: 'Soft skills:',
+      languagesLabel: 'Languages:',
       noResume: 'Candidate has not uploaded a resume',
       download: 'Download',
       close: 'Close',
@@ -412,6 +436,62 @@ export default function EmployerCandidates() {
                   <Badge variant="outline">{expMap[viewCandidate.experience_level] || viewCandidate.experience_level}</Badge>
                 )}
               </div>
+
+              {(viewCandidate.university || viewCandidate.course) && (
+                <div className="flex items-center gap-2 text-sm">
+                  <GraduationCap className="size-4 text-muted-foreground" />
+                  <span>
+                    {t.educationLabel}{' '}
+                    <strong>
+                      {viewCandidate.university}
+                      {viewCandidate.university && viewCandidate.course ? ', ' : ''}
+                      {viewCandidate.course ? `${viewCandidate.course} ${t.courseLabel}` : ''}
+                    </strong>
+                  </span>
+                </div>
+              )}
+
+              {(viewCandidate.github || viewCandidate.linkedin) && (
+                <div className="flex items-center gap-3 flex-wrap text-sm">
+                  <Link2 className="size-4 text-muted-foreground" />
+                  <ProfileLink url={viewCandidate.github} label="GitHub" />
+                  <ProfileLink url={viewCandidate.linkedin} label="LinkedIn" />
+                </div>
+              )}
+
+              {viewCandidate.construction?.about_me && (
+                <div className="text-sm">
+                  <p className="font-medium mb-0.5">{t.aboutLabel}</p>
+                  <p className="text-muted-foreground whitespace-pre-wrap">{viewCandidate.construction.about_me}</p>
+                </div>
+              )}
+
+              {viewCandidate.construction && viewCandidate.construction.target_roles.length > 0 && (
+                <div className="flex items-center gap-2 flex-wrap text-sm">
+                  <span className="font-medium">{t.rolesLabel}</span>
+                  {viewCandidate.construction.target_roles.map((role) => (
+                    <Badge key={role} variant="outline" className="text-xs">{role}</Badge>
+                  ))}
+                </div>
+              )}
+
+              {viewCandidate.construction && viewCandidate.construction.soft_skills.length > 0 && (
+                <div className="flex items-center gap-2 flex-wrap text-sm">
+                  <span className="font-medium">{t.softSkillsLabel}</span>
+                  {viewCandidate.construction.soft_skills.map((skill) => (
+                    <Badge key={skill} variant="secondary" className="text-xs">{skill}</Badge>
+                  ))}
+                </div>
+              )}
+
+              {viewCandidate.construction && viewCandidate.construction.languages.length > 0 && (
+                <div className="flex items-center gap-2 flex-wrap text-sm">
+                  <span className="font-medium">{t.languagesLabel}</span>
+                  {viewCandidate.construction.languages.map((lang) => (
+                    <Badge key={lang} variant="outline" className="text-xs">{lang}</Badge>
+                  ))}
+                </div>
+              )}
 
               {viewCandidate.desired_direction && (
                 <div className="flex items-center gap-2 text-sm">

@@ -15,6 +15,7 @@ import {
   X,
   ArrowLeft,
   User,
+  UserCog,
   Settings as SettingsIcon,
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
@@ -43,6 +44,7 @@ export default function EmployerMobileMenu() {
     { icon: CalendarDays, label: ru ? 'Календарь' : 'Calendar', path: '/employer/calendar' },
     { icon: Bot, label: ru ? 'Ассистент' : 'Assistant', path: '/employer/ai-chat' },
     { icon: HardDrive, label: ru ? 'Файлы' : 'Files', path: '/employer/files' },
+    { icon: UserCog, label: ru ? 'Команда' : 'Team', path: '/employer/team' },
     { icon: GraduationCap, label: ru ? 'Стажировка' : 'Internship', path: '/employer/internships' },
     { icon: User, label: ru ? 'Профиль' : 'Profile', path: '/employer/profile' },
     { icon: SettingsIcon, label: ru ? 'Настройки' : 'Settings', path: '/employer/settings' },

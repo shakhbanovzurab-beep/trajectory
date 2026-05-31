@@ -60,6 +60,17 @@ export interface EmployerCandidate {
   goals: string[]
 }
 
+export interface ConstructionProfilePublic {
+  target_roles: string[]
+  about_me: string | null
+  specialized_skills: string[]
+  soft_skills: string[]
+  languages: string[]
+  work_format: string[]
+  weekly_load: string | null
+  pay_expectation: string | null
+}
+
 export interface EmployerCandidateDetail extends EmployerCandidate {
   resume_text: string | null
   resume_filename: string | null
@@ -67,6 +78,11 @@ export interface EmployerCandidateDetail extends EmployerCandidate {
   desired_direction: string | null
   salary_expectation: string | null
   goals: string[]
+  course: number | null
+  university: string | null
+  github: string | null
+  linkedin: string | null
+  construction: ConstructionProfilePublic | null
 }
 
 export interface CandidateRecommendation {
@@ -97,6 +113,20 @@ export interface ChatMessage {
   is_read: boolean
   is_mine: boolean
   created_at: string | null
+}
+
+export interface TeamMember {
+  id: number
+  user_id: string | null
+  name: string | null
+  email: string
+  role: 'admin' | 'hr'
+  status: 'invited' | 'active'
+}
+
+export interface TeamContext {
+  is_admin: boolean
+  owner_id: string
 }
 
 export interface EmployerDashboard {
@@ -219,6 +249,24 @@ export const employerApi = {
 
   getCandidate: (id: string) =>
     fetchEmployer<EmployerCandidateDetail>(`/api/employer/candidates/${id}`),
+
+  // Team (multi-HR)
+  getTeamContext: () =>
+    fetchEmployer<TeamContext>('/api/employer/members/context'),
+
+  getTeamMembers: () =>
+    fetchEmployer<TeamMember[]>('/api/employer/members'),
+
+  inviteTeamMember: (email: string) =>
+    fetchEmployer<TeamMember>('/api/employer/members', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    }),
+
+  removeTeamMember: (memberId: number) =>
+    fetchEmployer<{ ok: boolean }>(`/api/employer/members/${memberId}`, {
+      method: 'DELETE',
+    }),
 
   getVacancyRecommendations: (vacancyId: string, page = 1, limit = 20) =>
     fetchEmployer<CandidateRecommendation[]>(`/api/employer/vacancies/${vacancyId}/recommendations?page=${page}&limit=${limit}`),

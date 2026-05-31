@@ -15,6 +15,7 @@ from app.models.construction_student_profile import ConstructionStudentProfile
 from app.models.interview_invitation import InterviewInvitation
 from app.models.resume_view import ResumeView
 from app.services.auth_service import get_employer_user
+from app.services.company_member_service import resolve_owner_id
 from app.schemas.employer import (
     InterviewInvitationCreate,
     InterviewInvitationSchema,
@@ -227,8 +228,9 @@ async def create_invitation(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
+    owner_id = await resolve_owner_id(db, user)
     vacancy_result = await db.execute(
-        select(Vacancy).where(Vacancy.id == data.vacancy_id, Vacancy.created_by == user.id)
+        select(Vacancy).where(Vacancy.id == data.vacancy_id, Vacancy.created_by == owner_id)
     )
     if not vacancy_result.scalar_one_or_none():
         raise HTTPException(status_code=404, detail="Vacancy not found or not yours")
@@ -238,7 +240,7 @@ async def create_invitation(
         raise HTTPException(status_code=404, detail="Candidate not found")
 
     invitation = InterviewInvitation(
-        employer_id=user.id,
+        employer_id=owner_id,
         candidate_id=data.candidate_id,
         vacancy_id=data.vacancy_id,
         message=data.message,
@@ -249,7 +251,7 @@ async def create_invitation(
 
     vacancy_r = await db.execute(select(Vacancy.title).where(Vacancy.id == data.vacancy_id))
     vacancy_title = vacancy_r.scalar_one_or_none()
-    company_r = await db.execute(select(CompanyProfile.company_name).where(CompanyProfile.user_id == user.id))
+    company_r = await db.execute(select(CompanyProfile.company_name).where(CompanyProfile.user_id == owner_id))
     company_name = company_r.scalar_one_or_none()
     from app.api.ws import manager
 
@@ -293,9 +295,10 @@ async def get_employer_invitations(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
+    owner_id = await resolve_owner_id(db, user)
     query = (
         select(InterviewInvitation)
-        .where(InterviewInvitation.employer_id == user.id)
+        .where(InterviewInvitation.employer_id == owner_id)
         .order_by(InterviewInvitation.created_at.desc())
         .offset((page - 1) * limit)
         .limit(limit)
@@ -330,10 +333,11 @@ async def employer_accept_invitation(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
+    owner_id = await resolve_owner_id(db, user)
     result = await db.execute(
         select(InterviewInvitation).where(
             InterviewInvitation.id == invitation_id,
-            InterviewInvitation.employer_id == user.id,
+            InterviewInvitation.employer_id == owner_id,
         )
     )
     invitation = result.scalar_one_or_none()
@@ -355,10 +359,11 @@ async def employer_decline_invitation(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
+    owner_id = await resolve_owner_id(db, user)
     result = await db.execute(
         select(InterviewInvitation).where(
             InterviewInvitation.id == invitation_id,
-            InterviewInvitation.employer_id == user.id,
+            InterviewInvitation.employer_id == owner_id,
         )
     )
     invitation = result.scalar_one_or_none()
@@ -380,10 +385,11 @@ async def delete_invitation(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
+    owner_id = await resolve_owner_id(db, user)
     result = await db.execute(
         select(InterviewInvitation).where(
             InterviewInvitation.id == invitation_id,
-            InterviewInvitation.employer_id == user.id,
+            InterviewInvitation.employer_id == owner_id,
         )
     )
     invitation = result.scalar_one_or_none()
@@ -416,10 +422,11 @@ async def record_invitation_outcome(
     Allowed events: ``hired``, ``rejected_by_employer``, ``offer_sent``,
     ``interview_scheduled``, ``interview_completed``.
     """
+    owner_id = await resolve_owner_id(db, user)
     result = await db.execute(
         select(InterviewInvitation).where(
             InterviewInvitation.id == invitation_id,
-            InterviewInvitation.employer_id == user.id,
+            InterviewInvitation.employer_id == owner_id,
         )
     )
     invitation = result.scalar_one_or_none()
@@ -444,10 +451,11 @@ async def get_invitation_messages(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
+    owner_id = await resolve_owner_id(db, user)
     inv = await db.execute(
         select(InterviewInvitation).where(
             InterviewInvitation.id == invitation_id,
-            InterviewInvitation.employer_id == user.id,
+            InterviewInvitation.employer_id == owner_id,
         )
     )
     if not inv.scalar_one_or_none():
@@ -493,10 +501,11 @@ async def send_message_employer(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
+    owner_id = await resolve_owner_id(db, user)
     inv_r = await db.execute(
         select(InterviewInvitation).where(
             InterviewInvitation.id == invitation_id,
-            InterviewInvitation.employer_id == user.id,
+            InterviewInvitation.employer_id == owner_id,
         )
     )
     invitation = inv_r.scalar_one_or_none()
@@ -554,24 +563,25 @@ async def get_employer_dashboard(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
+    owner_id = await resolve_owner_id(db, user)
     total_vac = (
-        await db.execute(select(func.count()).select_from(Vacancy).where(Vacancy.created_by == user.id))
+        await db.execute(select(func.count()).select_from(Vacancy).where(Vacancy.created_by == owner_id))
     ).scalar() or 0
 
     active_vac = (
         await db.execute(
-            select(func.count()).select_from(Vacancy).where(Vacancy.created_by == user.id, Vacancy.archived == False)
+            select(func.count()).select_from(Vacancy).where(Vacancy.created_by == owner_id, Vacancy.archived == False)
         )
     ).scalar() or 0
 
-    inv_query = select(InterviewInvitation).where(InterviewInvitation.employer_id == user.id)
+    inv_query = select(InterviewInvitation).where(InterviewInvitation.employer_id == owner_id)
     total_inv = (await db.execute(select(func.count()).select_from(inv_query.subquery()))).scalar() or 0
 
     pending_inv = (
         await db.execute(
             select(func.count())
             .select_from(InterviewInvitation)
-            .where(InterviewInvitation.employer_id == user.id, InterviewInvitation.status == "pending")
+            .where(InterviewInvitation.employer_id == owner_id, InterviewInvitation.status == "pending")
         )
     ).scalar() or 0
 
@@ -579,7 +589,7 @@ async def get_employer_dashboard(
         await db.execute(
             select(func.count())
             .select_from(InterviewInvitation)
-            .where(InterviewInvitation.employer_id == user.id, InterviewInvitation.status == "accepted")
+            .where(InterviewInvitation.employer_id == owner_id, InterviewInvitation.status == "accepted")
         )
     ).scalar() or 0
 
@@ -587,7 +597,7 @@ async def get_employer_dashboard(
         await db.execute(
             select(func.count())
             .select_from(InterviewInvitation)
-            .where(InterviewInvitation.employer_id == user.id, InterviewInvitation.status == "declined")
+            .where(InterviewInvitation.employer_id == owner_id, InterviewInvitation.status == "declined")
         )
     ).scalar() or 0
 
@@ -612,10 +622,11 @@ async def employer_global_search(
 ):
     """Search across employer's own vacancies and candidates."""
     query = q.strip().lower()
+    owner_id = await resolve_owner_id(db, user)
 
     vac_r = await db.execute(
         select(Vacancy.id, Vacancy.title, Vacancy.company, Vacancy.archived)
-        .where(Vacancy.created_by == user.id, Vacancy.source == "employer", Vacancy.title.ilike(f"%{escape_like(query)}%"))
+        .where(Vacancy.created_by == owner_id, Vacancy.source == "employer", Vacancy.title.ilike(f"%{escape_like(query)}%"))
         .order_by(Vacancy.created_at.desc())
         .limit(5)
     )

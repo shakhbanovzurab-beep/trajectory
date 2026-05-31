@@ -1,5 +1,11 @@
 # Build Log
 
+## [2026-05-31T09:05:54+00:00] compile | 2026-04-15.md (re-review)
+- Source: daily/2026-04-15.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log already fully compiled on 2026-04-15T12:31 and re-verified on 2026-04-28T09:34. Re-reviewed all sessions — the substantive Session (12:31) content (audio waveform visibility debugging across light/dark themes, 22 react-doctor warnings = 5 js-flatmap-filter + 17 query-mutation-missing-invalidation, --no-dead-code workaround for react-doctor TypeError, wrong-element-vs-wrong-value debugging pattern) is fully captured in [[concepts/css-theme-variable-debugging]], [[concepts/react-doctor-lint-patterns]], [[concepts/react-query-mutation-invalidation]], and [[connections/theming-and-component-context]], all of which cite daily/2026-04-15.md. Remaining log entries are memory flush success/error markers with no compilable knowledge. No new articles or material updates warranted.
+
 ## [2026-05-30T22:14:51+00:00] compile | 2026-04-21.md
 - Source: daily/2026-04-21.md
 - Articles created: (none)
@@ -296,3 +302,9 @@
 - Articles created: (none — all 5 articles + 1 connection created in prior incremental pass)
 - Articles updated: (none — all updates applied in prior passes)
 - Note: Re-verification pass. Daily log fully compiled in earlier session. Session (21:35) — complete rewrite of LMS step components — produced: lms-step-component-architecture, lms-quiz-modes, monaco-editor-self-hosting, browser-python-runner, css-theme-variable-debugging (updated from 2026-04-15), connections/self-hosting-and-csp. Memory Flush entries at top of log were FLUSH_OK with "Nothing worth saving." All concepts present in index and cite daily/2026-04-22.md as source.
+
+## [2026-05-31T09:05:55+00:00] compile | 2026-04-15.md (re-verification)
+- Source: daily/2026-04-15.md
+- Articles created: (none — all 3 articles + 1 connection created in prior passes)
+- Articles updated: (none — all updates applied in prior passes)
+- Note: Re-verification pass. Daily log fully compiled across two prior passes ([2026-04-15T12:31:00] initial, [2026-04-28T09:34:45] verification). Single substantive Session (12:31) covered: audio waveform bar visibility debugging (own-message bg-primary nearly white in dark theme; theme-aware CSS vars fix) → [[concepts/css-theme-variable-debugging]]; 17 mutation invalidation warnings across ~13 files → [[concepts/react-query-mutation-invalidation]]; 22 total react-doctor warnings + js-flatmap-filter rule + --no-dead-code workaround → [[concepts/react-doctor-lint-patterns]] update; cross-cutting insight about debugging in wrong context → [[connections/theming-and-component-context]]. Memory Flush entries throughout (FLUSH_OK / FLUSH_ERROR) contained no substantive content. All concepts present in index and cite daily/2026-04-15.md as source.

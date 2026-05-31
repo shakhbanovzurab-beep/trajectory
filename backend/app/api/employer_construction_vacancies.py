@@ -20,6 +20,7 @@ from app.models.user import User
 from app.models.vacancy import Vacancy
 from app.models.company_profile import CompanyProfile
 from app.services.auth_service import get_employer_user
+from app.services.company_member_service import resolve_owner_id
 from app.services.direction_classifier_construction import (
     VALID_DIRECTIONS_CONSTRUCTION,
 )
@@ -158,8 +159,9 @@ async def list_construction_vacancies(
     db: AsyncSession = Depends(get_db),
 ):
     """List employer's construction vacancies (those with position_type set)."""
+    owner_id = await resolve_owner_id(db, user)
     query = select(Vacancy).where(
-        Vacancy.created_by == user.id,
+        Vacancy.created_by == owner_id,
         Vacancy.source == "employer",
     )
     if search:
@@ -185,8 +187,9 @@ async def create_construction_vacancy(
     db: AsyncSession = Depends(get_db),
 ):
     """Create a new construction-domain vacancy."""
+    owner_id = await resolve_owner_id(db, user)
     profile_result = await db.execute(
-        select(CompanyProfile).where(CompanyProfile.user_id == user.id)
+        select(CompanyProfile).where(CompanyProfile.user_id == owner_id)
     )
     profile = profile_result.scalar_one_or_none()
 
@@ -205,7 +208,7 @@ async def create_construction_vacancy(
         url="",
         published_at=datetime.utcnow(),
         source="employer",
-        created_by=user.id,
+        created_by=owner_id,
         employer_logo=profile.logo_url if profile else None,
         employer_url=profile.website if profile else None,
         # Construction fields
@@ -241,8 +244,9 @@ async def get_construction_vacancy(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
+    owner_id = await resolve_owner_id(db, user)
     result = await db.execute(
-        select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == user.id)
+        select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == owner_id)
     )
     vacancy = result.scalar_one_or_none()
     if not vacancy:
@@ -257,8 +261,9 @@ async def update_construction_vacancy(
     user: User = Depends(get_employer_user),
     db: AsyncSession = Depends(get_db),
 ):
+    owner_id = await resolve_owner_id(db, user)
     result = await db.execute(
-        select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == user.id)
+        select(Vacancy).where(Vacancy.id == vacancy_id, Vacancy.created_by == owner_id)
     )
     vacancy = result.scalar_one_or_none()
     if not vacancy:

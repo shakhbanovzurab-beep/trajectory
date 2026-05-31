@@ -134,6 +134,9 @@ async def register(request: Request, req: RegisterRequest, db: AsyncSession = De
 @limiter.limit("5/minute")
 async def verify(request: Request, req: VerifyRequest, db: AsyncSession = Depends(get_db)):
     user = await verify_user(req.email, req.code, db)
+    from app.services import company_member_service as _members
+    await _members.link_pending_invites(db, user)
+    await db.commit()
     token = create_access_token(user.id)
     ua, ip = _client_fingerprint(request)
     refresh = await issue_refresh_token(user.id, db, user_agent=ua, ip_address=ip)
@@ -154,6 +157,9 @@ async def login(request: Request, req: LoginRequest, db: AsyncSession = Depends(
     ua, ip = _client_fingerprint(request)
     await verify_captcha(req.captcha_token, ip)
     user = await authenticate_user(req.email, req.password, db)
+    from app.services import company_member_service as _members
+    await _members.link_pending_invites(db, user)
+    await db.commit()
     token = create_access_token(user.id)
     refresh = await issue_refresh_token(user.id, db, user_agent=ua, ip_address=ip)
     asyncio.create_task(_evt.track("login", user_id=user.id))

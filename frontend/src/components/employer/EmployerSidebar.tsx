@@ -12,6 +12,7 @@ import {
   Sparkles,
   Hammer,
   GraduationCap,
+  UserCog,
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import { useWsNotifStore } from '@/src/lib/useWebSocket'
@@ -36,6 +37,7 @@ export default function EmployerSidebar() {
     { icon: CalendarDays, label: ru ? 'Календарь' : 'Calendar', path: '/employer/calendar' },
     { icon: Bot, label: ru ? 'Ассистент' : 'Assistant', path: '/employer/ai-chat' },
     { icon: HardDrive, label: ru ? 'Файлы' : 'Files', path: '/employer/files' },
+    { icon: UserCog, label: ru ? 'Команда' : 'Team', path: '/employer/team' },
   ]
 
   return (

@@ -175,7 +175,7 @@ export default function SideJobChat({ jobId, selfId }: Props) {
         <div ref={endRef} />
       </div>
       <div className="p-2 border-t flex items-center gap-2">
-        <input ref={fileRef} type="file" className="hidden" onChange={onPickFile} />
+        <input ref={fileRef} type="file" className="hidden" onChange={onPickFile} aria-label="Прикрепить файл" tabIndex={-1} />
         <Button
           size="icon"
           variant="ghost"
@@ -183,6 +183,7 @@ export default function SideJobChat({ jobId, selfId }: Props) {
           onClick={() => fileRef.current?.click()}
           disabled={busy}
           title="Прикрепить файл"
+          aria-label="Прикрепить файл"
         >
           <Paperclip className="size-4" />
         </Button>
