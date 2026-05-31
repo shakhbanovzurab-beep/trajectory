@@ -18,6 +18,7 @@ from app.models.side_job_card import SideJobCard, SideJobCardFile, SideJobCardCo
 from app.models.side_job_assignment import SideJobAssignee, SideJobApplication
 from app.models.side_job_submission import SideJobSubmission, SideJobAttachment
 from app.models.side_job_dispute import SideJobDispute, SideJobConversation
+from app.models.side_job_message import SideJobMessage
 from app.models.wallet import WalletAccount, EscrowTransaction
 from app.models.notification import Notification, AuditLogEntry
 from app.models.internship import (
@@ -79,6 +80,7 @@ __all__ = [
     "SideJobAttachment",
     "SideJobDispute",
     "SideJobConversation",
+    "SideJobMessage",
     "WalletAccount",
     "EscrowTransaction",
     "Notification",

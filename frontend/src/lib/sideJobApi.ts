@@ -251,10 +251,22 @@ interface WalletInfo {
 }
 
 export interface SideJobChatInfo {
-  channel_id: number
-  channel_slug: string
-  channel_name: string
-  admin_added_at: string | null
+  job_id: string
+  title: string
+  admin_present: boolean
+}
+
+export interface SideJobChatMessage {
+  id: number
+  side_job_id: string
+  sender_id: string
+  sender_name: string | null
+  text: string | null
+  file_url: string | null
+  file_name: string | null
+  file_size: number | null
+  file_content_type: string | null
+  created_at: string | null
 }
 
 interface UploadResult {
@@ -447,6 +459,28 @@ export const sideJobApi = {
 
   getChat: (jobId: string) =>
     fetchSJ<SideJobChatInfo>(`/side-jobs/${jobId}/chat`),
+
+  listChatMessages: (jobId: string, afterId = 0) =>
+    fetchSJ<SideJobChatMessage[]>(`/side-jobs/${jobId}/chat/messages?after_id=${afterId}&limit=100`),
+
+  sendChatMessage: (jobId: string, text: string) =>
+    fetchSJ<SideJobChatMessage>(`/side-jobs/${jobId}/chat/messages`, { method: 'POST', ...body({ text }) }),
+
+  uploadChatFile: async (jobId: string, file: File, text?: string): Promise<SideJobChatMessage> => {
+    const fd = new FormData()
+    fd.append('file', file)
+    if (text) fd.append('text', text)
+    const token = localStorage.getItem('auth_token')
+    const headers: HeadersInit = token ? { Authorization: `Bearer ${token}` } : {}
+    const r = await fetch(`/api/side-jobs/${jobId}/chat/messages/upload`, {
+      method: 'POST', headers, body: fd,
+    })
+    if (!r.ok) {
+      const e = await r.json().catch(() => ({ detail: 'Upload failed' }))
+      throw new Error(e.detail || 'Upload failed')
+    }
+    return r.json()
+  },
 
   uploadFile: async (jobId: string, file: File): Promise<UploadResult> => {
     const fd = new FormData()

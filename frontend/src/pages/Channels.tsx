@@ -15,7 +15,7 @@ import { DoubleCheckIcon } from '@/src/components/ui/DoubleCheckIcon'
 import { cn } from '@/src/lib/utils'
 import { toast } from 'sonner'
 import {
-  Brain, BookOpen, BookMarked, Library, Compass, GraduationCap, Award,
+  Brain, Building2, Landmark, HardHat, Route, Wrench, Cpu, FlaskConical, Map as MapIcon,
   Hash, Send, Smile, X, Reply, Trash2, Users,
   FileText, Image as ImageIcon, Download, ChevronDown, Megaphone, Lock, Plus,
   Mic, Video, Copy, SmilePlus, Languages, Pencil, Check, ChevronLeft, Bot,
@@ -50,14 +50,15 @@ import MentionInput from '@/src/components/channels/MentionInput'
 
 const DIRECTION_ICONS: Record<string, typeof Brain> = {
   announcements: Megaphone,
-  course_bs_2: BookOpen,
-  course_bs_3: BookMarked,
-  course_bs_4: Library,
-  course_spec_5: Compass,
-  course_mag_1: GraduationCap,
-  course_mag_2: Award,
-  course_graduates: Briefcase,
   general: Hash,
+  dir_architecture: Building2,
+  dir_urban_planning: MapIcon,
+  dir_restoration: Landmark,
+  dir_construction: HardHat,
+  dir_transport: Route,
+  dir_engineering: Wrench,
+  dir_digital: Cpu,
+  dir_materials: FlaskConical,
 }
 
 function formatPreview(text: string | null | undefined, ru = true): string {

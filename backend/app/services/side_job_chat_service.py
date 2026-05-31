@@ -1,61 +1,100 @@
-"""Side-job chat — thin layer over the existing Channel/ChannelMessage infra.
+"""Private side-job chat service — confidential messages, isolated from channels.
 
-Each job gets a private Channel; the link lives in `side_job_conversations`.
-Reuses ChannelMessage routes, WebSocket pub/sub and ChannelMessageReaction.
+Messages live in their own ``side_job_messages`` table and are only reachable
+through the side-job endpoints, which enforce participant access. Files are
+stored in S3 and surfaced as short-lived presigned URLs.
 """
 
 from __future__ import annotations
 
+import logging
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.channel import Channel
-from app.models.side_job import SideJob
-from app.models.side_job_dispute import SideJobConversation
+from app.models.side_job_message import SideJobMessage
+from app.models.user import User
+from app.services import s3_service
+
+logger = logging.getLogger(__name__)
+
+_MAX_LIMIT = 100
 
 
-def _slug(job_id: str) -> str:
-    return f"sj-{job_id[:8]}"
+def _safe_presigned_url(s3_key: str | None) -> str | None:
+    if not s3_key:
+        return None
+    try:
+        return s3_service.generate_public_url(s3_key)
+    except Exception as exc:
+        logger.debug("Failed to presign side-job file %s", s3_key, exc_info=exc)
+        return None
 
 
-async def get_or_create(db: AsyncSession, job: SideJob) -> tuple[Channel, SideJobConversation]:
-    link = (
-        await db.execute(
-            select(SideJobConversation).where(SideJobConversation.side_job_id == job.id)
-        )
-    ).scalar_one_or_none()
-    if link:
-        channel = await db.get(Channel, link.channel_id)
-        if channel:
-            return channel, link
-    channel = await _create_channel(db, job)
-    link = SideJobConversation(side_job_id=job.id, channel_id=channel.id)
-    db.add(link)
-    await db.flush()
-    return channel, link
-
-
-async def _create_channel(db: AsyncSession, job: SideJob) -> Channel:
-    slug = _slug(job.id)
-    channel = (
-        await db.execute(select(Channel).where(Channel.slug == slug))
-    ).scalar_one_or_none()
-    if channel:
-        return channel
-    channel = Channel(
-        slug=slug,
-        name=f"Подработка · {job.title[:60]}",
-        description="Внутренний чат подработки",
-        admin_only=False,
+async def list_messages(
+    db: AsyncSession, job_id: str, after_id: int = 0, limit: int = 50,
+) -> list[SideJobMessage]:
+    stmt = (
+        select(SideJobMessage)
+        .where(SideJobMessage.side_job_id == job_id, SideJobMessage.id > after_id)
+        .order_by(SideJobMessage.id.asc())
+        .limit(min(limit, _MAX_LIMIT))
     )
-    db.add(channel)
+    return list((await db.execute(stmt)).scalars().all())
+
+
+async def add_message(
+    db: AsyncSession,
+    *,
+    job_id: str,
+    sender_id: str,
+    text: str | None = None,
+    file_url: str | None = None,
+    file_name: str | None = None,
+    file_size: int | None = None,
+    file_content_type: str | None = None,
+) -> SideJobMessage:
+    msg = SideJobMessage(
+        side_job_id=job_id,
+        sender_id=sender_id,
+        text=text,
+        file_url=file_url,
+        file_name=file_name,
+        file_size=file_size,
+        file_content_type=file_content_type,
+    )
+    db.add(msg)
     await db.flush()
-    return channel
+    return msg
 
 
-async def find_existing(db: AsyncSession, job_id: str) -> SideJobConversation | None:
-    return (
-        await db.execute(
-            select(SideJobConversation).where(SideJobConversation.side_job_id == job_id)
-        )
-    ).scalar_one_or_none()
+async def _sender_names(db: AsyncSession, sender_ids: set[str]) -> dict[str, str]:
+    if not sender_ids:
+        return {}
+    rows = await db.execute(select(User.id, User.name).where(User.id.in_(sender_ids)))
+    return {uid: name for uid, name in rows.fetchall()}
+
+
+def _to_dict(msg: SideJobMessage, sender_name: str | None) -> dict[str, object]:
+    return {
+        "id": msg.id,
+        "side_job_id": msg.side_job_id,
+        "sender_id": msg.sender_id,
+        "sender_name": sender_name,
+        "text": msg.text,
+        "file_url": _safe_presigned_url(msg.file_url),
+        "file_name": msg.file_name,
+        "file_size": msg.file_size,
+        "file_content_type": msg.file_content_type,
+        "created_at": msg.created_at.isoformat() if msg.created_at else None,
+    }
+
+
+async def serialize(db: AsyncSession, messages: list[SideJobMessage]) -> list[dict[str, object]]:
+    names = await _sender_names(db, {m.sender_id for m in messages})
+    return [_to_dict(m, names.get(m.sender_id)) for m in messages]
+
+
+async def serialize_one(db: AsyncSession, msg: SideJobMessage) -> dict[str, object]:
+    names = await _sender_names(db, {msg.sender_id})
+    return _to_dict(msg, names.get(msg.sender_id))

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
+import { createPortal } from 'react-dom'
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom'
 import { GroupedVirtuoso } from 'react-virtuoso'
 import { api, DMConversation, DMMessage, DMSearchUser, DMUserPublic } from '@/src/lib/api'
@@ -456,9 +457,9 @@ function UserInfoModal({ userId, fallbackName, fallbackAvatar, onClose, language
     ? (language === 'ru' ? `${data.course} курс` : `Year ${data.course}`)
     : ''
 
-  return (
+  return createPortal(
     <>
-      <dialog open className="fixed inset-0 z-50 flex items-center md:items-center justify-center">
+      <dialog open className="fixed inset-0 z-[100] flex items-center md:items-center justify-center">
         <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/60" onClick={onClose} />
         <div className="relative bg-card md:rounded-2xl shadow-2xl w-full md:max-w-md md:my-4 max-h-screen md:max-h-[90vh] flex flex-col overflow-hidden dark:border dark:border-white/10">
           {/* Sticky header */}
@@ -554,7 +555,8 @@ function UserInfoModal({ userId, fallbackName, fallbackAvatar, onClose, language
           onClose={() => setAvatarViewer(false)}
         />
       )}
-    </>
+    </>,
+    document.body,
   )
 }
 
