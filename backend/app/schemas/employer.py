@@ -95,10 +95,28 @@ class CandidatePreviewSchema(BaseModel):
     goals: list[str] = []
 
 
+class ConstructionProfilePublic(BaseModel):
+    """Public slice of a student's construction-domain profile."""
+
+    target_roles: list[str] = []
+    about_me: str | None = None
+    specialized_skills: list[str] = []
+    soft_skills: list[str] = []
+    languages: list[str] = []
+    work_format: list[str] = []
+    weekly_load: str | None = None
+    pay_expectation: str | None = None
+
+
 class CandidateDetailSchema(CandidatePreviewSchema):
     resume_text: str | None = None
     resume_filename: str | None = None
     avatar_url: str | None = None
+    course: int | None = None
+    university: str | None = None
+    github: str | None = None
+    linkedin: str | None = None
+    construction: ConstructionProfilePublic | None = None
 
 
 class EmployerDashboardSchema(BaseModel):

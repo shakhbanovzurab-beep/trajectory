@@ -459,9 +459,9 @@ function UserInfoModal({ userId, fallbackName, fallbackAvatar, onClose, language
 
   return createPortal(
     <>
-      <dialog open className="fixed inset-0 z-[100] flex items-center md:items-center justify-center">
-        <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/60" onClick={onClose} />
-        <div className="relative bg-card md:rounded-2xl shadow-2xl w-full md:max-w-md md:my-4 max-h-screen md:max-h-[90vh] flex flex-col overflow-hidden dark:border dark:border-white/10">
+      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
+        <button type="button" aria-label="Закрыть" className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
+        <div className="relative bg-card rounded-2xl shadow-2xl w-full max-w-md max-h-full md:max-h-[90vh] flex flex-col overflow-hidden dark:border dark:border-white/10">
           {/* Sticky header */}
           <div className="flex justify-between items-center px-4 h-12 border-b shrink-0 bg-card/95 backdrop-blur">
             <h3 className="font-semibold text-base">{t.profileTitle}</h3>
@@ -547,7 +547,7 @@ function UserInfoModal({ userId, fallbackName, fallbackAvatar, onClose, language
             </div>
           )}
         </div>
-      </dialog>
+      </div>
 
       {avatarViewer && avatar && (
         <MediaViewer

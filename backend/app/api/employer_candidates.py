@@ -11,6 +11,7 @@ from app.models.user import User
 from app.models.vacancy import Vacancy
 from app.utils.sql import escape_like
 from app.models.company_profile import CompanyProfile
+from app.models.construction_student_profile import ConstructionStudentProfile
 from app.models.interview_invitation import InterviewInvitation
 from app.models.resume_view import ResumeView
 from app.services.auth_service import get_employer_user
@@ -19,6 +20,7 @@ from app.schemas.employer import (
     InterviewInvitationSchema,
     CandidatePreviewSchema,
     CandidateDetailSchema,
+    ConstructionProfilePublic,
 )
 
 logger = logging.getLogger(__name__)
@@ -106,15 +108,27 @@ async def get_candidates(
     return previews
 
 
-async def _has_invitation(db: AsyncSession, employer_id: str, candidate_id: str) -> bool:
-    """Check if there's an interview invitation between employer and candidate."""
-    r = await db.execute(
-        select(InterviewInvitation.id).where(
-            InterviewInvitation.employer_id == employer_id,
-            InterviewInvitation.candidate_id == candidate_id,
-        ).limit(1)
+def _as_list(value: object) -> list[str]:
+    return [str(v) for v in value] if isinstance(value, list) else []
+
+
+async def _load_construction_public(
+    db: AsyncSession, candidate_id: str,
+) -> ConstructionProfilePublic | None:
+    """Build the public slice of a candidate's construction profile, if any."""
+    profile = await db.get(ConstructionStudentProfile, candidate_id)
+    if profile is None:
+        return None
+    return ConstructionProfilePublic(
+        target_roles=_as_list(profile.target_roles),
+        about_me=profile.about_me,
+        specialized_skills=_as_list(profile.specialized_skills),
+        soft_skills=_as_list(profile.soft_skills),
+        languages=_as_list(profile.languages),
+        work_format=_as_list(profile.work_format),
+        weekly_load=profile.weekly_load,
+        pay_expectation=profile.pay_expectation,
     )
-    return r.scalar_one_or_none() is not None
 
 
 @router.get("/candidates/{candidate_id}", response_model=CandidateDetailSchema)
@@ -130,8 +144,8 @@ async def get_candidate_detail(
 
     await _record_resume_view(db, candidate_id, user)
 
-    can_view_resume = await _has_invitation(db, user.id, candidate_id)
     onboarding = candidate.onboarding or {}
+    construction = await _load_construction_public(db, candidate_id)
     return CandidateDetailSchema(
         id=candidate.id,
         name=candidate.name,
@@ -141,12 +155,17 @@ async def get_candidate_detail(
         skills=onboarding.get("skills", []) if isinstance(onboarding.get("skills"), list) else [],
         experience_level=onboarding.get("experience_level"),
         has_resume=bool(candidate.resume_s3_key or candidate.resume_data),
-        resume_text=candidate.resume_text if can_view_resume else None,
-        resume_filename=candidate.resume_filename if can_view_resume else None,
+        resume_text=candidate.resume_text,
+        resume_filename=candidate.resume_filename,
         avatar_url=candidate.avatar_url,
         desired_direction=onboarding.get("desired_direction"),
         salary_expectation=onboarding.get("salary_expectation"),
         goals=onboarding.get("goals", []) if isinstance(onboarding.get("goals"), list) else [],
+        course=candidate.course,
+        university=candidate.university,
+        github=candidate.github,
+        linkedin=candidate.linkedin,
+        construction=construction,
     )
 
 
@@ -161,9 +180,6 @@ async def download_candidate_resume(
     from urllib.parse import quote
     from fastapi.responses import Response
     from app.services import s3_service
-
-    if not await _has_invitation(db, user.id, candidate_id):
-        raise HTTPException(status_code=403, detail="No invitation with this candidate")
 
     result = await db.execute(select(User).where(User.id == candidate_id))
     candidate = result.scalar_one_or_none()
