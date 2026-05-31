@@ -229,11 +229,11 @@ function connect(token: string) {
     if (globalAlive && globalToken) {
       consecutiveFailures++
       if (consecutiveFailures >= MAX_CONSECUTIVE_FAILURES) {
-        console.warn('[WS] too many consecutive failures, stopping reconnect (token may be expired)')
-        // Clear tokens and redirect to login
-        localStorage.removeItem('auth_token')
-        localStorage.removeItem('refresh_token')
-        window.location.href = '/login'
+        // Pause reconnecting, but do NOT clear the session: a dropped WS is a
+        // connectivity issue, not an auth failure (access tokens live for days).
+        // Real 401s are handled by the authFetch refresh flow on API calls.
+        // Reconnect resumes on the next focus/online event (see below).
+        console.warn('[WS] too many consecutive failures, pausing reconnect until focus/online')
         return
       }
       const delay = Math.min(3000 * Math.pow(1.5, consecutiveFailures - 1), 30000)

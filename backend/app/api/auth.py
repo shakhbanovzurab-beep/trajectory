@@ -5,12 +5,12 @@ import logging
 import os
 
 import bcrypt
-from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, File
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, UploadFile, File
 from PIL import Image
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.database import get_db
+from app.database import async_session, get_db
 from app.models.user import User
 from app.config import settings
 from app.schemas.auth import (
@@ -428,27 +428,44 @@ async def upload_resume(
     return _user_response(user)
 
 
+async def _refresh_user_embedding(user_id: str) -> None:
+    """Recompute a user's embedding off the request path (CPU work in executor)."""
+    from app.services.embedding_service import embed_user
+    try:
+        async with async_session() as db:
+            result = await db.execute(select(User).where(User.id == user_id))
+            user = result.scalar_one_or_none()
+            if user is None:
+                return
+            loop = asyncio.get_running_loop()
+            user.embedding = await loop.run_in_executor(None, embed_user, user)
+            await db.commit()
+    except Exception:
+        logger.exception("Failed to refresh embedding for user %s", user_id)
+
+
 @router.delete("/resume", response_model=UserResponse)
 async def delete_resume(
+    background_tasks: BackgroundTasks,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    # Offload blocking S3 + embedding work so the event loop stays responsive.
-    loop = asyncio.get_running_loop()
-    if user.resume_s3_key:
-        await loop.run_in_executor(None, s3_service.delete_resume, user.resume_s3_key)
-
+    # Respond immediately after the DB update; S3 deletion and the embedding
+    # recompute run in the background so the request never blocks on them.
+    old_key = user.resume_s3_key
     user.resume_text = None
     user.resume_filename = None
     user.resume_s3_key = None
     user.resume_content_type = None
     user.resume_data = None
 
-    from app.services.embedding_service import embed_user
-    user.embedding = await loop.run_in_executor(None, embed_user, user)
-
     await db.commit()
     await db.refresh(user)
+
+    if old_key:
+        background_tasks.add_task(s3_service.delete_resume, old_key)
+    background_tasks.add_task(_refresh_user_embedding, user.id)
+
     return _user_response(user)
 
 
