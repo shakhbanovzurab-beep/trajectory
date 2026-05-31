@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import logging
 import smtplib
 from datetime import datetime
@@ -217,6 +218,48 @@ def send_side_job_invitation(
     )
     header = _WRAPPER_START.format(title="Подработка — Траектория", logo=_LOGO_IMG)
     return _send(to_email, subject, header + body + _WRAPPER_END)
+
+
+def _build_team_invitation_email(company_name: str, inviter_name: str, has_account: bool) -> str:
+    company = html.escape(company_name)
+    inviter = html.escape(inviter_name)
+    url = "https://x-trajectory.ru/login"
+    if has_account:
+        action = (
+            "Доступ уже открыт — войдите в платформу под этим email, "
+            "и вы увидите рабочее пространство компании."
+        )
+        cta = "Войти"
+    else:
+        action = (
+            "Зарегистрируйтесь на платформе по этому email — после входа "
+            "вы автоматически получите доступ к компании."
+        )
+        cta = "Зарегистрироваться"
+    body = (
+        "<p style='margin:0 0 8px;font-size:20px;font-weight:600;color:#111111'>"
+        "Вас пригласили в команду</p>"
+        "<p style='margin:0 0 20px;font-size:14px;color:#555555;line-height:1.6'>"
+        f"<strong>{inviter}</strong> приглашает вас в команду компании "
+        f"<strong>{company}</strong> на платформе Траектория как HR-сотрудника.<br>{action}</p>"
+        "<div style='text-align:center;margin-bottom:24px'>"
+        f"<a href='{url}' style='display:inline-block;background:#111111;"
+        "color:#ffffff;font-size:14px;font-weight:600;padding:12px 32px;"
+        f"border-radius:8px;text-decoration:none'>{cta}</a>"
+        "</div>"
+        "<p style='margin:0;font-size:12px;color:#999999'>"
+        "Если вы не ожидали это приглашение — просто проигнорируйте письмо.</p>"
+    )
+    header = _WRAPPER_START.format(title="Приглашение в команду — Траектория", logo=_LOGO_IMG)
+    return header + body + _WRAPPER_END
+
+
+def send_team_invitation(
+    to_email: str, company_name: str, inviter_name: str, has_account: bool,
+) -> bool:
+    subject = f"Приглашение в команду «{company_name}» — Траектория"
+    html_body = _build_team_invitation_email(company_name, inviter_name, has_account)
+    return _send(to_email, subject, html_body)
 
 
 _SIDE_JOB_EVENT_SUBJECTS: dict[str, str] = {

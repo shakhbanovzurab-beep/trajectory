@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -10,8 +12,9 @@ from fastapi import APIRouter, Depends
 
 from app.database import get_db
 from app.models.company_member import CompanyMember
+from app.models.company_profile import CompanyProfile
 from app.models.user import User
-from app.services import company_member_service as members_svc
+from app.services import company_member_service as members_svc, email_service
 from app.services.auth_service import get_employer_user
 
 router = APIRouter(prefix="/employer/members", tags=["employer-members"])
@@ -54,6 +57,21 @@ def _to_schema(member: CompanyMember, names: dict[str, str]) -> MemberSchema:
     )
 
 
+async def _dispatch_invite_email(
+    db: AsyncSession, owner_id: str, inviter_name: str, member: CompanyMember,
+) -> None:
+    """Send the invitation email (best-effort, off the request path)."""
+    company_name = (
+        await db.execute(
+            select(CompanyProfile.company_name).where(CompanyProfile.user_id == owner_id)
+        )
+    ).scalar_one_or_none() or inviter_name
+    asyncio.create_task(asyncio.to_thread(
+        email_service.send_team_invitation,
+        member.email, company_name, inviter_name, member.user_id is not None,
+    ))
+
+
 @router.get("/context", response_model=TeamContext)
 async def get_team_context(
     user: User = Depends(get_employer_user),
@@ -88,6 +106,7 @@ async def invite_team_member(
     member = await members_svc.invite_member(db, owner_id, user.id, body.email)
     await db.commit()
     await db.refresh(member)
+    await _dispatch_invite_email(db, owner_id, user.name, member)
     names = await _names_by_id(db, [member])
     return _to_schema(member, names)
 
