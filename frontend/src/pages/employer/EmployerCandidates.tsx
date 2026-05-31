@@ -1,4 +1,4 @@
-import { useEffect, useState, useEffectEvent } from 'react'
+import { useEffect, useState, useEffectEvent, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Card, CardContent, CardHeader, CardTitle } from '@/src/components/ui/card'
 import { Button } from '@/src/components/ui/button'
@@ -14,6 +14,7 @@ import {
 import { Label } from '@/src/components/ui/label'
 import { Search, Send, MapPin, Briefcase, ChevronLeft, ChevronRight, FileText, Eye, Target, Download, FolderOpen, GraduationCap, Link2 } from 'lucide-react'
 import { employerApi, EmployerCandidate, EmployerCandidateDetail, EmployerVacancy } from '@/src/lib/employerApi'
+import { labelsOf, labelOf } from '@/src/lib/internshipsLabels'
 import { useAppStore } from '@/src/lib/store'
 import { toast } from 'sonner'
 
@@ -24,13 +25,46 @@ const expMap: Record<string, string> = {
   lead: 'Lead',
 }
 
+function isHttpUrl(url: string | null): boolean {
+  // Guards against javascript:/data: URIs in user-set profile fields.
+  return !!url && /^https?:\/\//i.test(url)
+}
+
 function ProfileLink({ url, label }: { url: string | null; label: string }) {
-  // Only render http(s) links — guards against javascript:/data: URIs in user-set fields.
-  if (!url || !/^https?:\/\//i.test(url)) return null
+  if (!isHttpUrl(url)) return null
   return (
-    <a href={url} target="_blank" rel="noreferrer" className="text-violet-500 hover:underline">
+    <a href={url!} target="_blank" rel="noreferrer" className="text-violet-500 hover:underline">
       {label}
     </a>
+  )
+}
+
+function Chip({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center text-[12px] px-2.5 py-1 rounded-full bg-muted text-foreground/80">
+      {children}
+    </span>
+  )
+}
+
+function ChipSection({ label, items }: { label: string; items: string[] }) {
+  if (items.length === 0) return null
+  return (
+    <div>
+      <p className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium mb-1.5">{label}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {items.map((it) => <Chip key={it}>{it}</Chip>)}
+      </div>
+    </div>
+  )
+}
+
+function FactRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="font-medium text-foreground text-right">{value}</span>
+    </div>
   )
 }
 
@@ -49,15 +83,19 @@ export default function EmployerCandidates() {
       page: 'Стр.',
       directionLabel: 'Направление:',
       salaryLabel: 'Ожидаемая зарплата:',
-      goalsLabel: 'Цели:',
-      skillsLabel: 'Навыки:',
+      goalsLabel: 'Цели',
+      skillsLabel: 'Навыки',
       educationLabel: 'Образование:',
       courseLabel: 'курс',
       linksLabel: 'Ссылки:',
-      aboutLabel: 'О себе:',
-      rolesLabel: 'Желаемые роли:',
-      softSkillsLabel: 'Soft skills:',
-      languagesLabel: 'Языки:',
+      aboutLabel: 'О себе',
+      rolesLabel: 'Желаемые роли',
+      specializedLabel: 'Специализация',
+      softSkillsLabel: 'Soft skills',
+      formatLabel: 'Формат работы',
+      languagesLabel: 'Языки',
+      weeklyLoadLabel: 'Загрузка',
+      payLabel: 'Оплата',
       noResume: 'Кандидат не загрузил резюме',
       download: 'Скачать',
       close: 'Закрыть',
@@ -116,15 +154,19 @@ export default function EmployerCandidates() {
       page: 'Page',
       directionLabel: 'Direction:',
       salaryLabel: 'Expected salary:',
-      goalsLabel: 'Goals:',
-      skillsLabel: 'Skills:',
+      goalsLabel: 'Goals',
+      skillsLabel: 'Skills',
       educationLabel: 'Education:',
       courseLabel: 'year',
       linksLabel: 'Links:',
-      aboutLabel: 'About:',
-      rolesLabel: 'Desired roles:',
-      softSkillsLabel: 'Soft skills:',
-      languagesLabel: 'Languages:',
+      aboutLabel: 'About',
+      rolesLabel: 'Desired roles',
+      specializedLabel: 'Specialization',
+      softSkillsLabel: 'Soft skills',
+      formatLabel: 'Work format',
+      languagesLabel: 'Languages',
+      weeklyLoadLabel: 'Workload',
+      payLabel: 'Pay',
       noResume: 'Candidate has not uploaded a resume',
       download: 'Download',
       close: 'Close',
@@ -418,117 +460,75 @@ export default function EmployerCandidates() {
           </DialogHeader>
 
           {viewCandidate && (
-            <div className="space-y-4 py-2">
-              <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
+            <div className="space-y-5 py-2">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-muted-foreground">
                 {viewCandidate.job_title && (
-                  <span className="flex items-center gap-1">
+                  <span className="inline-flex items-center gap-1.5">
                     <Briefcase className="size-4" />
                     {viewCandidate.job_title}
                   </span>
                 )}
                 {viewCandidate.location && (
-                  <span className="flex items-center gap-1">
+                  <span className="inline-flex items-center gap-1.5">
                     <MapPin className="size-4" />
                     {viewCandidate.location}
                   </span>
                 )}
+                {(viewCandidate.university || viewCandidate.course) && (
+                  <span className="inline-flex items-center gap-1.5">
+                    <GraduationCap className="size-4" />
+                    {viewCandidate.university}
+                    {viewCandidate.university && viewCandidate.course ? ', ' : ''}
+                    {viewCandidate.course ? `${viewCandidate.course} ${t.courseLabel}` : ''}
+                  </span>
+                )}
                 {viewCandidate.experience_level && (
-                  <Badge variant="outline">{expMap[viewCandidate.experience_level] || viewCandidate.experience_level}</Badge>
+                  <Chip>{expMap[viewCandidate.experience_level] || viewCandidate.experience_level}</Chip>
+                )}
+                {(isHttpUrl(viewCandidate.github) || isHttpUrl(viewCandidate.linkedin)) && (
+                  <span className="inline-flex items-center gap-2.5">
+                    <Link2 className="size-4" />
+                    <ProfileLink url={viewCandidate.github} label="GitHub" />
+                    <ProfileLink url={viewCandidate.linkedin} label="LinkedIn" />
+                  </span>
                 )}
               </div>
 
-              {(viewCandidate.university || viewCandidate.course) && (
-                <div className="flex items-center gap-2 text-sm">
-                  <GraduationCap className="size-4 text-muted-foreground" />
-                  <span>
-                    {t.educationLabel}{' '}
-                    <strong>
-                      {viewCandidate.university}
-                      {viewCandidate.university && viewCandidate.course ? ', ' : ''}
-                      {viewCandidate.course ? `${viewCandidate.course} ${t.courseLabel}` : ''}
-                    </strong>
-                  </span>
-                </div>
-              )}
-
-              {(viewCandidate.github || viewCandidate.linkedin) && (
-                <div className="flex items-center gap-3 flex-wrap text-sm">
-                  <Link2 className="size-4 text-muted-foreground" />
-                  <ProfileLink url={viewCandidate.github} label="GitHub" />
-                  <ProfileLink url={viewCandidate.linkedin} label="LinkedIn" />
-                </div>
-              )}
-
               {viewCandidate.construction?.about_me && (
-                <div className="text-sm">
-                  <p className="font-medium mb-0.5">{t.aboutLabel}</p>
-                  <p className="text-muted-foreground whitespace-pre-wrap">{viewCandidate.construction.about_me}</p>
-                </div>
-              )}
-
-              {viewCandidate.construction && viewCandidate.construction.target_roles.length > 0 && (
-                <div className="flex items-center gap-2 flex-wrap text-sm">
-                  <span className="font-medium">{t.rolesLabel}</span>
-                  {viewCandidate.construction.target_roles.map((role) => (
-                    <Badge key={role} variant="outline" className="text-xs">{role}</Badge>
-                  ))}
-                </div>
-              )}
-
-              {viewCandidate.construction && viewCandidate.construction.soft_skills.length > 0 && (
-                <div className="flex items-center gap-2 flex-wrap text-sm">
-                  <span className="font-medium">{t.softSkillsLabel}</span>
-                  {viewCandidate.construction.soft_skills.map((skill) => (
-                    <Badge key={skill} variant="secondary" className="text-xs">{skill}</Badge>
-                  ))}
-                </div>
-              )}
-
-              {viewCandidate.construction && viewCandidate.construction.languages.length > 0 && (
-                <div className="flex items-center gap-2 flex-wrap text-sm">
-                  <span className="font-medium">{t.languagesLabel}</span>
-                  {viewCandidate.construction.languages.map((lang) => (
-                    <Badge key={lang} variant="outline" className="text-xs">{lang}</Badge>
-                  ))}
-                </div>
-              )}
-
-              {viewCandidate.desired_direction && (
-                <div className="flex items-center gap-2 text-sm">
-                  <Target className="size-4 text-muted-foreground" />
-                  <span>{t.directionLabel} <strong>{t.directionLabels[viewCandidate.desired_direction] || viewCandidate.desired_direction}</strong></span>
-                </div>
-              )}
-
-              {viewCandidate.salary_expectation && (
-                <div className="flex items-center gap-2 text-sm">
-                  <Briefcase className="size-4 text-muted-foreground" />
-                  <span>{t.salaryLabel} <strong>{t.salaryLabels[viewCandidate.salary_expectation] || viewCandidate.salary_expectation}</strong></span>
-                </div>
-              )}
-
-              {viewCandidate.goals && viewCandidate.goals.length > 0 && (
-                <div className="flex items-center gap-2 flex-wrap text-sm">
-                  <span className="font-medium">{t.goalsLabel}</span>
-                  {viewCandidate.goals.map((goal) => (
-                    <Badge key={goal} variant="outline" className="text-xs">{t.goalLabels[goal] || goal}</Badge>
-                  ))}
-                </div>
-              )}
-
-              {viewCandidate.skills.length > 0 && (
                 <div>
-                  <p className="text-sm font-medium mb-1">{t.skillsLabel}</p>
-                  <div className="flex flex-wrap gap-1">
-                    {viewCandidate.skills.map((skill) => (
-                      <Badge key={skill} variant="secondary" className="text-xs">{skill}</Badge>
-                    ))}
-                  </div>
+                  <p className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium mb-1.5">{t.aboutLabel}</p>
+                  <p className="text-[14px] text-foreground/90 whitespace-pre-wrap leading-relaxed">{viewCandidate.construction.about_me}</p>
+                </div>
+              )}
+
+              <ChipSection label={t.rolesLabel} items={labelsOf('role', viewCandidate.construction?.target_roles)} />
+              <ChipSection label={t.specializedLabel} items={labelsOf('skill', viewCandidate.construction?.specialized_skills)} />
+              <ChipSection label={t.softSkillsLabel} items={labelsOf('soft', viewCandidate.construction?.soft_skills)} />
+              <ChipSection label={t.formatLabel} items={labelsOf('format', viewCandidate.construction?.work_format)} />
+              <ChipSection label={t.languagesLabel} items={viewCandidate.construction?.languages ?? []} />
+              <ChipSection label={t.goalsLabel} items={(viewCandidate.goals ?? []).map((g) => t.goalLabels[g] || g)} />
+              <ChipSection label={t.skillsLabel} items={viewCandidate.skills} />
+
+              {(viewCandidate.desired_direction || viewCandidate.salary_expectation
+                || viewCandidate.construction?.weekly_load || viewCandidate.construction?.pay_expectation) && (
+                <div className="grid gap-2 rounded-2xl border border-border/70 bg-muted/30 p-4 text-[13px] sm:grid-cols-2">
+                  {viewCandidate.desired_direction && (
+                    <FactRow label={t.directionLabel} value={t.directionLabels[viewCandidate.desired_direction] || viewCandidate.desired_direction} />
+                  )}
+                  {viewCandidate.salary_expectation && (
+                    <FactRow label={t.salaryLabel} value={t.salaryLabels[viewCandidate.salary_expectation] || viewCandidate.salary_expectation} />
+                  )}
+                  {viewCandidate.construction?.weekly_load && (
+                    <FactRow label={t.weeklyLoadLabel} value={labelOf('weekly_load', viewCandidate.construction.weekly_load)} />
+                  )}
+                  {viewCandidate.construction?.pay_expectation && (
+                    <FactRow label={t.payLabel} value={labelOf('pay_expectation', viewCandidate.construction.pay_expectation)} />
+                  )}
                 </div>
               )}
 
               {viewCandidate.has_resume ? (
-                <div className="border rounded-lg p-4">
+                <div className="rounded-2xl border border-border/70 bg-card p-4">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       <FileText className="size-4 text-primary" />
@@ -566,9 +566,11 @@ export default function EmployerCandidates() {
                   )}
                 </div>
               ) : (
-                <div className="border rounded-lg p-4 text-center text-muted-foreground text-sm">
-                  <FileText className="size-8 mx-auto mb-2 opacity-30" />
-                  {t.noResume}
+                <div className="flex flex-col items-center justify-center text-center py-12 px-4 rounded-2xl border border-border/70 bg-card">
+                  <span className="flex items-center justify-center size-12 rounded-2xl bg-muted mb-3">
+                    <FileText className="size-5 text-muted-foreground" />
+                  </span>
+                  <p className="text-[14px] text-muted-foreground">{t.noResume}</p>
                 </div>
               )}
             </div>
