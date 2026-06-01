@@ -20,12 +20,14 @@ export default function Logo({ className = 'h-8', icon = false }: LogoProps) {
       </svg>
     )
   }
+  // Temporary wordmark: «ТраекториYa» — the «Ya» in Yandex-red, a nod to our
+  // Yandex Cloud infrastructure. Matches the static /logo-black|white.svg files.
   return (
     <svg
       role="img"
-      aria-label="Траектория"
+      aria-label="ТраекториYa"
       className={`text-foreground ${className}`}
-      viewBox="0 0 1080 220"
+      viewBox="0 0 1180 220"
       fill="currentColor"
     >
       <text
@@ -34,19 +36,12 @@ export default function Logo({ className = 'h-8', icon = false }: LogoProps) {
         fontFamily='"Inter", system-ui, -apple-system, "Segoe UI", sans-serif'
         fontSize={170}
         fontWeight={900}
-        textLength={1000}
+        textLength={1120}
         lengthAdjust="spacingAndGlyphs"
       >
-        Траектория
+        <tspan>Траектори</tspan>
+        <tspan fill="#FC3F1D">Ya</tspan>
       </text>
-      <polyline
-        points="899,78 944,40 989,78"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth={22}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
     </svg>
   )
 }

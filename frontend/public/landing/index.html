@@ -368,8 +368,25 @@ body.nav-open .mobile-menu-backdrop{display:block;}
 .cta-card h3{font-size:1rem;font-weight:600;margin-bottom:8px;}
 .cta-card p{font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:18px;}
 
+#infra{padding:96px 64px;background:var(--bg);border-top:1px solid var(--line);}
+.infra-inner{max-width:1100px;margin:0 auto;text-align:center;}
+.infra-card{display:flex;align-items:center;gap:34px;justify-content:center;margin-top:30px;padding:34px 42px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--bg2);text-align:left;max-width:920px;margin-left:auto;margin-right:auto;position:relative;overflow:hidden;}
+.infra-card::before{content:"";position:absolute;inset:0;background:radial-gradient(130% 150% at 0% 0%,rgba(252,63,29,.07),transparent 55%);pointer-events:none;}
+.infra-lockup{display:flex;align-items:center;gap:14px;flex-shrink:0;position:relative;}
+.infra-tile{width:48px;height:48px;border-radius:13px;background:#FC3F1D;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 8px 22px rgba(252,63,29,.30);}
+.infra-tile svg{width:27px;height:27px;}
+.infra-yc{font-size:1.18rem;font-weight:700;letter-spacing:-.01em;white-space:nowrap;color:var(--white);}
+.infra-divider{width:1px;align-self:stretch;background:var(--line);flex-shrink:0;}
+.infra-text{position:relative;}
+.infra-text h3{font-size:1.04rem;font-weight:600;margin-bottom:7px;letter-spacing:-.01em;color:var(--white);}
+.infra-text p{font-size:.82rem;color:var(--muted);line-height:1.65;max-width:520px;}
+@media(max-width:720px){.infra-card{flex-direction:column;text-align:center;gap:22px;padding:30px 24px;}.infra-divider{width:64%;height:1px;align-self:auto;}.infra-text p{margin:0 auto;}}
 footer{padding:24px 64px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:var(--bg);}
+.footer-left{display:flex;flex-direction:column;gap:6px;}
 .footer-copy{font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--muted2);}
+.footer-powered{font-family:'IBM Plex Mono',monospace;font-size:.65rem;color:var(--muted2);}
+.footer-powered a{color:#FC3F1D;text-decoration:none;font-weight:600;}
+.footer-powered a:hover{text-decoration:underline;}
 .footer-links{display:flex;gap:20px;}
 .footer-links a{font-size:.72rem;color:var(--muted2);text-decoration:none;transition:color .15s;}
 .footer-links a:hover{color:var(--white);}
@@ -383,7 +400,7 @@ section{position:relative;}
   #hero{grid-template-columns:1fr;height:auto;min-height:0;padding:88px 24px 56px;}
   .hero-right{display:none;}
   .hero-left{padding:0;}
-  #about,#ai-tech,#audience,#matching,#why,#cta{padding:72px 24px;}
+  #about,#ai-tech,#audience,#matching,#why,#cta,#infra{padding:72px 24px;}
   .about-inner,.ai-tab-content.active,.audience-content.active,.why-inner,.cta-cards,.flow-detail.active{grid-template-columns:1fr;}
   .about-inner{gap:40px;}
   .ai-tab-content.active,.audience-content.active{gap:32px;}
@@ -406,7 +423,7 @@ section{position:relative;}
   .hero-stats{gap:16px 22px;justify-content:center;}
   .hero-stat{align-items:center;text-align:center;}
   .hero-stat-sep{display:none;}
-  #about,#ai-tech,#audience,#matching,#why,#cta{padding:56px 20px;}
+  #about,#ai-tech,#audience,#matching,#why,#cta,#infra{padding:56px 20px;}
   .section-title{font-size:1.7rem;}
   .reality-actions{flex-direction:column;align-items:center;}
   .reality-actions .btn{width:100%;max-width:300px;justify-content:center;}
@@ -890,8 +907,28 @@ section{position:relative;}
   </div>
 </section>
 
+<section id="infra">
+  <div class="infra-inner">
+    <div class="section-label reveal">ИНФРАСТРУКТУРА · ПРИ ПОДДЕРЖКЕ</div>
+    <div class="infra-card reveal">
+      <div class="infra-lockup">
+        <span class="infra-tile"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4l8 10 8-10M12 14v6" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="infra-yc">Yandex&nbsp;Cloud</span>
+      </div>
+      <div class="infra-divider" aria-hidden="true"></div>
+      <div class="infra-text">
+        <h3>«ТраекториYa» создана при поддержке Yandex&nbsp;Cloud</h3>
+        <p>Платформа развёрнута и живёт на серверах Yandex&nbsp;Cloud в России — отказоустойчивая инфраструктура, локальное хранение данных и эластичное масштабирование под нагрузку.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <footer>
-  <div class="footer-copy">© 2026 Траектория · x-trajectory.ru</div>
+  <div class="footer-left">
+    <div class="footer-copy">© 2026 Траектория · x-trajectory.ru</div>
+    <div class="footer-powered">Проект создан и развивается при поддержке <a href="https://yandex.cloud" target="_blank" rel="noopener">Yandex&nbsp;Cloud</a> · размещён на серверах Yandex&nbsp;Cloud</div>
+  </div>
   <div class="footer-links">
     <a href="/legal/privacy">Конфиденциальность</a>
     <a href="/legal/terms">Условия</a>
