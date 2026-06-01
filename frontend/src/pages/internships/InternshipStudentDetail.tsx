@@ -41,11 +41,14 @@ export default function InternshipStudentDetailPage() {
   if (!student) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:p-8 lg:py-10 space-y-4">
-          <div className="h-8 w-1/2 rounded-lg bg-muted animate-pulse" />
-          <div className="h-4 w-1/3 rounded bg-muted animate-pulse" />
-          <div className="h-28 rounded-2xl border border-border/70 bg-muted/30 animate-pulse" />
-          <div className="h-40 rounded-2xl border border-border/70 bg-muted/30 animate-pulse" />
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-5">
+          <div className="h-8 w-72 max-w-full rounded-lg bg-muted animate-pulse" />
+          <div className="h-4 w-44 rounded bg-muted animate-pulse" />
+          <div className="columns-1 sm:columns-2 xl:columns-3 gap-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="mb-4 h-28 rounded-2xl border border-border/70 bg-muted/30 animate-pulse" />
+            ))}
+          </div>
         </div>
       </div>
     )
@@ -64,11 +67,20 @@ export default function InternshipStudentDetailPage() {
       : t('btn_invite')
   const inviteDisabled = inviteStatus === 'pending' || inviteStatus === 'accepted'
 
+  const facts = [
+    { label: t('sec_practice_goal'), value: factLabel('practice_goal', student.practice_goal) },
+    { label: t('sec_continue_after'), value: factLabel('continue_after', student.continue_after_practice) },
+    { label: t('sec_weekly_load'), value: factLabel('weekly_load', student.weekly_load) },
+    { label: t('sec_pay_expectation'), value: factLabel('pay_expectation', student.pay_expectation) },
+    { label: t('sec_travel_ready'), value: factLabel('travel_ready', student.travel_ready) },
+    { label: t('sec_own_laptop'), value: factLabel('own_laptop', student.own_laptop) },
+  ].filter((f) => f.value)
+
   return (
     <div className="min-h-screen bg-background">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:p-8 lg:py-10 space-y-6">
-        <header className="flex items-start justify-between gap-3">
-          <div className="space-y-1.5">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-6">
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-1.5 min-w-0">
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">{student.name}</h1>
             {student.university && (
               <p className="text-sm text-muted-foreground">
@@ -82,60 +94,72 @@ export default function InternshipStudentDetailPage() {
               </p>
             )}
           </div>
-          <MatchBadge score={student.match_score} />
+          <div className="flex items-center gap-3 shrink-0">
+            <MatchBadge score={student.match_score} />
+            <Button onClick={invite} disabled={inviteDisabled} className="rounded-xl h-11 px-6">
+              {inviteLabel}
+            </Button>
+          </div>
         </header>
 
-        {(student.gpa != null || student.pay_min != null) && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {student.gpa != null && (
-              <StatCard
-                label={t('sec_gpa')}
-                value={student.gpa.toFixed(2)}
-                hint="из 5.00"
-                icon={GraduationCap}
-                tone="amber"
-              />
-            )}
-            {student.pay_min != null && (
-              <StatCard
-                label={t('sec_pay_min')}
-                value={`${student.pay_min.toLocaleString()} ${t('rate_per_month')}`}
-                icon={Wallet}
-                tone="emerald"
-              />
-            )}
-          </div>
-        )}
+        <div className="columns-1 sm:columns-2 xl:columns-3 gap-4">
+          {student.gpa != null && (
+            <StatCard label={t('sec_gpa')} value={student.gpa.toFixed(2)} hint="из 5.00" icon={GraduationCap} tone="amber" />
+          )}
+          {student.pay_min != null && (
+            <StatCard
+              label={t('sec_pay_min')}
+              value={`${student.pay_min.toLocaleString()} ${t('rate_per_month')}`}
+              icon={Wallet}
+              tone="emerald"
+            />
+          )}
 
-        <Button onClick={invite} disabled={inviteDisabled} className="rounded-xl h-11 px-6">
-          {inviteLabel}
-        </Button>
+          {student.about_me && (
+            <Section title={t('sec_about_me')}>
+              <p className="text-sm leading-relaxed text-foreground/90 whitespace-pre-line">{student.about_me}</p>
+            </Section>
+          )}
 
-        {student.about_me && (
-          <Section title={t('sec_about_me')}>
-            <p className="text-sm leading-relaxed text-foreground/90 whitespace-pre-line">{student.about_me}</p>
-          </Section>
-        )}
+          <ChipSection title={t('sec_target_roles')} items={labelsOf('role', student.target_roles)} />
+          <ChipSection title={t('sec_specialized')} items={labelsOf('skill', student.specialized_skills)} />
+          <ChipSection title={t('sec_soft_skills')} items={labelsOf('soft', student.soft_skills)} />
+          <ChipSection title={t('sec_doc_sections')} items={labelsOf('doc', student.documentation_sections)} />
+          <ChipSection title={t('sec_object_types')} items={labelsOf('object', student.object_types)} />
+          <ChipSection title={t('sec_normative')} items={labelsOf('norm', student.normative_docs)} />
+          <ChipSection title={t('sec_ai_tools')} items={labelsOf('ai', student.ai_tools)} />
+          <ChipSection title={t('sec_languages')} items={student.languages} />
+          <ChipSection title={t('sec_work_format')} items={labelsOf('format', student.work_format)} />
+          <ToolSection title={t('sec_tool_levels')} levels={student.tool_levels} />
 
-        <ChipSection title={t('sec_target_roles')} items={labelsOf('role', student.target_roles)} />
-        <ChipSection title={t('sec_specialized')} items={labelsOf('skill', student.specialized_skills)} />
-        <ChipSection title={t('sec_soft_skills')} items={labelsOf('soft', student.soft_skills)} />
-        <ChipSection title={t('sec_doc_sections')} items={labelsOf('doc', student.documentation_sections)} />
-        <ChipSection title={t('sec_object_types')} items={labelsOf('object', student.object_types)} />
-        <ChipSection title={t('sec_normative')} items={labelsOf('norm', student.normative_docs)} />
-        <ChipSection title={t('sec_ai_tools')} items={labelsOf('ai', student.ai_tools)} />
-        <ChipSection title={t('sec_languages')} items={student.languages} />
-        <ChipSection title={t('sec_work_format')} items={labelsOf('format', student.work_format)} />
-        <ToolSection title={t('sec_tool_levels')} levels={student.tool_levels} />
-        <FactSection title={t('sec_practice_goal')} value={student.practice_goal} kind="practice_goal" />
-        <FactSection title={t('sec_continue_after')} value={student.continue_after_practice} kind="continue_after" />
-        <FactSection title={t('sec_weekly_load')} value={student.weekly_load} kind="weekly_load" />
-        <FactSection title={t('sec_pay_expectation')} value={student.pay_expectation} kind="pay_expectation" />
-        <FactSection title={t('sec_travel_ready')} value={student.travel_ready} kind="travel_ready" />
-        <FactSection title={t('sec_own_laptop')} value={student.own_laptop} kind="own_laptop" />
+          {facts.length > 0 && (
+            <Section title="Параметры практики">
+              <dl className="space-y-2">
+                {facts.map((f) => (
+                  <div key={f.label} className="flex items-baseline justify-between gap-3 text-sm">
+                    <dt className="text-muted-foreground shrink-0">{f.label}</dt>
+                    <dd className="text-foreground/90 text-right">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Section>
+          )}
+        </div>
       </div>
     </div>
   )
+}
+
+type FactKind =
+  | 'practice_goal'
+  | 'continue_after'
+  | 'weekly_load'
+  | 'pay_expectation'
+  | 'travel_ready'
+  | 'own_laptop'
+
+function factLabel(kind: FactKind, value: string | null): string | null {
+  return value ? labelOf(kind, value) : null
 }
 
 type Tone = 'amber' | 'violet' | 'emerald'
@@ -152,7 +176,7 @@ function StatCard({
   label: string; value: string; hint?: string; icon: typeof GraduationCap; tone: Tone
 }) {
   return (
-    <div className="rounded-2xl border border-border/70 bg-card p-5 hover:border-border transition-colors">
+    <div className="mb-4 break-inside-avoid rounded-2xl border border-border/70 bg-card p-5 hover:border-border transition-colors">
       <div className="flex items-center justify-between">
         <p className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">{label}</p>
         <span className={`flex items-center justify-center size-7 rounded-lg ${TONE_BG[tone]}`}>
@@ -167,7 +191,7 @@ function StatCard({
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-2xl border border-border/70 bg-card p-5 space-y-2.5 hover:border-border transition-colors">
+    <section className="mb-4 break-inside-avoid rounded-2xl border border-border/70 bg-card p-5 space-y-2.5 hover:border-border transition-colors">
       <p className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">{title}</p>
       <div>{children}</div>
     </section>
@@ -178,10 +202,7 @@ function Chips({ items }: { items: string[] }) {
   return (
     <div className="flex flex-wrap gap-1.5">
       {items.map((label) => (
-        <span
-          key={label}
-          className="text-[11px] px-2.5 py-1 rounded-full bg-muted text-foreground/80"
-        >
+        <span key={label} className="text-[11px] px-2.5 py-1 rounded-full bg-muted text-foreground/80">
           {label}
         </span>
       ))}
@@ -209,21 +230,4 @@ function ToolSection({ title, levels }: { title: string; levels: Record<string, 
       </ul>
     </Section>
   )
-}
-
-function FactSection({
-  title, value, kind,
-}: {
-  title: string
-  value: string | null
-  kind:
-    | 'practice_goal'
-    | 'continue_after'
-    | 'weekly_load'
-    | 'pay_expectation'
-    | 'travel_ready'
-    | 'own_laptop'
-}) {
-  if (!value) return null
-  return <Section title={title}><p className="text-sm text-foreground/90">{labelOf(kind, value)}</p></Section>
 }
