@@ -41,7 +41,7 @@ export default function SideJobRow({ job, checked, onCheck, onDelete, onPublish,
     <div className="group relative flex items-start gap-3 p-3 rounded-2xl hover:bg-muted/40 transition-colors">
       {unread > 0 && (
         <span
-          className="absolute top-2 left-1 z-10 flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white"
+          className="absolute top-2 left-1 z-10 flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-red-500 dark:bg-yellow-500 px-1 text-[10px] font-semibold text-white dark:text-black"
           title={`${unread} новых уведомлений`}
         >
           {unread > 99 ? '99+' : unread}

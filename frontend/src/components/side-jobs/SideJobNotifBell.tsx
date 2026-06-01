@@ -71,7 +71,7 @@ export default function SideJobNotifBell({ basePath }: { basePath: string }) {
         >
           <Bell className="size-4" />
           {summary.total > 0 && (
-            <span className="absolute -top-1 -right-1 flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">
+            <span className="absolute -top-1 -right-1 flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-red-500 dark:bg-yellow-500 px-1 text-[10px] font-semibold text-white dark:text-black">
               {summary.total > 99 ? '99+' : summary.total}
             </span>
           )}

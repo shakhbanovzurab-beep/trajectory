@@ -34,7 +34,9 @@ export default function TimelineStepper({ status }: Props) {
     ? 100
     : currentIdx < 0
       ? 0
-      : ((currentIdx + 0.5) / STEPS.length) * 100
+      : currentIdx === STEPS.length - 1
+        ? 100  // closing step reached → fill the bar all the way to «Закрытие»
+        : ((currentIdx + 0.5) / STEPS.length) * 100
 
   return (
     <div className="space-y-2">

@@ -23,7 +23,7 @@ import Logo from '@/src/components/layout/Logo'
 export default function EmployerSidebar() {
   const location = useLocation()
   const { sidebarOpen, setSidebarOpen, language } = useAppStore()
-  const { unreadInvitations, unreadMessages } = useWsNotifStore()
+  const { unreadInvitations, unreadMessages, unreadSideJobs } = useWsNotifStore()
   const ru = language === 'ru'
 
   const menuItems = [
@@ -32,7 +32,7 @@ export default function EmployerSidebar() {
     { icon: Users, label: ru ? 'Кандидаты' : 'Candidates', path: '/employer/candidates' },
     { icon: Sparkles, label: ru ? 'Рекомендации' : 'Recommendations', path: '/employer/recommendations' },
     { icon: Mail, label: ru ? 'Приглашения' : 'Invitations', path: '/employer/invitations', notifKey: 'invitations' as const },
-    { icon: Hammer, label: ru ? 'Подработки' : 'Side Jobs', path: '/employer/side-jobs' },
+    { icon: Hammer, label: ru ? 'Подработки' : 'Side Jobs', path: '/employer/side-jobs', notifKey: 'sidejobs' as const },
     { icon: GraduationCap, label: ru ? 'Стажировка' : 'Internship', path: '/employer/internships' },
     { icon: CalendarDays, label: ru ? 'Календарь' : 'Calendar', path: '/employer/calendar' },
     { icon: Bot, label: ru ? 'Ассистент' : 'Assistant', path: '/employer/ai-chat' },
@@ -63,7 +63,11 @@ export default function EmployerSidebar() {
           const isActive = item.path === '/employer'
             ? location.pathname === '/employer'
             : location.pathname.startsWith(item.path)
-          const hasNotif = item.notifKey === 'invitations'
+          const notifCount = item.notifKey === 'invitations'
+            ? unreadInvitations + unreadMessages
+            : item.notifKey === 'sidejobs'
+              ? unreadSideJobs
+              : 0
 
           return (
             <Link
@@ -78,7 +82,7 @@ export default function EmployerSidebar() {
             >
               <item.icon className={cn("size-5 shrink-0", sidebarOpen && "mr-3")} />
               {sidebarOpen && <span className="font-medium">{item.label}</span>}
-              {hasNotif && (unreadInvitations + unreadMessages) > 0 && (
+              {notifCount > 0 && (
                 <span className={cn(
                   "flex items-center justify-center text-[10px] font-bold rounded-full min-w-[18px] h-[18px] px-1",
                   isActive
@@ -86,7 +90,7 @@ export default function EmployerSidebar() {
                     : "bg-red-500 dark:bg-yellow-500 text-white dark:text-black",
                   sidebarOpen ? "ml-auto" : "absolute -top-1 -right-1"
                 )}>
-                  {(unreadInvitations + unreadMessages) > 99 ? '99+' : unreadInvitations + unreadMessages}
+                  {notifCount > 99 ? '99+' : notifCount}
                 </span>
               )}
             </Link>

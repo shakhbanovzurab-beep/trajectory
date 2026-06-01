@@ -506,7 +506,7 @@ export default function SideJobDetail() {
                 >
                   {t.label}
                   {unread > 0 && (
-                    <span className="flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">
+                    <span className="flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-red-500 dark:bg-yellow-500 px-1 text-[10px] font-semibold text-white dark:text-black">
                       {unread > 99 ? '99+' : unread}
                     </span>
                   )}

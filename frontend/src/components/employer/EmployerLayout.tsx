@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Outlet } from 'react-router-dom'
 import EmployerSidebar from './EmployerSidebar'
 import EmployerNavbar from './EmployerNavbar'
@@ -5,8 +6,9 @@ import EmployerMobileMenu from './EmployerMobileMenu'
 import EmployerMobileHeader from './EmployerMobileHeader'
 import { useAppStore } from '@/src/lib/store'
 import { cn } from '@/src/lib/utils'
-import { useGlobalWs } from '@/src/lib/useWebSocket'
+import { useGlobalWs, useWsNotifStore } from '@/src/lib/useWebSocket'
 import { useIsMobile } from '@/src/lib/useMediaQuery'
+import { api } from '@/src/lib/api'
 import AudioEngine from '@/src/components/audio/AudioEngine'
 import GlobalAudioPlayer from '@/src/components/audio/GlobalAudioPlayer'
 
@@ -14,6 +16,12 @@ export default function EmployerLayout() {
   const { sidebarOpen } = useAppStore()
   const isMobile = useIsMobile()
   useGlobalWs()
+
+  useEffect(() => {
+    api.getSideJobsUnreadCount()
+      .then(n => useWsNotifStore.getState().setSideJobsUnread(n))
+      .catch(() => {})
+  }, [])
 
   return (
     <div className="h-screen bg-background text-foreground flex overflow-hidden">
