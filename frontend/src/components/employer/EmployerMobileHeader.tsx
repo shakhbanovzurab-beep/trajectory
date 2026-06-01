@@ -1,11 +1,7 @@
-import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
-import {
-  Bell, Sun, Moon, Search, Briefcase, Users, X,
-} from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Bell, Sun, Moon, X, Menu as MenuIcon } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import { api } from '@/src/lib/api'
-import { employerApi } from '@/src/lib/employerApi'
 import Logo from '@/src/components/layout/Logo'
 import { Button } from '@/src/components/ui/button'
 import {
@@ -18,96 +14,6 @@ const VIEWED_REC_KEY = 'trajectory-viewed-rec-ids'
 
 function getStored(key: string): Set<string> {
   try { return new Set(JSON.parse(localStorage.getItem(key) ?? '[]')) } catch { return new Set() }
-}
-
-type SearchRes = { vacancies: { id: string; title: string; company: string; archived: boolean }[]; candidates: { id: string; name: string; job_title: string | null; avatar_url: string | null }[] }
-
-/* ── Search Bar ─────────────────────────────────────────────── */
-
-function MobileSearchBar({ ru }: { ru: boolean }) {
-  const navigate = useNavigate()
-  const [st, setSt] = useState({ query: '', results: null as SearchRes | null, loading: false, open: false })
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const dropRef = useRef<HTMLDivElement>(null)
-  const inputRef = useRef<HTMLInputElement>(null)
-  const { query, results, loading, open } = st
-
-  const setQuery = (q: string) => setSt(s => ({
-    ...s, query: q,
-    ...(q.length < 2 ? { results: null, open: false } : { loading: true, open: true }),
-  }))
-
-  // react-doctor-disable-next-line react-doctor/no-cascading-set-state
-  useEffect(() => {
-    if (query.length < 2) return
-    timerRef.current && clearTimeout(timerRef.current)
-    timerRef.current = setTimeout(() => {
-      employerApi.globalSearch(query)
-        .then(r => setSt(s => ({ ...s, results: r, loading: false })))
-        .catch(() => setSt(s => ({ ...s, loading: false })))
-    }, 300)
-    return () => { timerRef.current && clearTimeout(timerRef.current) }
-  }, [query])
-
-  useEffect(() => {
-    if (!open) return
-    const h = (e: MouseEvent) => {
-      if (!dropRef.current?.contains(e.target as Node) && !inputRef.current?.contains(e.target as Node)) {
-        setSt(s => ({ ...s, open: false }))
-      }
-    }
-    document.addEventListener('mousedown', h)
-    return () => document.removeEventListener('mousedown', h)
-  }, [open])
-
-  const go = (path: string) => { navigate(path); setSt({ query: '', results: null, loading: false, open: false }) }
-  const total = results ? results.vacancies.length + results.candidates.length : 0
-
-  return (
-    <div className="relative flex-1">
-      <Search className="absolute left-2.5 top-2.5 size-4 text-muted-foreground pointer-events-none" />
-      <input aria-label="Поиск"
-        ref={inputRef}
-        value={query}
-        onChange={e => setQuery(e.target.value)}
-        onFocus={() => query.length >= 2 && results && setSt(s => ({ ...s, open: true }))}
-        onKeyDown={e => { if (e.key === 'Escape') setSt(s => ({ ...s, open: false })); if (e.key === 'Enter' && query.trim()) go(`/employer/vacancies?search=${encodeURIComponent(query.trim())}`) }}
-        placeholder={ru ? 'Поиск' : 'Search'}
-        className="w-full h-9 pl-9 pr-3 text-sm rounded-md bg-muted/50 border-none outline-none focus:ring-1 focus:ring-ring transition-shadow"
-      />
-      {loading && <div className="absolute right-2.5 top-2.5 size-4 border-2 border-muted-foreground/30 border-t-muted-foreground rounded-full animate-spin" />}
-      {open && (
-        <div ref={dropRef} className="absolute top-full left-0 right-0 mt-1 bg-popover border rounded-xl shadow-2xl z-[60] max-h-[60vh] overflow-y-auto">
-          {loading && !results && <div className="p-4 text-center text-sm text-muted-foreground">{ru ? 'Поиск...' : 'Searching...'}</div>}
-          {results && total === 0 && <div className="p-4 text-center text-sm text-muted-foreground">{ru ? 'Ничего не найдено' : 'No results found'}</div>}
-          {results && total > 0 && (
-            <>
-              {results.vacancies.map(v => (
-                <button type="button" key={v.id} onClick={() => go(`/employer/vacancies?search=${encodeURIComponent(v.title)}`)} className="w-full text-left px-3 py-2.5 flex items-center gap-3 hover:bg-accent transition-colors">
-                  <Briefcase className="size-4 text-blue-500 shrink-0" />
-                  <div className="min-w-0"><p className="text-sm font-medium truncate">{v.title}</p><p className="text-xs text-muted-foreground truncate">{v.company}</p></div>
-                </button>
-              ))}
-              {results.candidates.length > 0 && (
-                <>
-                  <div className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground border-t flex items-center gap-1.5"><Users className="size-3" />{ru ? 'Кандидаты' : 'Candidates'}</div>
-                  {results.candidates.map(c => (
-                    <button type="button" key={c.id} onClick={() => go(`/employer/candidates?search=${encodeURIComponent(c.name)}`)} className="w-full text-left px-3 py-2.5 flex items-center gap-3 hover:bg-accent transition-colors">
-                      <div className="size-7 rounded-full bg-purple-500/10 text-purple-500 flex items-center justify-center text-[10px] font-bold shrink-0">{c.name.slice(0, 1).toUpperCase()}</div>
-                      <div className="min-w-0"><p className="text-sm font-medium truncate">{c.name}</p>{c.job_title && <p className="text-xs text-muted-foreground truncate">{c.job_title}</p>}</div>
-                    </button>
-                  ))}
-                </>
-              )}
-              <button type="button" onClick={() => go(`/employer/vacancies?search=${encodeURIComponent(query)}`)} className="w-full px-3 py-2.5 text-sm text-primary hover:bg-accent border-t text-center font-medium">
-                {ru ? `Все вакансии по «${query}»` : `All vacancies for "${query}"`}
-              </button>
-            </>
-          )}
-        </div>
-      )}
-    </div>
-  )
 }
 
 /* ── Notification Bell ──────────────────────────────────────── */
@@ -186,19 +92,32 @@ function MobileNotifBell({ ru }: { ru: boolean }) {
   )
 }
 
-/* ── Mobile Header ──────────────────────────────────────────── */
+/* ── Mobile Header (mirrors the student MobileTopBar) ────────── */
 
-export default function EmployerMobileHeader() {
+export default function EmployerMobileHeader({ onMenuToggle }: { onMenuToggle?: () => void }) {
   const { theme, setTheme, language } = useAppStore()
   const ru = language === 'ru'
   return (
-    <header className="lg:hidden sticky top-0 z-40 bg-card/95 backdrop-blur border-b h-14 flex items-center gap-2 px-3">
-      <Logo className="h-5 shrink-0" />
-      <MobileSearchBar ru={ru} />
+    <header className="lg:hidden sticky top-0 z-40 bg-card/95 backdrop-blur-md border-b border-border h-14 flex items-center gap-2 px-4">
+      <button
+        type="button"
+        onClick={onMenuToggle}
+        className="shrink-0 -ml-1 p-2 rounded-lg hover:bg-muted transition-colors"
+        aria-label={ru ? 'Меню' : 'Menu'}
+      >
+        <MenuIcon className="size-5" />
+      </button>
+      <Logo className="h-6 shrink-0" />
+      <div className="flex-1" />
       <MobileNotifBell ru={ru} />
-      <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
+      <button
+        type="button"
+        onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+        className="shrink-0 p-2 rounded-lg hover:bg-muted transition-colors"
+        aria-label={ru ? 'Тема' : 'Theme'}
+      >
         {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
-      </Button>
+      </button>
     </header>
   )
 }

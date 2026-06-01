@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import EmployerSidebar from './EmployerSidebar'
 import EmployerNavbar from './EmployerNavbar'
@@ -13,6 +14,7 @@ import GlobalAudioPlayer from '@/src/components/audio/GlobalAudioPlayer'
 export default function EmployerLayout() {
   const { sidebarOpen } = useAppStore()
   const isMobile = useIsMobile()
+  const [menuOpen, setMenuOpen] = useState(false)
   useGlobalWs()
 
   return (
@@ -23,13 +25,13 @@ export default function EmployerLayout() {
         sidebarOpen ? "lg:pl-64" : "lg:pl-20"
       )}>
         <EmployerNavbar />
-        <EmployerMobileHeader />
+        <EmployerMobileHeader onMenuToggle={() => setMenuOpen(true)} />
         <GlobalAudioPlayer variant="bar" />
         <main className="flex-1 overflow-y-auto p-4 md:p-6 pb-20 lg:pb-4">
           <Outlet />
         </main>
       </div>
-      {isMobile && <EmployerMobileMenu />}
+      {isMobile && <EmployerMobileMenu open={menuOpen} onOpenChange={setMenuOpen} />}
       <AudioEngine />
     </div>
   )

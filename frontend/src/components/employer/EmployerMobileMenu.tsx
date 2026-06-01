@@ -23,12 +23,19 @@ import { useWsNotifStore } from '@/src/lib/useWebSocket'
 import { cn } from '@/src/lib/utils'
 import { LazyMotion, domAnimation, m, AnimatePresence } from 'motion/react'
 
-export default function EmployerMobileMenu() {
+interface Props {
+  open?: boolean
+  onOpenChange?: (v: boolean) => void
+}
+
+export default function EmployerMobileMenu({ open, onOpenChange }: Props = {}) {
   const location = useLocation()
   const navigate = useNavigate()
   const { logout, language } = useAppStore()
   const { unreadInvitations, unreadMessages } = useWsNotifStore()
-  const [moreOpen, setMoreOpen] = useState(false)
+  const [internalOpen, setInternalOpen] = useState(false)
+  const moreOpen = open ?? internalOpen
+  const setMoreOpen = onOpenChange ?? setInternalOpen
   const ru = language === 'ru'
 
   const tabs = [

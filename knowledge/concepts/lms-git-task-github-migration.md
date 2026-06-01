@@ -4,8 +4,9 @@ aliases: [git-task-github, github-repos-lms, student-github-repos, self-hosted-t
 tags: [lms, backend, frontend, github, oauth, architecture, migration]
 sources:
   - "daily/2026-04-24.md"
+  - "daily/2026-04-25.md"
 created: 2026-04-24
-updated: 2026-04-24
+updated: 2026-04-25
 ---
 
 # LMS Git-Task GitHub Migration
@@ -75,3 +76,4 @@ See [[concepts/deployment-env-propagation]] for the general pattern and [[concep
 
 - [[daily/2026-04-24.md]] - Session (~15:00): Complete rewrite of lms_git_service.py from self-hosted bare repos to GitHub REST API; GitHubOAuthProvider added; GitTaskStep.tsx expanded with connection flow
 - [[daily/2026-04-24.md]] - Session (22:20): Deployment verification — Alembic migration manual apply, Fernet token encryption with KMS_KEK_B64, three sequential OAuth callback failures debugged
+- [[daily/2026-04-25.md]] - Session (01:37): Continuation of the migration — same three-layer infrastructure debugging chain (missing migration → missing KMS_KEK_B64 → key not in container) re-encountered after deploy, reinforcing the pattern
