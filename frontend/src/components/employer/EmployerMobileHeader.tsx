@@ -253,7 +253,7 @@ export default function EmployerMobileHeader() {
   const ru = language === 'ru'
   return (
     <header className="lg:hidden sticky top-0 z-40 bg-card/95 backdrop-blur border-b h-14 flex items-center gap-2 px-3">
-      <Logo className="h-5 shrink-0" />
+      <Logo icon className="size-7 shrink-0" />
       <MobileSearchBar ru={ru} />
       <Button variant="ghost" size="icon" className="shrink-0" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
         {theme === 'dark' ? <Sun className="size-4" /> : <Moon className="size-4" />}
