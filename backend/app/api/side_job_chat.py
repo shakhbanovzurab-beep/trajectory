@@ -12,12 +12,29 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.models.side_job import SideJob
 from app.models.user import User
-from app.services import s3_service, side_job_chat_service as chat_svc, side_job_service as job_svc
+from app.services import (
+    s3_service,
+    side_job_chat_service as chat_svc,
+    side_job_events,
+    side_job_service as job_svc,
+)
 from app.services.auth_service import get_current_user
 
 router = APIRouter(prefix="/side-jobs", tags=["side-job-chat"])
 
 _MAX_BYTES = 25 * 1024 * 1024  # 25 MB per file
+
+
+async def _notify_chat(db: AsyncSession, job: SideJob, sender: User, preview: str) -> None:
+    """Notify the other participant(s) about a new chat message."""
+    targets = [uid for uid in side_job_events.participants(job) if uid != sender.id]
+    if not targets:
+        return
+    await side_job_events.emit(
+        db, job=job, kind="chat_message", user_ids=targets,
+        title=f"Новое сообщение · {job.title[:50]}",
+        body=f"{sender.name}: {preview[:80]}" if preview else sender.name,
+    )
 
 
 class _SendBody(BaseModel):
@@ -69,11 +86,12 @@ async def send_chat_message(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, object]:
-    await _require_participant(db, job_id, user)
+    job = await _require_participant(db, job_id, user)
     text = data.text.strip()
     if not text:
         raise HTTPException(400, "Пустое сообщение")
     msg = await chat_svc.add_message(db, job_id=job_id, sender_id=user.id, text=text)
+    await _notify_chat(db, job, user, text)
     await db.commit()
     return await chat_svc.serialize_one(db, msg)
 
@@ -86,7 +104,7 @@ async def upload_chat_file(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, object]:
-    await _require_participant(db, job_id, user)
+    job = await _require_participant(db, job_id, user)
     content = await file.read()
     if len(content) == 0:
         raise HTTPException(400, "Пустой файл")
@@ -106,5 +124,6 @@ async def upload_chat_file(
         file_size=len(content),
         file_content_type=mime,
     )
+    await _notify_chat(db, job, user, (text or "").strip() or f"📎 {filename}")
     await db.commit()
     return await chat_svc.serialize_one(db, msg)

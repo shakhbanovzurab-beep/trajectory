@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel
 
 
@@ -93,6 +95,18 @@ class CandidatePreviewSchema(BaseModel):
     desired_direction: str | None = None
     salary_expectation: str | None = None
     goals: list[str] = []
+    side_job_rating_avg: float | None = None
+    side_job_rating_count: int = 0
+
+
+class SideJobReputationReview(BaseModel):
+    """One employer review of a student from a completed side-job."""
+
+    score: int
+    comment: str | None = None
+    job_title: str
+    rater_name: str
+    created_at: datetime
 
 
 class ConstructionProfilePublic(BaseModel):
@@ -117,6 +131,7 @@ class CandidateDetailSchema(CandidatePreviewSchema):
     github: str | None = None
     linkedin: str | None = None
     construction: ConstructionProfilePublic | None = None
+    side_job_reviews: list[SideJobReputationReview] = []
 
 
 class EmployerDashboardSchema(BaseModel):

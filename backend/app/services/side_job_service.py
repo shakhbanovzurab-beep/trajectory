@@ -342,9 +342,32 @@ async def respond_invitation(
         await _assert_student_not_blocked(db, student_id)
     inv.status = "accepted" if accept else "declined"
     inv.responded_at = datetime.now(timezone.utc)
+    job = await get_job_or_404(db, job_id)
     if accept:
         await _attach_assignee(db, job_id, student_id)
+        # Named (individual) jobs auto-start on both-signed — backfill the single
+        # assignee so the handshake step has the student to bind to. Contest/group
+        # jobs keep their own assignee list and must not be pinned to one student.
+        if job.mode == "named" and job.assigned_student_id is None:
+            job.assigned_student_id = student_id
+    await _notify_invitation_response(db, job, student_id, accept)
     return inv
+
+
+async def _notify_invitation_response(
+    db: AsyncSession, job: SideJob, student_id: str, accept: bool,
+) -> None:
+    student = await db.get(User, student_id)
+    who = student.name if student else "Студент"
+    verb = "принял приглашение" if accept else "отклонил приглашение"
+    await side_job_events.emit(
+        db,
+        job=job,
+        kind="invitation_accepted" if accept else "invitation_declined",
+        user_ids=[job.employer_id],
+        title=f"{who} {verb}",
+        body=f"«{job.title}»",
+    )
 
 
 async def _assert_student_not_blocked(db: AsyncSession, student_id: str) -> None:

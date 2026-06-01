@@ -100,6 +100,20 @@ async def _ensure_assignee(db: AsyncSession, job: SideJob) -> None:
         db.add(SideJobAssignee(side_job_id=job.id, student_id=job.assigned_student_id))
 
 
+async def _resolve_assigned_student(db: AsyncSession, job: SideJob) -> None:
+    """Backfill assigned_student_id from an accepted invitation if it is missing."""
+    if job.assigned_student_id:
+        return
+    inv = (await db.execute(
+        select(SideJobInvitation.student_id).where(
+            SideJobInvitation.side_job_id == job.id,
+            SideJobInvitation.status == "accepted",
+        )
+    )).scalars().first()
+    if inv:
+        job.assigned_student_id = inv
+
+
 async def _auto_start_when_both_signed(db: AsyncSession, job: SideJob) -> None:
     """If both parties signed, assignee is set, and FSM allows — jump to IN_PROGRESS."""
     rows = await db.execute(
@@ -108,6 +122,7 @@ async def _auto_start_when_both_signed(db: AsyncSession, job: SideJob) -> None:
     parties = {p for p, in rows.all()}
     if not ({"employer", "student"} <= parties):
         return
+    await _resolve_assigned_student(db, job)
     if not job.assigned_student_id:
         return
     if job.status not in _AUTO_START_FROM:
@@ -145,6 +160,24 @@ async def _notify_signed(db: AsyncSession, job: SideJob, party: str) -> None:
         db, job=job, kind="handshake_signed", user_ids=[target],
         title=title, body=f"«{job.title}»",
     )
+
+
+async def record_employer_payment_signature(
+    db: AsyncSession, job: SideJob, employer: User,
+) -> SideJobHandshake:
+    """Record the employer's НЭП at the moment of funding — взнос = подпись.
+
+    Idempotent: the funding action itself is the legal acceptance, so no OTP
+    step is required from the employer.
+    """
+    existing = await _find_existing(db, job.id, "employer")
+    if existing:
+        return existing
+    student = await db.get(User, job.assigned_student_id) if job.assigned_student_id else None
+    hs = _assemble(job, employer, student, "employer", employer, None)
+    db.add(hs)
+    await db.flush()
+    return hs
 
 
 async def sign(

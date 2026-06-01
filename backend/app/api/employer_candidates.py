@@ -16,12 +16,14 @@ from app.models.interview_invitation import InterviewInvitation
 from app.models.resume_view import ResumeView
 from app.services.auth_service import get_employer_user
 from app.services.company_member_service import resolve_owner_id
+from app.services import side_job_rating_service as rating_svc
 from app.schemas.employer import (
     InterviewInvitationCreate,
     InterviewInvitationSchema,
     CandidatePreviewSchema,
     CandidateDetailSchema,
     ConstructionProfilePublic,
+    SideJobReputationReview,
 )
 
 logger = logging.getLogger(__name__)
@@ -85,12 +87,14 @@ async def get_candidates(
     result = await db.execute(query)
     candidates = result.scalars().all()
 
+    ratings = await rating_svc.students_rating_summary(db, [c.id for c in candidates])
     previews = []
     for candidate in candidates:
         onboarding = candidate.onboarding or {}
         skills = onboarding.get("skills", [])
         experience_level = onboarding.get("experience_level")
         goals = onboarding.get("goals", [])
+        rep = ratings.get(candidate.id, {})
         previews.append(
             CandidatePreviewSchema(
                 id=candidate.id,
@@ -104,6 +108,8 @@ async def get_candidates(
                 desired_direction=onboarding.get("desired_direction"),
                 salary_expectation=onboarding.get("salary_expectation"),
                 goals=goals if isinstance(goals, list) else [],
+                side_job_rating_avg=rep.get("avg"),
+                side_job_rating_count=rep.get("count", 0),
             )
         )
     return previews
@@ -147,6 +153,7 @@ async def get_candidate_detail(
 
     onboarding = candidate.onboarding or {}
     construction = await _load_construction_public(db, candidate_id)
+    reputation = await rating_svc.student_reputation(db, candidate_id)
     return CandidateDetailSchema(
         id=candidate.id,
         name=candidate.name,
@@ -167,6 +174,9 @@ async def get_candidate_detail(
         github=candidate.github,
         linkedin=candidate.linkedin,
         construction=construction,
+        side_job_rating_avg=reputation["avg"],
+        side_job_rating_count=reputation["count"],
+        side_job_reviews=[SideJobReputationReview(**r) for r in reputation["recent"]],
     )
 
 

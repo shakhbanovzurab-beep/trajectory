@@ -12,7 +12,7 @@ import {
   DialogFooter,
 } from '@/src/components/ui/dialog'
 import { Label } from '@/src/components/ui/label'
-import { Search, Send, MapPin, Briefcase, ChevronLeft, ChevronRight, FileText, Eye, Target, Download, FolderOpen, GraduationCap, Link2 } from 'lucide-react'
+import { Search, Send, MapPin, Briefcase, ChevronLeft, ChevronRight, FileText, Eye, Target, Download, FolderOpen, GraduationCap, Link2, Star } from 'lucide-react'
 import { employerApi, EmployerCandidate, EmployerCandidateDetail, EmployerVacancy } from '@/src/lib/employerApi'
 import { labelsOf, labelOf } from '@/src/lib/internshipsLabels'
 import { useAppStore } from '@/src/lib/store'
@@ -350,6 +350,12 @@ export default function EmployerCandidates() {
                     {candidate.username && <p className="text-xs font-medium text-violet-500 mt-0.5">@{candidate.username}</p>}
                   </div>
                   <div className="flex gap-1">
+                    {candidate.side_job_rating_count > 0 && (
+                      <Badge className="bg-amber-500/10 text-amber-600 border-amber-200 text-xs">
+                        <Star className="size-3 mr-1 fill-amber-500 text-amber-500" />
+                        {candidate.side_job_rating_avg?.toFixed(1)} · {candidate.side_job_rating_count}
+                      </Badge>
+                    )}
                     {candidate.has_resume && (
                       <Badge className="bg-green-500/10 text-green-600 border-green-200 text-xs">
                         <FileText className="size-3 mr-1" />
@@ -524,6 +530,36 @@ export default function EmployerCandidates() {
                   {viewCandidate.construction?.pay_expectation && (
                     <FactRow label={t.payLabel} value={labelOf('pay_expectation', viewCandidate.construction.pay_expectation)} />
                   )}
+                </div>
+              )}
+
+              {viewCandidate.side_job_rating_count > 0 && (
+                <div className="rounded-2xl border border-border/70 bg-card p-4 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Star className="size-4 fill-amber-500 text-amber-500" />
+                    <h4 className="font-semibold text-sm">
+                      Оценка по подработкам
+                      <span className="text-muted-foreground font-normal ml-2">
+                        {viewCandidate.side_job_rating_avg?.toFixed(1)} / 5 · {viewCandidate.side_job_rating_count} отз.
+                      </span>
+                    </h4>
+                  </div>
+                  <div className="space-y-2">
+                    {viewCandidate.side_job_reviews.map((r) => (
+                      <div key={`${r.rater_name}-${r.created_at}`} className="rounded-xl bg-muted/40 p-3 text-[13px]">
+                        <div className="flex items-center justify-between">
+                          <span className="font-medium">{r.rater_name}</span>
+                          <span className="flex items-center gap-0.5">
+                            {Array.from({ length: r.score }).map((_, j) => (
+                              <Star key={j} className="size-3 fill-amber-500 text-amber-500" />
+                            ))}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-muted-foreground">{r.job_title}</p>
+                        {r.comment && <p className="mt-1 text-foreground/90">{r.comment}</p>}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 

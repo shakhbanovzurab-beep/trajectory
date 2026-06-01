@@ -23,6 +23,7 @@ from app.schemas.side_job import (
     TransitionRequest,
 )
 from app.services import notification_service, push_service
+from app.services import side_job_handshake_service as hs_svc
 from app.services import side_job_rating_service as rating_svc
 from app.services import side_job_service as svc
 from app.services.auth_service import get_current_user
@@ -146,9 +147,22 @@ async def create_job(
     db: AsyncSession = Depends(get_db),
 ) -> SideJob:
     job = await svc.create_side_job(db, user.id, body)
+    await db.flush()
+    published = await _fund_and_publish_on_create(db, job, user)
     await db.commit()
     await db.refresh(job)
+    if published:
+        await _notify_named_invite(db, job, user)
     return job
+
+
+async def _fund_and_publish_on_create(db: AsyncSession, job: SideJob, employer: User) -> bool:
+    """Named job with a budget: publish + escrow-hold + record employer НЭП (взнос = подпись)."""
+    if job.mode != "named" or not job.total_budget:
+        return False
+    await svc.transition(db, job, "PUBLISHED")
+    await hs_svc.record_employer_payment_signature(db, job, employer)
+    return True
 
 
 @router.get("/{job_id}", response_model=SideJobOut)

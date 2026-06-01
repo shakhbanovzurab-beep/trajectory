@@ -273,6 +273,9 @@ _SIDE_JOB_EVENT_SUBJECTS: dict[str, str] = {
     "dispute_resolved": "Спор по подработке разрешён",
     "status_change": "Статус подработки обновлён",
     "handshake_signed": "Подписана НЭП по подработке",
+    "invitation_accepted": "Студент принял приглашение",
+    "invitation_declined": "Студент отклонил приглашение",
+    "chat_message": "Новое сообщение по подработке",
 }
 
 

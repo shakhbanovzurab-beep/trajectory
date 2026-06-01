@@ -58,6 +58,16 @@ export interface EmployerCandidate {
   desired_direction: string | null
   salary_expectation: string | null
   goals: string[]
+  side_job_rating_avg: number | null
+  side_job_rating_count: number
+}
+
+export interface SideJobReputationReview {
+  score: number
+  comment: string | null
+  job_title: string
+  rater_name: string
+  created_at: string
 }
 
 export interface ConstructionProfilePublic {
@@ -83,6 +93,7 @@ export interface EmployerCandidateDetail extends EmployerCandidate {
   github: string | null
   linkedin: string | null
   construction: ConstructionProfilePublic | null
+  side_job_reviews: SideJobReputationReview[]
 }
 
 export interface CandidateRecommendation {

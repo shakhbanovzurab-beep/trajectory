@@ -160,7 +160,7 @@ function StepDescription({ form, dispatch }: StepProps) {
         />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Бюджет, ₽">
+        <Field label="Бюджет, ₽" hint="Сумму вносите на платформу при публикации — это и есть ваша подпись НЭП.">
           <Input
             type="number"
             inputMode="numeric"
@@ -394,7 +394,10 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
 
 function isStepValid(form: Form, step: number): boolean {
   if (step === 1) return TEMPLATE_KEYS.includes(form.template)
-  if (step === 2) return form.title.trim().length >= 2 && form.description.trim().length >= 10
+  if (step === 2) {
+    const budgetOk = Number(form.total_budget) > 0
+    return form.title.trim().length >= 2 && form.description.trim().length >= 10 && budgetOk
+  }
   if (step === 3) {
     if (form.mode === 'named') return form.student !== null
     return true
@@ -508,7 +511,7 @@ export default function EmployerSideJobForm() {
     setSaving(true)
     try {
       const job = await sideJobApi.create(buildPayload(form))
-      toast.success('Подработка создана')
+      toast.success('Подработка опубликована · бюджет захолдирован, НЭП подписана')
       navigate(`/employer/side-jobs/${job.id}`)
     } catch (e) {
       toast.error(e instanceof Error ? e.message : 'Ошибка создания')
@@ -560,7 +563,7 @@ export default function EmployerSideJobForm() {
           ) : (
             <Button size="sm" className="rounded-xl" onClick={submit} disabled={saving}>
               <Check className="size-4 mr-1" />
-              {saving ? 'Создание…' : 'Создать задачу'}
+              {saving ? 'Публикация…' : 'Внести сумму и опубликовать'}
             </Button>
           )}
         </div>

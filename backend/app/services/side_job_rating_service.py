@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.side_job import SideJob, SideJobRating
+from app.models.user import User
 from app.schemas.side_job import RatingCreate
 
-_RATABLE_STATUSES = {"ACCEPTED", "CLOSED"}
+_RATABLE_STATUSES = {"ACCEPTED", "PAID", "RESOLVED", "CLOSED"}
 
 
 async def submit_rating(
@@ -54,3 +55,52 @@ async def get_ratings(db: AsyncSession, job_id: str) -> list[SideJobRating]:
 def _assert_is_participant(job: SideJob, user_id: str) -> None:
     if job.employer_id != user_id and job.assigned_student_id != user_id:
         raise HTTPException(403, "Only job participants can submit a rating")
+
+
+async def student_reputation(
+    db: AsyncSession, student_id: str, *, recent_limit: int = 5,
+) -> dict:
+    """Aggregate side-job reputation of a student, visible to any employer."""
+    avg_score, count = (await db.execute(
+        select(func.avg(SideJobRating.score), func.count(SideJobRating.id))
+        .where(SideJobRating.ratee_id == student_id)
+    )).one()
+    if not count:
+        return {"avg": None, "count": 0, "recent": []}
+    rows = (await db.execute(
+        select(SideJobRating, SideJob.title, User.name)
+        .join(SideJob, SideJob.id == SideJobRating.side_job_id)
+        .join(User, User.id == SideJobRating.rater_id)
+        .where(SideJobRating.ratee_id == student_id)
+        .order_by(SideJobRating.created_at.desc())
+        .limit(recent_limit)
+    )).all()
+    recent = [
+        {
+            "score": r.score,
+            "comment": r.comment,
+            "job_title": title,
+            "rater_name": name,
+            "created_at": r.created_at,
+        }
+        for r, title, name in rows
+    ]
+    return {"avg": round(float(avg_score), 2), "count": count, "recent": recent}
+
+
+async def students_rating_summary(
+    db: AsyncSession, student_ids: list[str],
+) -> dict[str, dict]:
+    """Batch avg+count per student for list/search badges. Keyed by student id."""
+    if not student_ids:
+        return {}
+    rows = (await db.execute(
+        select(
+            SideJobRating.ratee_id,
+            func.avg(SideJobRating.score),
+            func.count(SideJobRating.id),
+        )
+        .where(SideJobRating.ratee_id.in_(student_ids))
+        .group_by(SideJobRating.ratee_id)
+    )).all()
+    return {rid: {"avg": round(float(avg), 2), "count": cnt} for rid, avg, cnt in rows}

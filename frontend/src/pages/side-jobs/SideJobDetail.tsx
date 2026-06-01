@@ -73,14 +73,16 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'cards', label: 'Канбан' },
 ]
 
+// Lifecycle is driven automatically — employer never «pushes» the FSM forward.
+// The only manual employer action left is closing a finished job.
 const PRIMARY_NEXT: Record<SideJobStatus, { label: string; next: SideJobStatus } | null> = {
-  DRAFT: { label: 'Опубликовать', next: 'PUBLISHED' },
-  PUBLISHED: { label: 'Начать подбор', next: 'MATCHING' },
-  MATCHING: { label: 'Запустить выполнение', next: 'IN_PROGRESS' },
-  IN_PROGRESS: { label: 'Перевести на проверку', next: 'SUBMITTED' },
-  SUBMITTED: { label: 'Открыть проверку', next: 'REVIEW' },
-  REVIEW: { label: 'Принять', next: 'ACCEPTED' },
-  REVISION: { label: 'Вернуть в работу', next: 'IN_PROGRESS' },
+  DRAFT: null,
+  PUBLISHED: null,
+  MATCHING: null,
+  IN_PROGRESS: null,
+  SUBMITTED: null,
+  REVIEW: null,
+  REVISION: null,
   ACCEPTED: { label: 'Закрыть', next: 'CLOSED' },
   PAID: { label: 'Закрыть', next: 'CLOSED' },
   DISPUTED: null,
@@ -163,8 +165,6 @@ function Pulse({
   const showAccept = job.status === 'REVIEW' && isEmployer
   const overdue = isOverdue(job)
   const hideStudentControls = hasPrimaryCard && !isEmployer
-  const hideManualPromotion = hasPrimaryCard && isEmployer
-    && ['IN_PROGRESS', 'SUBMITTED'].includes(job.status)
   return (
     <div className="rounded-2xl bg-muted/40 p-4 space-y-3">
       {overdue && isEmployer && (
@@ -190,7 +190,7 @@ function Pulse({
         {showAccept && !overdue && (
           <AcceptInline overdue={overdue} onAccept={onAccept} />
         )}
-        {!showAccept && !hideManualPromotion && primary && bothSigned && isEmployer && (
+        {!showAccept && primary && bothSigned && isEmployer && (
           <Button size="sm" className="w-full rounded-xl" onClick={() => onTransition(primary.next)}>
             {primary.label}
           </Button>
