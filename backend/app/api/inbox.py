@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.models.user import User
-from app.schemas.side_job import NotificationOut
+from app.schemas.side_job import NotificationOut, SideJobNotifSummary
 from app.services import notification_service
 from app.services.auth_service import get_current_user
 
@@ -49,6 +49,26 @@ async def side_jobs_mark_read(
     db: AsyncSession = Depends(get_db),
 ) -> dict[str, int]:
     n = await notification_service.mark_read_side_jobs(db, user.id)
+    await db.commit()
+    return {"marked": n}
+
+
+@router.get("/side-jobs/summary", response_model=SideJobNotifSummary)
+async def side_jobs_summary(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    return await notification_service.side_job_summary(db, user.id)
+
+
+@router.post("/side-jobs/{job_id}/read", response_model=dict)
+async def side_job_mark_read(
+    job_id: str,
+    tab: str | None = Query(None),
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, int]:
+    n = await notification_service.mark_read_side_job(db, user.id, job_id, tab=tab)
     await db.commit()
     return {"marked": n}
 

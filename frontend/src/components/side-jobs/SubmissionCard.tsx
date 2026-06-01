@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Award, Crown, FileText, MapPin, Star } from 'lucide-react'
+import { Award, Crown, Download, FileText, MapPin, Star } from 'lucide-react'
 import { Button } from '@/src/components/ui/button'
 import { Input } from '@/src/components/ui/input'
 import { sideJobApi, SideJobAttachment, SideJobSubmission } from '@/src/lib/sideJobApi'
@@ -33,6 +33,18 @@ function AttachmentRow({ a }: { a: SideJobAttachment }) {
           {a.exif && <span> · EXIF</span>}
         </p>
       </div>
+      {a.url && (
+        <a
+          href={a.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          download={a.filename}
+          className="shrink-0 inline-flex items-center gap-1 rounded-md border bg-card px-2 py-1 font-medium text-foreground hover:bg-muted transition-colors"
+        >
+          <Download className="size-3.5" />
+          Скачать
+        </a>
+      )}
     </div>
   )
 }

@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models.side_job import SideJob, SideJobRating
 from app.models.user import User
 from app.schemas.side_job import RatingCreate
+from app.services import side_job_events
 
 _RATABLE_STATUSES = {"ACCEPTED", "PAID", "RESOLVED", "CLOSED"}
 
@@ -42,6 +43,11 @@ async def submit_rating(
     )
     db.add(rating)
     await db.flush()
+    await side_job_events.emit(
+        db, job=job, kind="rating_received", user_ids=[data.ratee_id],
+        title=f"Новая оценка · {rating.score}/10",
+        body=data.comment or job.title,
+    )
     return rating
 
 

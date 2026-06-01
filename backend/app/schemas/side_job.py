@@ -104,6 +104,8 @@ class SideJobOut(BaseModel):
     updated_at: datetime
     is_overdue: bool = False
     late_fee_pct: float = 0.0
+    # Transient: T-Bank PaymentURL returned right after create when funding is due.
+    payment_url: str | None = None
 
     @field_validator('is_overdue', mode='before')
     @classmethod
@@ -308,6 +310,7 @@ class AttachmentOut(BaseModel):
     geo: dict[str, Any] | None
     uploaded_by: str
     created_at: datetime
+    url: str | None = None
 
 
 class SubmissionOut(BaseModel):
@@ -402,6 +405,21 @@ class NotificationOut(BaseModel):
     is_read: bool
     created_at: datetime
     read_at: datetime | None
+
+
+class SideJobNotifJobCount(BaseModel):
+    """Per-job unread breakdown by source tab."""
+
+    total: int = 0
+    chat: int = 0
+    submissions: int = 0
+    other: int = 0
+
+
+class SideJobNotifSummary(BaseModel):
+    total: int
+    per_job: dict[str, SideJobNotifJobCount]
+    recent: list[NotificationOut]
 
 
 class AdminForceState(BaseModel):

@@ -18,11 +18,22 @@ from app.schemas.side_job import (
     SubmissionRevisionRequest,
     SubmissionScore,
 )
+from app.services import s3_service
 from app.services import side_job_service as job_svc
 from app.services import side_job_submission_service as sub_svc
 from app.services.auth_service import get_current_user
 
 router = APIRouter(prefix="/side-jobs", tags=["side-job-submissions"])
+
+
+def _attachment_out(att) -> AttachmentOut:
+    """Serialize an attachment with a short-lived presigned download URL."""
+    out = AttachmentOut.model_validate(att)
+    try:
+        out.url = s3_service.generate_public_url(att.s3_key)
+    except Exception:  # noqa: BLE001 — keep listing usable even if presign fails
+        out.url = None
+    return out
 
 
 def _client_ip(request: Request) -> str | None:
@@ -137,7 +148,8 @@ async def list_submission_attachments(
     job_svc.assert_participant(
         job, user.id, getattr(user, "is_admin", False), invited=invited, assignee=assignee
     )
-    return await sub_svc.list_attachments(db, sub_id)
+    attachments = await sub_svc.list_attachments(db, sub_id)
+    return [_attachment_out(a) for a in attachments]
 
 
 @router.post("/{job_id}/submissions/{sub_id}/score", response_model=SubmissionOut)

@@ -276,6 +276,7 @@ _SIDE_JOB_EVENT_SUBJECTS: dict[str, str] = {
     "invitation_accepted": "Студент принял приглашение",
     "invitation_declined": "Студент отклонил приглашение",
     "chat_message": "Новое сообщение по подработке",
+    "rating_received": "Вы получили оценку по подработке",
 }
 
 

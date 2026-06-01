@@ -4,6 +4,8 @@ import { Briefcase, CheckCircle2, Inbox, Plus, Sparkles, AlertCircle } from 'luc
 import { toast } from 'sonner'
 import { sideJobApi, SideJob } from '@/src/lib/sideJobApi'
 import SideJobRow, { STATUS_LABELS } from '@/src/components/side-jobs/SideJobRow'
+import SideJobNotifBell from '@/src/components/side-jobs/SideJobNotifBell'
+import { useSideJobNotifications } from '@/src/hooks/useSideJobNotifications'
 
 const FILTERS = ['all', 'DRAFT', 'PUBLISHED', 'MATCHING', 'IN_PROGRESS', 'REVIEW', 'CLOSED', 'CANCELLED'] as const
 type FilterKey = (typeof FILTERS)[number]
@@ -137,6 +139,7 @@ export default function EmployerSideJobs() {
   const [state, dispatch] = useReducer(reducer, {
     jobs: [], loading: true, checked: new Set<string>(), filter: 'all',
   })
+  const { forJob } = useSideJobNotifications()
 
   useEffect(() => {
     sideJobApi.list('employer')
@@ -185,7 +188,8 @@ export default function EmployerSideJobs() {
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:p-8 lg:py-10 space-y-6">
-        <div className="flex justify-end">
+        <div className="flex justify-end items-center gap-2">
+          <SideJobNotifBell basePath="/employer/side-jobs" />
           <Link
             to="/employer/side-jobs/new"
             className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-foreground text-background text-[13px] font-medium hover:bg-foreground/90 transition-colors"
@@ -298,6 +302,7 @@ export default function EmployerSideJobs() {
                 onCheck={(id, v) => dispatch({ type: 'check', id, v })}
                 onDelete={handleDelete}
                 onPublish={handlePublish}
+                unread={forJob(job.id).total}
               />
             ))}
           </div>

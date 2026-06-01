@@ -26,14 +26,13 @@ type Column = 'todo' | 'in_progress' | 'done'
 interface ColumnMeta {
   id: Column
   label: string
-  accent: string
   dot: string
 }
 
 const COLUMNS: ColumnMeta[] = [
-  { id: 'todo', label: 'К выполнению', accent: 'border-slate-500/30', dot: 'bg-slate-400' },
-  { id: 'in_progress', label: 'В работе', accent: 'border-blue-500/30', dot: 'bg-blue-500' },
-  { id: 'done', label: 'Готово', accent: 'border-emerald-500/30', dot: 'bg-emerald-500' },
+  { id: 'todo', label: 'К выполнению', dot: 'bg-slate-400' },
+  { id: 'in_progress', label: 'В работе', dot: 'bg-blue-500' },
+  { id: 'done', label: 'Готово', dot: 'bg-emerald-500' },
 ]
 
 
@@ -126,9 +125,8 @@ function Column({ jobId, meta, cards, activeId, overdue, canAdd, isOwner, onOpen
       <div
         ref={setNodeRef}
         className={cn(
-          'flex-1 rounded-2xl border bg-muted/20 p-2 space-y-2 min-h-[60vh] transition-colors',
-          meta.accent,
-          isOver && activeId !== null ? 'bg-muted/50 border-primary/50' : '',
+          'flex-1 rounded-2xl border border-border/70 bg-card p-2 space-y-2 min-h-[60vh] transition-colors',
+          isOver && activeId !== null ? 'bg-muted/40 border-primary/50' : '',
         )}
       >
         <SortableContext items={cards.map(c => c.id)} strategy={verticalListSortingStrategy}>
@@ -225,7 +223,7 @@ export default function Kanban({
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        <div className="flex gap-4 overflow-x-auto pb-4 -mx-2 px-2">
+        <div className="flex gap-4 overflow-x-auto pb-4 px-2 lg:justify-center">
           {COLUMNS.map(meta => (
             <Column
               key={meta.id}

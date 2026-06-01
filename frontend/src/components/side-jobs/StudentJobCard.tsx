@@ -9,6 +9,7 @@ import TemplateBadge from './TemplateBadge'
 interface Props {
   job: SideJob
   onArchive?: (id: string) => void
+  unread?: number
 }
 
 const budgetFmt = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 })
@@ -32,13 +33,21 @@ function deadlineLabel(deadline: string | null): { text: string; tone: string } 
   return { text, tone: 'text-muted-foreground' }
 }
 
-export default function StudentJobCard({ job, onArchive }: Props) {
+export default function StudentJobCard({ job, onArchive, unread = 0 }: Props) {
   const deadline = deadlineLabel(job.deadline)
   const canArchive = onArchive && (ARCHIVABLE_STATUSES as readonly string[]).includes(job.status)
   const budget = formatBudget(job)
   const overdue = isOverdue(job)
   return (
     <div className="group relative h-full">
+      {unread > 0 && (
+        <span
+          className="absolute -top-1.5 -left-1.5 z-10 flex min-w-[20px] h-5 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-semibold text-white shadow"
+          title={`${unread} новых уведомлений`}
+        >
+          {unread > 99 ? '99+' : unread}
+        </span>
+      )}
       {canArchive && (
         <button
           type="button"

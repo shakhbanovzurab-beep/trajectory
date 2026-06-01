@@ -22,7 +22,7 @@ from app.schemas.side_job import (
     SideJobUpdate,
     TransitionRequest,
 )
-from app.services import notification_service, push_service
+from app.services import escrow_service, notification_service, push_service
 from app.services import side_job_handshake_service as hs_svc
 from app.services import side_job_rating_service as rating_svc
 from app.services import side_job_service as svc
@@ -145,15 +145,18 @@ async def create_job(
     body: SideJobCreate,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-) -> SideJob:
+) -> SideJobOut:
     job = await svc.create_side_job(db, user.id, body)
     await db.flush()
     published = await _fund_and_publish_on_create(db, job, user)
+    payment_url = await escrow_service.latest_hold_payment_url(db, job.id) if published else None
     await db.commit()
     await db.refresh(job)
     if published:
         await _notify_named_invite(db, job, user)
-    return job
+    out = SideJobOut.model_validate(job)
+    out.payment_url = payment_url
+    return out
 
 
 async def _fund_and_publish_on_create(db: AsyncSession, job: SideJob, employer: User) -> bool:

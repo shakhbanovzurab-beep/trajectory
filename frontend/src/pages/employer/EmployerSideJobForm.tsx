@@ -16,6 +16,7 @@ import {
 import StudentPicker, { StudentHit } from '@/src/components/side-jobs/StudentPicker'
 import TemplateBadge from '@/src/components/side-jobs/TemplateBadge'
 import { TEMPLATES } from '@/src/components/side-jobs/TemplateBadge.meta'
+import { safeRedirect } from '@/src/lib/utils'
 
 interface Form {
   template: SideJobTemplate
@@ -511,6 +512,11 @@ export default function EmployerSideJobForm() {
     setSaving(true)
     try {
       const job = await sideJobApi.create(buildPayload(form))
+      if (job.payment_url) {
+        toast.success('Переходим к оплате бюджета через Т-Банк…')
+        safeRedirect(job.payment_url)
+        return
+      }
       toast.success('Подработка опубликована · бюджет захолдирован, НЭП подписана')
       navigate(`/employer/side-jobs/${job.id}`)
     } catch (e) {

@@ -84,6 +84,29 @@ export interface SideJob {
   updated_at: string
   is_overdue?: boolean
   late_fee_pct?: number
+  payment_url?: string | null
+}
+
+export interface SideJobNotif {
+  id: number
+  kind: string
+  title: string
+  body: string | null
+  link_url: string | null
+  created_at: string
+}
+
+export interface SideJobNotifJobCount {
+  total: number
+  chat: number
+  submissions: number
+  other: number
+}
+
+export interface SideJobNotifSummary {
+  total: number
+  per_job: Record<string, SideJobNotifJobCount>
+  recent: SideJobNotif[]
 }
 
 interface AcceptOptions {
@@ -159,6 +182,7 @@ export interface SideJobAttachment {
   geo: Record<string, unknown> | null
   uploaded_by: string
   created_at: string
+  url: string | null
 }
 
 export interface SideJobSubmission {
@@ -496,5 +520,14 @@ export const sideJobApi = {
     }
     return r.json()
   },
+
+  notifSummary: (): Promise<SideJobNotifSummary> =>
+    fetchSJ<SideJobNotifSummary>('/inbox/side-jobs/summary'),
+
+  markJobNotifRead: (jobId: string, tab?: string): Promise<{ marked: number }> =>
+    fetchSJ<{ marked: number }>(
+      `/inbox/side-jobs/${jobId}/read${tab ? `?tab=${tab}` : ''}`,
+      { method: 'POST' },
+    ),
 }
 

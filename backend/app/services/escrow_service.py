@@ -285,6 +285,14 @@ async def settle_with_fee(
     return txns, total_fee
 
 
+async def latest_hold_payment_url(db: AsyncSession, job_id: str) -> str | None:
+    """T-Bank PaymentURL of the active hold, if the employer still needs to pay."""
+    txn = await _find_succeeded_hold(db, job_id)
+    if txn and txn.status == "pending" and txn.details:
+        return txn.details.get("PaymentURL")
+    return None
+
+
 async def list_for_job(db: AsyncSession, job_id: str) -> list[EscrowTransaction]:
     rows = await db.execute(
         select(EscrowTransaction)

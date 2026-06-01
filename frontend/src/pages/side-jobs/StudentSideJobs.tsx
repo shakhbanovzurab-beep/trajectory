@@ -3,10 +3,10 @@ import { AlertTriangle, Inbox, Search, Sparkles, TrendingUp, Wallet } from 'luci
 import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 import { sideJobApi, SideJob, SideJobStatus } from '@/src/lib/sideJobApi'
-import { api } from '@/src/lib/api'
 import { useAppStore } from '@/src/lib/store'
-import { useWsNotifStore } from '@/src/lib/useWebSocket'
 import StudentJobCard from '@/src/components/side-jobs/StudentJobCard'
+import SideJobNotifBell from '@/src/components/side-jobs/SideJobNotifBell'
+import { useSideJobNotifications } from '@/src/hooks/useSideJobNotifications'
 import { archive, getArchivedSet } from '@/src/lib/sideJobArchive'
 
 type Tab = 'active' | 'open' | 'archive' | 'disputes'
@@ -140,11 +140,10 @@ export default function StudentSideJobs() {
   const { jobs, tab, query, archived } = state
   const user = useAppStore(s => s.user)
   const userId = user?.id
+  const { forJob } = useSideJobNotifications()
 
   useEffect(() => {
     sideJobApi.list('student', { includeArchived: true }).then(rows => dispatch({ type: 'jobs', jobs: rows }))
-    api.markSideJobsRead().catch(() => {})
-    useWsNotifStore.getState().resetSideJobs()
   }, [])
 
   const handleArchive = (id: string) => {
@@ -154,7 +153,9 @@ export default function StudentSideJobs() {
 
   const liveJobs = useMemo(
     () => {
-      if (tab === 'archive') return jobs.filter(j => archived.has(j.id) || j.student_archived_at)
+      // Archive holds every terminal-status job (filtered by passesTab below) —
+      // completed work lands here automatically, manual archiving is not required.
+      if (tab === 'archive') return jobs
       return jobs.filter(j => !archived.has(j.id) && !j.student_archived_at)
     },
     [jobs, archived, tab],
@@ -228,14 +229,17 @@ export default function StudentSideJobs() {
         </div>
 
         <div className="sticky top-0 z-10 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-3 bg-background/80 backdrop-blur-md space-y-3">
-          <div className="relative">
-            <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-            <input aria-label="Поиск по названию или описанию"
-              value={query}
-              onChange={e => dispatch({ type: 'query', query: e.target.value })}
-              placeholder="Поиск по названию или описанию"
-              className="w-full h-11 pl-10 pr-3 rounded-xl bg-card border border-border/70 placeholder:text-muted-foreground text-[14px] text-foreground focus:outline-none focus:border-border transition-colors"
-            />
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="size-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <input aria-label="Поиск по названию или описанию"
+                value={query}
+                onChange={e => dispatch({ type: 'query', query: e.target.value })}
+                placeholder="Поиск по названию или описанию"
+                className="w-full h-11 pl-10 pr-3 rounded-xl bg-card border border-border/70 placeholder:text-muted-foreground text-[14px] text-foreground focus:outline-none focus:border-border transition-colors"
+              />
+            </div>
+            <SideJobNotifBell basePath="/side-jobs" />
           </div>
 
           <div className="flex gap-1 overflow-x-auto -mx-2 px-2">
@@ -307,6 +311,7 @@ export default function StudentSideJobs() {
                 key={job.id}
                 job={job}
                 onArchive={tab !== 'archive' ? handleArchive : undefined}
+                unread={forJob(job.id).total}
               />
             ))}
           </div>

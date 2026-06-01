@@ -33,8 +33,15 @@ import StudentWalletCard from '@/src/components/side-jobs/StudentWalletCard'
 import OverdueActionPanel from '@/src/components/side-jobs/OverdueActionPanel'
 import { isOverdue } from '@/src/lib/sideJobOverdue'
 import { useAppStore } from '@/src/lib/store'
+import { useSideJobNotifications } from '@/src/hooks/useSideJobNotifications'
 
 type Tab = 'overview' | 'submissions' | 'applications' | 'assignees' | 'chat' | 'cards'
+
+// Which notification bucket each tab consumes (drives per-tab badges + mark-read).
+const TAB_BUCKET: Record<Tab, 'chat' | 'submissions' | 'overview'> = {
+  overview: 'overview', applications: 'overview', assignees: 'overview',
+  cards: 'overview', submissions: 'submissions', chat: 'chat',
+}
 
 interface State {
   job: SideJob | null
@@ -344,6 +351,8 @@ export default function SideJobDetail() {
   const [showRating, setShowRating] = useState(false)
   const [showDispute, setShowDispute] = useState(false)
 
+  const { forJob, markJobRead } = useSideJobNotifications()
+
   const load = useCallback(async () => {
     if (!id) return
     try {
@@ -361,6 +370,10 @@ export default function SideJobDetail() {
 
   useEffect(() => { load() }, [load])
 
+  // Viewing a tab clears only that source's unread — so the badges tell you
+  // where new activity came from (chat / работы / оценка) before you open it.
+  useEffect(() => { if (id) markJobRead(id, TAB_BUCKET[tab]) }, [id, tab, markJobRead])
+
   if (!id) return null
   const { job, handshakes, cards, invitation } = state
   if (!job) return <SideJobSkeleton />
@@ -368,7 +381,8 @@ export default function SideJobDetail() {
   const isEmployer = job.employer_id === user?.id
   const party = isEmployer ? 'employer' : 'student'
   const bothSigned = handshakes.length >= 2
-  const canRate = ['ACCEPTED', 'PAID', 'CLOSED', 'RESOLVED'].includes(job.status)
+  // Rating opens only once the job is fully closed — not on ACCEPTED/PAID.
+  const canRate = ['CLOSED', 'RESOLVED'].includes(job.status)
   const canSubmit = ['IN_PROGRESS', 'SUBMITTED', 'REVIEW', 'REVISION'].includes(job.status)
 
   const transition = async (next: SideJobStatus) => {
@@ -476,20 +490,29 @@ export default function SideJobDetail() {
       <div className={`grid gap-6 ${isWideTab ? 'lg:grid-cols-1' : 'lg:grid-cols-[1fr_300px]'}`}>
         <div className="space-y-4 min-w-0">
           <div className="flex gap-0.5 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 border-b border-border/50">
-            {TABS.map(t => (
-              <button
-                key={t.key}
-                type="button"
-                onClick={() => setTab(t.key)}
-                className={`shrink-0 px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
-                  tab === t.key
-                    ? 'border-foreground text-foreground'
-                    : 'border-transparent text-muted-foreground hover:text-foreground'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+            {TABS.map(t => {
+              const bucket = TAB_BUCKET[t.key]
+              const unread = bucket === 'overview' ? 0 : forJob(id)[bucket]
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setTab(t.key)}
+                  className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium border-b-2 -mb-px transition-colors ${
+                    tab === t.key
+                      ? 'border-foreground text-foreground'
+                      : 'border-transparent text-muted-foreground hover:text-foreground'
+                  }`}
+                >
+                  {t.label}
+                  {unread > 0 && (
+                    <span className="flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-rose-500 px-1 text-[10px] font-semibold text-white">
+                      {unread > 99 ? '99+' : unread}
+                    </span>
+                  )}
+                </button>
+              )
+            })}
           </div>
 
           {tab === 'overview' && <Overview job={job} />}
@@ -584,17 +607,25 @@ export default function SideJobDetail() {
       </div>
 
       {canRate && !showRating && (
-        <Button variant="outline" className="rounded-xl" onClick={() => setShowRating(true)}>
-          Оставить оценку
-        </Button>
+        <div className="flex justify-center">
+          <Button
+            variant="outline"
+            className="rounded-xl w-full max-w-md mx-auto"
+            onClick={() => setShowRating(true)}
+          >
+            Оставить оценку
+          </Button>
+        </div>
       )}
       {canRate && showRating && (
-        <RatingDialog
-          jobId={id}
-          rateeId={rateeId}
-          rateeName={isEmployer ? 'студента' : 'работодателя'}
-          onDone={() => setShowRating(false)}
-        />
+        <div className="w-full max-w-md mx-auto">
+          <RatingDialog
+            jobId={id}
+            rateeId={rateeId}
+            rateeName={isEmployer ? 'студента' : 'работодателя'}
+            onDone={() => setShowRating(false)}
+          />
+        </div>
       )}
     </div>
   )
