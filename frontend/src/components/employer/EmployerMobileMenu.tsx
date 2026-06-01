@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
   Briefcase,
@@ -13,10 +13,7 @@ import {
   GraduationCap,
   MoreHorizontal,
   X,
-  ArrowLeft,
-  User,
   UserCog,
-  Settings as SettingsIcon,
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import { useWsNotifStore } from '@/src/lib/useWebSocket'
@@ -25,8 +22,7 @@ import { LazyMotion, domAnimation, m, AnimatePresence } from 'motion/react'
 
 export default function EmployerMobileMenu() {
   const location = useLocation()
-  const navigate = useNavigate()
-  const { logout, language } = useAppStore()
+  const { language } = useAppStore()
   const { unreadInvitations, unreadMessages } = useWsNotifStore()
   const [moreOpen, setMoreOpen] = useState(false)
   const ru = language === 'ru'
@@ -46,8 +42,6 @@ export default function EmployerMobileMenu() {
     { icon: HardDrive, label: ru ? 'Файлы' : 'Files', path: '/employer/files' },
     { icon: UserCog, label: ru ? 'Команда' : 'Team', path: '/employer/team' },
     { icon: GraduationCap, label: ru ? 'Стажировка' : 'Internship', path: '/employer/internships' },
-    { icon: User, label: ru ? 'Профиль' : 'Profile', path: '/employer/profile' },
-    { icon: SettingsIcon, label: ru ? 'Настройки' : 'Settings', path: '/employer/settings' },
   ]
 
   const invitationsBadge = unreadInvitations + unreadMessages
@@ -156,16 +150,6 @@ export default function EmployerMobileMenu() {
                     )
                   })}
                 </nav>
-
-                <div className="px-4 pb-4 border-t pt-3">
-                  <button type="button"
-                    onClick={() => { logout(); navigate('/login') }}
-                    className="flex items-center gap-2 text-sm text-destructive dark:text-yellow-400 font-medium"
-                  >
-                    <ArrowLeft className="size-4" />
-                    {ru ? 'Выйти' : 'Log out'}
-                  </button>
-                </div>
               </m.div>
             </>
           )}
