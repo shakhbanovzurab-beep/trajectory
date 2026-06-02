@@ -53,6 +53,25 @@ services:
       backend:
         condition: service_started
 
+  recsys:
+    build: ./recsys
+    restart: unless-stopped
+    mem_limit: 2g
+    env_file: ./recsys/.env
+    environment:
+      - RECSYS_MODEL_DIR=/var/lib/recsys/models
+      - RECSYS_DATA_DIR=/var/lib/recsys/data
+    extra_hosts:
+      - "42e276737235fcaff5631c0b.twc1.net:72.56.7.214"
+    depends_on:
+      backend:
+        condition: service_started
+    expose:
+      - "8500"
+    volumes:
+      - recsys_models:/var/lib/recsys/models
+      - recsys_data:/var/lib/recsys/data
+
   frontend:
     build:
       context: .
@@ -144,6 +163,8 @@ services:
 
 volumes:
   rag_data:
+  recsys_models:
+  recsys_data:
 
 networks:
   default:

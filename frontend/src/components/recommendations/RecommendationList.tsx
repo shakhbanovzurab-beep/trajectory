@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from '@/src/components/ui/dialog'
 import { Skeleton } from '@/src/components/ui/skeleton'
-import { ExternalLink, Building2, MapPin, CheckCircle2, EyeOff } from 'lucide-react'
+import { ExternalLink, Building2, MapPin, CheckCircle2, EyeOff, ThumbsUp, ThumbsDown } from 'lucide-react'
 import { Vacancy, api } from '@/src/lib/api'
 import { useAppStore } from '@/src/lib/store'
 
@@ -146,6 +146,13 @@ export default function RecommendationList({ recommendations, onHide, onHideDire
     onHideDirection?.(direction)
   }, [onHideDirection])
 
+  const [feedback, setFeedback] = useState<Record<string, 'like' | 'dislike'>>({})
+
+  const handleFeedback = useCallback((id: string, signal: 'like' | 'dislike') => {
+    api.recommendationFeedback(id, signal)
+    setFeedback((prev) => ({ ...prev, [id]: signal }))
+  }, [])
+
   return (
     <>
       <div className="grid grid-cols-1 gap-6">
@@ -239,6 +246,22 @@ export default function RecommendationList({ recommendations, onHide, onHideDire
                 <Button variant="outline" className="w-full" onClick={() => handleView(rec.vacancy.id)}>
                   {ru ? 'Подробнее' : 'Details'}
                 </Button>
+                <div className="flex items-center justify-center gap-4 mt-3">
+                  <button type="button"
+                    onClick={() => handleFeedback(rec.vacancy.id, 'like')}
+                    className={`p-1 transition-colors ${feedback[rec.vacancy.id] === 'like' ? 'text-emerald-500' : 'text-muted-foreground hover:text-emerald-500'}`}
+                    title={ru ? 'Хорошая рекомендация' : 'Good recommendation'}
+                  >
+                    <ThumbsUp className="size-4" />
+                  </button>
+                  <button type="button"
+                    onClick={() => handleFeedback(rec.vacancy.id, 'dislike')}
+                    className={`p-1 transition-colors ${feedback[rec.vacancy.id] === 'dislike' ? 'text-destructive' : 'text-muted-foreground hover:text-destructive'}`}
+                    title={ru ? 'Не подходит' : 'Not relevant'}
+                  >
+                    <ThumbsDown className="size-4" />
+                  </button>
+                </div>
               </div>
             </div>
           </Card>

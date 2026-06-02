@@ -1,0 +1,17 @@
+# Generated datasets and model artifacts — never committed.
+data/
+models/
+*.parquet
+*.faiss
+*.npy
+*.npz
+*.pt
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

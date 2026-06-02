@@ -20,8 +20,9 @@ export default function Logo({ className = 'h-8', icon = false }: LogoProps) {
       </svg>
     )
   }
-  // Temporary wordmark: «ТраекториYa» — the «Ya» in Yandex-red, a nod to our
-  // Yandex Cloud infrastructure. Matches the static /logo-black|white.svg files.
+  // Temporary wordmark: «ТраекториYa» — the «Ya» in Yandex Cloud blue (#2A9FFF,
+  // the colour of the YC logo mark), a nod to our Yandex Cloud infrastructure.
+  // Matches the static /logo-black|white.svg files.
   return (
     <svg
       role="img"
@@ -40,7 +41,7 @@ export default function Logo({ className = 'h-8', icon = false }: LogoProps) {
         lengthAdjust="spacingAndGlyphs"
       >
         <tspan>Траектори</tspan>
-        <tspan fill="#FC3F1D">Ya</tspan>
+        <tspan fill="#2A9FFF">Ya</tspan>
       </text>
     </svg>
   )

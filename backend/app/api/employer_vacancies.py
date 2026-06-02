@@ -351,6 +351,10 @@ async def get_vacancy_recommendations(
     if not vacancy:
         raise HTTPException(status_code=404, detail="Vacancy not found")
 
+    neural = await _recsys_candidates(db, vacancy, page, limit)
+    if neural is not None:
+        return neural
+
     matches = await vector_search_candidates(db, vacancy, pool_size=50)
     if not matches:
         return []
@@ -366,5 +370,24 @@ async def get_vacancy_recommendations(
     results = [
         {"candidate": c, "match_score": sc, "explanation": ex}
         for c, sc, ex in page_items
+    ]
+    return [to_recommendation(item) for item in results]
+
+
+async def _recsys_candidates(db, vacancy, page: int, limit: int):
+    """Neural candidate ranking via the recsys service; None to fall back."""
+    from app.services import recsys_client
+
+    ranked = await recsys_client.recommend_students(vacancy, top_k=page * limit)
+    if not ranked:
+        return None
+    window = ranked[(page - 1) * limit: page * limit]
+    ids = [r["student_id"] for r in window]
+    rows = (await db.execute(select(User).where(User.id.in_(ids)))).scalars().all()
+    by_id = {u.id: u for u in rows}
+    results = [
+        {"candidate": by_id[r["student_id"]], "match_score": r["match_score"],
+         "explanation": "Подобрано нейросетевым ядром по требованиям вакансии"}
+        for r in window if r["student_id"] in by_id
     ]
     return [to_recommendation(item) for item in results]

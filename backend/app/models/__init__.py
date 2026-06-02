@@ -13,6 +13,7 @@ from app.models.telegram_ingest import TelegramIngest
 from app.models.construction_student_profile import ConstructionStudentProfile
 from app.models.construction_employer_profile import ConstructionEmployerProfile
 from app.models.vacancy_outcome import VacancyOutcome
+from app.models.recommendation_feedback import RecommendationFeedback
 from app.models.ml_model import MLModel, MLTrainingRun
 from app.models.side_job import SideJob, SideJobInvitation, SideJobHandshake, SideJobRating
 from app.models.side_job_card import SideJobCard, SideJobCardFile, SideJobCardComment, SideJobCardLog
@@ -66,6 +67,7 @@ __all__ = [
     "ConstructionStudentProfile",
     "ConstructionEmployerProfile",
     "VacancyOutcome",
+    "RecommendationFeedback",
     "MLModel",
     "MLTrainingRun",
     "SideJob",

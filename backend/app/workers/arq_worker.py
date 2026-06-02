@@ -35,6 +35,7 @@ from app.workers.tasks.side_job_tasks import (
     side_job_deadline_overdue,
 )
 from app.workers.tasks.ml_training_tasks import ml_weekly_training
+from app.workers.tasks.recsys_tasks import recsys_weekly_retrain
 from app.workers.tasks.internship_tasks import (
     generate_trajectory_job,
     internship_completion_sweeper,
@@ -73,6 +74,7 @@ class WorkerSettings:
         side_job_deadline_24h_reminder,
         side_job_deadline_overdue,
         ml_weekly_training,
+        recsys_weekly_retrain,
         internship_pre_start_reminder,
         internship_completion_sweeper,
         internship_match_recompute,
@@ -83,6 +85,7 @@ class WorkerSettings:
         cron(side_job_deadline_24h_reminder, minute={0, 15, 30, 45}, second=0),
         cron(side_job_deadline_overdue, minute=0, second=0),
         cron(ml_weekly_training, weekday=6, hour=3, minute=0, second=0),
+        cron(recsys_weekly_retrain, weekday=6, hour=4, minute=0, second=0),
         cron(internship_pre_start_reminder, minute=0, second=0),
         cron(internship_completion_sweeper, minute=0, second=0),
         cron(internship_match_recompute, hour=2, minute=0, second=0),

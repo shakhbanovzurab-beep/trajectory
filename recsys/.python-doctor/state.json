@@ -1,0 +1,14 @@
+{
+  "version": "2026.5.11",
+  "timestamp": "2026-06-02T11:51:19Z",
+  "score": 100,
+  "categories": {
+    "security": 25,
+    "lint": 20,
+    "complexity": 15,
+    "structure": 10,
+    "imports": 5,
+    "exceptions": 10,
+    "zen": 15
+  }
+}

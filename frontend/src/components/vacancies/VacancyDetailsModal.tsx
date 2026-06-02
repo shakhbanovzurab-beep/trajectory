@@ -145,7 +145,7 @@ export default function VacancyDetailsModal({ vacancy, onClose, onApplyTracked }
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                    onClick={(e) => e.stopPropagation()}
+                    onClick={(e) => { e.stopPropagation(); api.trackInteraction(vacancy.id, 'link_click') }}
                   >
                     <Building2 className="size-4" />
                     {vacancy.company}
@@ -274,7 +274,7 @@ export default function VacancyDetailsModal({ vacancy, onClose, onApplyTracked }
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-1 hover:text-foreground transition-colors"
-                    onClick={(e) => e.stopPropagation()}
+                    onClick={(e) => { e.stopPropagation(); api.trackInteraction(vacancy.id, 'link_click') }}
                   >
                     <Globe className="size-3.5" />
                     {ru ? 'Сайт компании' : 'Company website'}

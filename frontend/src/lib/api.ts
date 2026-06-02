@@ -550,11 +550,19 @@ export const api = {
     return response.json();
   },
 
-  trackInteraction: async (vacancyId: string, action: 'view' | 'apply' | 'skip' | 'hide' | 'hide_direction') => {
+  trackInteraction: async (vacancyId: string, action: 'view' | 'apply' | 'skip' | 'hide' | 'hide_direction' | 'link_click' | 'apply_started') => {
     await fetch('/api/interactions', {
       method: 'POST',
       headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
       body: JSON.stringify({ vacancy_id: vacancyId, action }),
+    }).catch(() => {})
+  },
+
+  recommendationFeedback: async (vacancyId: string, signal: 'like' | 'dislike') => {
+    await fetch('/api/recommendations/feedback', {
+      method: 'POST',
+      headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ vacancy_id: vacancyId, signal }),
     }).catch(() => {})
   },
 

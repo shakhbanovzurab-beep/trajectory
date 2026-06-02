@@ -54,12 +54,12 @@
 | [[concepts/llm-course-curriculum-design]] | LLM-from-scratch course: PyTorch-first structure, Agent-reviewer with 5-criterion rubric, 8/10 pass threshold | daily/2026-04-23.md | 2026-04-23 |
 | [[concepts/llm-course-reviewer-rubric]] | 5-criterion Agent-reviewer rubric (0-10 scale) with glossary and 8/10 pass threshold for course modules | daily/2026-04-23.md | 2026-04-23 |
 | [[connections/web-worker-and-cross-origin-isolation]] | SharedArrayBuffer interrupt needs COOP/COEP headers — interacts with CSP from security audit | daily/2026-04-23.md | 2026-04-23 |
-| [[concepts/lms-git-task-github-migration]] | Git-task rewrite: self-hosted bare repos → student GitHub repos via OAuth + REST API; eliminates server git deps | daily/2026-04-24.md | 2026-04-24 |
+| [[concepts/lms-git-task-github-migration]] | Git-task rewrite: self-hosted bare repos → student GitHub repos via OAuth + REST API; eliminates server git deps | daily/2026-04-24.md, daily/2026-04-25.md | 2026-04-25 |
 | [[concepts/github-oauth-provider]] | GitHub OAuth provider: no PKCE, long-lived tokens, non-standard revocation, scope format quirks | daily/2026-04-24.md | 2026-04-24 |
 | [[connections/git-task-and-sandbox-elimination]] | GitHub migration eliminates server-side git subprocess execution — stronger security than sandboxing | daily/2026-04-24.md | 2026-04-24 |
 | [[concepts/oauth-token-encryption]] | Fernet symmetric encryption of OAuth tokens at rest with KMS_KEK_B64; KMS_PROVIDER abstraction for dev/prod | daily/2026-04-24.md | 2026-04-24 |
 | [[concepts/integrations-foundation]] | 5-phase bigtech-grade integrations: OAuth, Calendar Sync, Conferencing, Notifications, Compliance; 147 files, arq-worker | daily/2026-04-24.md | 2026-04-24 |
-| [[concepts/deployment-env-propagation]] | Three-failure deployment chain: missing migration → missing encryption key → env var not propagated to Docker container | daily/2026-04-24.md | 2026-04-24 |
+| [[concepts/deployment-env-propagation]] | Three-failure deployment chain: missing migration → missing encryption key → env var not propagated to Docker container | daily/2026-04-24.md, daily/2026-04-25.md, daily/2026-05-01.md | 2026-06-01 |
 | [[connections/integrations-and-oauth-providers]] | GitHub OAuth provider pattern generalized into 5-phase enterprise integrations framework | daily/2026-04-24.md | 2026-04-24 |
 | [[concepts/onboarding-form-prefill-pattern]] | useEffect + appliedUserId ref for one-time form prefill from async user data without overwriting edits | daily/2026-05-01.md | 2026-05-01 |
 | [[concepts/pydantic-type-coercion]] | Pydantic v2 does not coerce `""` to float; dual-layer defense: frontend isNaN→null + backend field_validator mode=before | daily/2026-05-01.md | 2026-05-01 |

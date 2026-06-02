@@ -1,5 +1,35 @@
 # Build Log
 
+## [2026-06-01T23:16:13+00:00] compile | 2026-04-30.md (re-verification)
+- Source: daily/2026-04-30.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Re-verification confirms prior 23:15:35 pass. Daily log contains no substantive sessions — only four FLUSH_ERROR memory maintenance stubs (10:25, 10:31, 16:59, 17:12). No conversational content, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-01T23:30:00+00:00] compile | 2026-04-28.md (re-verification)
+- Source: daily/2026-04-28.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Re-verification confirms prior 23:15:14 pass. Daily log content unchanged — only memory maintenance stubs (one FLUSH_OK "Nothing worth saving from this session" and five FLUSH_ERROR exit-code-1 entries). No conversational content, decisions, code changes, or lessons exist to extract. No-op compile.
+
+## [2026-06-01T23:15:35+00:00] compile | 2026-04-30.md
+- Source: daily/2026-04-30.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains no substantive sessions — only four FLUSH_ERROR memory maintenance stubs (10:25, 10:31, 16:59, 17:12). No conversational content, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-01T23:15:14+00:00] compile | 2026-04-28.md
+- Source: daily/2026-04-28.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains no substantive sessions — only memory maintenance entries (one FLUSH_OK stating "Nothing worth saving from this session" and five FLUSH_ERROR exit-code-1 stubs). No conversational content, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-01T23:14:12+00:00] compile | 2026-04-25.md
+- Source: daily/2026-04-25.md
+- Articles created: (none)
+- Articles updated: [[concepts/deployment-env-propagation]] (added 2026-04-25 source for re-encountered three-layer chain after GitHub OAuth deploy)
+- Note: The single substantive session (01:37) is a continuation of the 2026-04-24 GitHub OAuth migration. The same three-layer infrastructure debugging chain (oauth_accounts migration not auto-applied → KMS_KEK_B64 missing from .env → KMS_KEK_B64 not propagated to container) was re-encountered. Already covered by [[concepts/lms-git-task-github-migration]] (which already cites daily/2026-04-25.md) and [[concepts/deployment-env-propagation]] (updated this pass). No new concepts needed. Memory Flush entries are FLUSH_ERROR stubs with no substantive content.
+
 ## [2026-05-31T19:25:54+00:00] compile | 2026-04-24.md (re-verification)
 - Source: daily/2026-04-24.md
 - Articles created: (none)

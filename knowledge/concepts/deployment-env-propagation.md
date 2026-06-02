@@ -4,8 +4,10 @@ aliases: [docker-env-vars, alembic-migration-deploy, container-env-missing, depl
 tags: [deployment, docker, alembic, debugging, infrastructure]
 sources:
   - "daily/2026-04-24.md"
+  - "daily/2026-04-25.md"
+  - "daily/2026-05-01.md"
 created: 2026-04-24
-updated: 2026-04-24
+updated: 2026-06-01
 ---
 
 # Deployment Environment Propagation Pitfalls
@@ -50,4 +52,5 @@ The safer restart command is `docker compose restart backend` — this sends SIG
 ## Sources
 
 - [[daily/2026-04-24.md]] - Session (22:20): Three consecutive OAuth callback failures — missing migration, missing encryption key, env var not propagated to Docker container; each required separate debugging cycle
+- [[daily/2026-04-25.md]] - Session (01:37): Same three-layer chain re-encountered after deploying GitHub OAuth — `oauth_accounts` migration not auto-applied, `KMS_KEK_B64` missing from `.env`, then missing from container env after being added to host; reinforced "each layer of infrastructure must be checked separately"
 - [[daily/2026-05-01.md]] - Session (08:59): 502 errors after `docker compose build --no-cache` caused by dangling `pg_advisory_lock` from old container blocking new container's DB init; `docker compose restart backend` is safer

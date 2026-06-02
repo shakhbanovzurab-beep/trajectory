@@ -22,6 +22,13 @@ class Settings(BaseSettings):
     smtp_from: str = ""
     redis_url: str = "redis://localhost:6379/0"
 
+    # Neural recsys microservice (two-tower + GNN). Falls back to the legacy
+    # pgvector + construction_signals path when disabled/unreachable.
+    recsys_url: str = "http://recsys:8500"
+    recsys_enabled: bool = True
+    recsys_timeout_ms: int = 250
+    recsys_admin_token: str = ""
+
     s3_endpoint_url: str = ""
     s3_access_key: str = ""
     s3_secret_key: str = ""

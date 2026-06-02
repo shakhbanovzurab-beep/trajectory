@@ -16,7 +16,11 @@ from app.services.auth_service import get_current_user
 
 router = APIRouter(tags=["interactions"])
 
-VALID_ACTIONS = frozenset({"view", "apply", "skip", "hide", "hide_direction"})
+# link_click / apply_started added for richer behavioural signals fed to recsys
+# (in-vacancy link follows, and abandoned-application detection).
+VALID_ACTIONS = frozenset({
+    "view", "apply", "skip", "hide", "hide_direction", "link_click", "apply_started",
+})
 
 
 class InteractionRequest(BaseModel):
