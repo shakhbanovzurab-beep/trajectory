@@ -11,6 +11,7 @@ import {
   Bot,
   HardDrive,
   GraduationCap,
+  Hammer,
   MoreHorizontal,
   X,
   UserCog,
@@ -23,7 +24,7 @@ import { LazyMotion, domAnimation, m, AnimatePresence } from 'motion/react'
 export default function EmployerMobileMenu() {
   const location = useLocation()
   const { language } = useAppStore()
-  const { unreadInvitations, unreadMessages } = useWsNotifStore()
+  const { unreadInvitations, unreadMessages, unreadSideJobs } = useWsNotifStore()
   const [moreOpen, setMoreOpen] = useState(false)
   const ru = language === 'ru'
 
@@ -41,6 +42,7 @@ export default function EmployerMobileMenu() {
     { icon: Bot, label: ru ? 'Ассистент' : 'Assistant', path: '/employer/ai-chat' },
     { icon: HardDrive, label: ru ? 'Файлы' : 'Files', path: '/employer/files' },
     { icon: UserCog, label: ru ? 'Команда' : 'Team', path: '/employer/team' },
+    { icon: Hammer, label: ru ? 'Подработки' : 'Side Jobs', path: '/employer/side-jobs', badge: unreadSideJobs },
     { icon: GraduationCap, label: ru ? 'Стажировка' : 'Internship', path: '/employer/internships' },
   ]
 
@@ -134,6 +136,7 @@ export default function EmployerMobileMenu() {
                 <nav className="px-3 pb-3 grid grid-cols-4 gap-1">
                   {moreItems.map((item) => {
                     const active = location.pathname.startsWith(item.path)
+                    const badge = (item as { badge?: number }).badge ?? 0
                     return (
                       <Link
                         key={item.path}
@@ -144,7 +147,14 @@ export default function EmployerMobileMenu() {
                           active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted"
                         )}
                       >
-                        <item.icon className="size-6" />
+                        <div className="relative">
+                          <item.icon className="size-6" />
+                          {badge > 0 && (
+                            <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 bg-red-500 dark:bg-yellow-400 text-white dark:text-black text-[10px] font-bold rounded-full flex items-center justify-center">
+                              {badge > 99 ? '99+' : badge}
+                            </span>
+                          )}
+                        </div>
                         <span className="text-[10px] mt-1.5 font-medium text-center leading-tight">{item.label}</span>
                       </Link>
                     )

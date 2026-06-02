@@ -40,15 +40,13 @@ export default function InternshipStudentDetailPage() {
 
   if (!student) {
     return (
-      <div className="min-h-screen bg-background">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-5">
-          <div className="h-8 w-72 max-w-full rounded-lg bg-muted animate-pulse" />
-          <div className="h-4 w-44 rounded bg-muted animate-pulse" />
-          <div className="columns-1 sm:columns-2 xl:columns-3 gap-4">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="mb-4 h-28 rounded-2xl border border-border/70 bg-muted/30 animate-pulse" />
-            ))}
-          </div>
+      <div className="max-w-6xl mx-auto space-y-5">
+        <div className="h-8 w-72 max-w-full rounded-lg bg-muted animate-pulse" />
+        <div className="h-4 w-44 rounded bg-muted animate-pulse" />
+        <div className="columns-1 sm:columns-2 xl:columns-3 gap-3 sm:gap-4">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="mb-3 sm:mb-4 h-28 rounded-2xl border border-border/70 bg-muted/30 animate-pulse" />
+          ))}
         </div>
       </div>
     )
@@ -77,11 +75,10 @@ export default function InternshipStudentDetailPage() {
   ].filter((f) => f.value)
 
   return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10 space-y-6">
+    <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1.5 min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">{student.name}</h1>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-semibold tracking-tight break-words">{student.name}</h1>
             {student.university && (
               <p className="text-sm text-muted-foreground">
                 {student.university}
@@ -89,20 +86,20 @@ export default function InternshipStudentDetailPage() {
               </p>
             )}
             {student.direction_program && (
-              <p className="text-[11px] font-mono uppercase tracking-wide text-muted-foreground/70">
+              <p className="text-[11px] font-mono uppercase tracking-wide text-muted-foreground/70 break-words">
                 {student.direction_program}
               </p>
             )}
           </div>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-3 shrink-0 max-sm:w-full">
             <MatchBadge score={student.match_score} />
-            <Button onClick={invite} disabled={inviteDisabled} className="rounded-xl h-11 px-6">
+            <Button onClick={invite} disabled={inviteDisabled} className="rounded-xl h-11 px-6 max-sm:flex-1">
               {inviteLabel}
             </Button>
           </div>
         </header>
 
-        <div className="columns-1 sm:columns-2 xl:columns-3 gap-4">
+        <div className="columns-1 sm:columns-2 xl:columns-3 gap-3 sm:gap-4">
           {student.gpa != null && (
             <StatCard label={t('sec_gpa')} value={student.gpa.toFixed(2)} hint="из 5.00" icon={GraduationCap} tone="amber" />
           )}
@@ -145,7 +142,6 @@ export default function InternshipStudentDetailPage() {
             </Section>
           )}
         </div>
-      </div>
     </div>
   )
 }
@@ -176,7 +172,7 @@ function StatCard({
   label: string; value: string; hint?: string; icon: typeof GraduationCap; tone: Tone
 }) {
   return (
-    <div className="mb-4 break-inside-avoid rounded-2xl border border-border/70 bg-card p-5 hover:border-border transition-colors">
+    <div className="mb-3 sm:mb-4 break-inside-avoid rounded-2xl border border-border/70 bg-card p-4 sm:p-5 hover:border-border transition-colors">
       <div className="flex items-center justify-between">
         <p className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">{label}</p>
         <span className={`flex items-center justify-center size-7 rounded-lg ${TONE_BG[tone]}`}>
@@ -191,7 +187,7 @@ function StatCard({
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mb-4 break-inside-avoid rounded-2xl border border-border/70 bg-card p-5 space-y-2.5 hover:border-border transition-colors">
+    <section className="mb-3 sm:mb-4 break-inside-avoid rounded-2xl border border-border/70 bg-card p-4 sm:p-5 space-y-2.5 hover:border-border transition-colors">
       <p className="text-[11px] uppercase tracking-wide text-muted-foreground font-medium">{title}</p>
       <div>{children}</div>
     </section>
