@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     # Neural recsys microservice (two-tower + GNN). Falls back to the legacy
     # pgvector + construction_signals path when disabled/unreachable.
     recsys_url: str = "http://recsys:8500"
-    recsys_enabled: bool = True
+    recsys_enabled: bool = False  # enable via env only after the recsys service is live
     recsys_timeout_ms: int = 250
     recsys_admin_token: str = ""
 

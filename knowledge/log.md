@@ -1,5 +1,29 @@
 # Build Log
 
+## [2026-06-02T14:44:14+00:00] compile | 2026-05-03.md
+- Source: daily/2026-05-03.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains no substantive sessions — only six FLUSH_ERROR exit-code-1 memory maintenance stubs at 01:39 (×2), 11:16 (×2), and 15:41 (×2). No conversational content, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-02T14:44:07+00:00] compile | 2026-05-02.md (re-verification)
+- Source: daily/2026-05-02.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Re-verification confirms prior 14:43:54 pass. Daily log content unchanged — only memory maintenance stubs (one FLUSH_OK at 06:01 "Nothing worth saving from this session" and 14 FLUSH_ERROR exit-code-1 entries across 09:15, 12:28, 16:35, 19:00). No substantive sessions, decisions, code changes, or lessons exist to extract. No-op compile.
+
+## [2026-06-02T14:43:54+00:00] compile | 2026-05-02.md
+- Source: daily/2026-05-02.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains no substantive sessions — only memory maintenance stubs (one FLUSH_OK "Nothing worth saving" at 06:01 and 14 FLUSH_ERROR exit-code-1 entries across 09:15, 12:28, 16:35, 19:00). No conversational content, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-02T14:43:00+00:00] compile | 2026-05-01.md (re-verification)
+- Source: daily/2026-05-01.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log fully compiled across 6+ prior passes (2026-05-01T04:22, 05:00, 08:59, 15:38, 18:17, 19:31, 10:30 end-of-day, and 2026-05-02T00:00 re-verification). All substantive sessions are captured: Session (04:22) onboarding step1 prefill, GPA 422 coercion, course range 1-7, Step6Portfolio deletion → [[concepts/trajectory-onboarding-flow]], [[concepts/onboarding-form-prefill-pattern]], [[concepts/pydantic-type-coercion]]; Session (05:00) Step8Notifications.tsx orphan deletion, employer routing fix, FastAPI HTTPException debugging lesson → [[concepts/react-doctor-lint-patterns]], [[concepts/trajectory-onboarding-flow]]; Session (08:59) 4 bug fixes (onboarding flash, DaData INN, employer step1, GPA 0-5→0-100, pg_advisory_lock) → [[concepts/auth-loading-state-pattern]], [[concepts/dadata-inn-lookup]], [[concepts/deployment-env-propagation]], [[concepts/pydantic-type-coercion]]; Session (15:38) side-jobs module activation, UUID/INET type bugs, api fetch pattern → [[concepts/side-jobs-module]], [[concepts/sqlalchemy-postgresql-type-mapping]], [[concepts/trajectory-api-client-pattern]]; Session (18:17) НЭП digital signature architecture, IPv4Address Pydantic coercion → [[concepts/nep-digital-signature]], [[concepts/sqlalchemy-postgresql-type-mapping]]. All articles cite daily/2026-05-01.md. Memory Flush entries (10:30, 15:58, 19:31, 21:05) contain no substantive content — two FLUSH_OK "Nothing worth saving" and two FLUSH_ERROR exit-code-1 stubs. No new articles or material updates warranted.
+
 ## [2026-06-01T23:16:13+00:00] compile | 2026-04-30.md (re-verification)
 - Source: daily/2026-04-30.md
 - Articles created: (none)

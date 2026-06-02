@@ -53,11 +53,15 @@ services:
       backend:
         condition: service_started
 
+  # Opt-in: NOT built or started by the default `docker compose up` (profile-gated).
+  # Enable only after provisioning ~2 GB RAM on the host and supplying recsys/.env:
+  #   docker compose --profile recsys --env-file recsys/.env up -d --build
+  # then set RECSYS_ENABLED=true in backend/.env so the backend routes to it.
   recsys:
     build: ./recsys
+    profiles: ["recsys"]
     restart: unless-stopped
     mem_limit: 2g
-    env_file: ./recsys/.env
     environment:
       - RECSYS_MODEL_DIR=/var/lib/recsys/models
       - RECSYS_DATA_DIR=/var/lib/recsys/data
