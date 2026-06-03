@@ -1,5 +1,71 @@
 # Build Log
 
+## [2026-06-02T19:33:40+00:00] compile | 2026-05-26.md
+- Source: daily/2026-05-26.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains only FLUSH_ERROR exit-code-1 memory-maintenance stubs at 00:07 (×3), 03:27 (×3), 06:05 (×2), 09:24 (×2), 14:36 (×4), 17:48 (×2), and 18:13. No sessions, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-02T19:33:23+00:00] compile | 2026-05-25.md
+- Source: daily/2026-05-25.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains only FLUSH_ERROR exit-code-1 memory-maintenance stubs at 02:00 (×3), 12:21 (×4), 13:04, 17:48 (×2), and 22:10 (×3). No sessions, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-02T19:33:06+00:00] compile | 2026-05-24.md
+- Source: daily/2026-05-24.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains only FLUSH_ERROR exit-code-1 memory-maintenance stubs at 15:31 (×3) and 17:15. No sessions, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-02T19:32:49+00:00] compile | 2026-05-20.md
+- Source: daily/2026-05-20.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains only FLUSH_ERROR exit-code-1 memory-maintenance stubs at 12:21 and 12:42–12:43 (×11). No sessions, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-02T19:32:30+00:00] compile | 2026-05-19.md
+- Source: daily/2026-05-19.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains only FLUSH_ERROR exit-code-1 memory-maintenance stubs at 10:05 and 12:12 (×2). No sessions, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-02T19:32:10+00:00] compile | 2026-05-18.md
+- Source: daily/2026-05-18.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains only FLUSH_ERROR exit-code-1 memory-maintenance stubs at 07:53 (×4), 08:08 (×4), 08:13 (×5), 12:28 (×6), 13:06 (×6), 18:06 (×6), and 21:19 (×2). No sessions, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-02T19:31:45+00:00] compile | 2026-05-17.md
+- Source: daily/2026-05-17.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains only FLUSH_ERROR exit-code-1 memory-maintenance stubs at 01:11 (×5), 06:24 (×4), 11:48 (×2), 12:12, 13:08 (×2), and 22:10 (×2). No sessions, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-02T19:31:22+00:00] compile | 2026-05-16.md
+- Source: daily/2026-05-16.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains only FLUSH_ERROR exit-code-1 memory-maintenance stubs at 00:52 (×3), 07:48 (×2), 10:50 (×2), 10:52 (×2), 10:53, 14:01 (×2), 14:42 (×5), and 14:48 (×2). No sessions, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-02T19:31:00+00:00] compile | 2026-05-15.md
+- Source: daily/2026-05-15.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains only FLUSH_ERROR exit-code-1 memory-maintenance stubs at 12:17 (×2), 12:32 (×2), 16:09 (×4), 19:36 (×2), and 21:03 (×2). No sessions, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-02T16:38:57+00:00] compile | 2026-05-09.md
+- Source: daily/2026-05-09.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains only six FLUSH_ERROR exit-code-1 memory maintenance stubs at 01:18, 09:49 (×2), 11:34, 18:01, and 18:44. No session content, decisions, code changes, or lessons to extract. No-op compile.
+
+## [2026-06-02T16:38:43+00:00] compile | 2026-05-08.md
+- Source: daily/2026-05-08.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Daily log contains only FLUSH_ERROR memory-maintenance entries; no session content to compile
+
 ## [2026-06-02T14:44:14+00:00] compile | 2026-05-03.md
 - Source: daily/2026-05-03.md
 - Articles created: (none)

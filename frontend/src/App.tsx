@@ -63,6 +63,7 @@ const InternshipCompanyDetail = lazy(() => import('@/src/pages/internships/Inter
 const InternshipStudentDetail = lazy(() => import('@/src/pages/internships/InternshipStudentDetail'))
 const EmployerInternshipsHub = lazy(() => import('@/src/pages/internships/EmployerInternshipsHub'))
 const EducationTrajectoryPage = lazy(() => import('@/src/pages/internships/EducationTrajectoryPage'))
+const MyTrajectory = lazy(() => import('@/src/pages/MyTrajectory'))
 const AdminInternshipPeriods = lazy(() => import('@/src/pages/admin/AdminInternshipPeriods'))
 const EmployerVacancyForm = lazy(() => import('@/src/pages/employer/EmployerVacancyForm'))
 const EmployerCandidates = lazy(() => import('@/src/pages/employer/EmployerCandidates'))
@@ -289,6 +290,7 @@ export default function App() {
             <Route path="/internships" element={<StudentInternshipsHub />} />
             <Route path="/internships/companies/:id" element={<InternshipCompanyDetail />} />
             <Route path="/internships/trajectory" element={<EducationTrajectoryPage />} />
+            <Route path="/trajectory" element={<MyTrajectory />} />
           </Route>
 
           {/* 404 — catch-all */}

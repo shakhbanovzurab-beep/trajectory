@@ -33,6 +33,7 @@ from app.models.internship import (
     InternshipPeriod,
     InternshipReview,
 )
+from app.models.trajectory import StudentTrajectory
 from app.models.lms import (
     LMSCertificate,
     LMSCohort,
@@ -97,6 +98,7 @@ __all__ = [
     "InternshipMatchScore",
     "InternshipMessage",
     "EducationTrajectory",
+    "StudentTrajectory",
     "LMSCourse",
     "LMSModule",
     "LMSLesson",

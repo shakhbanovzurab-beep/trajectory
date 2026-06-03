@@ -77,6 +77,7 @@ from app.api.internships.agreements import router as internship_agreements_route
 from app.api.internships.reviews import router as internship_reviews_router
 from app.api.internships.trajectory import router as internship_trajectory_router
 from app.api.internships.chat import router as internship_chat_router
+from app.api.trajectory import router as trajectory_router
 
 api_router = APIRouter()
 
@@ -156,3 +157,4 @@ api_router.include_router(internship_agreements_router)
 api_router.include_router(internship_reviews_router)
 api_router.include_router(internship_trajectory_router)
 api_router.include_router(internship_chat_router)
+api_router.include_router(trajectory_router)
