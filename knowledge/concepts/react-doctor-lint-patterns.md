@@ -7,8 +7,10 @@ sources:
   - "daily/2026-04-15.md"
   - "daily/2026-04-16.md"
   - "daily/2026-05-01.md"
+  - "daily/2026-05-30.md"
+  - "daily/2026-06-01.md"
 created: 2026-04-14
-updated: 2026-05-01
+updated: 2026-06-01
 ---
 
 # react-doctor Lint Patterns
@@ -26,6 +28,8 @@ Specific react-doctor warnings encountered during Trajectory development and the
 - `query-mutation-missing-invalidation` warns when a `useMutation` does not invalidate related queries — 17 instances fixed across ~13 files on 2026-04-15
 - The `--no-dead-code` flag bypasses the dead code check entirely; required as a workaround for `TypeError: issues.files is not iterable` bug in react-doctor
 - **Orphaned/unused component files** trigger a warning — after removing a feature or flow step, the component file must also be deleted; leaving it in the codebase causes a react-doctor score drop
+- **Orphaned imports** trigger a warning — when removing menu entries, JSX elements, or call sites, also remove the now-unused icon imports (e.g., `ArrowLeft`, `User`, `SettingsIcon`) and hook imports (`useNavigate`, `logout`) to keep the score at 100
+- **`react-example` in the output header signals a misconfigured run** — when `react-doctor` starts without the project config (wrong cwd, or a scope that doesn't include `react-doctor.config`), the header shows `react-example` and the score reflects unsuppressed repo-wide findings rather than the project's actual lint state; a proper run shows a "Great" header without `react-example`
 - These patterns are enforced as part of the project's 100/100 score requirement
 
 ## Details
@@ -53,6 +57,7 @@ Orphaned component files are flagged as warnings by react-doctor's unused-file c
 - [[concepts/channel-admin-system]] - useReducer consolidation applied during channel admin implementation
 - [[concepts/react-query-mutation-invalidation]] - Detailed analysis of the query-mutation-missing-invalidation pattern
 - [[concepts/usereducer-migration-pitfalls]] - Detailed pitfalls encountered during automated useState→useReducer migration
+- [[concepts/react-doctor-diff-scope-pitfall]] - `--diff` mode scans the entire dirty working tree, not just task-changed files — score can be misleading
 
 ## Sources
 
@@ -62,3 +67,5 @@ Orphaned component files are flagged as warnings by react-doctor's unused-file c
 - [[daily/2026-04-15.md]] - Session (12:31): 22 warnings fixed (5 js-flatmap-filter + 17 query-mutation-missing-invalidation); --no-dead-code flag used as workaround for TypeError bug
 - [[daily/2026-04-16.md]] - Session (16:37): 5+ useState in ShopOrderDetail.tsx triggered useReducer refactor after adding PVZ/recipient state for quick-buy flow
 - [[daily/2026-05-01.md]] - Session (05:00): Step8Notifications.tsx orphaned after onboarding flow reduction — deleting the unused file restored react-doctor 100/100; confirmed orphaned files are flagged as warnings
+- [[daily/2026-05-30.md]] - Session (18:16): `react-doctor --diff` reported 94/100 after a commit, but the score reflected ~40 unrelated dirty files; see [[concepts/react-doctor-diff-scope-pitfall]] for the scoping issue
+- [[daily/2026-06-01.md]] - Session (11:16): Employer mobile header audit showed 91/100, traced to a `react-example` header (config not loaded → repo-wide scan with 66 unrelated findings); proper run with project config gave 100/100. Same session removed `ArrowLeft`/`User`/`SettingsIcon`/`useNavigate`/`logout` imports orphaned by "Ещё" menu pruning while keeping `UserCog` for the surviving Team item

@@ -1,5 +1,21 @@
 # Build Log
 
+## [2026-06-03T07:08:36+00:00] compile | 2026-06-02.md
+- Source: daily/2026-06-02.md
+- Articles created: [[concepts/recsys-optional-service-hotfix]], [[concepts/masonry-card-layout]], [[concepts/mobile-layout-double-padding-pitfall]]
+- Articles updated: [[concepts/employer-mobile-header-pattern]] (added Подработки menu entry from 2026-06-02)
+
+## [2026-06-03T07:06:14+00:00] compile | 2026-06-01.md
+- Source: daily/2026-06-01.md
+- Articles created: [[concepts/employer-mobile-header-pattern]]
+- Articles updated: [[concepts/react-doctor-lint-patterns]] (added `react-example` header signal and orphaned-import pattern)
+- Note: Most of the daily log was FLUSH_ERROR / FLUSH_OK memory-maintenance stubs; only Session (11:16) had substantive content (employer mobile header + "Ещё" menu cleanup, commits `d7ff107` and `a14b983`).
+
+## [2026-06-03T07:03:59+00:00] compile | 2026-05-31.md
+- Source: daily/2026-05-31.md
+- Articles created: [[concepts/react-href-xss-validation]], [[concepts/multi-hr-side-jobs-boundary]], [[concepts/employer-platform-three-features]]
+- Articles updated: (none)
+
 ## [2026-06-02T19:33:40+00:00] compile | 2026-05-26.md
 - Source: daily/2026-05-26.md
 - Articles created: (none)
@@ -440,3 +456,9 @@
 - Articles created: (none — all 3 articles + 1 connection created in prior passes)
 - Articles updated: (none — all updates applied in prior passes)
 - Note: Re-verification pass. Daily log fully compiled across two prior passes ([2026-04-15T12:31:00] initial, [2026-04-28T09:34:45] verification). Single substantive Session (12:31) covered: audio waveform bar visibility debugging (own-message bg-primary nearly white in dark theme; theme-aware CSS vars fix) → [[concepts/css-theme-variable-debugging]]; 17 mutation invalidation warnings across ~13 files → [[concepts/react-query-mutation-invalidation]]; 22 total react-doctor warnings + js-flatmap-filter rule + --no-dead-code workaround → [[concepts/react-doctor-lint-patterns]] update; cross-cutting insight about debugging in wrong context → [[connections/theming-and-component-context]]. Memory Flush entries throughout (FLUSH_OK / FLUSH_ERROR) contained no substantive content. All concepts present in index and cite daily/2026-04-15.md as source.
+
+## [2026-06-03T07:00:55+00:00] compile | 2026-05-30.md
+- Source: daily/2026-05-30.md
+- Articles created: [[concepts/peer-dependency-pruning-hazard]], [[concepts/react-doctor-diff-scope-pitfall]], [[concepts/current-user-idor-safe-endpoint]], [[concepts/trajectory-construction-channels-migration]]
+- Articles updated: [[concepts/react-doctor-lint-patterns]] (added daily/2026-05-30.md source + cross-link to the new --diff scope pitfall concept)
+- Note: Substantive content was Session (18:16) — CI deploy failure from pruned `emoji-mart` peer dep, react-doctor --diff scope confusion (94/100 over ~40 unrelated dirty files), new `DELETE /api/auth/resume` IDOR-safe endpoint pattern, and `OBSOLETE_CHANNELS` channel slug migration to construction specializations. Recovery commit `1a3630f` restored peer dep + lockfile with `--legacy-peer-deps`. Memory Flush entries (FLUSH_ERROR / FLUSH_OK throughout the day) contained no substantive content. The "Recent Daily Logs" sections (2026-05-29, 2026-05-28) are context-only and belong to their own daily compilations.

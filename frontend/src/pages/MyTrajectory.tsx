@@ -1,15 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Card, CardContent } from '@/src/components/ui/card'
 import { Skeleton } from '@/src/components/ui/skeleton'
-import { useAppStore } from '@/src/lib/store'
 import { trajectoryApi, type Trajectory } from '@/src/lib/trajectoryApi'
-import { buildGraphData } from '@/src/components/trajectory/graphData'
-import TrajectoryGraph from '@/src/components/trajectory/TrajectoryGraph'
+import RoadmapView from '@/src/components/trajectory/RoadmapView'
 import TrajectoryHeader from '@/src/components/trajectory/TrajectoryHeader'
 import TrajectoryNodePanel from '@/src/components/trajectory/TrajectoryNodePanel'
-import StageLegend from '@/src/components/trajectory/StageLegend'
 import ProjectsSection from '@/src/components/trajectory/ProjectsSection'
 import CareerOutcomeCard from '@/src/components/trajectory/CareerOutcomeCard'
 
@@ -17,7 +14,6 @@ const KEY_ACTIVE = ['trajectory', 'active']
 const KEY_VERSIONS = ['trajectory', 'versions']
 
 export default function MyTrajectory() {
-  const { theme } = useAppStore()
   const qc = useQueryClient()
   const [selectedVersion, setSelectedVersion] = useState(0)
   const [nodeId, setNodeId] = useState<string | null>(null)
@@ -55,10 +51,6 @@ export default function MyTrajectory() {
     onError: (e: Error) => toast.error(e.message),
   })
 
-  const graphData = useMemo(
-    () => (current ? buildGraphData(current.payload, current.xp_snapshot) : null),
-    [current],
-  )
   const selectedNode = current?.payload.nodes.find((n) => n.id === nodeId) ?? null
 
   if (activeQ.isLoading) {
@@ -86,16 +78,17 @@ export default function MyTrajectory() {
       ) : (
         <>
           {current.payload.summary && (
-            <p className="text-sm text-muted-foreground">{current.payload.summary}</p>
+            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">
+              {current.payload.summary}
+            </p>
           )}
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
-            <Card className="lg:col-span-3 overflow-hidden">
-              {graphData && (
-                <TrajectoryGraph data={graphData} theme={theme} onNodeClick={setNodeId} />
-              )}
-            </Card>
-            <StageLegend />
-          </div>
+          <Card className="overflow-hidden bg-gradient-to-b from-background to-muted/30">
+            <RoadmapView
+              graph={current.payload}
+              xpSnapshot={current.xp_snapshot}
+              onSelect={setNodeId}
+            />
+          </Card>
           <ProjectsSection projects={current.payload.projects} />
           <CareerOutcomeCard outcome={current.payload.career_outcome} />
         </>
