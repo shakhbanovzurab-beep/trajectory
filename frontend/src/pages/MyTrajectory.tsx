@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Card, CardContent } from '@/src/components/ui/card'
+import { Button } from '@/src/components/ui/button'
 import { Skeleton } from '@/src/components/ui/skeleton'
+import { RefreshCw, Loader2 } from 'lucide-react'
 import { trajectoryApi, type Trajectory } from '@/src/lib/trajectoryApi'
 import RoadmapView from '@/src/components/trajectory/RoadmapView'
-import TrajectoryHeader from '@/src/components/trajectory/TrajectoryHeader'
+import VersionSelector from '@/src/components/trajectory/VersionSelector'
 import TrajectoryNodePanel from '@/src/components/trajectory/TrajectoryNodePanel'
 import ProjectsSection from '@/src/components/trajectory/ProjectsSection'
 import CareerOutcomeCard from '@/src/components/trajectory/CareerOutcomeCard'
@@ -59,14 +61,22 @@ export default function MyTrajectory() {
 
   return (
     <div className="space-y-6">
-      <TrajectoryHeader
-        trajectory={current}
-        versions={versionsQ.data ?? []}
-        selectedVersion={selectedVersion === 0 ? active?.version ?? 0 : selectedVersion}
-        generating={generate.isPending}
-        onSelectVersion={setSelectedVersion}
-        onGenerate={(force) => generate.mutate(force)}
-      />
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <VersionSelector
+          versions={versionsQ.data ?? []}
+          current={selectedVersion === 0 ? active?.version ?? 0 : selectedVersion}
+          onChange={setSelectedVersion}
+        />
+        <Button size="sm" disabled={generate.isPending} onClick={() => generate.mutate(false)}>
+          {generate.isPending ? <Loader2 className="size-4 animate-spin" /> : <RefreshCw className="size-4" />}
+          <span className="ml-2">{current ? 'Обновить' : 'Сгенерировать'}</span>
+        </Button>
+        {current && (
+          <Button size="sm" variant="outline" disabled={generate.isPending} onClick={() => generate.mutate(true)}>
+            Пересобрать
+          </Button>
+        )}
+      </div>
 
       {!current ? (
         <Card>
@@ -77,18 +87,11 @@ export default function MyTrajectory() {
         </Card>
       ) : (
         <>
-          {current.payload.summary && (
-            <p className="mx-auto max-w-3xl text-center text-sm text-muted-foreground">
-              {current.payload.summary}
-            </p>
-          )}
-          <Card className="overflow-hidden bg-gradient-to-b from-background to-muted/30">
-            <RoadmapView
-              graph={current.payload}
-              xpSnapshot={current.xp_snapshot}
-              onSelect={setNodeId}
-            />
-          </Card>
+          <RoadmapView
+            graph={current.payload}
+            xpSnapshot={current.xp_snapshot}
+            onSelect={setNodeId}
+          />
           <ProjectsSection projects={current.payload.projects} />
           <CareerOutcomeCard outcome={current.payload.career_outcome} />
         </>

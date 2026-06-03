@@ -16,6 +16,7 @@ export default function HasbullahEasterEgg() {
   const [show, setShow] = useState(false)
   const lastAttempt = useRef(0)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -35,6 +36,9 @@ export default function HasbullahEasterEgg() {
 
   useEffect(() => {
     if (!show) return
+    // showModal() promotes the dialog into the top layer — centred over
+    // everything regardless of surrounding stacking contexts.
+    dialogRef.current?.showModal()
     const video = videoRef.current
     if (video) {
       // Пасхалка запускается из жеста пользователя (Ctrl/⌘+C),
@@ -50,8 +54,13 @@ export default function HasbullahEasterEgg() {
   if (!show) return null
 
   return (
-    <dialog open className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
-      <button type="button" aria-label="Закрыть" autoFocus className="absolute inset-0" onClick={() => setShow(false)} />
+    <dialog
+      ref={dialogRef}
+      onClose={() => setShow(false)}
+      onCancel={() => setShow(false)}
+      className="fixed inset-0 z-[9999] m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-black/75 p-0 backdrop-blur-sm animate-in fade-in duration-200"
+    >
+      <button type="button" aria-label="Закрыть" className="absolute inset-0" onClick={() => setShow(false)} />
       <video aria-label="Видео"
         ref={videoRef}
         src={VIDEO_SRC}

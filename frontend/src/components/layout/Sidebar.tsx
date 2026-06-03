@@ -12,7 +12,6 @@ import {
   FolderOpen,
   Hammer,
   GraduationCap,
-  Map,
 } from 'lucide-react'
 import { useAppStore } from '@/src/lib/store'
 import Logo from './Logo'
@@ -151,23 +150,15 @@ export default function Sidebar() {
             "shadow-[0_4px_20px_-4px_rgba(245,158,11,0.6)] hover:shadow-[0_6px_28px_-4px_rgba(245,158,11,0.85)]",
             "ring-1 ring-black/10 hover:-translate-y-0.5",
             location.pathname === '/trajectory' && "ring-2 ring-black/40",
-            sidebarOpen ? "px-3.5 py-3" : "justify-center p-3",
+            sidebarOpen ? "px-4 py-3 justify-center" : "justify-center p-3",
           )}
         >
           <span className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.55),transparent_55%)] opacity-70" />
-          <span className="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-black/10 backdrop-blur-sm">
-            <Map className="size-5" />
+          <span className="relative text-[15px] font-extrabold">
+            {sidebarOpen
+              ? (language === 'ru' ? 'Моя траектория' : 'My Trajectory')
+              : (language === 'ru' ? 'МТ' : 'MT')}
           </span>
-          {sidebarOpen && (
-            <span className="relative ml-3 flex flex-col leading-tight">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-black/60">
-                roadmap
-              </span>
-              <span className="text-[15px] font-extrabold">
-                {language === 'ru' ? 'Моя траектория' : 'My Trajectory'}
-              </span>
-            </span>
-          )}
           {!sidebarOpen && (
             <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-xl bg-foreground text-background px-3.5 py-2 text-[12px] font-medium opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 shadow-lg z-50">
               {language === 'ru' ? 'Моя траектория' : 'My Trajectory'}
