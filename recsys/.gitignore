@@ -1,5 +1,4 @@
 # Generated datasets and model artifacts — never committed.
-data/
 *.parquet
 *.faiss
 *.npy
