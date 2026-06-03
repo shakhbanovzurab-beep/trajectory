@@ -1,7 +1,8 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { Badge } from '@/src/components/ui/badge'
 import { Button } from '@/src/components/ui/button'
-import { CheckCircle2, Loader2, X } from 'lucide-react'
+import { CheckCircle2, Loader2, X, Lightbulb, BookOpen } from 'lucide-react'
+import { pretty } from './labels'
 import type { TrajectoryNode } from '@/src/lib/trajectoryApi'
 
 interface Props {
@@ -11,6 +12,20 @@ interface Props {
   readOnly: boolean
   onClose: () => void
   onMarkDone: (id: string) => void
+}
+
+function ChipList({ title, slugs }: { title: string; slugs: string[] }) {
+  if (slugs.length === 0) return null
+  return (
+    <div>
+      <p className="mb-1 text-xs font-bold uppercase text-muted-foreground">{title}</p>
+      <div className="flex flex-wrap gap-1">
+        {slugs.map((s) => (
+          <Badge key={s} variant="secondary" className="text-[11px]">{pretty(s)}</Badge>
+        ))}
+      </div>
+    </div>
+  )
 }
 
 export default function TrajectoryNodePanel({ node, done, busy, readOnly, onClose, onMarkDone }: Props) {
@@ -27,7 +42,7 @@ export default function TrajectoryNodePanel({ node, done, busy, readOnly, onClos
               </DialogPrimitive.Title>
 
               <div className="flex flex-wrap gap-2">
-                <Badge variant="outline">{node.category}</Badge>
+                <Badge variant="outline">{pretty(node.category)}</Badge>
                 <Badge variant="secondary">Уровень {node.level}</Badge>
                 <Badge variant="secondary">{node.xp_required} XP</Badge>
                 {node.deprecated && <Badge variant="destructive">устарел</Badge>}
@@ -39,27 +54,35 @@ export default function TrajectoryNodePanel({ node, done, busy, readOnly, onClos
                 </DialogPrimitive.Description>
               )}
 
-              {node.prerequisites.length > 0 && (
-                <div>
-                  <p className="mb-1 text-xs font-bold uppercase text-muted-foreground">Требуется до</p>
-                  <div className="flex flex-wrap gap-1">
-                    {node.prerequisites.map((p) => (
-                      <Badge key={p} variant="outline" className="text-[10px]">{p}</Badge>
-                    ))}
-                  </div>
+              {node.importance && (
+                <div className="rounded-lg border bg-amber-50 p-3 dark:bg-amber-950/30">
+                  <p className="mb-1 flex items-center gap-1.5 text-xs font-bold uppercase text-amber-700 dark:text-amber-400">
+                    <Lightbulb className="size-3.5" />
+                    Почему это важно
+                  </p>
+                  <p className="text-sm text-foreground/90">{node.importance}</p>
                 </div>
               )}
 
-              {node.related_skills.length > 0 && (
+              {node.resources.length > 0 && (
                 <div>
-                  <p className="mb-1 text-xs font-bold uppercase text-muted-foreground">Связанные навыки</p>
-                  <div className="flex flex-wrap gap-1">
-                    {node.related_skills.map((s) => (
-                      <Badge key={s} variant="secondary" className="text-[10px]">{s}</Badge>
+                  <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase text-muted-foreground">
+                    <BookOpen className="size-3.5" />
+                    Что изучить
+                  </p>
+                  <ul className="space-y-1.5">
+                    {node.resources.map((r) => (
+                      <li key={r} className="flex gap-2 text-sm text-foreground/90">
+                        <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-primary" />
+                        {r}
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
               )}
+
+              <ChipList title="Требуется до" slugs={node.prerequisites} />
+              <ChipList title="Связанные навыки" slugs={node.related_skills} />
 
               {!readOnly && !done && (
                 <Button className="mt-auto w-full" disabled={busy} onClick={() => onMarkDone(node.id)}>

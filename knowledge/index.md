@@ -85,3 +85,6 @@
 | [[concepts/docker-compose-env-file-compat]] | Long-form `env_file: [{ required: false }]` needs Compose ≥2.24; older parsers abort the whole `up` — drop `env_file:` when profile-gating | daily/2026-06-03.md | 2026-06-03 |
 | [[concepts/remote-divergence-merge-resolution]] | GitHub/GitLab mirror divergence resolved via merge commit (`9562f04`), never force-push to `main` per CLAUDE.md | daily/2026-06-03.md | 2026-06-03 |
 | [[concepts/vscode-remote-ssh-oom-symptom]] | VS Code Remote-SSH "extension host terminated 3 times" on a constrained VM is `vscode-server` being OOM-killed, not an extension crash | daily/2026-06-03.md | 2026-06-03 |
+| [[concepts/trajectory-roadmap-feature]] | «Моя траектория» roadmap.sh-style learning path: backend orchestrator + LLM prompt, sidebar-footer entry with dashed amber border, zig-zag graph with right-side topic sheet | daily/2026-06-03.md | 2026-06-03 |
+| [[concepts/python-doctor-cc-helper-extraction]] | CC<15 hard rule; ternary-chain functions like `build_inputs` (CC=19) refactor by extracting per-field helper — no suppressions per CLAUDE.md | daily/2026-06-03.md | 2026-06-03 |
+| [[concepts/native-dialog-showmodal-centering]] | `<dialog open>` is non-modal and UA-positioned; `<dialog>` + `showModal()` enters top layer, auto-centers, traps focus, resolves react-doctor a11y | daily/2026-06-03.md | 2026-06-03 |

@@ -145,9 +145,9 @@ export default function Sidebar() {
         <Link
           to="/trajectory"
           className={cn(
-            "group relative flex items-center justify-center rounded-xl border-2 border-dashed bg-transparent transition-all duration-200",
-            "border-amber-400 text-amber-600 hover:bg-amber-400/10 dark:text-amber-400",
-            location.pathname === '/trajectory' && "border-amber-500 bg-amber-400/10",
+            "group relative flex items-center justify-center rounded-xl border-2 border-dashed bg-transparent text-foreground transition-colors duration-200",
+            "border-foreground/30 hover:bg-accent hover:border-foreground/50",
+            location.pathname === '/trajectory' && "border-foreground/60",
             sidebarOpen ? "px-4 py-3" : "p-3",
           )}
         >

@@ -23,13 +23,19 @@ SYSTEM_PROMPT = (
     "3. Траектория ориентирована на конкретную профессиональную роль в строительстве.\n"
     "4. Каждый узел — реальный, применимый навык отрасли с конкретным результатом.\n\n"
     "МОДЕЛЬ УЗЛА: id, title, category, level (1-5), xp_required, prerequisites[], "
-    "related_skills[], outcome.\n"
+    "related_skills[], outcome, importance, resources[].\n"
+    "Для КАЖДОГО узла обязательно заполни:\n"
+    "- importance: 2-4 предложения — почему этот навык важен и зачем он нужен "
+    "именно для целевой роли (с примером реальной рабочей ситуации);\n"
+    "- resources: 3-5 конкретных материалов для изучения (книги, СП/ГОСТ, курсы, "
+    "офиц. документация, видео) — каждый пунктом строкой.\n"
     "XP-ОРИЕНТИРЫ: тема +5, тест +20, практика +50, проект +200, реальный кейс +500.\n"
     "ПОРТФОЛИО: минимум 3 проекта (учебный, прикладной, итоговый capstone).\n\n"
     "ФОРМАТ ВЫВОДА — СТРОГО валидный JSON, без текста вне JSON, ровно такой:\n"
     '{"trajectory_name":"","target_role":"","summary":"",'
     '"nodes":[{"id":"","title":"","category":"","level":1,"xp_required":0,'
-    '"prerequisites":[],"related_skills":[],"outcome":""}],'
+    '"prerequisites":[],"related_skills":[],"outcome":"","importance":"",'
+    '"resources":[]}],'
     '"edges":[{"from":"","to":"","type":"prerequisite"}],'
     '"stages":[{"name":"","description":"","node_ids":[]}],'
     '"projects":[{"name":"","description":"","skills_applied":[],'

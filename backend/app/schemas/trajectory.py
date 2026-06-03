@@ -22,6 +22,8 @@ class TrajectoryNode(BaseModel):
     prerequisites: list[str] = Field(default_factory=list)
     related_skills: list[str] = Field(default_factory=list)
     outcome: str = Field("", max_length=600)
+    importance: str = Field("", max_length=1200)
+    resources: list[str] = Field(default_factory=list)
     deprecated: bool = False
 
 

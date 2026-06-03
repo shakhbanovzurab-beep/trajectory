@@ -26,6 +26,8 @@ export interface TrajectoryNode {
   prerequisites: string[]
   related_skills: string[]
   outcome: string
+  importance: string
+  resources: string[]
   deprecated: boolean
 }
 

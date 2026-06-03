@@ -1,6 +1,6 @@
 import { CheckCircle2 } from 'lucide-react'
 import { cn } from '@/src/lib/utils'
-import { anySlugLabel } from '@/src/lib/internshipsLabels'
+import { pretty } from './labels'
 import type { TrajectoryGraph, TrajectoryNode } from '@/src/lib/trajectoryApi'
 
 interface Section {
@@ -22,13 +22,6 @@ function buildSections(graph: TrajectoryGraph): Section[] {
   const rest = graph.nodes.filter((n) => !used.has(n.id))
   if (rest.length) sections.push({ name: 'Дополнительно', nodes: rest })
   return sections.length ? sections : [{ name: '', nodes: graph.nodes }]
-}
-
-function pretty(slug: string): string {
-  const known = anySlugLabel(slug)
-  if (known) return known
-  const text = slug.replace(/_/g, ' ').trim()
-  return text.charAt(0).toUpperCase() + text.slice(1)
 }
 
 function MilestoneCard({ node, done, onSelect }: { node: TrajectoryNode; done: boolean; onSelect: (id: string) => void }) {

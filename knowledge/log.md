@@ -1,5 +1,10 @@
 # Build Log
 
+## [2026-06-03T12:06:49+00:00] compile | 2026-06-03.md
+- Source: daily/2026-06-03.md
+- Articles created: [[concepts/python-doctor-cc-helper-extraction]], [[concepts/native-dialog-showmodal-centering]]
+- Articles updated: (none — recsys-optional-service-hotfix, backend-worker-oom-diagnosis, docker-compose-env-file-compat, remote-divergence-merge-resolution, vscode-remote-ssh-oom-symptom, and trajectory-roadmap-feature were already compiled in earlier passes from this same daily log; index entry added for trajectory-roadmap-feature which had been written but not indexed)
+
 ## [2026-06-03T07:08:36+00:00] compile | 2026-06-02.md
 - Source: daily/2026-06-02.md
 - Articles created: [[concepts/recsys-optional-service-hotfix]], [[concepts/masonry-card-layout]], [[concepts/mobile-layout-double-padding-pitfall]]
