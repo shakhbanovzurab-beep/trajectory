@@ -145,16 +145,13 @@ export default function Sidebar() {
         <Link
           to="/trajectory"
           className={cn(
-            "group relative flex items-center overflow-hidden rounded-xl transition-all duration-300",
-            "bg-gradient-to-br from-amber-300 via-yellow-400 to-amber-500 text-black",
-            "shadow-[0_4px_20px_-4px_rgba(245,158,11,0.6)] hover:shadow-[0_6px_28px_-4px_rgba(245,158,11,0.85)]",
-            "ring-1 ring-black/10 hover:-translate-y-0.5",
-            location.pathname === '/trajectory' && "ring-2 ring-black/40",
-            sidebarOpen ? "px-4 py-3 justify-center" : "justify-center p-3",
+            "group relative flex items-center justify-center rounded-xl border-2 border-dashed bg-transparent transition-all duration-200",
+            "border-amber-400 text-amber-600 hover:bg-amber-400/10 dark:text-amber-400",
+            location.pathname === '/trajectory' && "border-amber-500 bg-amber-400/10",
+            sidebarOpen ? "px-4 py-3" : "p-3",
           )}
         >
-          <span className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.55),transparent_55%)] opacity-70" />
-          <span className="relative text-[15px] font-extrabold">
+          <span className="text-[15px] font-extrabold">
             {sidebarOpen
               ? (language === 'ru' ? 'Моя траектория' : 'My Trajectory')
               : (language === 'ru' ? 'МТ' : 'MT')}

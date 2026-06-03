@@ -160,6 +160,18 @@ export function labelOf(kind: LabelKind, slug: string): string {
   return RU_LOOKUPS[kind]?.[slug] || slug
 }
 
+// Cross-catalogue lookup for slugs of unknown kind (e.g. LLM-generated
+// trajectory skills). Tools/roles take priority on the rare key collision.
+const ALL_RU: Record<string, string> = {
+  ...AI_TOOLS_RU, ...NORMATIVE_DOCS_RU, ...POSITION_TYPES_RU, ...OBJECT_TYPES_RU,
+  ...DOC_SECTIONS_RU, ...SOFT_SKILLS_RU, ...SPECIALIZED_SKILLS_RU,
+  ...TOOLS_RU, ...ROLES_RU,
+}
+
+export function anySlugLabel(slug: string): string | null {
+  return ALL_RU[slug] ?? null
+}
+
 export function labelsOf(kind: LabelKind, slugs: readonly string[] | null | undefined): string[] {
   if (!slugs) return []
   return slugs.map((s) => labelOf(kind, s))
