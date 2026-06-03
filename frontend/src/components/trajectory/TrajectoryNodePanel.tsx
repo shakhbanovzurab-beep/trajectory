@@ -14,8 +14,8 @@ interface Props {
   onMarkDone: (id: string) => void
 }
 
-function ChipList({ title, slugs }: { title: string; slugs: string[] }) {
-  if (slugs.length === 0) return null
+function ChipList({ title, slugs }: { title: string; slugs?: string[] }) {
+  if (!slugs || slugs.length === 0) return null
   return (
     <div>
       <p className="mb-1 text-xs font-bold uppercase text-muted-foreground">{title}</p>
@@ -64,7 +64,7 @@ export default function TrajectoryNodePanel({ node, done, busy, readOnly, onClos
                 </div>
               )}
 
-              {node.resources.length > 0 && (
+              {(node.resources?.length ?? 0) > 0 && (
                 <div>
                   <p className="mb-1.5 flex items-center gap-1.5 text-xs font-bold uppercase text-muted-foreground">
                     <BookOpen className="size-3.5" />

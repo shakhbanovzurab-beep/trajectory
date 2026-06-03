@@ -25,7 +25,7 @@ function buildSections(graph: TrajectoryGraph): Section[] {
 }
 
 function MilestoneCard({ node, done, onSelect }: { node: TrajectoryNode; done: boolean; onSelect: (id: string) => void }) {
-  const related = node.related_skills.slice(0, 6)
+  const related = (node.related_skills ?? []).slice(0, 6)
   return (
     <button
       type="button"
