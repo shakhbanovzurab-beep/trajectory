@@ -382,6 +382,11 @@ async def _ensure_channel_tables():
             text("DELETE FROM channels WHERE slug = ANY(:slugs)"),
             {"slugs": OBSOLETE_CHANNELS},
         )
+        # Legacy side-job chat channels (Phase 3a: slug "sj-<id>", name
+        # "Подработка · …") leaked into the community list. Side-job chat now
+        # uses its own infra (side_job_messages), so drop them; child rows
+        # (messages, bans, reads) cascade.
+        await db.execute(text("DELETE FROM channels WHERE slug LIKE 'sj-%'"))
         for slug, name, admin_only, sort_order in DEFAULT_CHANNELS:
             await db.execute(
                 text(
