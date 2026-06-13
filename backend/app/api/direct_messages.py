@@ -195,6 +195,22 @@ def _new_dm_message_dict(msg: DirectMessage, sender: User, current_user_id: str)
     return _msg_to_dict(msg, sender, {}, current_user_id)
 
 
+async def _broadcast_new_dm(sender: User, target: User, resp: dict) -> None:
+    """Push a new_dm to both parties. peer_* is the other side per recipient,
+    so each client can build a correct conversation row before it knows them."""
+    from app.api.ws import manager
+
+    receiver_resp = {**resp, "is_mine": False}
+    await manager.send_to_user(target.id, {
+        "type": "new_dm", "conversation_user_id": sender.id,
+        "peer_name": sender.name, "peer_avatar": sender.avatar_url, "message": receiver_resp,
+    })
+    await manager.send_to_user(sender.id, {
+        "type": "new_dm", "conversation_user_id": target.id,
+        "peer_name": target.name, "peer_avatar": target.avatar_url, "message": resp,
+    })
+
+
 async def _load_msg_for_participant(
     db: AsyncSession, message_id: int, user_id: str,
 ) -> tuple[DirectMessage, DirectConversation]:
@@ -483,28 +499,7 @@ async def send_message(
         if rtxt:
             resp["reply_preview"] = rtxt[:100]
 
-    # Broadcast via WebSocket
-    from app.api.ws import manager
-
-    receiver_resp = dict(resp)
-    receiver_resp["is_mine"] = False
-    await manager.send_to_user(
-        user_id,
-        {
-            "type": "new_dm",
-            "conversation_user_id": user.id,
-            "message": receiver_resp,
-        },
-    )
-    await manager.send_to_user(
-        user.id,
-        {
-            "type": "new_dm",
-            "conversation_user_id": user_id,
-            "message": resp,
-        },
-    )
-
+    await _broadcast_new_dm(user, target, resp)
     _push_dm(user_id, user, req.text.strip())
 
     return resp
@@ -720,10 +715,7 @@ async def upload_dm_file(
     resp = _new_dm_message_dict(msg, user, user.id)
     resp["reply_preview"] = None
 
-    from app.api.ws import manager
-    receiver_resp = {**resp, "is_mine": False}
-    await manager.send_to_user(user_id, {"type": "new_dm", "conversation_user_id": user.id, "message": receiver_resp})
-    await manager.send_to_user(user.id, {"type": "new_dm", "conversation_user_id": user_id, "message": resp})
+    await _broadcast_new_dm(user, target, resp)
     _push_dm(user_id, user, _dm_last_text(text, msg_type))
     return resp
 

@@ -43,6 +43,7 @@ import PollCreateModal from '@/src/components/channels/PollCreateModal'
 import LocationPickerModal from '@/src/components/channels/LocationPickerModal'
 import MediaViewer from '@/src/components/channels/MediaViewer'
 import VacancyPickerModal from '@/src/components/channels/VacancyPickerModal'
+import VacancyCard from '@/src/components/channels/VacancyCard'
 import { decodeVacancyCard, encodeVacancyCard, type VacancyCardData } from '@/src/components/channels/VacancyCard.codec'
 
 const QUICK_REACTIONS = ['👍', '❤️', '😂', '😮', '😢', '🔥']
@@ -222,6 +223,15 @@ function formatPreview(text: string | null | undefined, ru = true): string {
   return text
 }
 
+// Conversation-list preview for a message, mirroring the backend's _dm_last_text
+// so optimistic WS updates match what a page reload shows (e.g. "[аудио]").
+function dmPreview(msg: { text: string | null; message_type?: string | null }): string {
+  if (msg.text) return msg.text
+  if (msg.message_type === 'voice') return '[аудио]'
+  if (msg.message_type === 'video_note') return '[видео]'
+  return '[файл]'
+}
+
 // ---------- Swipeable Conversation Row ----------
 function SwipeableConvRow({
   conv, isActive, unread, onSelect, onDelete, language,
@@ -340,7 +350,7 @@ function SwipeableConvRow({
           </div>
           <div className="flex items-center justify-between mt-0.5">
             <p className="text-xs text-muted-foreground truncate">
-              {conv.last_message || (language === 'ru' ? 'Нет сообщений' : 'No messages')}
+              {formatPreview(conv.last_message, language === 'ru') || (language === 'ru' ? 'Нет сообщений' : 'No messages')}
             </p>
             {unread > 0 && (
               <Badge className="ml-2 h-5 min-w-[20px] px-1.5 text-[10px] bg-primary">
@@ -1048,6 +1058,8 @@ const DMMessageBubble = React.memo(function DMMessageBubble({
           {/* Text message */}
           {!isVoice && msg.text && (() => {
             const displayText = msg._translated && msg._translatedText ? msg._translatedText : msg.text
+            const vacancy = decodeVacancyCard(msg.text)
+            if (vacancy) return <VacancyCard data={vacancy} isOwn={msg.is_mine} />
             const poll = decodePoll(msg.text)
             if (poll) return <PollCard data={poll} messageId={msg.id} isOwn={msg.is_mine} />
             const location = decodeLocation(msg.text)
@@ -1476,6 +1488,20 @@ function ChatArea({
           </p>
         </div>
       ) : (<>
+      {/* Vacancy preview */}
+      {pendingVacancy && (
+        <div className="flex items-center gap-2 px-4 py-2 border-t bg-muted/30">
+          <Briefcase className="size-4 text-primary shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-medium text-primary truncate">{pendingVacancy.title}</p>
+            <p className="text-xs text-muted-foreground truncate">{pendingVacancy.company}</p>
+          </div>
+          <button type="button" onClick={() => setPendingVacancy(null)} className="p-1 hover:bg-muted rounded shrink-0">
+            <X className="size-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* Reply bar */}
       {replyTo && (
         <div className="px-4 py-2 bg-muted/50 border-t flex items-center gap-2">
@@ -1617,7 +1643,7 @@ function ChatArea({
               </button>
             </div>
 
-            {text.trim() ? (
+            {(text.trim() || pendingVacancy) ? (
               <Button size="icon" className="shrink-0 size-[38px] rounded-xl" onClick={handleSend}>
                 <Send className="size-4" />
               </Button>
@@ -1820,7 +1846,7 @@ export default function DirectMessages() {
         if (existing) {
           return prev.map(c =>
             c.user_id === data.conversation_user_id
-              ? { ...c, last_message: msg.text || '[медиа]', last_message_at: msg.created_at }
+              ? { ...c, last_message: dmPreview(msg), last_message_at: msg.created_at }
               : c
           ).sort((a, b) => {
             if (!a.last_message_at) return 1
@@ -1828,13 +1854,16 @@ export default function DirectMessages() {
             return new Date(b.last_message_at).getTime() - new Date(a.last_message_at).getTime()
           })
         } else {
+          // peer_* (the conversation partner) comes from the server; for our
+          // own echo msg.sender_name is *us*, so never use it as the row name.
+          const ev = data as any
           return [{
             id: msg.conversation_id,
             user_id: data.conversation_user_id!,
-            user_name: msg.sender_name,
-            user_avatar: msg.sender_avatar,
+            user_name: ev.peer_name ?? msg.sender_name,
+            user_avatar: ev.peer_avatar ?? msg.sender_avatar,
             user_job_title: null,
-            last_message: msg.text || '[медиа]',
+            last_message: dmPreview(msg),
             last_message_at: msg.created_at,
             unread_count: 0,
           }, ...prev]
