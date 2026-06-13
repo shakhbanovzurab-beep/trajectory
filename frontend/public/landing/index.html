@@ -1235,13 +1235,22 @@ function switchFlow(idx){
        edges:[[[-0.18,0.62],[-0.18,1.06]],[[0.26,0.62],[0.26,1.06]]],
        center:[[0.04,0.62],[0.04,1.06]]},
     ],
-    trees:[[-1.95,1.22],[1.95,1.22],[-1.55,-0.95],[2.05,-0.30],[1.45,1.00]],
-    contour:{cx:1.70,cy:-0.78,rings:[0.30,0.46,0.64,0.82]},
+    // trees kept off roads, building footprint and the access lane
+    trees:[
+      [-1.55,-0.95],[-1.75,-0.45],[-1.95,0.05],[-1.78,0.55],[-1.50,0.95],
+      [-0.75,0.95],[0.55,0.96],[1.00,0.97],
+      [1.55,0.50],[1.72,-0.05],
+      [-0.85,-1.02],[-0.20,-1.06],[0.45,-1.02],
+      [-1.90,1.60],[-0.95,1.60],[0.00,1.60],[0.95,1.60],[1.90,1.60],
+    ],
+    contour:{cx:1.95,cy:-0.85,rings:[0.30,0.46,0.64,0.82]},
     net:{
-      lines:[[[0.04,1.06],[0.04,0.30]],[[0.04,0.30],[CORE.x,0.30]],
-        [[CORE.x,0.30],[CORE.x,0.00]],[[0.04,0.30],[0.90,0.08]]],
-      nodes:[[0.04,1.06],[0.04,0.30],[CORE.x,0.30],[0.90,0.08]],
-      risers:[[CORE.x,-0.15],[CORE.x,0.30]],
+      water:[[-1.90,0.98],[0.05,0.98],[0.05,0.30],[CORE.x,0.30]],
+      waterValves:[[-1.00,0.98],[0.05,0.98],[CORE.x,0.30]],
+      sewer:[[0.40,1.34],[0.40,0.50],[0.85,0.50],[0.85,0.05]],
+      manholes:[[0.40,1.34],[0.40,0.50],[0.85,0.50],[0.85,0.05]],
+      risers:[[CORE.x,-0.15],[CORE.x,0.30],[0.85,0.05]],
+      labels:[['ВОДОПРОВОД',-1.90,0.98],['КАНАЛИЗАЦИЯ',0.40,1.34]],
     },
   };
   function project(x,y,z,p,cx,cy,scale){
@@ -1286,19 +1295,29 @@ function switchFlow(idx){
       });
       ctx.setLineDash([]);ctx.restore();
     }
-    // engineering networks — trunks, junctions, risers (инженерные сети)
+    // engineering networks — water + sewer with valves, manholes, risers
     if(fB>0){
-      const a=clamp((fB-0.08)/0.5,0,1),ext=ease(fB);
+      const a=clamp((fB-0.08)/0.5,0,1),ext=ease(fB),N=SITE.net;
       ctx.save();ctx.globalAlpha=a*(0.55+0.45*fC);
-      L(COL.line2,1.0,[6,5]);
-      SITE.net.lines.forEach(seg=>strokePoly(projPath(seg,proj)));
-      ctx.setLineDash([]);
-      ctx.fillStyle='rgba(255,255,255,0.65)';
-      SITE.net.nodes.forEach(nd=>{const[x,y]=proj(nd[0],nd[1],0);ctx.fillRect(x-2.2,y-2.2,4.4,4.4);});
+      // водопровод — штриховая трасса, квадратные задвижки
+      L(COL.line2,1.0,[7,5]);strokePoly(projPath(N.water,proj));ctx.setLineDash([]);
+      ctx.fillStyle='rgba(255,255,255,0.7)';
+      N.waterValves.forEach(([vx,vy])=>{const[x,y]=proj(vx,vy,0);ctx.fillRect(x-2.4,y-2.4,4.8,4.8);});
+      // канализация — пунктир, круглые колодцы
+      L(COL.line2,1.0,[2,5]);strokePoly(projPath(N.sewer,proj));ctx.setLineDash([]);
+      N.manholes.forEach(([mx,my])=>{const[x,y]=proj(mx,my,0);
+        ctx.beginPath();ctx.arc(x,y,3.0,0,Math.PI*2);ctx.fillStyle='rgba(0,0,0,0.55)';ctx.fill();
+        L(COL.line2,0.9);ctx.stroke();});
+      // стояки в ядре, поднимаются с каркасом
       L(COL.line2,0.9,[4,5]);
-      SITE.net.risers.forEach(([x,y])=>{const A=proj(x,y,0),B=proj(x,y,FH*7.0*ext);
+      N.risers.forEach(([x,y])=>{const A=proj(x,y,0),B=proj(x,y,FH*7.0*ext);
         ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();});
-      ctx.setLineDash([]);ctx.restore();
+      ctx.setLineDash([]);
+      // CAD-выноски сетей
+      ctx.globalAlpha=a*0.55;ctx.fillStyle=COL.line2;
+      ctx.font='9px ui-monospace,SFMono-Regular,Menlo,monospace';
+      N.labels.forEach(([txt,lx,ly])=>{const[x,y]=proj(lx,ly,0);ctx.fillText(txt,x+7,y-5);});
+      ctx.restore();
     }
     // landscape — trees grow in (озеленение)
     if(fC>0){
@@ -1311,6 +1330,26 @@ function switchFlow(idx){
       });
       ctx.restore();
     }
+  }
+  function drawCars(proj,fC){
+    if(fC<=0)return;const a=ease(fC);if(a<=0)return;
+    const now=(typeof performance!=='undefined'?performance.now():0)/1000;
+    const x0=-2.15,x1=2.15,span=x1-x0,W=0.085,D=0.045,Hc=0.05;
+    const lanes=[{y:1.15,dir:1,sp:0.075},{y:1.33,dir:-1,sp:0.062}];
+    ctx.save();ctx.globalAlpha=a;
+    lanes.forEach((ln,li)=>{
+      for(let k=0;k<7;k++){
+        let fr=((k+li*0.5)/7+ln.dir*now*ln.sp)%1;if(fr<0)fr+=1;
+        const cxp=x0+fr*span,cyp=ln.y;
+        const f=[[cxp-W,cyp-D],[cxp+W,cyp-D],[cxp+W,cyp+D],[cxp-W,cyp+D]];
+        const base=f.map(([x,y])=>proj(x,y,0)),top=f.map(([x,y])=>proj(x,y,Hc));
+        fillPoly(top,'rgba(255,255,255,0.22)');L(COL.line2,0.7);strokePoly(top,true);
+        for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(base[i][0],base[i][1]);ctx.lineTo(top[i][0],top[i][1]);ctx.stroke();}
+        const lead=proj(cxp+ln.dir*W,cyp,Hc*0.5);
+        ctx.fillStyle='rgba(255,255,255,0.9)';ctx.beginPath();ctx.arc(lead[0],lead[1],1.4,0,Math.PI*2);ctx.fill();
+      }
+    });
+    ctx.restore();
   }
   function draw(p){
     const W=canvas.clientWidth,H=canvas.clientHeight;ctx.clearRect(0,0,W,H);
@@ -1430,6 +1469,7 @@ function switchFlow(idx){
       });
       ctx.restore();
     }
+    drawCars(proj,fC);
   }
   let p=0,targetP=0,lastY=window.scrollY,inertia=0;
   function update(){
