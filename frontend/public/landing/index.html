@@ -1277,6 +1277,7 @@ function switchFlow(idx){
       });
       ctx.setLineDash([]);ctx.restore();
     }
+    drawRiver(proj,fA,fB,fC);
     // roads — blueprint lines, then paved surface with markings (дороги)
     if(fA>0&&fC<1){
       ctx.save();ctx.globalAlpha=fA*(1-0.9*fC);
@@ -1331,35 +1332,149 @@ function switchFlow(idx){
       ctx.restore();
     }
   }
+  function drawRiver(proj,fA,fB,fC){
+    // река проходит по дальней стороне участка (y от -1.55 до -2.10)
+    const RY0=-2.10,RY1=-1.55,now=(typeof performance!=='undefined'?performance.now():0)/1000;
+    // береговые линии — появляются с фазы А
+    if(fA>0){
+      const a=clamp(fA*1.5,0,1);ctx.save();ctx.globalAlpha=a*0.55;
+      L(COL.dim,0.9,[4,4]);
+      strokePoly(projPath([[-4.5,RY0],[4.5,RY0]],proj));
+      strokePoly(projPath([[-4.5,RY1],[4.5,RY1]],proj));
+      ctx.setLineDash([]);ctx.restore();
+    }
+    // анимированная вода — рябь (тихие волны вдоль х)
+    if(fC>0){
+      const a=ease(fC);ctx.save();ctx.globalAlpha=a*0.30;
+      const riverMid=(RY0+RY1)/2,riverHW=(RY1-RY0)/2;
+      // заливка воды
+      const shore=[[-4.5,RY0],[-4.5,RY1],[4.5,RY1],[4.5,RY0]];
+      fillPoly(projPath(shore,proj),'rgba(180,210,255,0.18)');
+      // волны — горизонтальные штриховые линии
+      L('rgba(255,255,255,0.55)',0.65,[8,10]);
+      for(let ri=0;ri<4;ri++){
+        const ry=RY0+riverHW*0.25+ri*riverHW*0.18;
+        const off=(now*0.07+ri*0.25)%1*1.2-0.6;
+        const seg=[[-4.5+off,ry],[4.5+off,ry]];
+        strokePoly(projPath(seg,proj));
+      }
+      ctx.setLineDash([]);ctx.restore();
+      // береговые линии в реальности — жирнее
+      ctx.save();ctx.globalAlpha=a*0.65;L(COL.line2,1.1);
+      strokePoly(projPath([[-4.5,RY0],[4.5,RY0]],proj));
+      strokePoly(projPath([[-4.5,RY1],[4.5,RY1]],proj));
+      ctx.restore();
+    }
+    // мост (появляется с фазы B/C) — пролёт + перила + опоры
+    if(fB>0){
+      const a=clamp((fB-0.3)/0.5,0,1)*ease(fB);if(a<=0)return;
+      const ext=ease(fB);
+      const BX0=-0.30,BX1=0.30,BW=0.07; // ширина проезжей части моста
+      const DECK=0.012; // высота пролёта (z)
+      ctx.save();ctx.globalAlpha=a;
+      // пролёт — тело моста (полотно)
+      const deckFace=[
+        [BX0,RY0,0],[BX1,RY0,0],[BX1,RY1,0],[BX0,RY1,0],
+      ];
+      const deckTop=[
+        [BX0-BW,RY0,DECK],[BX1+BW,RY0,DECK],[BX1+BW,RY1,DECK],[BX0-BW,RY1,DECK],
+      ];
+      fillPoly(projPath(deckTop,proj),'rgba(255,255,255,0.18)');
+      L(COL.line,1.1);strokePoly(projPath(deckTop,proj),true);
+      // перила — два ряда столбиков
+      [BX0-BW+0.010, BX1+BW-0.010].forEach(bx=>{
+        const railH=0.06*ext;
+        for(let ri=0;ri<6;ri++){
+          const ry=RY0+(RY1-RY0)*ri/5;
+          const A=proj(bx,ry,DECK),B=proj(bx,ry,DECK+railH);
+          L(COL.line,0.8);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();
+        }
+        // горизонтальный поручень
+        const railPts=[];for(let ri=0;ri<=8;ri++)railPts.push([bx,RY0+(RY1-RY0)*ri/8,DECK+railH*ext]);
+        L(COL.line,1.0);strokePoly(projPath(railPts,proj));
+      });
+      // опоры в воде (два устоя)
+      [[BX0-BW*0.3,RY0+0.28],[BX0-BW*0.3,RY1-0.28],[BX1+BW*0.3,RY0+0.28],[BX1+BW*0.3,RY1-0.28]].forEach(([px,py])=>{
+        const pilH=0.10*ext;
+        const pts=[
+          [px-0.024,py-0.018,0],[px+0.024,py-0.018,0],[px+0.024,py+0.018,0],[px-0.024,py+0.018,0],
+        ];
+        fillPoly(projPath(pts,proj),'rgba(255,255,255,0.08)');
+        L(COL.line2,0.9);strokePoly(projPath(pts,proj),true);
+        const topPts=pts.map(([x,y])=>[x,y,pilH]);
+        fillPoly(projPath(topPts,proj),'rgba(255,255,255,0.20)');
+        L(COL.line,1.0);strokePoly(projPath(topPts,proj),true);
+        for(let i=0;i<4;i++){const A=proj(pts[i][0],pts[i][1],0),B=proj(topPts[i][0],topPts[i][1],pilH);
+          ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();}
+      });
+      ctx.restore();
+    }
+  }
   function drawCars(proj,fC){
     if(fC<=0)return;const a=ease(fC);if(a<=0)return;
     const now=(typeof performance!=='undefined'?performance.now():0)/1000;
     const x0=-4.8,x1=4.8,span=x1-x0,N=11;
     const lanes=[{y:1.15,dir:1,sp:0.045},{y:1.33,dir:-1,sp:0.038}];
-    // solid box with three shaded faces (как объёмы здания)
-    const box=(cx,cy,hl,hw,z0,z1,sh)=>{
-      const f=[[cx-hl,cy-hw],[cx+hl,cy-hw],[cx+hl,cy+hw],[cx-hl,cy+hw]];
-      const face=(poly,s)=>{const p4=poly.map(([x,y,z])=>proj(x,y,z));
-        fillPoly(p4,'rgba(255,255,255,'+s+')');L(COL.line2,0.7);strokePoly(p4,true);};
-      face([[f[3][0],f[3][1],z0],[f[0][0],f[0][1],z0],[f[0][0],f[0][1],z1],[f[3][0],f[3][1],z1]],sh*0.7);
-      face([[f[2][0],f[2][1],z0],[f[3][0],f[3][1],z0],[f[3][0],f[3][1],z1],[f[2][0],f[2][1],z1]],sh);
-      face([[f[0][0],f[0][1],z1],[f[1][0],f[1][1],z1],[f[2][0],f[2][1],z1],[f[3][0],f[3][1],z1]],sh*1.4);
+    // helpers
+    const f3=(p3,fill,lw)=>{
+      const p2=p3.map(([x,y,z])=>proj(x,y,z));
+      ctx.beginPath();p2.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));ctx.closePath();
+      if(fill){ctx.fillStyle=fill;ctx.fill();}L(COL.line2,lw||0.6);ctx.stroke();
+    };
+    const dot=(wx,wy,wz,r,c)=>{const[sx,sy]=proj(wx,wy,wz);ctx.fillStyle=c;ctx.beginPath();ctx.arc(sx,sy,r,0,Math.PI*2);ctx.fill();};
+    const vl=(wx,wy,za,zb)=>{const[ax,ay]=proj(wx,wy,za),[bx,by]=proj(wx,wy,zb);ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();};
+    const wheel=(wx,wy)=>f3([[wx-0.015,wy,0.003],[wx+0.015,wy,0.003],[wx+0.015,wy,0.021],[wx-0.015,wy,0.021]],'rgba(8,8,8,0.82)',0.45);
+    const sedan=(cx,cy,d)=>{
+      const HL=0.082,HW=0.048,ZB=0.036,ZC=0.074,cW=HW*0.87;
+      const cF=cx+d*0.008,cB=cx-d*0.048,wS=cx+d*HL*0.56,wR=cx-d*HL*0.68;
+      // wheels on visible near side
+      wheel(cx+d*0.056,cy+HW);wheel(cx-d*0.054,cy+HW);
+      // body — near side, front face, hood
+      f3([[cx-HL,cy+HW,0],[cx+HL,cy+HW,0],[cx+HL,cy+HW,ZB],[cx-HL,cy+HW,ZB]],'rgba(255,255,255,0.14)',0.65);
+      f3([[cx+d*HL,cy-HW,0],[cx+d*HL,cy+HW,0],[cx+d*HL,cy+HW,ZB],[cx+d*HL,cy-HW,ZB]],'rgba(255,255,255,0.22)',0.70);
+      f3([[cx-HL,cy-HW,ZB],[cx+HL,cy-HW,ZB],[cx+HL,cy+HW,ZB],[cx-HL,cy+HW,ZB]],'rgba(255,255,255,0.30)',0.70);
+      // windshield slope (angled from cabin top down to hood front)
+      f3([[cF,cy-cW,ZC],[cF,cy+cW,ZC],[wS,cy+HW*0.91,ZB],[wS,cy-HW*0.91,ZB]],'rgba(195,218,255,0.18)',0.50);
+      // rear slope
+      f3([[cB,cy-cW,ZC],[cB,cy+cW,ZC],[wR,cy+HW*0.89,ZB],[wR,cy-HW*0.89,ZB]],'rgba(255,255,255,0.06)',0.45);
+      // side glass + roof
+      f3([[cB,cy+cW,ZB],[cF,cy+cW,ZB],[cF,cy+cW,ZC],[cB,cy+cW,ZC]],'rgba(195,215,255,0.16)',0.55);
+      f3([[cB,cy-cW,ZC],[cF,cy-cW,ZC],[cF,cy+cW,ZC],[cB,cy+cW,ZC]],'rgba(255,255,255,0.36)',0.65);
+      // headlights (front) + taillights (rear, dim)
+      dot(cx+d*HL,cy-HW*0.46,ZB*0.55,1.5,'rgba(255,255,255,0.95)');
+      dot(cx+d*HL,cy+HW*0.08,ZB*0.55,1.5,'rgba(255,255,255,0.95)');
+      dot(cx-d*HL,cy-HW*0.46,ZB*0.50,1.1,'rgba(255,255,255,0.40)');
+      dot(cx-d*HL,cy+HW*0.08,ZB*0.50,1.1,'rgba(255,255,255,0.40)');
+    };
+    const truck=(cx,cy,d)=>{
+      const HW=0.052,ZT=0.082,ZK=0.108;
+      const fX=cx+d*0.168,mX=cx+d*0.060,rX=cx-d*0.168;
+      // 3 axles of wheels on near side
+      wheel(cx-d*0.130,cy+HW);wheel(cx-d*0.042,cy+HW);wheel(cx+d*0.118,cy+HW);
+      // cargo box — near side + top
+      f3([[rX,cy+HW,0],[mX,cy+HW,0],[mX,cy+HW,ZT],[rX,cy+HW,ZT]],'rgba(255,255,255,0.12)',0.65);
+      f3([[rX,cy-HW,ZT],[mX,cy-HW,ZT],[mX,cy+HW,ZT],[rX,cy+HW,ZT]],'rgba(255,255,255,0.24)',0.70);
+      // cargo panel lines (vertical planks on near side)
+      L(COL.line2,0.38);vl(cx-d*0.058,cy+HW,0.003,ZT);vl(cx-d*0.110,cy+HW,0.003,ZT);
+      // cab — near side, front face, roof
+      f3([[mX,cy+HW,0],[fX,cy+HW,0],[fX,cy+HW,ZK],[mX,cy+HW,ZK]],'rgba(255,255,255,0.16)',0.65);
+      f3([[fX,cy-HW,0],[fX,cy+HW,0],[fX,cy+HW,ZK],[fX,cy-HW,ZK]],'rgba(255,255,255,0.26)',0.70);
+      f3([[mX,cy-HW,ZK],[fX,cy-HW,ZK],[fX,cy+HW,ZK],[mX,cy+HW,ZK]],'rgba(255,255,255,0.30)',0.70);
+      // windshield (angled upper front of cab)
+      f3([[fX,cy-HW*0.88,ZK*0.45],[fX,cy+HW*0.88,ZK*0.45],[mX+d*0.014,cy+HW*0.85,ZK],[mX+d*0.014,cy-HW*0.85,ZK]],'rgba(195,218,255,0.22)',0.50);
+      // exhaust stack above rear of cab
+      L(COL.line,0.85);vl(mX+d*0.010,cy-HW*0.55,ZK*0.88,ZK*1.52);
+      // headlights + taillight
+      dot(fX,cy-HW*0.50,ZK*0.28,1.5,'rgba(255,255,255,0.95)');
+      dot(fX,cy+HW*0.08,ZK*0.28,1.5,'rgba(255,255,255,0.95)');
+      dot(rX,cy-HW*0.48,ZT*0.46,1.1,'rgba(255,255,255,0.35)');
     };
     ctx.save();ctx.globalAlpha=a;
     lanes.forEach((ln,li)=>{
       for(let k=0;k<N;k++){
         let fr=((k+li*0.5)/N+ln.dir*now*ln.sp)%1;if(fr<0)fr+=1;
         const cxp=x0+fr*span,cyp=ln.y,d=ln.dir;
-        const truck=((k+li*4)%8===0);          // ~15% грузовых
-        if(truck){
-          box(cxp-d*0.04,cyp,0.13,0.052,0,0.10,0.14); // кузов
-          box(cxp+d*0.12,cyp,0.04,0.05,0,0.085,0.20); // кабина
-        }else{
-          box(cxp,cyp,0.085,0.05,0,0.05,0.16);            // капот/база
-          box(cxp-d*0.012,cyp,0.052,0.043,0.05,0.088,0.22); // салон
-        }
-        const lead=proj(cxp+d*(truck?0.16:0.10),cyp,0.04);
-        ctx.fillStyle='rgba(255,255,255,0.95)';ctx.beginPath();ctx.arc(lead[0],lead[1],1.4,0,Math.PI*2);ctx.fill();
+        if((k+li*4)%7===0)truck(cxp,cyp,d);else sedan(cxp,cyp,d);
       }
     });
     ctx.restore();
