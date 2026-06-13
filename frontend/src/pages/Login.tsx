@@ -611,11 +611,13 @@ export default function Login() {
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
           <div className="flex justify-center">
-            <img
-              src={theme === 'dark' ? '/logo-white.svg' : '/logo-black.svg'}
-              alt="Траектория"
-              className="h-12"
-            />
+            <a href="/" aria-label="Траектория — на главную">
+              <img
+                src={theme === 'dark' ? '/logo-white.svg' : '/logo-black.svg'}
+                alt="Траектория"
+                className="h-12"
+              />
+            </a>
           </div>
         </div>
 
