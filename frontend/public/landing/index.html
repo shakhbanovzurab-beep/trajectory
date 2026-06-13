@@ -563,7 +563,7 @@ section{position:relative;}
         <span class="accent-word">Замысел</span> становится<br><span class="accent-word">реальностью</span>
       </h2>
       <p class="reality-sub">
-        От первых шагов в профессии — к навыкам, практике и первому месту в индустрии. Проектировщик, геодезист, сметчик, строитель — «Траектория» ведёт каждого своим маршрутом.
+        От первых шагов в профессии — к навыкам, практике и первому месту в индустрии. Проектировщик, геодезист, сметчик, строитель — «Траектория» ведёт каждого своим путём.
       </p>
       <div class="reality-actions">
         <a href="/login?register=true" class="btn btn-white btn-lg">
@@ -1228,9 +1228,9 @@ function switchFlow(idx){
   // Site beyond the building — roads, terrain, utilities, landscape
   const SITE={
     roads:[
-      {poly:[[-2.30,1.06],[2.30,1.06],[2.30,1.42],[-2.30,1.42]],
-       edges:[[[-2.30,1.06],[2.30,1.06]],[[-2.30,1.42],[2.30,1.42]]],
-       center:[[-2.30,1.24],[2.30,1.24]]},
+      {poly:[[-5.00,1.06],[5.00,1.06],[5.00,1.42],[-5.00,1.42]],
+       edges:[[[-5.00,1.06],[5.00,1.06]],[[-5.00,1.42],[5.00,1.42]]],
+       center:[[-5.00,1.24],[5.00,1.24]]},
       {poly:[[-0.18,0.62],[0.26,0.62],[0.26,1.06],[-0.18,1.06]],
        edges:[[[-0.18,0.62],[-0.18,1.06]],[[0.26,0.62],[0.26,1.06]]],
        center:[[0.04,0.62],[0.04,1.06]]},
@@ -1334,19 +1334,32 @@ function switchFlow(idx){
   function drawCars(proj,fC){
     if(fC<=0)return;const a=ease(fC);if(a<=0)return;
     const now=(typeof performance!=='undefined'?performance.now():0)/1000;
-    const x0=-2.15,x1=2.15,span=x1-x0,W=0.085,D=0.045,Hc=0.05;
-    const lanes=[{y:1.15,dir:1,sp:0.075},{y:1.33,dir:-1,sp:0.062}];
+    const x0=-4.8,x1=4.8,span=x1-x0,N=11;
+    const lanes=[{y:1.15,dir:1,sp:0.045},{y:1.33,dir:-1,sp:0.038}];
+    // solid box with three shaded faces (как объёмы здания)
+    const box=(cx,cy,hl,hw,z0,z1,sh)=>{
+      const f=[[cx-hl,cy-hw],[cx+hl,cy-hw],[cx+hl,cy+hw],[cx-hl,cy+hw]];
+      const face=(poly,s)=>{const p4=poly.map(([x,y,z])=>proj(x,y,z));
+        fillPoly(p4,'rgba(255,255,255,'+s+')');L(COL.line2,0.7);strokePoly(p4,true);};
+      face([[f[3][0],f[3][1],z0],[f[0][0],f[0][1],z0],[f[0][0],f[0][1],z1],[f[3][0],f[3][1],z1]],sh*0.7);
+      face([[f[2][0],f[2][1],z0],[f[3][0],f[3][1],z0],[f[3][0],f[3][1],z1],[f[2][0],f[2][1],z1]],sh);
+      face([[f[0][0],f[0][1],z1],[f[1][0],f[1][1],z1],[f[2][0],f[2][1],z1],[f[3][0],f[3][1],z1]],sh*1.4);
+    };
     ctx.save();ctx.globalAlpha=a;
     lanes.forEach((ln,li)=>{
-      for(let k=0;k<7;k++){
-        let fr=((k+li*0.5)/7+ln.dir*now*ln.sp)%1;if(fr<0)fr+=1;
-        const cxp=x0+fr*span,cyp=ln.y;
-        const f=[[cxp-W,cyp-D],[cxp+W,cyp-D],[cxp+W,cyp+D],[cxp-W,cyp+D]];
-        const base=f.map(([x,y])=>proj(x,y,0)),top=f.map(([x,y])=>proj(x,y,Hc));
-        fillPoly(top,'rgba(255,255,255,0.22)');L(COL.line2,0.7);strokePoly(top,true);
-        for(let i=0;i<4;i++){ctx.beginPath();ctx.moveTo(base[i][0],base[i][1]);ctx.lineTo(top[i][0],top[i][1]);ctx.stroke();}
-        const lead=proj(cxp+ln.dir*W,cyp,Hc*0.5);
-        ctx.fillStyle='rgba(255,255,255,0.9)';ctx.beginPath();ctx.arc(lead[0],lead[1],1.4,0,Math.PI*2);ctx.fill();
+      for(let k=0;k<N;k++){
+        let fr=((k+li*0.5)/N+ln.dir*now*ln.sp)%1;if(fr<0)fr+=1;
+        const cxp=x0+fr*span,cyp=ln.y,d=ln.dir;
+        const truck=((k+li*4)%8===0);          // ~15% грузовых
+        if(truck){
+          box(cxp-d*0.04,cyp,0.13,0.052,0,0.10,0.14); // кузов
+          box(cxp+d*0.12,cyp,0.04,0.05,0,0.085,0.20); // кабина
+        }else{
+          box(cxp,cyp,0.085,0.05,0,0.05,0.16);            // капот/база
+          box(cxp-d*0.012,cyp,0.052,0.043,0.05,0.088,0.22); // салон
+        }
+        const lead=proj(cxp+d*(truck?0.16:0.10),cyp,0.04);
+        ctx.fillStyle='rgba(255,255,255,0.95)';ctx.beginPath();ctx.arc(lead[0],lead[1],1.4,0,Math.PI*2);ctx.fill();
       }
     });
     ctx.restore();
