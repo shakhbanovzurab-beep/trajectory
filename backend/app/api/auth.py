@@ -395,6 +395,7 @@ _MAX_RESUME_SIZE = 10 * 1024 * 1024  # 10 MB
 
 @router.post("/resume", response_model=UserResponse)
 async def upload_resume(
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
@@ -426,11 +427,12 @@ async def upload_resume(
     user.resume_content_type = content_type
     user.resume_data = None  # no longer store in DB
 
-    from app.services.embedding_service import embed_user
-    user.embedding = embed_user(user)
-
     await db.commit()
     await db.refresh(user)
+
+    # Embedding is CPU-heavy and loads the model on first use; run it off the
+    # request path so the upload never blocks or 502s on model load/OOM.
+    background_tasks.add_task(_refresh_user_embedding, user.id)
     return _user_response(user)
 
 

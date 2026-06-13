@@ -11,10 +11,15 @@ services:
   backend:
     build: ./backend
     restart: unless-stopped
-    mem_limit: 1g
+    # 2g: each uvicorn worker loads torch + the embedding model (~700 MB);
+    # 1g OOM-killed a worker mid-request on resume upload → 502.
+    mem_limit: 2g
     env_file: ./backend/.env
     environment:
       - FLARESOLVERR_URL=http://flaresolverr:8191
+      # Persist the HuggingFace model cache on a volume so the embedding model
+      # is downloaded once, not on every container restart.
+      - HF_HOME=/data/hf
     extra_hosts:
       - "42e276737235fcaff5631c0b.twc1.net:72.56.7.214"
     depends_on:
@@ -24,15 +29,18 @@ services:
       - "8000"
     volumes:
       - rag_data:/data/rag
+      - hf_cache:/data/hf
 
   worker:
     build: ./backend
     restart: unless-stopped
-    mem_limit: 512m
+    # Loads the embedding model for backfill jobs — same footprint as backend.
+    mem_limit: 1g
     command: ["python", "worker.py"]
     env_file: ./backend/.env
     environment:
       - FLARESOLVERR_URL=http://flaresolverr:8191
+      - HF_HOME=/data/hf
     extra_hosts:
       - "42e276737235fcaff5631c0b.twc1.net:72.56.7.214"
     depends_on:
@@ -40,18 +48,23 @@ services:
         condition: service_started
     volumes:
       - rag_data:/data/rag
+      - hf_cache:/data/hf
 
   arq-worker:
     build: ./backend
     restart: unless-stopped
-    mem_limit: 512m
+    mem_limit: 1g
     command: ["arq", "app.workers.arq_worker.WorkerSettings"]
     env_file: ./backend/.env
+    environment:
+      - HF_HOME=/data/hf
     extra_hosts:
       - "42e276737235fcaff5631c0b.twc1.net:72.56.7.214"
     depends_on:
       backend:
         condition: service_started
+    volumes:
+      - hf_cache:/data/hf
 
   # Opt-in: NOT built or started by the default `docker compose up` (profile-gated).
   # Enable only after provisioning ~2 GB RAM on the host and supplying recsys/.env:
@@ -167,6 +180,7 @@ services:
 
 volumes:
   rag_data:
+  hf_cache:
   recsys_models:
   recsys_data:
 

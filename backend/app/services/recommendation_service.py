@@ -20,7 +20,7 @@ from app.models.vacancy_interaction import VacancyInteraction
 from app.models.favorite_vacancy import FavoriteVacancy
 from app.models.interview_invitation import InterviewInvitation
 from app.schemas.vacancy import VacancySchema
-from app.services.embedding_service import embed_text
+from app.services.embedding_service import embed_text_async
 from app.services.cache_service import cache_get, cache_set
 from app.services.recommendation.construction_signals import (
     tool_overlap_score,
@@ -362,7 +362,13 @@ async def _vector_search(
     directions: list[str] | None = None, pool_size: int = 50,
 ) -> list[tuple[Vacancy, float]]:
     """Find closest vacancies by embedding similarity, optionally filtered by direction."""
-    query_vec = embed_text(query_text[:3000])
+    try:
+        query_vec = await embed_text_async(query_text[:3000])
+    except Exception:
+        # Model unavailable (download/load failure, OOM-restart): degrade to no
+        # vector matches instead of failing the whole request with a 502/500.
+        logger.warning("Embedding unavailable; skipping vector search", exc_info=True)
+        return []
 
     stmt = (
         select(Vacancy, Vacancy.embedding.cosine_distance(query_vec).label("dist"))

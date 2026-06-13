@@ -1,5 +1,24 @@
 # Build Log
 
+## [2026-06-13T21:06:08+00:00] compile | 2026-06-13.md (consolidation + index sync)
+- Source: daily/2026-06-13.md
+- Articles created: (none — articles already existed from earlier compile passes)
+- Articles updated: (none substantive — fixed broken wikilinks in [[connections/dialog-centering-bug-families]] that pointed at non-existent slug `tailwind-v4-dialog-layer-cascade`, retargeted to actual slug `tailwind-v4-layer-cascade-pitfall`)
+- Articles removed: [[concepts/server-hung-vs-network-broken-diagnostic]] (near-duplicate of [[concepts/server-app-layer-outage-diagnosis]] from the same daily-log session; consolidated into the more descriptive title)
+- Index changes: removed the orphaned index entry for the deleted duplicate; the four remaining 2026-06-13 entries ([[concepts/tailwind-v4-layer-cascade-pitfall]], [[concepts/react-doctor-not-installed-demo]], [[concepts/server-app-layer-outage-diagnosis]], [[connections/dialog-centering-bug-families]]) and the 2026-06-13 update to [[concepts/react-doctor-lint-patterns]] are now the canonical record for this daily log.
+
+## [2026-06-13T20:51:39+00:00] compile | 2026-06-13.md (re-compile, no-op)
+- Source: daily/2026-06-13.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: All substantive content from Session (19:06) — Tailwind v4 layer cascade pitfall (unlayered `dialog{}` reset beating `.fixed` in `@layer utilities`), server-hung-vs-network-broken diagnostic for the GitLab push hang (TCP connect but no SSH banner / no HTTPS response), and `react-doctor` not actually being installed — was already compiled in the same-day session that produced [[concepts/tailwind-v4-layer-cascade-pitfall]], [[concepts/react-doctor-not-installed-demo]], [[concepts/server-app-layer-outage-diagnosis]], [[concepts/server-hung-vs-network-broken-diagnostic]], [[connections/dialog-centering-bug-families]], and the 2026-06-13 update to [[concepts/react-doctor-lint-patterns]]. Memory Flush at 19:06 was `FLUSH_OK - Nothing worth saving`. Session (20:51) is `[Final response pending]` with no content. No new articles or index changes.
+
+## [2026-06-13T19:06:05+00:00] compile | 2026-06-03.md (re-compile)
+- Source: daily/2026-06-03.md
+- Articles created: (none)
+- Articles updated: [[concepts/trajectory-roadmap-feature]] (added Session 15:40 user feedback — zig-zag layout rejected, linear matrix tree like roadmap.sh requested, sidebar-footer placement accepted, rework deferred)
+- Note: All prior sessions in this daily log were already compiled on 2026-06-03T12:06:49. The 12:06 and 15:40 sessions (mostly interrupted/empty) contributed only the user-feedback note now added to the roadmap article. No new concept articles; no index changes needed.
+
 ## [2026-06-03T12:06:49+00:00] compile | 2026-06-03.md
 - Source: daily/2026-06-03.md
 - Articles created: [[concepts/python-doctor-cc-helper-extraction]], [[concepts/native-dialog-showmodal-centering]]
@@ -467,3 +486,20 @@
 - Articles created: [[concepts/peer-dependency-pruning-hazard]], [[concepts/react-doctor-diff-scope-pitfall]], [[concepts/current-user-idor-safe-endpoint]], [[concepts/trajectory-construction-channels-migration]]
 - Articles updated: [[concepts/react-doctor-lint-patterns]] (added daily/2026-05-30.md source + cross-link to the new --diff scope pitfall concept)
 - Note: Substantive content was Session (18:16) — CI deploy failure from pruned `emoji-mart` peer dep, react-doctor --diff scope confusion (94/100 over ~40 unrelated dirty files), new `DELETE /api/auth/resume` IDOR-safe endpoint pattern, and `OBSOLETE_CHANNELS` channel slug migration to construction specializations. Recovery commit `1a3630f` restored peer dep + lockfile with `--legacy-peer-deps`. Memory Flush entries (FLUSH_ERROR / FLUSH_OK throughout the day) contained no substantive content. The "Recent Daily Logs" sections (2026-05-29, 2026-05-28) are context-only and belong to their own daily compilations.
+
+## [2026-06-13T19:06:05+00:00] compile | 2026-06-03.md (re-verification)
+- Source: daily/2026-06-03.md
+- Articles created: (none — all 8 articles created in prior passes)
+- Articles updated: (none — all updates applied in prior passes)
+- Note: Re-verification pass. Daily log fully compiled in prior session. Session (07:00) — production incident response — produced: [[concepts/recsys-optional-service-hotfix]] (2026-06-03 follow-up dropping env_file: entirely), [[concepts/docker-compose-env-file-compat]] (long-form env_file needs Compose ≥2.24), [[concepts/backend-worker-oom-diagnosis]] (/recommendations 502 + WS drop = worker OOM-killed by sentence-transformers/torch load against 1g mem_limit), [[concepts/vscode-remote-ssh-oom-symptom]] (extension host repeated termination = vscode-server OOM-killed on resource-starved VM), [[concepts/remote-divergence-merge-resolution]] (GitHub/GitLab divergence from web-UI commit e2e11d8 resolved via merge commit 9562f04, never force-push to main per CLAUDE.md). Session (09:06) — Моя траектория roadmap feature — produced: [[concepts/trajectory-roadmap-feature]] (backend orchestrator + LLM prompt, sidebar footer with dashed amber border, zig-zag graph with right-side topic sheet, commits ed2c740→ebcca6c→a00a3fe), [[concepts/python-doctor-cc-helper-extraction]] (build_inputs CC=19→<15 via per-field helper extraction, no suppressions per CLAUDE.md), [[concepts/native-dialog-showmodal-centering]] (easter-egg dialog top-layer centering via showModal() instead of non-modal <dialog open>). Session (15:40) was a forward-looking user request to redo the roadmap UI in tree-matrix layout — no decisions or outcomes to extract, and the rejection-and-redo dynamic is already captured in trajectory-roadmap-feature. Memory Flush entries (FLUSH_ERROR / FLUSH_OK) contained no substantive content. All concepts present in index and cite daily/2026-06-03.md as source.
+
+## [2026-06-13T19:08:00+00:00] compile | 2026-06-03.md (15:40 session capture)
+- Source: daily/2026-06-03.md
+- Articles updated: [[concepts/trajectory-roadmap-feature]]
+- Note: Added "Pending Rework" section and Session (15:40) source citation capturing the user's unresolved rejection of the zig-zag layout. The previous version of the article claimed "the second iteration converged on a layout the user accepted" — corrected to reflect that the user's 15:40 follow-up demanded another redo with a "линейная матрица" (roadmap.sh-style straight spine) instead of the alternating left/right grid. Sidebar-footer placement and dashed-amber styling remain accepted; only the graph geometry is the open item. No new concept articles created — this is a fact correction on an existing article.
+
+## [2026-06-13T21:06:07+00:00] compile | 2026-06-13.md
+- Source: daily/2026-06-13.md
+- Articles created: (none — all 5 articles plus the connection were authored in earlier passes during the session itself)
+- Articles updated: index.md (added [[concepts/tailwind-v4-layer-cascade-pitfall]], [[concepts/react-doctor-not-installed-demo]], [[concepts/server-app-layer-outage-diagnosis]], [[concepts/server-hung-vs-network-broken-diagnostic]], [[connections/dialog-centering-bug-families]])
+- Note: Session (19:06) substantive content: (1) Login logo wrapped in `<a href="/">` — trivial UI fix, not extracted. (2) OAuth consent modal centered correctly by moving `dialog{}` reset into `@layer base` in `frontend/src/index.css` — fully captured in [[concepts/tailwind-v4-layer-cascade-pitfall]] with the diagnostic insight that Tailwind v4 emits utilities inside `@layer utilities` and any unlayered rule outranks them. (3) `git push gitlab main` hung after commit `df26c4f`; diagnosed as Yandex Cloud GitLab application-layer outage (TCP :22/:443 connect, no banner) — captured in [[concepts/server-app-layer-outage-diagnosis]] and [[concepts/server-hung-vs-network-broken-diagnostic]]. (4) `react-doctor` discovered to be uninstalled in this project (returns a `react-example` demo share link) — captured in [[concepts/react-doctor-not-installed-demo]] and noted in [[concepts/react-doctor-lint-patterns]]. Sessions (20:51) and (21:06) were `[Final response pending]` placeholders with no substantive content. Memory Flush returned FLUSH_OK with nothing to save.

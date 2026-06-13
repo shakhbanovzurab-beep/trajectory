@@ -6,6 +6,7 @@ batch of 50.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 from typing import TYPE_CHECKING
@@ -50,6 +51,15 @@ def embed_text(text: str) -> list[float]:
     model = _get_model()
     vec = model.encode(f"query: {text}", normalize_embeddings=True)
     return vec.tolist()
+
+
+async def embed_text_async(text: str) -> list[float]:
+    """Off-loop embedding: model load + encode run in a worker thread.
+
+    Keeps the event loop responsive (and the worker reachable for health
+    checks) while the first call downloads/loads the model.
+    """
+    return await asyncio.to_thread(embed_text, text)
 
 
 def embed_texts(texts: list[str]) -> list[list[float]]:

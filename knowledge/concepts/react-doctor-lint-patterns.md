@@ -9,8 +9,9 @@ sources:
   - "daily/2026-05-01.md"
   - "daily/2026-05-30.md"
   - "daily/2026-06-01.md"
+  - "daily/2026-06-13.md"
 created: 2026-04-14
-updated: 2026-06-01
+updated: 2026-06-13
 ---
 
 # react-doctor Lint Patterns
@@ -30,6 +31,7 @@ Specific react-doctor warnings encountered during Trajectory development and the
 - **Orphaned/unused component files** trigger a warning — after removing a feature or flow step, the component file must also be deleted; leaving it in the codebase causes a react-doctor score drop
 - **Orphaned imports** trigger a warning — when removing menu entries, JSX elements, or call sites, also remove the now-unused icon imports (e.g., `ArrowLeft`, `User`, `SettingsIcon`) and hook imports (`useNavigate`, `logout`) to keep the score at 100
 - **`react-example` in the output header signals a misconfigured run** — when `react-doctor` starts without the project config (wrong cwd, or a scope that doesn't include `react-doctor.config`), the header shows `react-example` and the score reflects unsuppressed repo-wide findings rather than the project's actual lint state; a proper run shows a "Great" header without `react-example`
+- **`react-doctor` may not actually be installed in this project** — running `npx react-doctor` on 2026-06-13 returned a generic demo output (a `react-example` share link), not a real score against the codebase; this is distinct from the misconfigured-run case above (which still produces real findings) — here the tool is entirely absent and any "score" reported is meaningless; verify the binary actually exists in `node_modules` before trusting output, and fall back to `tsc --noEmit` + lint when it doesn't
 - These patterns are enforced as part of the project's 100/100 score requirement
 
 ## Details
@@ -69,3 +71,4 @@ Orphaned component files are flagged as warnings by react-doctor's unused-file c
 - [[daily/2026-05-01.md]] - Session (05:00): Step8Notifications.tsx orphaned after onboarding flow reduction — deleting the unused file restored react-doctor 100/100; confirmed orphaned files are flagged as warnings
 - [[daily/2026-05-30.md]] - Session (18:16): `react-doctor --diff` reported 94/100 after a commit, but the score reflected ~40 unrelated dirty files; see [[concepts/react-doctor-diff-scope-pitfall]] for the scoping issue
 - [[daily/2026-06-01.md]] - Session (11:16): Employer mobile header audit showed 91/100, traced to a `react-example` header (config not loaded → repo-wide scan with 66 unrelated findings); proper run with project config gave 100/100. Same session removed `ArrowLeft`/`User`/`SettingsIcon`/`useNavigate`/`logout` imports orphaned by "Ещё" menu pruning while keeping `UserCog` for the surviving Team item
+- [[daily/2026-06-13.md]] - Session (19:06): Discovered that `react-doctor` isn't actually installed in this project — running it returned a generic demo (`react-example` share link), not a real score; fall back to `tsc --noEmit` and `npm run lint` for verification (noted that the current `npm run lint` has many pre-existing type errors in unrelated files like MeetingRoom, EmployerCalendar, and `import.meta.env` at Login.tsx:444 — not a regression from the dialog/logo fix)
