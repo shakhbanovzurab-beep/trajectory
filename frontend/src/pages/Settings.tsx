@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAppStore } from '@/src/lib/store'
 import { api, pushApi } from '@/src/lib/api'
@@ -41,6 +41,28 @@ const _unsubscribePush = async () => {
   if (!sub) return
   await pushApi.unsubscribe(sub.toJSON())
   await sub.unsubscribe()
+}
+
+function _pushSupported(): boolean {
+  return 'Notification' in window
+    && 'serviceWorker' in navigator
+    && 'PushManager' in window
+}
+
+function _isIosNonStandalone(): boolean {
+  const ua = navigator.userAgent
+  const isIos = /iphone|ipad|ipod/i.test(ua)
+    || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const standalone = window.matchMedia('(display-mode: standalone)').matches
+    || (navigator as any).standalone === true
+  return isIos && !standalone
+}
+
+// Истинный текущий статус подписки — для синхронизации тоггла при загрузке.
+async function _isPushSubscribed(): Promise<boolean> {
+  if (!_pushSupported() || Notification.permission !== 'granted') return false
+  const reg = await navigator.serviceWorker.ready
+  return (await reg.pushManager.getSubscription()) !== null
 }
 
 function CustomSwitch({ checked, onCheckedChange }: { checked: boolean, onCheckedChange: (val: boolean) => void }) {
@@ -118,6 +140,8 @@ export default function Settings() {
       accountDeleted: 'Аккаунт удалён',
       browserNotifEnabled: 'Браузерные уведомления включены',
       browserNotifBlocked: 'Разрешите уведомления в настройках браузера',
+      browserNotifUnsupported: 'Ваш браузер не поддерживает push-уведомления',
+      browserNotifIosHint: 'На iPhone откройте приложение с экрана «Домой» (PWA) и разрешите уведомления',
       minChars: 'Минимум 8 символов',
       error: 'Ошибка',
     },
@@ -156,10 +180,16 @@ export default function Settings() {
       accountDeleted: 'Account deleted',
       browserNotifEnabled: 'Browser notifications enabled',
       browserNotifBlocked: 'Allow notifications in browser settings',
+      browserNotifUnsupported: "Your browser doesn't support push notifications",
+      browserNotifIosHint: 'On iPhone, open the app from the Home Screen (PWA) and allow notifications',
       minChars: 'Minimum 8 characters',
       error: 'Error',
     }
   }[language]
+
+  useEffect(() => {
+    _isPushSubscribed().then(setBrowserNotif).catch(() => {})
+  }, [])
 
   const handleChangePassword = async () => {
     if (newPassword.length < 8) {
@@ -194,23 +224,31 @@ export default function Settings() {
     }
   }
 
-  const handleBrowserNotif = async (enable: boolean) => {
-    if (!enable) {
-      await _unsubscribePush()
-      setBrowserNotif(false)
-      return
-    }
+  const _enablePush = async () => {
     const permission = await Notification.requestPermission()
     if (permission !== 'granted') {
       toast.error(t.browserNotifBlocked)
       return
     }
+    await _subscribePush()
+    setBrowserNotif(true)
+    toast.success(t.browserNotifEnabled)
+  }
+
+  const handleBrowserNotif = async (enable: boolean) => {
+    if (!enable) {
+      try { await _unsubscribePush() } catch { /* всё равно гасим тоггл */ }
+      setBrowserNotif(false)
+      return
+    }
+    if (!_pushSupported()) {
+      toast.error(_isIosNonStandalone() ? t.browserNotifIosHint : t.browserNotifUnsupported)
+      return
+    }
     try {
-      await _subscribePush()
-      setBrowserNotif(true)
-      toast.success(t.browserNotifEnabled)
-    } catch {
-      toast.error(t.error)
+      await _enablePush()
+    } catch (err: any) {
+      toast.error(err?.message || t.error)
     }
   }
 
