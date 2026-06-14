@@ -22,16 +22,31 @@ function _urlBase64ToUint8Array(base64String: string): Uint8Array {
   return Uint8Array.from(raw, (c) => c.charCodeAt(0))
 }
 
+// Любой шаг подписки на iOS PWA может зависнуть молча (serviceWorker.ready,
+// pushManager.subscribe). Оборачиваем каждый в таймаут, чтобы зависание
+// превратилось в видимый toast с названием шага вместо мёртвого тоггла.
+function _withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+  return Promise.race([
+    p,
+    new Promise<T>((_, reject) => {
+      setTimeout(() => reject(new Error(label)), ms)
+    }),
+  ])
+}
+
 const _subscribePush = async () => {
   const [reg, { public_key }] = await Promise.all([
-    navigator.serviceWorker.ready,
-    pushApi.getVapidPublicKey(),
+    _withTimeout(navigator.serviceWorker.ready, 10000, 'Service worker не активировался'),
+    _withTimeout(pushApi.getVapidPublicKey(), 10000, 'Не удалось получить VAPID-ключ'),
   ])
-  const sub = await reg.pushManager.subscribe({
-    userVisibleOnly: true,
-    applicationServerKey: _urlBase64ToUint8Array(public_key),
-  })
-  await pushApi.subscribe(sub.toJSON())
+  const sub = await _withTimeout(
+    reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: _urlBase64ToUint8Array(public_key),
+    }),
+    15000, 'Подписка pushManager не завершилась',
+  )
+  await _withTimeout(pushApi.subscribe(sub.toJSON()), 10000, 'Сервер не принял подписку')
 }
 
 const _unsubscribePush = async () => {
