@@ -45,7 +45,7 @@ const html = `<!doctype html><html lang="ru"><head><meta charset="utf-8">
     <div class="brand"><span class="dot"></span><b>Траектория</b></div>
     <div>
       <h1>Первый шаг в <span class="accent">профессию строителя</span></h1>
-      <div class="sub">Карьерные траектории, стажировки и первая работа для студентов ПГС, BIM, сметного дела и геодезии</div>
+      <div class="sub">Карьерные траектории, стажировки и первая работа для студентов строительных направлений</div>
     </div>
     <div class="foot">
       <div class="url">x-trajectory.ru</div>
