@@ -1,5 +1,11 @@
 # Build Log
 
+## [2026-06-14T16:06:16+00:00] compile | 2026-06-14.md (final pass — no-op)
+- Source: daily/2026-06-14.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: All content from the day's sessions was already extracted in prior compile passes. Specifically: (1) Session 01:06 SEO/Metrika work → [[concepts/seo-safe-tier-deployment]], [[concepts/yandex-metrika-csp-loader-pattern]], [[concepts/landing-seo-brand-voice]], [[concepts/vacancy-ssr-bot-snapshot-plan]]; (2) Session 08:54 frontend cleanup → [[concepts/lint-compliant-url-allowlist-validator]], [[concepts/dev-only-transitive-audit-noise]], [[concepts/react-doctor-lint-patterns]]; (3) Session 08:54 mobile UX → [[concepts/ios-pwa-push-notification-resilience]] (Settings push toggle resilience) — the Profile.tsx onboarding button mobile overflow fix is a one-off responsive `flex-col`/`sm:flex-row` change not concept-worthy on its own; (4) Session 08:54 SEO continuation → [[concepts/og-image-playwright-generation]] (Playwright OG banner), [[concepts/employers-page-legacy-datrix]] (per-page useSeoMeta for /employers + /legal/*), [[concepts/seo-semantic-core-public-content-fork]] (5 intent clusters A–E, IndexNow ~0 value, Variant 1 landing-only vs Variant 2 ~12–15 page content layer fork awaiting user decision), [[concepts/react-doctor-not-installed-demo]] (refused to `npm install --yes react-doctor` without explicit go-ahead — unrequested change to package.json/lockfile); (5) Session 09:31 is a near-duplicate of 08:54 SEO content.
+
 ## [2026-06-14T08:54:24+00:00] compile | 2026-06-14.md (Session 08:54 — frontend cleanup commit)
 - Source: daily/2026-06-14.md
 - Articles created: [[concepts/lint-compliant-url-allowlist-validator]], [[concepts/dev-only-transitive-audit-noise]]
