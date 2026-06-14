@@ -1,11 +1,12 @@
 ---
 title: "Native <dialog> + showModal() for Top-Layer Centering"
-aliases: [dialog-showmodal, dialog-open-non-modal, dialog-top-layer, modal-centering-fix, native-dialog-a11y]
+aliases: [dialog-showmodal, dialog-open-non-modal, dialog-top-layer, modal-centering-fix, native-dialog-a11y, dialog-ua-height-fit-content]
 tags: [frontend, html, accessibility, dialog, patterns, react-doctor]
 sources:
   - "daily/2026-06-03.md"
+  - "daily/2026-06-13.md"
 created: 2026-06-03
-updated: 2026-06-03
+updated: 2026-06-13
 ---
 
 # Native `<dialog>` + `showModal()` for Top-Layer Centering
@@ -19,6 +20,7 @@ The native HTML `<dialog>` element has two distinct modes that look almost ident
 - The `open` attribute is **not** the React-idiomatic way to control a dialog — use a ref + imperative method calls in `useEffect`
 - react-doctor's a11y rules flag the common workaround of `<div role="dialog">` because it lacks the native focus trap and Esc handling — the native element with `showModal()` is the correct fix
 - Cleanup: pair `showModal()` with `close()` in the effect's cleanup function, otherwise unmounting a modal dialog leaves an orphan in the top layer
+- **UA `height: fit-content` trap**: even with correct `showModal()` and `class="fixed inset-0 flex items-center justify-center"`, the dialog can still pin to the top of the viewport — the UA stylesheet sets `height: fit-content` on `<dialog>`, which prevents `inset-0` from expanding the height to fill the viewport. The CSS reset must additionally include `height: auto` and `inset: auto` (e.g. in `@layer base`) for the browser's centering to take over. Without the reset, horizontal centering works (`position: fixed` applies) but vertical centering does not because the dialog height never reaches the full viewport.
 
 ## Details
 
@@ -46,7 +48,9 @@ The other reason to prefer the native element is that react-doctor's accessibili
 - [[concepts/trajectory-roadmap-feature]] — The easter-egg dialog in the roadmap UI was originally built with `<dialog open>` and rendered off-center; switching to `showModal()` fixed both the centering and a react-doctor a11y warning
 - [[concepts/react-doctor-lint-patterns]] — The a11y rule that flags `<div role="dialog">` workarounds, pointing toward the native `<dialog>` + `showModal()` solution
 - [[concepts/css-theme-variable-debugging]] — Different bug class, same diagnostic pattern: a UI that "looks wrong" despite correct-seeming CSS is often a wrong-primitive bug, not a wrong-value bug — verify the primitive before tweaking values
+- [[connections/dialog-centering-bug-families]] — The connection article that catalogs all known dialog centering root causes and explains why the instinct to tweak centering CSS always fails — diagnose via DevTools computed styles first
 
 ## Sources
 
 - [[daily/2026-06-03.md]] — Session (09:06): Easter-egg dialog in the "Моя траектория" UI was rendered off-center because it used `<dialog open>` (non-modal, UA margin-positioned, not in top layer); switching to `<dialog>` + `dialogRef.current.showModal()` put it in the top layer with auto-centering and also resolved a react-doctor a11y warning about a `<div role="dialog">` workaround
+- [[daily/2026-06-13.md]] — Session (23:06): OAuth consent modal on Login remained vertically off-center after the unlayered `dialog{}` CSS cascade fix (from `@layer base` fix) was already in place; root cause was UA `height: fit-content` on `<dialog>` preventing `inset-0` from expanding height; adding `height: auto` and `inset: auto` to the reset centered the dialog vertically; Playwright screenshot confirmed dialog height changed from 158px to 800px and center moved from (600, 79) to (600, 400)

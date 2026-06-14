@@ -18,6 +18,8 @@ In Tailwind v4 every utility class is emitted inside `@layer utilities`. CSS lay
 - A bare `dialog { position: static }` at top level of `index.css` silently neutralizes every `.fixed`, `.absolute`, `.sticky` on `<dialog>` elements
 - Fix: wrap the reset in `@layer base { dialog { position: static } }` — base sits below utilities in Tailwind's layer order, so utilities win
 - Specificity intuition does **not** apply across layers: a layered single-class selector beats an unlayered tag selector only when the layer order says so; in practice "unlayered beats layered" is the rule to remember
+- **Second trap — `height: fit-content` UA default**: even after the position fix, native `<dialog>` elements are not vertically centered because the browser UA stylesheet sets `height: fit-content`. Tailwind's `inset-0` sets `top: 0; right: 0; bottom: 0; left: 0` but does **not** touch `height`. The dialog hugs the top of the viewport despite `top: 0` and `bottom: 0` both being set.
+- **Complete `@layer base` reset** must include `height: auto` and `inset: auto` in addition to `position: static; margin: 0; padding: 0; border: 0`. With `height: auto` and `inset: auto` present, `.fixed.inset-0` on the dialog then wins both `position` and `height`, placing the dialog correctly at viewport center. Playwright-verified: dialog height 158 px → 800 px, center (600, 79) → (600, 400) after adding `height: auto; inset: auto`.
 - Canary elements for this regression: emoji-picker dialogs that set only `{ left, top }` inline (no `position`) — they reveal whether the global `dialog` reset is layered correctly
 
 ## Details
@@ -39,3 +41,4 @@ The other practical takeaway: emoji-picker dialogs are a useful canary because t
 ## Sources
 
 - [[daily/2026-06-13.md]] — Session (19:06): OAuth consent modal on Login rendered off-center; root cause was an unlayered `dialog { position: static }` reset in `frontend/src/index.css` beating `.fixed` (emitted inside `@layer utilities` by Tailwind v4); fix was to wrap the reset in `@layer base`; visible asymmetry only on Login because its `flex items-center justify-center` wrapper made the static dialog a centered flex sibling of the form; emoji-picker dialogs identified as the canary for any regression in the global `dialog` reset; commit `df26c4f`
+- [[daily/2026-06-13.md]] — Session (23:06): second dialog centering regression — even with position fixed by the `@layer base` wrap, dialogs were pinned to the top of the viewport; root cause was the browser UA `height: fit-content` on `<dialog>` which `inset-0` does not override; fixed by adding `height: auto; inset: auto` to the `@layer base` dialog reset; headless Playwright confirmed: dialog height 158 px → 800 px, center (600, 79) → (600, 400)
