@@ -10,7 +10,7 @@ updated: 2026-06-14
 
 # Landing & SPA Shell SEO Brand-Voice Alignment
 
-On 2026-06-14 (commit `2a4f02a`) the landing page (`landing/index.html`) and the SPA shell (`frontend/index.html`) were rewritten so both surfaces present the **same** brand description to search engines, social previews, and LLM crawlers. The unified voice is «Траектория — первый шаг в профессию для студентов строительных специальностей», explicitly naming the target specializations (ПГС, BIM, проектирование, геодезия, сметное дело) instead of the prior generic «AI-EdTech» / «RAG-знания» phrasing that confused crawlers about what the product actually is.
+On 2026-06-14 (commit `2a4f02a`, follow-up `61c48a5`) the landing page (`landing/index.html`) and the SPA shell (`frontend/index.html`) were rewritten so both surfaces present the **same** brand description to search engines, social previews, and LLM crawlers. The unified voice is «Траектория — первый шаг в профессию для студентов строительных специальностей», explicitly naming the target specializations (ПГС, BIM, проектирование, геодезия, сметное дело) instead of the prior generic «AI-EdTech» / «RAG-знания» phrasing that confused crawlers about what the product actually is.
 
 ## Key Points
 
@@ -18,7 +18,7 @@ On 2026-06-14 (commit `2a4f02a`) the landing page (`landing/index.html`) and the
 - `description` enumerates real construction specializations (ПГС, BIM, проектирование, геодезия, сметное дело) — long-tail queries students actually search for
 - Added previously-missing meta: `canonical` (prevents `?utm_*` duplicate counting), `hreflang` ru/en/x-default, Open Graph (FB/VK/Telegram), Twitter Cards (`summary_large_image`), `theme-color`, `author`, `geo.region=RU`
 - Landing title length ~78 chars — fits SERP without truncation
-- Outstanding gap: OG/Twitter still reference `/og-image.png` which does not exist on prod — all social shares in Telegram/WhatsApp/VK render without preview until a real 1200×630 PNG is generated
+- **Update 2026-06-14 (commit `61c48a5`)**: the `/og-image.png` gap was closed — a deterministic 1200×630 banner is now generated via Playwright headless Chromium (see [[concepts/og-image-playwright-generation]]); per-page `useSeoMeta` was also added to `/employers` and the six `/legal/*` pages so each gets its own title/description instead of inheriting the SPA shell's default
 
 ## Details
 
@@ -36,4 +36,5 @@ The structural metadata additions (`canonical`, `hreflang`, OG, Twitter) close g
 
 ## Sources
 
-- [[daily/2026-06-14.md]] — Session (01:06): Landing `<head>` and SPA shell `<head>` rewritten in commit `2a4f02a`; title leads with «первый шаг в профессию»; description enumerates ПГС/BIM/проектирование/геодезия/сметное дело; added canonical, hreflang ru/en/x-default, OG, Twitter Cards, theme-color, geo.region; outstanding gap: `/og-image.png` referenced but not present on prod
+- [[daily/2026-06-14.md]] — Session (01:06): Landing `<head>` and SPA shell `<head>` rewritten in commit `2a4f02a`; title leads with «первый шаг в профессию»; description enumerates ПГС/BIM/проектирование/геодезия/сметное дело; added canonical, hreflang ru/en/x-default, OG, Twitter Cards, theme-color, geo.region
+- [[daily/2026-06-14.md]] — Session (08:54): `/og-image.png` gap closed via Playwright-generated 1200×630 banner (commit `61c48a5`); per-page `useSeoMeta` added to `/employers` and the six `/legal/*` pages so each has its own title/description instead of sharing one generic title
