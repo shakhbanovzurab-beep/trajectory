@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '@/src/components/ui/button'
 import { ArrowRight, Users, Brain, BarChart3, Zap, Clock, CheckCircle } from 'lucide-react'
+import { useSeoMeta } from '@/src/hooks/useSeoMeta'
 
 // ─── Static data ──────────────────────────────────────────────────────────────
 
@@ -265,6 +266,11 @@ function EmpFooter() {
 
 export default function Employers() {
   const navigate = useNavigate()
+  useSeoMeta({
+    title: 'Работодателям — наём стажёров и молодых специалистов в строительстве | Траектория',
+    description: 'Подбирайте мотивированных студентов и выпускников строительных специальностей: AI-скоринг кандидатов, прямые приглашения, аналитика рынка. Стажёры и junior-инженеры ПГС, BIM, сметного дела и геодезии.',
+    canonical: 'https://x-trajectory.ru/employers',
+  })
   return (
     <div className="min-h-screen bg-background text-foreground">
       <EmpNav />

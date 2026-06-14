@@ -6,6 +6,7 @@ import remarkGfm from 'remark-gfm'
 import { ArrowLeft, Sun, Moon } from 'lucide-react'
 import { Button } from '@/src/components/ui/button'
 import { useAppStore } from '@/src/lib/store'
+import { useSeoMeta } from '@/src/hooks/useSeoMeta'
 
 type Locale = 'ru' | 'en'
 type Slug = 'privacy' | 'terms' | 'consent' | 'consent-marketing' | 'cookies' | 'recommendations'
@@ -68,6 +69,14 @@ export default function LegalPage({ slug }: LegalPageProps) {
   const brand = locale === 'en' ? 'Trajectory' : 'Траектория'
   const toggleTheme = () => setTheme(theme === 'dark' ? 'light' : 'dark')
   const toggleLocale = () => setLocale(locale === 'ru' ? 'en' : 'ru')
+
+  useSeoMeta({
+    title: `${title} — ${brand}`,
+    description: locale === 'en'
+      ? `${title} — official legal document of the Trajectory platform (x-trajectory.ru).`
+      : `${title} — официальный юридический документ платформы «Траектория» (x-trajectory.ru).`,
+    canonical: `https://x-trajectory.ru/legal/${slug}`,
+  })
 
   return (
     <div className="min-h-screen bg-background">

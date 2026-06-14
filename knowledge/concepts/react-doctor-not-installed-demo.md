@@ -4,8 +4,9 @@ aliases: [react-doctor-demo, react-example-output, react-doctor-share-link, reac
 tags: [frontend, tooling, react-doctor, debugging, ci]
 sources:
   - "daily/2026-06-13.md"
+  - "daily/2026-06-14.md"
 created: 2026-06-13
-updated: 2026-06-13
+updated: 2026-06-14
 ---
 
 # react-doctor Not Installed — Demo Output Mimics Real Run
@@ -19,6 +20,7 @@ updated: 2026-06-13
 - This contradicts the older mental model captured in [[concepts/react-doctor-lint-patterns]] and [[concepts/react-doctor-diff-scope-pitfall]] — those articles describe behavior of a real react-doctor on the project, which is not actually in effect here
 - CLAUDE.md's "100/100 react-doctor score" requirement is therefore aspirational / historical in this repo state — it cannot be verified locally until the tool is installed
 - Workable substitutes for frontend validation right now: `npx tsc --noEmit` for type errors, `npm run lint` for ESLint coverage; note `npm run lint` currently has many pre-existing type errors in unrelated files (MeetingRoom, EmployerCalendar, `import.meta.env` at `Login.tsx:444`)
+- Even when restored, `react-doctor.config.json` explicitly excludes `public/**` from analysis — edits to `frontend/public/ym-loader.js` and similar public assets are out of scope regardless of install state; this is relevant when changing third-party loaders like the Yandex Metrika `ym-loader.js`
 
 ## Details
 
@@ -37,3 +39,4 @@ The practical workaround until the tool is restored: use `npx tsc --noEmit` to c
 ## Sources
 
 - [[daily/2026-06-13.md]] — Session (19:06): While validating the Login modal centering fix, `react-doctor` was invoked and printed a generic demo report with a `react-example` share link rather than a project-scoped scan; concluded the tool is not actually installed in the Trajectory frontend; substituted `tsc --noEmit` and `npm run lint` as practical alternatives, noting that `npm run lint` currently has many pre-existing type errors in unrelated files (MeetingRoom, EmployerCalendar, `import.meta.env` at `Login.tsx:444`)
+- [[daily/2026-06-14.md]] — Session (01:06): While swapping the Yandex Metrika counter ID, reconfirmed `npx react-doctor` produces a demo report (`p=react-example`, 47/100, "not installed in this project"); additionally observed that `react-doctor.config.json` explicitly excludes `public/**`, so edits to `frontend/public/ym-loader.js` are outside the tool's analysis area regardless of install state
