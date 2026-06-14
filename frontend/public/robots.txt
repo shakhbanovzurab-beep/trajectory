@@ -1,18 +1,24 @@
 # ───────────────────────────────────────────────────────────────────────────
 # robots.txt — Траектория (https://x-trajectory.ru)
-# EdTech / job board для строительной отрасли РФ
-# Стратегия: открыть публичные посадочные и /vacancy/*, закрыть приватные
-# SPA-разделы (экономия crawl budget), полный доступ AI-ботам для GEO.
+# Модель: публичен только лендинг + маркетинговые/юридические страницы.
+# Вся платформа (вакансии, дашборды, сообщения, кабинеты) — ВНУТРЕННЯЯ,
+# доступна после входа и закрыта от индексации (в т.ч. от AI-ботов).
 # ───────────────────────────────────────────────────────────────────────────
 
 # ===== Базовое правило для всех ботов =====
 User-agent: *
-Allow: /
-# Приватные SPA-разделы — отдают редирект на /login, тратят crawl budget впустую
+Allow: /$
+Allow: /employers
+Allow: /login
+Allow: /legal/
+# Внутренние разделы платформы — закрыты
+Disallow: /vacancy
+Disallow: /vacancy/
+Disallow: /vacancies
 Disallow: /admin
-Disallow: /admin/*
+Disallow: /admin/
 Disallow: /employer
-Disallow: /employer/*
+Disallow: /employer/
 Disallow: /onboarding
 Disallow: /dashboard
 Disallow: /recommendations
@@ -22,29 +28,37 @@ Disallow: /profile
 Disallow: /settings
 Disallow: /invitations
 Disallow: /messages
-Disallow: /messages/*
+Disallow: /messages/
 Disallow: /channels
-Disallow: /channels/*
+Disallow: /channels/
+Disallow: /chat
+Disallow: /analytics
+Disallow: /interviews
+Disallow: /skill-gap
+Disallow: /skill-mindmap
 Disallow: /upgrade
 Disallow: /payment/
 Disallow: /meeting/
 Disallow: /reset-password
-# API и служебные коллбэки
 Disallow: /api/
 Disallow: /auth/hh/callback
 Disallow: /auth/telegram/callback
-# Защита от индексации параметрических дублей
 Disallow: /*?*utm_
 Disallow: /*?*fbclid
-Allow: /api/calendar/meetings/*/og$
 
 # ===== Yandex (приоритетный поисковик для RU) =====
 User-agent: Yandex
-Allow: /
+Allow: /$
+Allow: /employers
+Allow: /login
+Allow: /legal/
+Disallow: /vacancy
+Disallow: /vacancy/
+Disallow: /vacancies
 Disallow: /admin
-Disallow: /admin/*
+Disallow: /admin/
 Disallow: /employer
-Disallow: /employer/*
+Disallow: /employer/
 Disallow: /onboarding
 Disallow: /dashboard
 Disallow: /recommendations
@@ -55,8 +69,13 @@ Disallow: /settings
 Disallow: /invitations
 Disallow: /messages
 Disallow: /channels
+Disallow: /chat
+Disallow: /analytics
+Disallow: /interviews
 Disallow: /upgrade
 Disallow: /payment/
+Disallow: /meeting/
+Disallow: /reset-password
 Disallow: /api/
 Disallow: /auth/hh/callback
 Disallow: /auth/telegram/callback
@@ -65,11 +84,15 @@ Host: https://x-trajectory.ru
 
 # ===== Google =====
 User-agent: Googlebot
-Allow: /
+Allow: /$
+Allow: /employers
+Allow: /login
+Allow: /legal/
+Disallow: /vacancy
+Disallow: /vacancy/
+Disallow: /vacancies
 Disallow: /admin
-Disallow: /admin/*
 Disallow: /employer
-Disallow: /employer/*
 Disallow: /onboarding
 Disallow: /dashboard
 Disallow: /recommendations
@@ -78,97 +101,169 @@ Disallow: /profile
 Disallow: /settings
 Disallow: /messages
 Disallow: /channels
+Disallow: /chat
+Disallow: /analytics
 Disallow: /payment/
+Disallow: /meeting/
 Disallow: /api/
 
 User-agent: Googlebot-Image
 Allow: /
-
-User-agent: Googlebot-News
-Allow: /
-
-User-agent: Storebot-Google
-Allow: /
+Disallow: /api/
 
 # ===== Прочие классические поисковики =====
 User-agent: Bingbot
-Allow: /
+Allow: /$
+Allow: /employers
+Allow: /login
+Allow: /legal/
+Disallow: /vacancy
+Disallow: /vacancy/
 Disallow: /admin
 Disallow: /employer
 Disallow: /onboarding
+Disallow: /dashboard
+Disallow: /messages
+Disallow: /channels
+Disallow: /chat
 Disallow: /api/
 
 User-agent: DuckDuckBot
-Allow: /
-
-User-agent: Applebot
-Allow: /
-
-User-agent: Baiduspider
-Allow: /
+Allow: /$
+Allow: /employers
+Allow: /login
+Allow: /legal/
+Disallow: /vacancy
 Disallow: /admin
 Disallow: /api/
 
-# ===== AI-краулеры обучения / поиска — полный доступ для GEO/LLM-видимости =====
-# Эти боты формируют присутствие в ChatGPT, Claude, Perplexity, Copilot, AI Overviews.
-User-agent: GPTBot
-Allow: /
+User-agent: Applebot
+Allow: /$
+Allow: /employers
+Allow: /login
+Allow: /legal/
+Disallow: /vacancy
 Disallow: /admin
+Disallow: /api/
+
+User-agent: Baiduspider
+Allow: /$
+Allow: /employers
+Allow: /legal/
+Disallow: /vacancy
+Disallow: /admin
+Disallow: /api/
+
+# ===== AI-краулеры — доступ только к публичным страницам, не к платформе =====
+# Цель: корректное представление бренда в LLM, БЕЗ доступа к внутренним
+# данным (вакансии, профили, сообщения).
+User-agent: GPTBot
+Allow: /$
+Allow: /employers
+Allow: /login
+Allow: /legal/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /llms-index.txt
+Disallow: /vacancy
+Disallow: /vacancy/
+Disallow: /vacancies
+Disallow: /admin
+Disallow: /employer
+Disallow: /dashboard
+Disallow: /messages
+Disallow: /channels
+Disallow: /chat
+Disallow: /profile
 Disallow: /api/
 
 User-agent: OAI-SearchBot
-Allow: /
+Allow: /$
+Allow: /employers
+Allow: /legal/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /vacancy
+Disallow: /admin
+Disallow: /api/
 
 User-agent: ChatGPT-User
-Allow: /
+Allow: /$
+Allow: /employers
+Allow: /legal/
+Disallow: /vacancy
+Disallow: /api/
 
 User-agent: ClaudeBot
-Allow: /
+Allow: /$
+Allow: /employers
+Allow: /login
+Allow: /legal/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /llms-index.txt
+Disallow: /vacancy
+Disallow: /vacancy/
 Disallow: /admin
+Disallow: /employer
+Disallow: /dashboard
+Disallow: /messages
+Disallow: /channels
+Disallow: /chat
 Disallow: /api/
-
-User-agent: Claude-Web
-Allow: /
 
 User-agent: anthropic-ai
-Allow: /
+Allow: /$
+Allow: /employers
+Allow: /legal/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /vacancy
+Disallow: /api/
 
 User-agent: PerplexityBot
-Allow: /
-
-User-agent: Perplexity-User
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
-User-agent: Applebot-Extended
-Allow: /
-
-User-agent: Amazonbot
-Allow: /
-
-User-agent: Bytespider
-Allow: /
+Allow: /$
+Allow: /employers
+Allow: /legal/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /vacancy
 Disallow: /admin
 Disallow: /api/
 
-User-agent: CCBot
-Allow: /
+User-agent: Google-Extended
+Allow: /$
+Allow: /employers
+Allow: /legal/
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /vacancy
+Disallow: /api/
 
-User-agent: cohere-ai
-Allow: /
+User-agent: Applebot-Extended
+Allow: /$
+Allow: /employers
+Allow: /legal/
+Disallow: /vacancy
+Disallow: /api/
+
+# ===== AI-скрейперы без ценности для бренда — закрыты полностью =====
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
 
 User-agent: Meta-ExternalAgent
-Allow: /
+Disallow: /
 
-User-agent: GoogleOther
-Allow: /
+User-agent: cohere-ai
+Disallow: /
 
-User-agent: YandexAdditional
-Allow: /
-
-# ===== Sitemaps =====
+# ===== Sitemap =====
 Sitemap: https://x-trajectory.ru/sitemap.xml
 
 # LLM-readable описание платформы (см. https://llmstxt.org):
