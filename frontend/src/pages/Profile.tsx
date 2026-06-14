@@ -390,15 +390,15 @@ export default function Profile() {
 
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <RotateCcw className="size-5" />
+                <RotateCcw className="size-5 shrink-0" />
                 {t.onboardingTitle}
               </CardTitle>
               <CardDescription>{t.onboardingDesc}</CardDescription>
             </div>
-            <Button variant="outline" onClick={() => setShowOnboarding(true)}>
+            <Button variant="outline" className="w-full sm:w-auto shrink-0" onClick={() => setShowOnboarding(true)}>
               {t.retakeOnboarding}
             </Button>
           </div>

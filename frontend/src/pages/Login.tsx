@@ -15,6 +15,11 @@ type Step = 'auth' | 'verify' | 'forgot'
 type Lang = 'ru' | 'en'
 type Role = 'applicant' | 'employer'
 
+// Whitelist the role hint coming from the URL to a known-safe value. Selecting
+// "employer" only pre-selects the signup tab — the role is re-validated and
+// assigned server-side on registration (employer accounts require INN check).
+const validateRole = (raw: string | null): Role => (raw === 'employer' ? 'employer' : 'applicant')
+
 const TG_BOT_ID = '8673796151'
 const TG_WIDGET_SRC = 'https://oauth.telegram.org/js/telegram-login.js?5'
 
@@ -167,8 +172,7 @@ export default function Login() {
   const [searchParams] = useSearchParams()
   const { setAuth, theme, setTheme } = useAppStore()
   const [st, setSt] = useState(() => {
-    const roleParam = searchParams.get('role')
-    const initialRole: Role = roleParam === 'employer' ? 'employer' : 'applicant'
+    const initialRole: Role = validateRole(searchParams.get('role'))
     return {
       isRegister: searchParams.get('register') === 'true', step: 'auth' as Step, loading: false,
       email: '', password: '', name: '', username: '', role: initialRole, inn: '',

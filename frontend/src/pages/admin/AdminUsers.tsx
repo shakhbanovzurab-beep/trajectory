@@ -74,7 +74,7 @@ export default function AdminUsers() {
     onError: (err: Error) => toast.error(err.message),
   })
 
-  const channelsQuery = useQuery({
+  const { data: channelsData, isLoading: channelsLoading } = useQuery({
     queryKey: ['admin-channels-list'],
     queryFn: () => adminApi.getChannels(),
     enabled: !!channelAdminTarget,
@@ -253,13 +253,13 @@ export default function AdminUsers() {
           <p className="text-sm text-muted-foreground mb-3">
             Выберите канал для <strong>{channelAdminTarget?.name}</strong>
           </p>
-          {channelsQuery.isLoading ? (
+          {channelsLoading ? (
             <div className="flex justify-center py-6">
               <Loader2 className="size-6 animate-spin text-muted-foreground" />
             </div>
           ) : (
             <div className="space-y-1 max-h-64 overflow-y-auto">
-              {channelsQuery.data?.map((ch) => (
+              {channelsData?.map((ch) => (
                 <Button
                   key={ch.id}
                   variant="ghost"
@@ -274,7 +274,7 @@ export default function AdminUsers() {
                   <span className="ml-auto text-xs text-muted-foreground">#{ch.slug}</span>
                 </Button>
               ))}
-              {channelsQuery.data?.length === 0 && (
+              {channelsData?.length === 0 && (
                 <p className="text-sm text-muted-foreground text-center py-4">Каналы не найдены</p>
               )}
             </div>

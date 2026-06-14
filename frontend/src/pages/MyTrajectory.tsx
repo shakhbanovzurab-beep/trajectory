@@ -20,17 +20,17 @@ export default function MyTrajectory() {
   const [selectedVersion, setSelectedVersion] = useState(0)
   const [nodeId, setNodeId] = useState<string | null>(null)
 
-  const activeQ = useQuery({ queryKey: KEY_ACTIVE, queryFn: trajectoryApi.getActive })
-  const versionsQ = useQuery({ queryKey: KEY_VERSIONS, queryFn: trajectoryApi.listVersions })
-  const active = activeQ.data ?? null
+  const { data: activeData, isLoading: activeLoading } = useQuery({ queryKey: KEY_ACTIVE, queryFn: trajectoryApi.getActive })
+  const { data: versionsData } = useQuery({ queryKey: KEY_VERSIONS, queryFn: trajectoryApi.listVersions })
+  const active = activeData ?? null
 
   const viewingActive = selectedVersion === 0 || selectedVersion === active?.version
-  const versionQ = useQuery({
+  const { data: versionData } = useQuery({
     queryKey: ['trajectory', 'v', selectedVersion],
     queryFn: () => trajectoryApi.getVersion(selectedVersion),
     enabled: !viewingActive && selectedVersion > 0,
   })
-  const current: Trajectory | null = viewingActive ? active : versionQ.data ?? null
+  const current: Trajectory | null = viewingActive ? active : versionData ?? null
 
   const generate = useMutation({
     mutationFn: (force: boolean) => trajectoryApi.generate({ force_rebuild: force }),
@@ -55,7 +55,7 @@ export default function MyTrajectory() {
 
   const selectedNode = current?.payload.nodes.find((n) => n.id === nodeId) ?? null
 
-  if (activeQ.isLoading) {
+  if (activeLoading) {
     return <Skeleton className="h-[640px] w-full rounded-xl" />
   }
 
@@ -63,7 +63,7 @@ export default function MyTrajectory() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-end gap-2">
         <VersionSelector
-          versions={versionsQ.data ?? []}
+          versions={versionsData ?? []}
           current={selectedVersion === 0 ? active?.version ?? 0 : selectedVersion}
           onChange={setSelectedVersion}
         />
