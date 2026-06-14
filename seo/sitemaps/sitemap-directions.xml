@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- ШАБЛОН для будущих хаб-страниц по направлениям (рекомендация Этапа 5-6 отчёта).
+     Эти страницы пока НЕ существуют — это programmatic-SEO слой топикальной
+     авторитетности: /napravleniya/{slug} = пилларная страница профессии +
+     лента живых вакансий направления. Создаются на этапе 30-60 дней. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+
+  <url><loc>https://x-trajectory.ru/napravleniya/pgs-inzhener-proektirovshchik</loc><lastmod>2026-06-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://x-trajectory.ru/napravleniya/bim-modeller</loc><lastmod>2026-06-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://x-trajectory.ru/napravleniya/arhitektor</loc><lastmod>2026-06-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://x-trajectory.ru/napravleniya/smetchik</loc><lastmod>2026-06-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://x-trajectory.ru/napravleniya/inzhener-pto</loc><lastmod>2026-06-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://x-trajectory.ru/napravleniya/geodezist</loc><lastmod>2026-06-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://x-trajectory.ru/napravleniya/pomoshchnik-proraba</loc><lastmod>2026-06-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://x-trajectory.ru/napravleniya/laborant-stroymaterialov</loc><lastmod>2026-06-14</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+
+</urlset>

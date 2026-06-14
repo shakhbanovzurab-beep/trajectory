@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Корневой sitemap-индекс. Делегирует на тематические карты.
+     Поисковик и AI-краулер начинают обход отсюда. -->
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <sitemap>
+    <loc>https://x-trajectory.ru/sitemap-pages.xml</loc>
+    <lastmod>2026-06-14</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://x-trajectory.ru/sitemap-vacancies.xml</loc>
+    <lastmod>2026-06-14</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://x-trajectory.ru/sitemap-directions.xml</loc>
+    <lastmod>2026-06-14</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://x-trajectory.ru/sitemap-legal.xml</loc>
+    <lastmod>2026-06-14</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://x-trajectory.ru/sitemap-images.xml</loc>
+    <lastmod>2026-06-14</lastmod>
+  </sitemap>
+</sitemapindex>

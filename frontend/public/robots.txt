@@ -1,47 +1,176 @@
+# ───────────────────────────────────────────────────────────────────────────
+# robots.txt — Траектория (https://x-trajectory.ru)
+# EdTech / job board для строительной отрасли РФ
+# Стратегия: открыть публичные посадочные и /vacancy/*, закрыть приватные
+# SPA-разделы (экономия crawl budget), полный доступ AI-ботам для GEO.
+# ───────────────────────────────────────────────────────────────────────────
+
+# ===== Базовое правило для всех ботов =====
 User-agent: *
 Allow: /
+# Приватные SPA-разделы — отдают редирект на /login, тратят crawl budget впустую
 Disallow: /admin
 Disallow: /admin/*
+Disallow: /employer
+Disallow: /employer/*
 Disallow: /onboarding
+Disallow: /dashboard
+Disallow: /recommendations
+Disallow: /favorites
+Disallow: /saved-searches
+Disallow: /profile
+Disallow: /settings
+Disallow: /invitations
+Disallow: /messages
+Disallow: /messages/*
+Disallow: /channels
+Disallow: /channels/*
+Disallow: /upgrade
+Disallow: /payment/
+Disallow: /meeting/
+Disallow: /reset-password
+# API и служебные коллбэки
 Disallow: /api/
 Disallow: /auth/hh/callback
 Disallow: /auth/telegram/callback
+# Защита от индексации параметрических дублей
+Disallow: /*?*utm_
+Disallow: /*?*fbclid
+Allow: /api/calendar/meetings/*/og$
 
-Sitemap: https://x-trajectory.ru/sitemap.xml
-
-# LLM-readable site description
-# See https://llmstxt.org
-# https://x-trajectory.ru/llms.txt
-
-# Yandex
+# ===== Yandex (приоритетный поисковик для RU) =====
 User-agent: Yandex
 Allow: /
 Disallow: /admin
 Disallow: /admin/*
+Disallow: /employer
+Disallow: /employer/*
 Disallow: /onboarding
+Disallow: /dashboard
+Disallow: /recommendations
+Disallow: /favorites
+Disallow: /saved-searches
+Disallow: /profile
+Disallow: /settings
+Disallow: /invitations
+Disallow: /messages
+Disallow: /channels
+Disallow: /upgrade
+Disallow: /payment/
 Disallow: /api/
 Disallow: /auth/hh/callback
 Disallow: /auth/telegram/callback
-Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content
+Clean-param: utm_source&utm_medium&utm_campaign&utm_term&utm_content&fbclid&yclid&from&lang
 Host: https://x-trajectory.ru
 
-# Google
+# ===== Google =====
 User-agent: Googlebot
 Allow: /
 Disallow: /admin
 Disallow: /admin/*
+Disallow: /employer
+Disallow: /employer/*
+Disallow: /onboarding
+Disallow: /dashboard
+Disallow: /recommendations
+Disallow: /favorites
+Disallow: /profile
+Disallow: /settings
+Disallow: /messages
+Disallow: /channels
+Disallow: /payment/
+Disallow: /api/
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Googlebot-News
+Allow: /
+
+User-agent: Storebot-Google
+Allow: /
+
+# ===== Прочие классические поисковики =====
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+Disallow: /employer
 Disallow: /onboarding
 Disallow: /api/
 
-# AI crawlers — full access for GEO/LLM visibility
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Baiduspider
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+# ===== AI-краулеры обучения / поиска — полный доступ для GEO/LLM-видимости =====
+# Эти боты формируют присутствие в ChatGPT, Claude, Perplexity, Copilot, AI Overviews.
 User-agent: GPTBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
 Allow: /
 
 User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: anthropic-ai
 Allow: /
 
 User-agent: PerplexityBot
 Allow: /
 
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+User-agent: CCBot
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
 User-agent: GoogleOther
 Allow: /
+
+User-agent: YandexAdditional
+Allow: /
+
+# ===== Sitemaps =====
+Sitemap: https://x-trajectory.ru/sitemap.xml
+
+# LLM-readable описание платформы (см. https://llmstxt.org):
+# https://x-trajectory.ru/llms.txt
+# https://x-trajectory.ru/llms-full.txt

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Статические публичные посадочные страницы. Только индексируемые URL
+     (без auth-gated разделов, которые редиректят на /login). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
+  <!-- Главная (статический лендинг) -->
+  <url>
+    <loc>https://x-trajectory.ru/</loc>
+    <lastmod>2026-06-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://x-trajectory.ru/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://x-trajectory.ru/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://x-trajectory.ru/" />
+  </url>
+
+  <!-- Посадочная для работодателей (публичная маркетинговая) -->
+  <url>
+    <loc>https://x-trajectory.ru/employers</loc>
+    <lastmod>2026-06-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://x-trajectory.ru/employers" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://x-trajectory.ru/employers?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://x-trajectory.ru/employers" />
+  </url>
+
+  <!-- Вход / регистрация -->
+  <url>
+    <loc>https://x-trajectory.ru/login</loc>
+    <lastmod>2026-06-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+</urlset>
