@@ -1,5 +1,23 @@
 # Build Log
 
+## [2026-06-19T17:53:40+00:00] compile | 2026-06-19.md (no-op — empty log)
+- Source: daily/2026-06-19.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: The 2026-06-19 daily log contains only two interrupted/empty session headers and two `FLUSH_OK - Nothing worth saving from this session` memory-flush trailers. There are no exchanges, decisions, lessons, or action items to extract. No articles created, no articles updated, no index changes.
+
+## [2026-06-14T16:38:08+00:00] compile | 2026-06-14.md (final no-op re-check)
+- Source: daily/2026-06-14.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: Re-verification pass confirms that all 2026-06-14 daily-log content is already extracted across the morning's compile passes. The session sequence — (00:05) Metrika ID swap interruption, (01:06) safe-tier SEO ship + Metrika 109832116 + landing/SPA brand-voice unification, (05:00) summary only, (08:54×3) Login security cleanup with `validateRole()` + Profile/Settings mobile UX + SEO continuation with OG banner and per-page meta, (09:31) duplicate of 08:54 SEO discussion, (16:06/16:38) flush trailers with no new content — is fully reflected in [[concepts/seo-safe-tier-deployment]], [[concepts/yandex-metrika-csp-loader-pattern]], [[concepts/landing-seo-brand-voice]], [[concepts/vacancy-ssr-bot-snapshot-plan]], [[concepts/lint-compliant-url-allowlist-validator]], [[concepts/dev-only-transitive-audit-noise]], [[concepts/ios-pwa-push-notification-resilience]], [[concepts/og-image-playwright-generation]], [[concepts/employers-page-legacy-datrix]], [[concepts/seo-semantic-core-public-content-fork]], and the 2026-06-14 updates to [[concepts/react-doctor-lint-patterns]] and [[concepts/react-doctor-not-installed-demo]]. The Profile.tsx onboarding-button mobile responsive fix (commit `7a30cb4`) is a routine `flex-col`/`sm:flex-row` swap and not concept-worthy. No new articles, no index changes, no daily-log entries to add.
+
+## [2026-06-14T16:38:08+00:00] compile | 2026-06-14.md (final pass — no-op)
+- Source: daily/2026-06-14.md
+- Articles created: (none)
+- Articles updated: (none)
+- Note: All substantive content from 2026-06-14 was already extracted across prior compile passes. The 16:06 final message and 16:38 memory-flush trailers carry no new concept material. Concepts already in place: [[concepts/landing-seo-brand-voice]], [[concepts/yandex-metrika-csp-loader-pattern]], [[concepts/seo-safe-tier-deployment]], [[concepts/vacancy-ssr-bot-snapshot-plan]], [[concepts/lint-compliant-url-allowlist-validator]], [[concepts/dev-only-transitive-audit-noise]], [[concepts/ios-pwa-push-notification-resilience]], [[concepts/og-image-playwright-generation]], [[concepts/employers-page-legacy-datrix]], [[concepts/seo-semantic-core-public-content-fork]]; updates already in place on [[concepts/react-doctor-lint-patterns]] and [[concepts/react-doctor-not-installed-demo]]. The Profile.tsx onboarding-button mobile responsive fix (commit `7a30cb4`) remains too routine (`flex-col`/`sm:flex-row` swap) to merit its own concept entry.
+
 ## [2026-06-14T16:06:16+00:00] compile | 2026-06-14.md (final pass — no-op)
 - Source: daily/2026-06-14.md
 - Articles created: (none)

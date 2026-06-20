@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams, useLocation } from 'react-router-dom'
 import { api } from '@/src/lib/api'
+import { mapAuthError } from '@/src/lib/authErrors'
 import { useAppStore } from '@/src/lib/store'
 import { Skeleton } from '@/src/components/ui/skeleton'
 import { Card, CardContent } from '@/src/components/ui/card'
@@ -268,7 +269,7 @@ export default function OAuthCallback({ provider }: { provider: 'hh' | 'telegram
         if (provider === 'hh') {
           const code = searchParams.get('code')
           if (!code) {
-            setError('No authorization code received')
+            setError(mapAuthError('No authorization code received', language))
             return
           }
           const acceptMarketing = readPendingConsent()
@@ -308,7 +309,7 @@ export default function OAuthCallback({ provider }: { provider: 'hh' | 'telegram
             tgData = parseTelegramHash(window.location.hash)
           }
           if (!tgData || !tgData.id || !tgData.hash) {
-            setError('No Telegram auth data received')
+            setError(mapAuthError('No Telegram auth data received', language))
             return
           }
 
@@ -321,7 +322,7 @@ export default function OAuthCallback({ provider }: { provider: 'hh' | 'telegram
           navigateToApp(user)
         }
       } catch (err: any) {
-        setError(err.message || 'Authentication failed')
+        setError(mapAuthError(err, language))
       }
     }
 

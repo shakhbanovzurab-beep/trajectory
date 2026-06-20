@@ -7,6 +7,7 @@ import { Mail, Lock, User, ArrowLeft, Sun, Moon, Briefcase, Search, AtSign, Chec
 import { cn } from '@/src/lib/utils'
 import { toast } from 'sonner'
 import { api } from '@/src/lib/api'
+import { mapAuthError } from '@/src/lib/authErrors'
 import { useAppStore } from '@/src/lib/store'
 import { useSeoMeta } from '@/src/hooks/useSeoMeta'
 import { SmartCaptcha } from '@/src/components/SmartCaptcha'
@@ -68,9 +69,10 @@ const T = {
     noAccount: 'Нет аккаунта?',
     codeConfirmation: (code: string) => `Код подтверждения: ${code}`,
     codeSentEmail: 'Код подтверждения отправлен на почту',
-    error: 'Ошибка',
+    signedIn: 'Вход выполнен',
+    verifyFirst: 'Подтвердите email — введите код из письма',
+    telegramUnavailable: 'Вход через Telegram сейчас недоступен. Попробуйте другой способ.',
     emailConfirmed: 'Email подтвержден!',
-    wrongCode: 'Неверный код',
     codeSentAgain: 'Код отправлен повторно',
     enter6digit: 'Введите 6-значный код',
     forgotPassword: 'Забыли пароль?',
@@ -125,9 +127,10 @@ const T = {
     noAccount: "Don't have an account?",
     codeConfirmation: (code: string) => `Verification code: ${code}`,
     codeSentEmail: 'Verification code sent to your email',
-    error: 'Error',
+    signedIn: 'Signed in',
+    verifyFirst: 'Please verify your email — enter the code from the email',
+    telegramUnavailable: 'Telegram sign-in is unavailable right now. Try another method.',
     emailConfirmed: 'Email confirmed!',
-    wrongCode: 'Invalid code',
     codeSentAgain: 'Code resent',
     enter6digit: 'Enter 6-digit code',
     forgotPassword: 'Forgot password?',
@@ -300,6 +303,7 @@ export default function Login() {
         if (tokenData.refresh_token) localStorage.setItem('refresh_token', tokenData.refresh_token)
         const user = await api.getMe()
         setAuth(tokenData.access_token, user, tokenData.refresh_token)
+        toast.success(t.signedIn)
         if (user.is_admin) {
           navigate('/admin')
         } else if (user.is_employer) {
@@ -312,8 +316,9 @@ export default function Login() {
       if (err.message === 'Email not verified') {
         setStep('verify')
         setResendTimer(60)
+        toast.info(t.verifyFirst)
       } else {
-        toast.error(err.message || t.error)
+        toast.error(mapAuthError(err, lang))
       }
       resetCaptcha()
     } finally {
@@ -370,7 +375,7 @@ export default function Login() {
       // Use location.replace to avoid React Router <Navigate> race condition
       window.location.replace(user.is_employer ? '/onboarding' : '/onboarding')
     } catch (err: any) {
-      toast.error(err.message || t.wrongCode)
+      toast.error(mapAuthError(err, lang))
     } finally {
       setLoading(false)
     }
@@ -382,7 +387,7 @@ export default function Login() {
       setResendTimer(60)
       toast.success(t.codeSentAgain)
     } catch (err: any) {
-      toast.error(err.message || t.error)
+      toast.error(mapAuthError(err, lang))
     }
   }
 
@@ -395,7 +400,7 @@ export default function Login() {
       toast.success(t.resetSent)
       setStep('auth')
     } catch (err: any) {
-      toast.error(err.message || t.error)
+      toast.error(mapAuthError(err, lang))
     } finally {
       setLoading(false)
     }
@@ -417,7 +422,7 @@ export default function Login() {
       const { safeRedirect } = await import('@/src/lib/utils')
       safeRedirect(url)
     } catch (err: any) {
-      toast.error(err.message || t.error)
+      toast.error(mapAuthError(err, lang))
     }
   }
 
@@ -431,12 +436,13 @@ export default function Login() {
       if (tokenData.refresh_token) localStorage.setItem('refresh_token', tokenData.refresh_token)
       const user = await api.getMe()
       setAuth(tokenData.access_token, user, tokenData.refresh_token)
+      toast.success(t.signedIn)
       if (user.is_admin) navigate('/admin')
       else if (user.is_employer) navigate(user.onboarding ? '/employer' : '/onboarding')
       else navigate(user.onboarding ? '/dashboard' : '/onboarding')
     } catch (err: any) {
       console.error('[Telegram] callback failed', err)
-      toast.error(err.message || t.error)
+      toast.error(mapAuthError(err, lang))
     } finally {
       setLoading(false)
     }
@@ -450,13 +456,13 @@ export default function Login() {
       // Expected when an ISP blocks oauth.telegram.org — keep it as warn,
       // not error, so it doesn't pollute Sentry / DevTools.
       console.warn('[Telegram] login widget unavailable (oauth.telegram.org unreachable?)')
-      toast.error(t.error)
+      toast.error(t.telegramUnavailable)
       return
     }
     storePendingConsent()
     tgLogin.auth({ client_id: botId, request_access: ['write'] }, (data: any) => {
       if (data?.error) {
-        if (data.error !== 'popup_closed') toast.error(data.error)
+        if (data.error !== 'popup_closed') toast.error(mapAuthError(data.error, lang))
         return
       }
       if (data?.id_token) void completeTelegramLogin(data.id_token)
