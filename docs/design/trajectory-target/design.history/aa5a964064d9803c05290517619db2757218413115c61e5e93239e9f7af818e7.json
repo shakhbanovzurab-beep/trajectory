@@ -1,0 +1,3509 @@
+{
+  "version": 2,
+  "slug": "trajectory-target",
+  "title": "Целевая архитектура платформы «Траектория»",
+  "mode": "repo",
+  "status": "draft",
+  "decided": null,
+  "updatedAt": "2026-12-25",
+  "context": {
+    "problem": "Эволюция существующего FastAPI-монолита «Траектория» (строительная EdTech/HRTech-платформа) в модульный монолит с вертикальными срезами и вынесенными по runtime-профилю сервисами: Valkey вместо Redis во всех сценариях (отдельный LRU-кеш и state-инстанс), Qdrant как единственная векторная БД (без pgvector, LightRAG-файлов и RAGFlow), TaskIQ с transactional outbox вместо ARQ+APScheduler, два независимых фронтенда (Next.js site/ и React+Vite frontend/), наблюдаемость на OpenTelemetry и AI Gateway без Leo.",
+    "constraints": [
+      "Сохранить стек AGENTS.md: Python 3.14, FastAPI, Pydantic v2, SQLAlchemy 2 async, Alembic, uv, HTTPX, import-linter; React 19.3 + Vite (frontend/) и Next.js (site/); PostgreSQL, Qdrant, Valkey, S3; TaskIQ; OpenRouter, LangGraph, MCP; structlog, OpenTelemetry, Prometheus, Loki, Tempo, Grafana.",
+      "Полностью заменить Redis на Valkey во всех компонентах и сценариях; LRU-кеш Valkey — в отдельном контейнере/инстансе.",
+      "Qdrant — единственная векторная БД; RAGFlow исключён из контура; pgvector и локальное хранилище LightRAG выводятся.",
+      "AI-агент Leo отсутствует; AI-функции работают через AI Gateway (OpenRouter/DeepSeek/OpenAI adapter, LangGraph, MCP).",
+      "Frontend разделён на два независимых приложения: Next.js (маркетинг, лендинги, SEO, публичные страницы) и React+Vite (личный кабинет, dashboard и вся функциональность).",
+      "Один прод-хост и отсутствие продовых метрик в репозитории; числа нагрузки — явно помеченные допущения (assumed) до замера.",
+      "Feature-First + Vertical Slice + Clean Architecture — единственная допустимая архитектура backend и frontend по AGENTS.md §8; лимиты 300/200 строк по AGENTS.md §10."
+    ],
+    "vocabulary": [],
+    "observed": {
+      "commit": "1a8c902150e0f85e0efc3c9c5c18943462664f87",
+      "uncommittedChanges": true
+    }
+  },
+  "requirements": {
+    "functional": [
+      {
+        "id": "fr-1",
+        "text": "AI Career Navigator: персональные карьерные траектории (skill graph, версии, XP) на основе профиля студента и требований рынка труда",
+        "priority": "core"
+      },
+      {
+        "id": "fr-2",
+        "text": "AI Matching System: двустороннее сопоставление студентов и вакансий/стажировок через recsys с fallback",
+        "priority": "core"
+      },
+      {
+        "id": "fr-3",
+        "text": "AI Knowledge Assistant: RAG по ГОСТ/СП/СНиП, научным статьям и учебной литературе в Qdrant с цитированием источников",
+        "priority": "core"
+      },
+      {
+        "id": "fr-4",
+        "text": "Competency Assessment: оценка и развитие строительных компетенций, skill gap и сопоставление с требованиями работодателей",
+        "priority": "core"
+      },
+      {
+        "id": "fr-5",
+        "text": "Digital Portfolio: образование, навыки, проекты, достижения, результаты оценки компетенций",
+        "priority": "core"
+      },
+      {
+        "id": "fr-6",
+        "text": "Internship & Recruitment: вакансии/стажировки, отклики, подбор кандидатов, сопровождение трудоустройства",
+        "priority": "core"
+      },
+      {
+        "id": "fr-7",
+        "text": "Analytics: мониторинг развития компетенций, карьерных траекторий, востребованности и эффективности программ",
+        "priority": "core"
+      },
+      {
+        "id": "fr-8",
+        "text": "Существующие продукты платформы: каналы/чаты/DM, LMS, магазин, side jobs, платежи, календарь/конференции, LiveKit-видео, админка",
+        "priority": "core"
+      },
+      {
+        "id": "fr-9",
+        "text": "Два независимых frontend-приложения: site/ (Next.js: маркетинг, лендинги, SEO, публичные страницы) и frontend/ (React+Vite: кабинет, dashboard, вся функциональность)",
+        "priority": "core"
+      },
+      {
+        "id": "fr-10",
+        "text": "Valkey вместо Redis во всех сценариях: кеш, TaskIQ-очереди/планировщик, WS pub/sub, OAuth/reset state, rate limits, блокировки, координация LiveKit, Valkey Streams",
+        "priority": "core"
+      },
+      {
+        "id": "fr-11",
+        "text": "Qdrant — единственная векторная БД для рекомендаций, семантического поиска, каналов и RAG; без pgvector, LightRAG-файлов и RAGFlow",
+        "priority": "core"
+      }
+    ],
+    "nonFunctional": [
+      {
+        "id": "nfr-1",
+        "axis": "reliability",
+        "target": "Ни одна подтверждённая бизнес-запись (заявка, платёж, отклик, сообщение) не теряется; PostgreSQL — единственный source of truth; RPO ≤ 15 мин (PITR) и RTO ≤ 2 ч для PostgreSQL (assumed, проверить учебным restore)",
+        "rationale": "assumed; инвариант корректности продукта и платежей"
+      },
+      {
+        "id": "nfr-2",
+        "axis": "faultTolerance",
+        "target": "Недоступность Valkey-кеша деградирует к PostgreSQL без ошибок; недоступность Qdrant/recsys/LLM переводит фичу в fallback/202-async; падение одного API-узла не роняет сервис (≥2 реплики за LB)",
+        "rationale": "assumed; устраняет текущий single-host SPOF и каскадные отказы"
+      },
+      {
+        "id": "nfr-3",
+        "axis": "performance",
+        "target": "p95 API < 300 мс (без LLM/стримов); кеш-хит < 20 мс; рекомендации p95 < 500 мс; доставка WS-события p95 < 2 с; публичные SEO-страницы отдаются из SSR/ISR",
+        "rationale": "assumed; UX кабинета и требования SEO"
+      },
+      {
+        "id": "nfr-4",
+        "axis": "scalability",
+        "target": "Держать 100k MAU / ~23 avg RPS / ~116 peak RPS и 5k concurrent WS горизонтальным масштабированием stateless API и пулов TaskIQ без изменения кода",
+        "rationale": "assumed envelope; порог для проверки лестницы scaling-evolution"
+      },
+      {
+        "id": "nfr-5",
+        "axis": "consistency",
+        "target": "PostgreSQL ACID для денег/заявок/траекторий; Qdrant и кеш — derived с ограниченной свежестью (цель ≤ 60 с для рекомендаций/поиска); никаких dual-write из кода — только transactional outbox",
+        "rationale": "инвариант данных и устранимый класс потерь при сбоях"
+      },
+      {
+        "id": "nfr-6",
+        "axis": "operability",
+        "target": "Сквозная трассировка API → TaskIQ → LLM/Qdrant/PostgreSQL, RED/USE-дашборды, SLO-алерты (ошибки/p95, oldest-job age, Valkey hit/evictions, DB pool, LLM cost, Qdrant p95/RAM); 100% структурных проверок и тестов в CI",
+        "rationale": "assumed; сейчас нет OTel/Loki/Tempo/Grafana и восстановление не проверялось"
+      }
+    ],
+    "outOfScope": [
+      "Замена PostgreSQL, FastAPI, SQLAlchemy, Alembic, React, Vite, S3, LiveKit/Coturn на другие технологии без измеренного драйвера",
+      "Микросервисное дробление каждого домена и шардирование PostgreSQL до исчерпания одного первичного узла",
+      "Kafka и внешний брокер сообщений (для текущего envelope достаточно TaskIQ + Valkey)",
+      "Мультирегиональность и активный active-active до появления требования по географии/доступности",
+      "Переписывание существующего кабинета на Next.js; кабинет остаётся SPA на React+Vite"
+    ],
+    "priorities": {
+      "top3": [
+        "reliability",
+        "evolvability",
+        "scalability"
+      ],
+      "source": "assumed",
+      "rationale": "Reliability: платежи, отклики, стажировки, портфолио и траектории — авторитетные данные, текущий single-host и смешанный Valkey создают потери/недоступность. Evolvability: AGENTS.md требует Vertical Slice/Clean Architecture, а текущий layer-first монолит и legacy-наследие замедляют изменения. Scalability: 100k MAU / 116 peak RPS / 5k WS achievable лёгкими репликами API и пулами воркеров при условии выноса torch/эмбеддингов и разделения Valkey."
+    },
+    "conflicts": [
+      {
+        "text": "AGENTS.md §8 требует Feature-First + Vertical Slice + Clean Architecture, а код организован layer-first (`api/`, `services/`, `models/`, `schemas/`)",
+        "resolution": "Целевой модульный монолит с features/+shared/ и import-linter; миграция эталонных фич в Phase 3, остальных — постепенно"
+      },
+      {
+        "text": "AGENTS.md заявляет Python 3.14, TaskIQ, Qdrant, Valkey, OpenTelemetry/Loki/Tempo/Grafana, Next.js site/, но фактически Python 3.12, ARQ+APScheduler, pgvector+LightRAG+внешний RAGFlow, redis-py/Valkey db0, только Sentry/Prometheus /metrics, Next.js отсутствует",
+        "resolution": "Выравнивание по AGENTS.md поэтапно: Valkey (Phase 1), Qdrant (Phase 2), TaskIQ/Vertical Slice (Phase 3), frontend split (Phase 4), observability/HA (Phase 5)"
+      },
+      {
+        "text": "Требование «векторная база только Qdrant» конфликтует с существующими pgvector-колонками (384d), LightRAG-файлами (1536d) и внешним RAGFlow",
+        "resolution": "PostgreSQL/S3 остаются source of truth; Qdrant — derived индекс; backfill + shadow-сравнение, затем удаление pgvector/LightRAG/RAGFlow из контура"
+      },
+      {
+        "text": "Требование «Valkey во всех сценариях» конфликтует с текущим `db 0`, разделяемым кешем, очередью, OAuth, LiveKit и in-memory лимитами/fallback",
+        "resolution": "Два Valkey-инстанса: cache (LRU, отдельный контейнер) и state (noeviction, AOF, HA); valkey-py/`VALKEY_URL`; slowapi и WS-лимиты переводятся в Valkey; убрать in-memory fallback для корректностного state"
+      },
+      {
+        "text": "Требование разделить frontend на два независимых приложения конфликтует с единым SPA, содержащим публичные/SEO-страницы, landing и legal",
+        "resolution": "Next.js `site/` получает публичные маршруты и landing; Vite `frontend/` — кабинет и всю функциональность; отдельные домены, сборка, деплой и CI"
+      },
+      {
+        "text": "Продовых метрик и SLA/RPO/RTO в репозитории нет; все числа — assumed",
+        "resolution": "Phase 0: замерить реальный envelope, зафиксировать SLO/RPO/RTO и провести учебное восстановление PostgreSQL"
+      }
+    ]
+  },
+  "estimates": {
+    "assumptions": [
+      {
+        "text": "100k MAU, 20 запросов на пользователя в день",
+        "source": "assumed"
+      },
+      {
+        "text": "Пик = 5× от среднего; соотношение чтение/запись 80/20",
+        "source": "assumed"
+      },
+      {
+        "text": "5 000 concurrent WebSocket-соединений, ~50 KB памяти на соединение",
+        "source": "assumed"
+      },
+      {
+        "text": "5 000 активных пользователей чатов × 50 сообщений/день",
+        "source": "assumed"
+      },
+      {
+        "text": "1 млн чанков знаний, эмбеддинг 1536d (float32 ≈ 6 KB/вектор)",
+        "source": "assumed"
+      },
+      {
+        "text": "50–100 одновременных комнат LiveKit 1-на-1 на одну ноду",
+        "source": "assumed"
+      },
+      {
+        "text": "RPO ≤ 15 мин, RTO ≤ 2 ч для PostgreSQL",
+        "source": "assumed"
+      },
+      {
+        "text": "Текущий single host; продовые RPS/размеры БД/SLA в репозитории отсутствуют",
+        "source": "observed"
+      }
+    ],
+    "rows": [
+      {
+        "metric": "average API RPS",
+        "value": "~23 RPS",
+        "derivation": "100 000 MAU × 20 req/day ÷ 86 400 s = 23.1 RPS"
+      },
+      {
+        "metric": "peak API RPS",
+        "value": "~116 RPS",
+        "derivation": "23.1 × 5 = 115.7; 80/20 → ~93 read / ~23 write RPS"
+      },
+      {
+        "metric": "DB connections max (current)",
+        "value": "до 120",
+        "derivation": "pool 10 + overflow 20 = 30 на процесс × (2 uvicorn + worker.py + arq-worker)"
+      },
+      {
+        "metric": "chat message storage",
+        "value": "250k msg/day; ~87 GB/год сырых",
+        "derivation": "5 000 × 50 = 250 000 msg/day × 1 KB = 0.238 GB/day × 365 = 87 GB/year"
+      },
+      {
+        "metric": "WebSocket memory",
+        "value": "~244 MB на 5k соединений",
+        "derivation": "5 000 × 50 KB = 250 000 KB ≈ 244 MB (плюс накладные расходы event loop)"
+      },
+      {
+        "metric": "Qdrant raw vectors",
+        "value": "~6 GB на 1 млн 1536d векторов",
+        "derivation": "1 000 000 × 1536 × 4 B = 6.14 GB; с HNSW/overhead ориентир ~10–12 GB RAM"
+      },
+      {
+        "metric": "one PostgreSQL node ceiling",
+        "value": "~1k QPS; наш peak ~116 RPS",
+        "derivation": "калибровочный якорь scaling-evolution; шардирование/read-replica не нужны на старте, read-replica при росте чтений/CPU >70%"
+      },
+      {
+        "metric": "LiveKit node capacity",
+        "value": "50–100 комнат 1-на-1; вторая нода при 60–70% CPU/egress",
+        "derivation": "docs/livekit-multinode.md; текущая 1 нода cluster-ready через Valkey"
+      },
+      {
+        "metric": "Redis/Valkey cache node ceiling",
+        "value": "~100k–1M QPS на узел; рабочее множество кеша — десятки–сотни MB",
+        "derivation": "калибровка caching/scaling; узкое место не throughput Valkey, а разделение eviction-политик и корректность state"
+      }
+    ]
+  },
+  "domain": {
+    "entities": [
+      {
+        "name": "User",
+        "purpose": "Студент, работодатель или администратор платформы",
+        "invariants": [
+          "id уникален и неизменяем",
+          "роль/права проверяются на каждом запросе",
+          "PII доступна только владельцу и уполномоченным ролям"
+        ]
+      },
+      {
+        "name": "Vacancy",
+        "purpose": "Вакансия или стажировка работодателя",
+        "invariants": [
+          "принадлежит одному работодателю",
+          "архивная вакансия не появляется в активной выдаче/рекомендациях",
+          "статус меняется только владельцем/админом"
+        ]
+      },
+      {
+        "name": "Application",
+        "purpose": "Отклик/заявка на вакансию или стажировку",
+        "invariants": [
+          "одна заявка студента на вакансию/период не дублируется (idempotency key)",
+          "переходы статусов допустимы только из разрешённых состояний"
+        ]
+      },
+      {
+        "name": "Payment",
+        "purpose": "Платёж/подписка/эскроу-операция",
+        "invariants": [
+          "каждое списание отражено в append-only ledger",
+          "внешний webhook идемпотентен по provider_event_id",
+          "сумма и валюта неизменяемы после подтверждения"
+        ]
+      },
+      {
+        "name": "StudentTrajectory",
+        "purpose": "Версионируемый граф карьерной траектории и XP",
+        "invariants": [
+          "версия траектории неизменяема после сохранения",
+          "PATCH сохраняет освоенные узлы/XP при смене роли",
+          "AI-генерация не перезаписывает подтверждённые пользователем данные"
+        ]
+      },
+      {
+        "name": "Message",
+        "purpose": "Сообщение канала/личной переписки",
+        "invariants": [
+          "порядок сообщений определяет id/время создания",
+          "удалённое сообщение не возвращается в API-выдаче",
+          "доставка идемпотентна по client_message_id"
+        ]
+      },
+      {
+        "name": "KnowledgeDocument",
+        "purpose": "Нормативный документ/статья/учебник для AI Knowledge Assistant",
+        "invariants": [
+          "каждый чанк ссылается на исходный документ и версию",
+          "ответ ассистента обязан содержать ссылки на источники или отказ",
+          "удаление/обновление документа удаляет/переиндексирует его чанки"
+        ]
+      },
+      {
+        "name": "OutboxEvent",
+        "purpose": "Событие для надёжной доставки фоновых задач",
+        "invariants": [
+          "пишется в той же транзакции PostgreSQL, что и доменное изменение",
+          "обрабатывается at-least-once идемпотентно по id",
+          "не удаляется до подтверждения доставки/истечения retention"
+        ]
+      }
+    ]
+  },
+  "dataModel": {
+    "entities": [
+      {
+        "name": "User",
+        "representation": "строка таблицы users в PostgreSQL; профиль/компетенции в JSONB/отдельных таблицах",
+        "identity": "UUID users.id",
+        "orderingAuthority": "PostgreSQL primary",
+        "conflictResolution": "single-writer через API; optimistic version/updated_at для конкурентных правок",
+        "durabilityPoint": "COMMIT PostgreSQL (fsync + HA standby)",
+        "gc": "анонимизация/удаление по запросу субъекта; retention аудита согласно политике"
+      },
+      {
+        "name": "Vacancy",
+        "representation": "строка vacancies (PostgreSQL); вектор — derived point в Qdrant `vacancies`",
+        "identity": "UUID vacancies.id",
+        "orderingAuthority": "PostgreSQL primary",
+        "conflictResolution": "single-writer работодатель/админ; last-write-wins по полям с аудитом",
+        "durabilityPoint": "COMMIT PostgreSQL; Qdrant обновляется через outbox → ingestion с lag ≤60 с",
+        "gc": "архивные вакансии исключаются из Qdrant/выдачи, чистятся по retention"
+      },
+      {
+        "name": "Application",
+        "representation": "строка application/internship_application в PostgreSQL",
+        "identity": "UUID + уникальный индекс (student_id, vacancy/period_id)",
+        "orderingAuthority": "PostgreSQL primary",
+        "conflictResolution": "state machine переходов; unique constraint против дублей",
+        "durabilityPoint": "COMMIT PostgreSQL",
+        "gc": "архив/удаление по политике вуза/платформы"
+      },
+      {
+        "name": "Payment",
+        "representation": "mutable payment + append-only ledger rows в PostgreSQL",
+        "identity": "UUID payment_id; provider_event_id unique",
+        "orderingAuthority": "PostgreSQL primary + ledger sequence",
+        "conflictResolution": "идемпотентная обработка webhook; статус только через допустимые переходы",
+        "durabilityPoint": "COMMIT транзакции, включающей ledger и outbox",
+        "gc": "финансовые записи хранятся по требованию законодательства; не удаляются"
+      },
+      {
+        "name": "StudentTrajectory",
+        "representation": "версионируемые строки trajectory + graph JSONB в PostgreSQL",
+        "identity": "UUID trajectory_id + version",
+        "orderingAuthority": "PostgreSQL primary",
+        "conflictResolution": "новая версия вместо изменения старой; FULL_REBUILD/PATCH по правилам домена",
+        "durabilityPoint": "COMMIT PostgreSQL",
+        "gc": "хранить последние N версий/по требованию"
+      },
+      {
+        "name": "Message",
+        "representation": "строки messages/channel_messages/direct_messages в PostgreSQL; горячие чтения — Valkey-cache",
+        "identity": "BIGSERIAL/UUID message_id; client_message_id unique на отправителя",
+        "orderingAuthority": "PostgreSQL sequence по conversation/channel",
+        "conflictResolution": "append-only; реакции/правки как отдельные события с версией",
+        "durabilityPoint": "COMMIT PostgreSQL до ACK отправителю; WS pub/sub — best-effort после коммита",
+        "gc": "партиционирование по времени + retention/архив"
+      },
+      {
+        "name": "KnowledgeDocument",
+        "representation": "метаданные/версии в PostgreSQL,оригиналы PDF/fulltext в S3, чанки и векторы в Qdrant `knowledge_documents`",
+        "identity": "document_id + chunk_id + index_version",
+        "orderingAuthority": "PostgreSQL (каталог), Qdrant — derived",
+        "conflictResolution": "новая версия документа заменяет чанки по version; старая помечается inactive",
+        "durabilityPoint": "S3 PUT + COMMIT метаданных; Qdrant upsert асинхронный, контролируется checkpoint",
+        "gc": "удаление версии → delete points + S3 lifecycle"
+      },
+      {
+        "name": "OutboxEvent",
+        "representation": "таблица outbox_events в PostgreSQL",
+        "identity": "BIGSERIAL/UUID event_id + idempotency_key unique",
+        "orderingAuthority": "PostgreSQL sequence",
+        "conflictResolution": "dispatcher читает по cursor, повторная доставка идемпотентна",
+        "durabilityPoint": "COMMIT вместе с доменной записью",
+        "gc": "удаление после подтверждённой доставки или истечения 7-дневного retention"
+      }
+    ],
+    "schemas": [
+      {
+        "name": "users",
+        "store": "PostgreSQL",
+        "kind": "authoritative",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "key": "primary key"
+          },
+          {
+            "name": "email",
+            "type": "citext",
+            "key": "unique"
+          },
+          {
+            "name": "role",
+            "type": "enum"
+          },
+          {
+            "name": "profile_json",
+            "type": "JSONB"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz"
+          }
+        ],
+        "indexes": [
+          "unique(email)",
+          "(role)",
+          "(created_at)"
+        ],
+        "relationships": [
+          "1—N applications",
+          "1—N portfolio_files"
+        ],
+        "notes": [
+          "pgvector-колонка embedding удаляется после перехода на Qdrant",
+          "PII шифруется/маскируется в логах"
+        ]
+      },
+      {
+        "name": "vacancies",
+        "store": "PostgreSQL",
+        "kind": "authoritative",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "key": "primary key"
+          },
+          {
+            "name": "employer_id",
+            "type": "UUID",
+            "references": "users.id"
+          },
+          {
+            "name": "title",
+            "type": "text"
+          },
+          {
+            "name": "direction",
+            "type": "text"
+          },
+          {
+            "name": "skills",
+            "type": "JSONB"
+          },
+          {
+            "name": "archived",
+            "type": "boolean"
+          },
+          {
+            "name": "published_at",
+            "type": "timestamptz"
+          }
+        ],
+        "indexes": [
+          "(archived, published_at DESC)",
+          "(direction)",
+          "GIN(skills)"
+        ],
+        "relationships": [
+          "N—1 users(employer_id)",
+          "1—N applications"
+        ],
+        "notes": [
+          "Вектор вакансии — в Qdrant, не в PostgreSQL"
+        ]
+      },
+      {
+        "name": "applications",
+        "store": "PostgreSQL",
+        "kind": "authoritative",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "key": "primary key"
+          },
+          {
+            "name": "student_id",
+            "type": "UUID",
+            "references": "users.id"
+          },
+          {
+            "name": "vacancy_id",
+            "type": "UUID",
+            "references": "vacancies.id"
+          },
+          {
+            "name": "status",
+            "type": "enum"
+          },
+          {
+            "name": "idempotency_key",
+            "type": "text",
+            "key": "unique per student+operation"
+          }
+        ],
+        "indexes": [
+          "unique(student_id, vacancy_id)",
+          "(status, created_at)"
+        ],
+        "relationships": [
+          "N—1 users",
+          "N—1 vacancies"
+        ],
+        "notes": [
+          "Статус меняется через доменную state machine"
+        ]
+      },
+      {
+        "name": "payments_ledger",
+        "store": "PostgreSQL",
+        "kind": "authoritative",
+        "fields": [
+          {
+            "name": "id",
+            "type": "UUID",
+            "key": "primary key"
+          },
+          {
+            "name": "payment_id",
+            "type": "UUID",
+            "references": "payments.id"
+          },
+          {
+            "name": "provider_event_id",
+            "type": "text",
+            "key": "unique"
+          },
+          {
+            "name": "amount_minor",
+            "type": "bigint"
+          },
+          {
+            "name": "currency",
+            "type": "char(3)"
+          },
+          {
+            "name": "direction",
+            "type": "enum"
+          }
+        ],
+        "indexes": [
+          "unique(provider_event_id)",
+          "(payment_id, created_at)"
+        ],
+        "relationships": [
+          "N—1 payments"
+        ],
+        "notes": [
+          "Append-only; исправления только корректирующими записями"
+        ]
+      },
+      {
+        "name": "messages",
+        "store": "PostgreSQL (partitioned by created_at)",
+        "kind": "authoritative",
+        "fields": [
+          {
+            "name": "id",
+            "type": "bigint",
+            "key": "primary key"
+          },
+          {
+            "name": "conversation_id",
+            "type": "UUID",
+            "key": "partition/query key"
+          },
+          {
+            "name": "sender_id",
+            "type": "UUID",
+            "references": "users.id"
+          },
+          {
+            "name": "body",
+            "type": "text"
+          },
+          {
+            "name": "client_message_id",
+            "type": "text"
+          }
+        ],
+        "indexes": [
+          "(conversation_id, id DESC)",
+          "unique(sender_id, client_message_id)"
+        ],
+        "relationships": [
+          "N—1 conversations",
+          "N—1 users"
+        ],
+        "notes": [
+          "Retention/архив по расписанию; горячие чтения кешируются в Valkey"
+        ]
+      },
+      {
+        "name": "outbox_events",
+        "store": "PostgreSQL",
+        "kind": "authoritative",
+        "fields": [
+          {
+            "name": "id",
+            "type": "bigserial",
+            "key": "primary key"
+          },
+          {
+            "name": "event_type",
+            "type": "text"
+          },
+          {
+            "name": "aggregate_id",
+            "type": "text"
+          },
+          {
+            "name": "payload",
+            "type": "JSONB"
+          },
+          {
+            "name": "idempotency_key",
+            "type": "text",
+            "key": "unique"
+          },
+          {
+            "name": "created_at",
+            "type": "timestamptz"
+          },
+          {
+            "name": "published_at",
+            "type": "timestamptz",
+            "key": "nullable"
+          }
+        ],
+        "indexes": [
+          "(published_at, id)",
+          "unique(idempotency_key)"
+        ],
+        "relationships": [
+          "logical reference to aggregate tables"
+        ],
+        "notes": [
+          "Relay читает по id/cursor; retention 7 дней после публикации"
+        ]
+      },
+      {
+        "name": "qdrant:vacancies",
+        "store": "Qdrant collection `vacancies`",
+        "kind": "derived and rebuildable",
+        "fields": [
+          {
+            "name": "point_id",
+            "type": "UUID",
+            "key": "primary point id"
+          },
+          {
+            "name": "vector",
+            "type": "float[1536]"
+          },
+          {
+            "name": "payload.vacancy_id",
+            "type": "UUID",
+            "key": "payload filter"
+          },
+          {
+            "name": "payload.direction",
+            "type": "keyword",
+            "key": "payload index"
+          },
+          {
+            "name": "payload.archived",
+            "type": "boolean",
+            "key": "payload filter"
+          }
+        ],
+        "indexes": [
+          "HNSW vector index",
+          "payload index direction/archived/created_at"
+        ],
+        "relationships": [
+          "derived from PostgreSQL vacancies"
+        ],
+        "notes": [
+          "Source of truth — PostgreSQL + S3; переиндексация по outbox cursor; версия коллекции фиксируется"
+        ]
+      },
+      {
+        "name": "qdrant:knowledge_documents",
+        "store": "Qdrant collection `knowledge_documents`",
+        "kind": "derived and rebuildable",
+        "fields": [
+          {
+            "name": "point_id",
+            "type": "UUID",
+            "key": "primary point id"
+          },
+          {
+            "name": "vector",
+            "type": "float[1536]"
+          },
+          {
+            "name": "payload.document_id",
+            "type": "UUID"
+          },
+          {
+            "name": "payload.doc_type",
+            "type": "keyword",
+            "key": "payload filter"
+          },
+          {
+            "name": "payload.source",
+            "type": "text"
+          },
+          {
+            "name": "payload.section",
+            "type": "text"
+          },
+          {
+            "name": "payload.url",
+            "type": "text"
+          },
+          {
+            "name": "payload.index_version",
+            "type": "keyword"
+          }
+        ],
+        "indexes": [
+          "HNSW vector index",
+          "payload index doc_type/source/index_version"
+        ],
+        "relationships": [
+          "derived from PostgreSQL knowledge_documents + S3 raw docs"
+        ],
+        "notes": [
+          "Чанки и эмбеддинги пересобираются ingestion-воркером; цитирование обязательно"
+        ]
+      },
+      {
+        "name": "valkey:cache",
+        "store": "Valkey-CACHE (отдельный контейнер, allkeys-lru)",
+        "kind": "cache",
+        "fields": [
+          {
+            "name": "key",
+            "type": "string",
+            "key": "namespaced traj:cache:*:vN"
+          },
+          {
+            "name": "value",
+            "type": "json/string"
+          },
+          {
+            "name": "ttl",
+            "type": "seconds"
+          }
+        ],
+        "indexes": [
+          "LRU eviction + TTL + jitter"
+        ],
+        "relationships": [
+          "derived from PostgreSQL/hot reads"
+        ],
+        "notes": [
+          "Не source of truth; при недоступности — чтение из PostgreSQL; single-flight на пересчёт"
+        ]
+      },
+      {
+        "name": "valkey:state",
+        "store": "Valkey-STATE (noeviction, AOF everysec, HA)",
+        "kind": "derived and rebuildable (coordination/queue state)",
+        "fields": [
+          {
+            "name": "stream/queue key",
+            "type": "stream/list",
+            "key": "traj:queue:*"
+          },
+          {
+            "name": "lock key",
+            "type": "string NX PX",
+            "key": "traj:state:lock:*"
+          },
+          {
+            "name": "rate counter",
+            "type": "sliding window"
+          },
+          {
+            "name": "oauth/reset nonce",
+            "type": "string TTL"
+          },
+          {
+            "name": "pubsub channel",
+            "type": "channel",
+            "key": "ws:user:* / ws:channel:*"
+          }
+        ],
+        "indexes": [
+          "noeviction",
+          "AOF everysec",
+          "replica/HA"
+        ],
+        "relationships": [
+          "очереди наполняются outbox-relay; OAuth/reset создаются API; LiveKit coordination"
+        ],
+        "notes": [
+          "Не хранит бизнес-данные; восстановление координации — из PostgreSQL/outbox/клиентов"
+        ]
+      }
+    ],
+    "notes": [
+      "PostgreSQL — единственный source of truth для бизнес-сущностей; S3 — source of truth для blobs.",
+      "Qdrant — derived индекс: у каждой коллекции есть владелец-пайплайн, checkpoint/cursor и процедура полной переиндексации.",
+      "Valkey-CACHE не хранит корректностно-критичные данные; Valkey-STATE не содержит бизнес-данных, только очереди/координацию/лимиты.",
+      "Transactional outbox — единственный способ связать коммит PostgreSQL с async-работой; dual-write запрещён."
+    ]
+  },
+  "interfaces": [
+    {
+      "name": "Public read API для Next.js site/",
+      "transport": "HTTPS GET /api/public/* через Nginx",
+      "purpose": "Публичные вакансии, компании, направления, справочники для SSR/ISR/SEO",
+      "consistency": "eventual: обновление через ISR revalidation по outbox/webhook; допустимая задержка ≤60 с",
+      "idempotency": "GET идемпотентен; ключ кеша — URL+версия параметров",
+      "style": "REST resource",
+      "trustBoundary": "публичный интернет → Nginx → API (read-only, без пользовательской сессии)",
+      "deadline": "800 мс на ответ API; 2 с на SSR-рендер страницы",
+      "retryability": "Next.js data layer: 1 retry с jitter на 5xx/таймаут; клиент не ретраит POST",
+      "backpressure": "ISR/edge cache + Valkey-cache; rate limit по IP в Valkey; 429 с Retry-After",
+      "compatibility": "OpenAPI 3.x, аддитивные изменения в v1; сгенерированный клиент в site/",
+      "failureResult": "200 кешированный/свежий ответ; 503/старая ISR-страница (stale) при недоступности API"
+    },
+    {
+      "name": "Cabinet REST API",
+      "transport": "HTTPS /api/* с JWT Bearer/refresh",
+      "purpose": "Кабинет студента/работодателя/админа и вся продуктовая функциональность",
+      "consistency": "read-your-writes для доменных записей через PostgreSQL primary; кеш инвалидируется outbox-событием",
+      "idempotency": "Idempotency-Key для muтационных POST (отклик, заказ, платёж); ключ scope user+operation, retention 24 ч",
+      "style": "REST resource + command endpoints",
+      "trustBoundary": "пользователь/кабинет → Nginx → API; JWT проверяется на каждом запросе, роли/tenant boundaries enforced",
+      "deadline": "p95 <300 мс (без LLM/стримов); 5 с для файловых/внешних операций",
+      "retryability": "клиент/React Query: 1 повтор только для idempotent GET; POST с Idempotency-Key; API не ретраит неидемпотентные вызовы",
+      "backpressure": "rate limit в Valkey по user/IP; per-user лимиты; 429 + Retry-After; bulkhead на пулы",
+      "compatibility": "OpenAPI 3.x; cursor pagination для растущих коллекций; additive fields only; версия ломающих изменений",
+      "failureResult": "2xx/4xx детерминированы; 202 + operation resource для длительных AI-операций; 503 при недоступности зависимостей с явным degraded-статусом"
+    },
+    {
+      "name": "Realtime WebSocket",
+      "transport": "WSS /api/ws (сообщения, уведомления, статусы, live-события)",
+      "purpose": "Двусторонняя доставка событий канала/чата/уведомлений без polling",
+      "consistency": "at-least-once доставка после коммита в PostgreSQL; порядок per conversation; при реконнекте догрузка по since_id из PostgreSQL",
+      "idempotency": "client_message_id для исходящих сообщений; дедупликация по message_id на клиенте",
+      "style": "bidirectional long-lived connection",
+      "trustBoundary": "браузер → Nginx → любая API-реплика; аутентификация первым сообщением; pub/sub только через Valkey-state",
+      "deadline": "доставка события p95 <2 с; heartbeat 30 с; reconnect backoff+jitter",
+      "retryability": "клиент переподключается с jitter и курсором; сервер не ретраит доставку, факт события в PostgreSQL",
+      "backpressure": "rate limit handshake/сообщений в Valkey; лимит соединений на реплику; медленный клиент отключается",
+      "compatibility": "типы событий аддитивны; неизвестные типы клиент игнорирует; протокол версионируется полем type",
+      "failureResult": "доставлено / отложено до реконнекта / ошибка аутентификации закрывает соединение; pub/sub потеря не теряет данные"
+    },
+    {
+      "name": "AI-операция (ассистент, траектория, интервью, RAG)",
+      "transport": "POST /api/ai/* → 202 operation resource; GET status / SSE progress",
+      "purpose": "Длительные LLM/LangGraph-сценарии и RAG-ответы без удержания HTTP-соединения",
+      "consistency": "операционная запись в PostgreSQL; результат версионируется и не перезаписывает подтверждённые данные",
+      "idempotency": "Idempotency-Key на запуск; operation_id стабилен весь lifecycle",
+      "style": "command + operation resource",
+      "trustBoundary": "пользователь → API → AI Gateway → провайдеры (OpenRouter/DeepSeek/OpenAI); внешние документы трактуются как недоверенный контент",
+      "deadline": "202 ≤ 300 мс; шаг LLM ≤45 с; общий таймаут операции ≤300 с; прогресс через SSE",
+      "retryability": "AI Gateway: 1–2 попытки с jitter и fallback-провайдер; задача TaskIQ — at-least-once с идемпотентным ключом",
+      "backpressure": "квоты на пользователя/организацию в Valkey-state; глобальный лимит in-flight к провайдеру; очередь с DLQ",
+      "compatibility": "схема operation/result версионирована; старые результаты читаются с version",
+      "failureResult": "PENDING | SUCCEEDED | FAILED | CANCELLED; UNKNOWN только на стороне клиента при таймауте; ошибки провайдера → явный статус без подмены фактов"
+    },
+    {
+      "name": "Payment/webhook receiver",
+      "transport": "HTTPS POST /api/payments/webhook/* и /api/integrations/webhooks/*",
+      "purpose": "Приём событий T-Bank/внешних интеграций и надёжная обработка",
+      "consistency": "verify → запись provider_event_id + outbox в одной транзакции → ACK → async обработка",
+      "idempotency": "provider_event_id unique; повторный webhook возвращает сохранённый результат",
+      "style": "event webhook",
+      "trustBoundary": "внешний провайдер → Nginx → API; подпись/секрет проверяются до записи",
+      "deadline": "ACK ≤5 с; async-обработка ≤60 с; при недоступности БД — 5xx для повтора провайдером",
+      "retryability": "провайдер ретраит по своей политике; внутренняя обработка — TaskIQ at-least-once с idempotency key",
+      "backpressure": "rate limit/allowlist провайдера; bounded queue; DLQ и алерт на oldest message age",
+      "compatibility": "версия события сохраняется; неизвестные поля игнорируются; старые события обрабатываются тем же обработчиком",
+      "failureResult": "200 после durable записи; 4xx при невалидной подписи; 5xx при временной ошибке; UNKNOWN при таймауте → reconciliation по provider id"
+    },
+    {
+      "name": "TaskIQ job contract",
+      "transport": "Valkey-STATE queue (TaskIQ broker), JSON envelope",
+      "purpose": "Надёжная доставка фоновых работ между API/outbox-relay и пулами воркеров",
+      "consistency": "at-least-once; порядок per partition key; результат/статус — в PostgreSQL для операции",
+      "idempotency": "обязательный idempotency_key/job_id; дедупликация в PostgreSQL/Redis-подобном Valkey state",
+      "style": "async command",
+      "trustBoundary": "внутренняя сеть; API/outbox-relay → Valkey-STATE → TaskIQ workers",
+      "deadline": "visibility timeout > p99 задачи (300 с); lease heartbeat для длинных задач; max attempts 3",
+      "retryability": "TaskIQ worker — единственный владелец retry: exp backoff+jitter, после 3 попыток DLQ",
+      "backpressure": "bounded queues по пулам (max_jobs), DLQ, алерт oldest-job age >5 мин; продюсер получает 429/backpressure",
+      "compatibility": "envelope имеет version; additive fields; старые сообщения обрабатываются после деплоя",
+      "failureResult": "SUCCEEDED / RETRY / DEAD_LETTER; при крэше воркера задача переарендуется после visibility timeout"
+    }
+  ],
+  "deepDives": [
+    {
+      "title": "Разделить Valkey на cache (LRU, отдельный контейнер) и state (noeviction, AOF/HA)",
+      "pressure": "Сейчас Valkey db 0 делят кеш, ARQ-очередь, WS pub/sub, OAuth/reset, rate limits, LMS-очередь и LiveKit; единая eviction-политика может вытеснить задачи/state или уронить кеш, а in-memory fallback и slowapi без storage_uri ломают корректность между воркерами.",
+      "decision": "Два управляемых Valkey-инстанса: valkey-cache (отдельный контейнер/инстанс, allkeys-lru, без персистентности) и valkey-state (noeviction, AOF everysec, HA; отдельный logical DB для LiveKit). Все клиенты — valkey-py/`VALKEY_URL`; slowapi и WS-лимиты переводятся в Valkey; корректностно-критичные in-memory fallback удаляются.",
+      "alternatives": [
+        "Оставить единый Valkey db0 (проще, но риск взаимного вытеснения и потери state)",
+        "Оставить Redis (нарушает требование и не даёт ничего сверх Valkey при RESP-совместимости)"
+      ],
+      "failureMode": "Cache LRU вытесняет ключи ARQ/state или падение state-инстанса останавливает очереди/WS; при этом API-чтения не должны падать — кеш деградирует к PostgreSQL.",
+      "evidence": [
+        "estimate row: Valkey cache node ceiling и рабочее множество",
+        "invariant: PostgreSQL — единственный source of truth; Valkey не хранит бизнес-данные",
+        "код: cache_service.py, api/ws.py, workers/queue.py, livekit/livekit.yaml, utils/rate_limit.py"
+      ]
+    },
+    {
+      "title": "Qdrant — единственная векторная БД, derived от PostgreSQL/S3",
+      "pressure": "Сейчас pgvector 384d используется без найденных HNSW/IVFFlat-индексов, LightRAG хранит 1536d индекс в локальных файлах /data/rag (общий volume API+worker), а scraper пишет во внешний RAGFlow; три несогласованных контура и никакого RAG по ГОСТ/СП/СНиП с цитированием.",
+      "decision": "Ввести Qdrant как единственную векторную БД с коллекциями vacancies, students, shop_products, knowledge_documents, channel_messages. PostgreSQL/S3 остаются source of truth; Qdrant обновляется через outbox/Streams → TaskIQ embeddings/knowledge-ingest с курсором/версией коллекции. Scraper пишет S3/PG и индексирует в Qdrant; RAGFlow исключается. pgvector и локальный LightRAG выводятся после backfill и shadow-сравнения.",
+      "alternatives": [
+        "Оставить pgvector + LightRAG и добавить Qdrant только для RAG (два-три vector-хранилища, расхождение эмбеддингов)",
+        "Оставить RAGFlow как внешний RAG (не входит в стек, не связан с API, дублирует Qdrant)",
+        "Переписать retrieval на PostgreSQL+pgvector с HNSW (не выполняет требование Qdrant-only и не решает LightRAG-файлы)"
+      ],
+      "failureMode": "Qdrant недоступен или индекс отстал от PostgreSQL после сбоя ingestion: поиск/рекомендации должны деградировать к контентному/fallback-скорингу, а догоняющая индексация — продолжить с checkpoint; при неверном recall — откат на shadow-чтение до переключения.",
+      "evidence": [
+        "estimate row: Qdrant raw vectors ~6 GB на 1 млн 1536d",
+        "invariant: Qdrant — derived and rebuildable; PostgreSQL/S3 — source of truth",
+        "код: embedding_service.py (384d), rag_service.py (/data/rag), scraper/README.md (RAGFlow)"
+      ]
+    },
+    {
+      "title": "TaskIQ + transactional outbox вместо ARQ + APScheduler",
+      "pressure": "Сейчас два планировщика (APScheduler в worker.py и ARQ cron), ARQ-очередь без DLQ/ограниченного backlog, LMS-grader через Valkey list LPUSH/RPOP с polling каждые 5 с, а API делает запись в PostgreSQL и отдельно enqueue/кеш (dual-write); при сбое можно потерять задачу или выполнить её дважды.",
+      "decision": "Единый TaskIQ: брокер и scheduler на Valkey-STATE; API пишет доменную запись и outbox_events в одной транзакции PostgreSQL; outbox-relay доставляет задачи at-least-once с idempotency_key; воркеры идемпотентны, retry с backoff+jitter, после 3 попыток DLQ; пулы разделены по типам нагрузки; LMS-grader — TaskIQ-задача вместо списка/polling.",
+      "alternatives": [
+        "Оставить ARQ + APScheduler, добавив DLQ вручную (два планировщика и dual-write остаются)",
+        "Kafka/внешний брокер (избыточно для envelope ~116 peak RPS; anti-gate)",
+        "Synchronous выполнение задач в API (не проходит по latency/доступности)"
+      ],
+      "failureMode": "Воркер падает после выполнения эффекта, но до ACK → повторная доставка; защита — idempotency key/уникальный индекс в PostgreSQL. Outbox-relay падает → задачи не теряются, backlog растёт; алерт на oldest outbox age и bounded retention.",
+      "evidence": [
+        "код: worker.py (APScheduler), arq_worker.py (ARQ cron), lms_grader_service.py (LPUSH/RPOP+poll), workers/queue.py",
+        "invariant: OutboxEvent пишется в транзакции с доменным изменением",
+        "estimate row: 120 DB connections max → outbox/воркеры должны иметь бюджет соединений"
+      ]
+    }
+  ],
+  "architectures": [
+    {
+      "id": "current",
+      "name": "Текущий layer-first монолит на одном хосте",
+      "style": "layered-monolith",
+      "thesis": "Architecture 0: FastAPI-монолит по техническим слоям, единый Vite SPA, общий Valkey db0, pgvector+LightRAG+RAGFlow, ARQ+APScheduler, single-host Nginx/LiveKit/Coturn.",
+      "canvas": {
+        "primaryFlow": "student-cabinet-request"
+      },
+      "components": [
+        {
+          "id": "web-spa",
+          "name": "Vite SPA + PWA",
+          "type": "client",
+          "zone": "edge",
+          "position": {
+            "x": 80,
+            "y": 140
+          },
+          "tech": "React 19.2 / Vite 6",
+          "note": "Кабинет, публичные страницы, landing, legal — один бандл",
+          "change": "unchanged"
+        },
+        {
+          "id": "nginx",
+          "name": "Nginx (single host)",
+          "type": "lb",
+          "zone": "edge",
+          "position": {
+            "x": 340,
+            "y": 140
+          },
+          "tech": "Nginx + Certbot",
+          "note": "TLS, статика, /api, /api/ws, /livekit, S3-кеш 10GB; один upstream backend:8000",
+          "change": "unchanged"
+        },
+        {
+          "id": "api",
+          "name": "FastAPI монолит",
+          "type": "service",
+          "zone": "app",
+          "position": {
+            "x": 640,
+            "y": 140
+          },
+          "tech": "Python 3.12 / FastAPI / SQLAlchemy 2",
+          "note": "374 файла, ~80 api-модулей, 100+ сервисов; 2 uvicorn-воркера, 2GB, torch+sentence-transformers",
+          "change": "unchanged"
+        },
+        {
+          "id": "postgres",
+          "name": "PostgreSQL + pgvector",
+          "type": "db-sql",
+          "zone": "data",
+          "position": {
+            "x": 940,
+            "y": 40
+          },
+          "tech": "Managed PostgreSQL 16 + pgvector",
+          "note": "Source of truth; 43 Alembic-ревизии + db_init DDL при старте; pgvector 384d без найденных HNSW/IVFFlat",
+          "change": "unchanged",
+          "state": {
+            "role": "authoritative",
+            "acknowledgement": "COMMIT PostgreSQL (managed HA)",
+            "failureDomain": "managed PostgreSQL HA zone",
+            "rpo": "не зафиксирован; бэкап pg_dump в S3",
+            "rto": "не проверен учебным восстановлением",
+            "recovery": "pg_dump из S3; PITR/restore drill отсутствуют"
+          }
+        },
+        {
+          "id": "valkey-shared",
+          "name": "Valkey db 0 (общий)",
+          "type": "cache",
+          "zone": "data",
+          "position": {
+            "x": 940,
+            "y": 250
+          },
+          "tech": "Valkey через redis-py",
+          "note": "Кеш + ARQ + WS pub/sub + OAuth/reset + календарь + LMS list + LiveKit db0; единая eviction-политика",
+          "change": "unchanged",
+          "state": {
+            "role": "derived",
+            "source": "PostgreSQL + события клиентов; кеш восстановим, состояние очередей/сессий эфемерно",
+            "cursor": "нет единого курсора; TTL/списки/стримы по сценариям",
+            "recovery": "при потере — прогрев кеша и повторная постановка задач; корректностный state может потеряться"
+          }
+        },
+        {
+          "id": "s3",
+          "name": "S3-совместимое хранилище",
+          "type": "blob",
+          "zone": "data",
+          "position": {
+            "x": 1240,
+            "y": 140
+          },
+          "tech": "S3",
+          "note": "Файлы, медиа, резюме, документы, входы scraper/RAGFlow",
+          "change": "unchanged",
+          "state": {
+            "role": "authoritative",
+            "acknowledgement": "S3 PUT/CompleteMultipartUpload 200",
+            "failureDomain": "S3 регион/AZ",
+            "rpo": "versioning/lifecycle не подтверждены",
+            "rto": "не зафиксирован",
+            "recovery": "бэкапы/репликация S3 не описаны в репозитории"
+          }
+        },
+        {
+          "id": "lightrag-local",
+          "name": "LightRAG локальные файлы",
+          "type": "search",
+          "zone": "data",
+          "position": {
+            "x": 1240,
+            "y": 300
+          },
+          "tech": "LightRAG /data/rag",
+          "note": "Локальные файлы 1536d на volume, общем для API и worker; не horizontal",
+          "change": "unchanged",
+          "state": {
+            "role": "derived",
+            "source": "Сообщения каналов + embeddings OpenAI",
+            "cursor": "нет durable курсора; файлы workspace",
+            "recovery": "переиндексация каналов вручную/через ingestion"
+          }
+        },
+        {
+          "id": "llm-ext",
+          "name": "DeepSeek / OpenAI (direct)",
+          "type": "external",
+          "zone": "external",
+          "position": {
+            "x": 340,
+            "y": 300
+          },
+          "tech": "DeepSeek API, OpenAI API",
+          "note": "15 файлов прямых вызовов; нет единого gateway/таймаутов/квот",
+          "change": "unchanged"
+        },
+        {
+          "id": "recsys",
+          "name": "recsys service",
+          "type": "ml",
+          "zone": "app",
+          "position": {
+            "x": 640,
+            "y": 340
+          },
+          "tech": "torch + FAISS + GNN, 2GB",
+          "note": "Opt-in profile, отдельный FastAPI :8500; таймаут+breaker в backend; модели в локальных volumes",
+          "change": "unchanged",
+          "state": {
+            "role": "derived",
+            "source": "S3/PG данные + фидбек через Valkey/Redis",
+            "cursor": "active model version",
+            "recovery": "hot-reload версии модели; retrain через ARQ"
+          }
+        },
+        {
+          "id": "worker-sched",
+          "name": "worker.py (APScheduler)",
+          "type": "cron",
+          "zone": "async",
+          "position": {
+            "x": 340,
+            "y": 500
+          },
+          "tech": "APScheduler",
+          "note": "HH-парсер, напоминания, дайджест, recheck, LMS-grader poll 5с; запускает db_startup DDL",
+          "change": "unchanged"
+        },
+        {
+          "id": "arq-worker",
+          "name": "ARQ worker",
+          "type": "worker",
+          "zone": "async",
+          "position": {
+            "x": 640,
+            "y": 500
+          },
+          "tech": "ARQ + cron",
+          "note": "ARQ-очередь на Valkey, cron: OAuth, вебхуки, уведомления, retrain; max_jobs=10, нет DLQ",
+          "change": "unchanged"
+        },
+        {
+          "id": "scraper",
+          "name": "CyberLeninka scraper",
+          "type": "worker",
+          "zone": "async",
+          "position": {
+            "x": 940,
+            "y": 500
+          },
+          "tech": "Python, Valkey/Redis Streams, S3",
+          "note": "Отдельный compose; пишет S3/PG и внешний RAGFlow; не связан с backend",
+          "change": "unchanged"
+        },
+        {
+          "id": "livekit",
+          "name": "LiveKit + Coturn",
+          "type": "service",
+          "zone": "app",
+          "position": {
+            "x": 1240,
+            "y": 500
+          },
+          "tech": "LiveKit 1 нода, Coturn",
+          "note": "Cluster-ready через Valkey db0; media напрямую; секреты в livekit.yaml",
+          "change": "unchanged",
+          "state": {
+            "role": "derived",
+            "source": "координация комнат в Valkey db0; медиа не хранится",
+            "cursor": "room state TTL в Valkey",
+            "recovery": "пересоздание комнат клиентами; запись в S3 при наличии"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "web-spa",
+          "to": "nginx",
+          "kind": "sync",
+          "label": "HTTPS / WSS",
+          "importance": "primary"
+        },
+        {
+          "from": "nginx",
+          "to": "api",
+          "kind": "sync",
+          "label": "HTTP / WS",
+          "importance": "primary"
+        },
+        {
+          "from": "nginx",
+          "to": "livekit",
+          "kind": "sync",
+          "label": "WSS signaling",
+          "importance": "secondary"
+        },
+        {
+          "from": "nginx",
+          "to": "s3",
+          "kind": "sync",
+          "label": "GET /s3 (proxy cache)",
+          "importance": "secondary"
+        },
+        {
+          "from": "api",
+          "to": "postgres",
+          "kind": "sync",
+          "label": "SQLAlchemy async SQL",
+          "importance": "primary"
+        },
+        {
+          "from": "api",
+          "to": "valkey-shared",
+          "kind": "sync",
+          "label": "GET/SET/PUBLISH + enqueue",
+          "importance": "primary"
+        },
+        {
+          "from": "api",
+          "to": "s3",
+          "kind": "sync",
+          "label": "presign / S3 API",
+          "importance": "secondary"
+        },
+        {
+          "from": "api",
+          "to": "llm-ext",
+          "kind": "sync",
+          "label": "HTTPS LLM API",
+          "importance": "primary"
+        },
+        {
+          "from": "api",
+          "to": "recsys",
+          "kind": "sync",
+          "label": "HTTP /v1/recommend",
+          "importance": "primary"
+        },
+        {
+          "from": "api",
+          "to": "lightrag-local",
+          "kind": "sync",
+          "label": "file storage /data/rag",
+          "importance": "secondary"
+        },
+        {
+          "from": "api",
+          "to": "livekit",
+          "kind": "sync",
+          "label": "LiveKit API token",
+          "importance": "secondary"
+        },
+        {
+          "from": "worker-sched",
+          "to": "postgres",
+          "kind": "sync",
+          "label": "SQLAlchemy SQL",
+          "importance": "secondary"
+        },
+        {
+          "from": "worker-sched",
+          "to": "valkey-shared",
+          "kind": "sync",
+          "label": "LMS list + cache",
+          "importance": "secondary"
+        },
+        {
+          "from": "valkey-shared",
+          "to": "arq-worker",
+          "kind": "async",
+          "label": "ARQ jobs",
+          "importance": "primary"
+        },
+        {
+          "from": "arq-worker",
+          "to": "postgres",
+          "kind": "sync",
+          "label": "SQLAlchemy SQL",
+          "importance": "secondary"
+        },
+        {
+          "from": "arq-worker",
+          "to": "recsys",
+          "kind": "sync",
+          "label": "retrain trigger",
+          "importance": "secondary"
+        },
+        {
+          "from": "scraper",
+          "to": "valkey-shared",
+          "kind": "stream",
+          "label": "Redis Streams",
+          "importance": "secondary"
+        },
+        {
+          "from": "scraper",
+          "to": "postgres",
+          "kind": "sync",
+          "label": "metadata DB",
+          "importance": "secondary"
+        },
+        {
+          "from": "scraper",
+          "to": "s3",
+          "kind": "async",
+          "label": "PDF/fulltext",
+          "importance": "secondary"
+        },
+        {
+          "from": "livekit",
+          "to": "valkey-shared",
+          "kind": "sync",
+          "label": "coordination db0",
+          "importance": "secondary"
+        }
+      ],
+      "flows": [
+        {
+          "id": "student-cabinet-request",
+          "name": "Запрос кабинета студента",
+          "steps": [
+            {
+              "seq": 1,
+              "from": "web-spa",
+              "to": "nginx",
+              "label": "HTTPS API"
+            },
+            {
+              "seq": 2,
+              "from": "nginx",
+              "to": "api",
+              "label": "proxy /api"
+            },
+            {
+              "seq": 3,
+              "from": "api",
+              "to": "valkey-shared",
+              "label": "cache-aside / rate limit"
+            },
+            {
+              "seq": 4,
+              "from": "api",
+              "to": "postgres",
+              "label": "SQL read/write"
+            },
+            {
+              "seq": 5,
+              "from": "api",
+              "to": "recsys",
+              "label": "recommendations (opt-in)"
+            }
+          ]
+        },
+        {
+          "id": "ws-and-async",
+          "name": "WS-событие и фоновая задача",
+          "steps": [
+            {
+              "seq": 1,
+              "from": "api",
+              "to": "valkey-shared",
+              "label": "PUBLISH ws:broadcast / enqueue"
+            },
+            {
+              "seq": 2,
+              "from": "valkey-shared",
+              "to": "arq-worker",
+              "label": "ARQ job"
+            },
+            {
+              "seq": 3,
+              "from": "arq-worker",
+              "to": "postgres",
+              "label": "state update"
+            }
+          ]
+        },
+        {
+          "id": "channel-rag",
+          "name": "@rag в канале",
+          "steps": [
+            {
+              "seq": 1,
+              "from": "nginx",
+              "to": "api",
+              "label": "/api"
+            },
+            {
+              "seq": 2,
+              "from": "api",
+              "to": "lightrag-local",
+              "label": "LightRAG query/ingest"
+            },
+            {
+              "seq": 3,
+              "from": "api",
+              "to": "llm-ext",
+              "label": "DeepSeek/OpenAI"
+            }
+          ]
+        },
+        {
+          "id": "knowledge-scrape",
+          "name": "Сбор статей CyberLeninka",
+          "steps": [
+            {
+              "seq": 1,
+              "from": "scraper",
+              "to": "valkey-shared",
+              "label": "Streams"
+            },
+            {
+              "seq": 2,
+              "from": "scraper",
+              "to": "s3",
+              "label": "objects"
+            },
+            {
+              "seq": 3,
+              "from": "scraper",
+              "to": "postgres",
+              "label": "metadata"
+            }
+          ]
+        }
+      ],
+      "tradeoffs": {
+        "pros": [
+          "Минимум инфраструктуры и одна кодовая база",
+          "Быстрые внутрипроцессные транзакции и знакомый стек"
+        ],
+        "cons": [
+          "Single host SPOF; общий Valkey db0 без разделения eviction",
+          "Тяжёлый API-образ, синхронные LLM-вызовы, layer-first связность",
+          "Нет Qdrant/RAG ассистента; pgvector без ANN; LightRAG/RAGFlow разрознены",
+          "Единый SPA смешивает SEO-публикации и кабинет"
+        ],
+        "migration": {
+          "cost": "S",
+          "notes": [
+            "Baseline; миграция не требуется"
+          ]
+        }
+      },
+      "ratings": {
+        "deployability": 2,
+        "elasticity": 2,
+        "evolvability": 1,
+        "faultTolerance": 1,
+        "modularity": 1,
+        "cost": 4,
+        "performance": 2,
+        "reliability": 2,
+        "scalability": 2,
+        "simplicity": 3,
+        "testability": 2
+      }
+    },
+    {
+      "id": "a",
+      "name": "Модульный монолит с Vertical Slice, Valkey split, Qdrant-only, TaskIQ/outbox и split frontend",
+      "style": "modular-monolith",
+      "thesis": "Целевой кандидат: модульный монолит по вертикальным фичам (FastAPI, один деплой) с отдельными runtime-сервисами recsys/scraper/LiveKit, Valkey cache/state, Qdrant как единственной векторной БД, TaskIQ+transactional outbox, двумя независимыми фронтендами (Next.js site/ и React+Vite frontend/) и AI Gateway без Leo.",
+      "canvas": {
+        "primaryFlow": "student-cabinet-request"
+      },
+      "components": [
+        {
+          "id": "site-web",
+          "name": "Next.js site/",
+          "type": "client",
+          "zone": "edge",
+          "position": {
+            "x": 80,
+            "y": 50
+          },
+          "tech": "Next.js",
+          "note": "Маркетинговый сайт, лендинги, SEO, публичные страницы; SSR/ISR/SSG; отдельный деплой и CI",
+          "change": "added"
+        },
+        {
+          "id": "cabinet-web",
+          "name": "React+Vite frontend/",
+          "type": "client",
+          "zone": "edge",
+          "position": {
+            "x": 80,
+            "y": 220
+          },
+          "tech": "React 19.3 + Vite + TS",
+          "note": "SPA/PWA кабинет, dashboard и вся функциональность; отдельный деплой и CI",
+          "change": "added"
+        },
+        {
+          "id": "nginx",
+          "name": "Nginx / Load Balancer",
+          "type": "lb",
+          "zone": "edge",
+          "position": {
+            "x": 340,
+            "y": 140
+          },
+          "tech": "Nginx + Certbot",
+          "note": "x-trajectory.ru→site/, app.x-trajectory.ru→frontend/, /api→API-реплики, /api/ws, LiveKit, S3 cache",
+          "change": "modified"
+        },
+        {
+          "id": "api",
+          "name": "API — модульный монолит",
+          "type": "service",
+          "zone": "app",
+          "position": {
+            "x": 640,
+            "y": 140
+          },
+          "tech": "Python 3.14 / FastAPI / Pydantic v2 / SQLAlchemy 2",
+          "note": "features/<feature>/ + shared/; import-linter; stateless; без torch; лимиты 300/200; API ≥2 реплики",
+          "change": "modified"
+        },
+        {
+          "id": "ai-gateway",
+          "name": "AI Gateway",
+          "type": "gateway",
+          "zone": "app",
+          "position": {
+            "x": 940,
+            "y": 40
+          },
+          "tech": "OpenRouter + DeepSeek/OpenAI adapters + LangGraph + MCP",
+          "note": "Единый шлюз LLM: таймауты, retry-бюджет, circuit breaker, квоты, cost ledger, LangGraph workflows, MCP tools; без Leo",
+          "change": "added"
+        },
+        {
+          "id": "llm-ext",
+          "name": "LLM providers",
+          "type": "external",
+          "zone": "external",
+          "position": {
+            "x": 1240,
+            "y": 40
+          },
+          "tech": "OpenRouter / DeepSeek / OpenAI",
+          "note": "Доступ только через AI Gateway; провайдеры взаимозаменяемы",
+          "change": "modified"
+        },
+        {
+          "id": "postgres",
+          "name": "PostgreSQL (SoT)",
+          "type": "db-sql",
+          "zone": "data",
+          "position": {
+            "x": 640,
+            "y": 340
+          },
+          "tech": "Managed PostgreSQL",
+          "note": "Без pgvector; Alembic-only; outbox_events; PITR; read-replica для аналитики при росте",
+          "change": "modified",
+          "state": {
+            "role": "authoritative",
+            "acknowledgement": "COMMIT WAL fsync + HA standby",
+            "failureDomain": "managed HA зона; региональная/операторская ошибка покрывается PITR",
+            "rpo": "≤15 мин (PITR, региональная/операторская ошибка); 0 для зоны (assumed)",
+            "rto": "≤2 ч (assumed, проверить учебным restore)",
+            "recovery": "PITR snapshot+WAL; регулярные restore drill; проверка инвариантов после восстановления"
+          }
+        },
+        {
+          "id": "qdrant",
+          "name": "Qdrant (ONLY vector DB)",
+          "type": "search",
+          "zone": "data",
+          "position": {
+            "x": 940,
+            "y": 260
+          },
+          "tech": "Qdrant",
+          "note": "Коллекции vacancies, students, shop_products, knowledge_documents, channel_messages; payload-фильтры; derived + rebuildable",
+          "change": "added",
+          "state": {
+            "role": "derived",
+            "source": "PostgreSQL (сущности, метаданные, outbox) + S3 (сырые документы)",
+            "cursor": "collection version + ingest checkpoint/outbox cursor",
+            "recovery": "снапшоты + полная переиндексация из PostgreSQL/S3; fallback на контентный скоринг"
+          }
+        },
+        {
+          "id": "valkey-cache",
+          "name": "Valkey-CACHE (LRU)",
+          "type": "cache",
+          "zone": "data",
+          "position": {
+            "x": 940,
+            "y": 120
+          },
+          "tech": "Valkey, отдельный контейнер",
+          "note": "Только кеш; allkeys-lru; без персистентности; TTL+jitter; single-flight",
+          "change": "added",
+          "state": {
+            "role": "derived",
+            "source": "PostgreSQL / read models",
+            "cursor": "TTL по семействам ключей + версия ключа; durable курсора нет",
+            "recovery": "холодный кеш; прогрев критичных ключей; чтение из PostgreSQL"
+          }
+        },
+        {
+          "id": "valkey-state",
+          "name": "Valkey-STATE (noeviction, AOF)",
+          "type": "db-nosql",
+          "zone": "data",
+          "position": {
+            "x": 1240,
+            "y": 260
+          },
+          "tech": "Valkey state, HA",
+          "note": "TaskIQ broker/scheduler, locks, rate limits, OAuth/reset, WS pub/sub, LiveKit coordination; AOF everysec; noeviction",
+          "change": "added",
+          "state": {
+            "role": "derived",
+            "source": "PostgreSQL outbox + клиентские сессии/события (бизнес-данные не хранятся)",
+            "cursor": "Valkey Streams/queue offsets + AOF; outbox cursor",
+            "recovery": "HA-реплика/AOF; неподтверждённые очереди переотправляются из outbox"
+          }
+        },
+        {
+          "id": "s3",
+          "name": "S3-совместимое хранилище",
+          "type": "blob",
+          "zone": "data",
+          "position": {
+            "x": 1240,
+            "y": 440
+          },
+          "tech": "S3",
+          "note": "Файлы, медиа, записи, документы knowledge, модели recsys; immutable keys + presigned URL",
+          "change": "unchanged",
+          "state": {
+            "role": "authoritative",
+            "acknowledgement": "PUT/CompleteMultipartUpload 200",
+            "failureDomain": "S3 регион/AZ",
+            "rpo": "versioning + lifecycle; цель ≤15 мин для метаданных (assumed)",
+            "rto": "≤2 ч (assumed)",
+            "recovery": "versioned objects/lifecycle; restore drill"
+          }
+        },
+        {
+          "id": "recsys",
+          "name": "recsys (2+ реплики)",
+          "type": "ml",
+          "zone": "app",
+          "position": {
+            "x": 340,
+            "y": 360
+          },
+          "tech": "torch + FAISS + GNN",
+          "note": "Two-tower+GNN; модели из S3; Qdrant retrieval; таймаут ≤400 мс + breaker + fallback в API",
+          "change": "modified",
+          "state": {
+            "role": "derived",
+            "source": "S3 model artifacts + PostgreSQL features/feedback",
+            "cursor": "active model version + Qdrant index version",
+            "recovery": "reload active version; retrain из PostgreSQL/S3"
+          }
+        },
+        {
+          "id": "outbox-relay",
+          "name": "Outbox relay",
+          "type": "worker",
+          "zone": "async",
+          "position": {
+            "x": 620,
+            "y": 520
+          },
+          "tech": "TaskIQ/Python worker",
+          "note": "Читает committed outbox_events и enqueue в TaskIQ; at-least-once; idempotency_key; retention/alarm",
+          "change": "added"
+        },
+        {
+          "id": "taskiq-scheduler",
+          "name": "TaskIQ scheduler",
+          "type": "cron",
+          "zone": "async",
+          "position": {
+            "x": 940,
+            "y": 680
+          },
+          "tech": "TaskIQ scheduler",
+          "note": "Единственный планировщик; cron с jitter; заменяет APScheduler + ARQ cron",
+          "change": "added"
+        },
+        {
+          "id": "taskiq-workers",
+          "name": "TaskIQ worker pools",
+          "type": "worker",
+          "zone": "async",
+          "position": {
+            "x": 620,
+            "y": 680
+          },
+          "tech": "TaskIQ + Valkey broker",
+          "note": "Пулы: notifications/integrations, ai-llm, embeddings/media, knowledge-ingest, parsers, lms-grader, ml/recsys; idempotent; retry; DLQ",
+          "change": "added"
+        },
+        {
+          "id": "livekit",
+          "name": "LiveKit cluster + Coturn",
+          "type": "service",
+          "zone": "app",
+          "position": {
+            "x": 340,
+            "y": 520
+          },
+          "tech": "LiveKit + Coturn",
+          "note": "Multi-node-ready; координация в Valkey-STATE отдельном DB; media напрямую; секреты из секрет-хранилища",
+          "change": "modified",
+          "state": {
+            "role": "derived",
+            "source": "координация комнат в Valkey-STATE; медиа не хранится",
+            "cursor": "room state TTL в Valkey-STATE",
+            "recovery": "клиентские переподключения/LiveKit failover; записи в S3"
+          }
+        },
+        {
+          "id": "scraper",
+          "name": "Scraper (CyberLeninka)",
+          "type": "worker",
+          "zone": "async",
+          "position": {
+            "x": 340,
+            "y": 680
+          },
+          "tech": "Python, Valkey Streams, S3",
+          "note": "Valkey Streams → PostgreSQL/S3 → knowledge-ingest → Qdrant; RAGFlow исключён",
+          "change": "modified"
+        },
+        {
+          "id": "monitoring",
+          "name": "OTel + Grafana stack",
+          "type": "monitor",
+          "zone": "app",
+          "position": {
+            "x": 1240,
+            "y": 680
+          },
+          "tech": "OTel Collector, Tempo, Loki, Prometheus, Grafana",
+          "note": "RED/USE, SLO burn, trace propagation, queue age, Valkey hit/evictions, LLM cost, Qdrant p95/RAM",
+          "change": "added"
+        }
+      ],
+      "edges": [
+        {
+          "from": "site-web",
+          "to": "nginx",
+          "kind": "sync",
+          "label": "HTTPS публичные страницы",
+          "importance": "primary",
+          "contract": {
+            "deadline": "2 с SSR/ISR render budget",
+            "retryOwner": "site-web data layer: 1 retry jitter на 5xx",
+            "backlogBound": "ISR cache + 50 concurrent fetches; 429/503"
+          }
+        },
+        {
+          "from": "nginx",
+          "to": "site-web",
+          "kind": "sync",
+          "label": "x-trajectory.ru → Next.js",
+          "importance": "primary",
+          "contract": {
+            "deadline": "2 с page render",
+            "retryOwner": "nginx: no retry on GET SSR; client retry",
+            "backlogBound": "Next.js concurrency; ISR fallback stale"
+          }
+        },
+        {
+          "from": "cabinet-web",
+          "to": "nginx",
+          "kind": "sync",
+          "label": "HTTPS / WSS кабинет",
+          "importance": "primary",
+          "contract": {
+            "deadline": "30 с HTTP; WS long-lived",
+            "retryOwner": "клиент/React Query: 1 retry GET с jitter; WS reconnect с jitter",
+            "backlogBound": "50 MB body; Valkey rate limit по user/IP"
+          }
+        },
+        {
+          "from": "site-web",
+          "to": "api",
+          "kind": "sync",
+          "label": "GET /api/public/*",
+          "importance": "primary",
+          "contract": {
+            "deadline": "800 мс API",
+            "retryOwner": "site-web: 1 retry jitter на 5xx/таймаут",
+            "backlogBound": "ISR cache + stale-while-revalidate; 50 concurrent"
+          }
+        },
+        {
+          "from": "nginx",
+          "to": "api",
+          "kind": "sync",
+          "label": "HTTP / WS → API реплики",
+          "importance": "primary",
+          "contract": {
+            "deadline": "120 с proxy read/send; 5 с на обычный API",
+            "retryOwner": "nginx: retry next upstream на idempotent GET; иначе клиент",
+            "backlogBound": "least_conn × API-реплики; 50MB body; 429"
+          }
+        },
+        {
+          "from": "nginx",
+          "to": "livekit",
+          "kind": "sync",
+          "label": "WSS signaling",
+          "importance": "secondary",
+          "contract": {
+            "deadline": "86400 с proxy timeout",
+            "retryOwner": "клиент LiveKit SDK reconnect с jitter",
+            "backlogBound": "50 участников/комната; node capacity"
+          }
+        },
+        {
+          "from": "nginx",
+          "to": "s3",
+          "kind": "sync",
+          "label": "GET /s3 (proxy cache)",
+          "importance": "secondary",
+          "contract": {
+            "deadline": "30 с upstream; cache hit <50 мс",
+            "retryOwner": "nginx proxy_cache_use_stale + 1 upstream retry",
+            "backlogBound": "10 GB cache; proxy_cache_lock; 404 1 мин"
+          }
+        },
+        {
+          "from": "api",
+          "to": "postgres",
+          "kind": "sync",
+          "label": "SQLAlchemy async SQL + outbox",
+          "importance": "primary",
+          "contract": {
+            "deadline": "500 мс p99 statement/transaction",
+            "retryOwner": "API repository layer: 1 retry на serialization failure; без повтора неидемпотентной операции",
+            "backlogBound": "pool 10/process, overflow 5; statement_timeout 5 с; outbox retention 7 дней; 503 при исчерпании"
+          }
+        },
+        {
+          "from": "api",
+          "to": "valkey-cache",
+          "kind": "sync",
+          "label": "cache-aside GET/SET",
+          "importance": "primary",
+          "contract": {
+            "deadline": "20 мс",
+            "retryOwner": "API: не ретраит; fail-open → PostgreSQL",
+            "backlogBound": "pool 50; single-flight на ключ; TTL+jitter"
+          }
+        },
+        {
+          "from": "api",
+          "to": "valkey-state",
+          "kind": "sync",
+          "label": "rate limits / locks / WS PUBLISH",
+          "importance": "primary",
+          "contract": {
+            "deadline": "50 мс",
+            "retryOwner": "API: 1 retry jitter только для идемпотентных state-операций",
+            "backlogBound": "лимиты fail-open для API, fail-closed для AI/платежей; pub/sub best-effort"
+          }
+        },
+        {
+          "from": "api",
+          "to": "qdrant",
+          "kind": "sync",
+          "label": "vector search / upsert",
+          "importance": "primary",
+          "contract": {
+            "deadline": "150 мс поиск; 10 с batch upsert",
+            "retryOwner": "API: без retry, breaker open → fallback контентный скоринг",
+            "backlogBound": "32 in-flight/process; timeout; 503/fallback"
+          }
+        },
+        {
+          "from": "api",
+          "to": "recsys",
+          "kind": "sync",
+          "label": "HTTP POST /v1/recommend",
+          "importance": "primary",
+          "contract": {
+            "deadline": "400 мс",
+            "retryOwner": "API: без retry; 3 ошибки → circuit breaker 30 с; fallback",
+            "backlogBound": "32 in-flight/process; timeout recsys_timeout_ms"
+          }
+        },
+        {
+          "from": "api",
+          "to": "s3",
+          "kind": "sync",
+          "label": "presigned URL / metadata",
+          "importance": "secondary",
+          "contract": {
+            "deadline": "300 мс presign; 60 с object op",
+            "retryOwner": "API/S3 SDK: 1 retry jitter на 5xx",
+            "backlogBound": "presigned direct upload; 50 MB limit; no app bytes"
+          }
+        },
+        {
+          "from": "api",
+          "to": "ai-gateway",
+          "kind": "sync",
+          "label": "LLM / LangGraph / MCP",
+          "importance": "primary",
+          "contract": {
+            "deadline": "20 с sync, 60 с stream; длинные задачи → 202 async",
+            "retryOwner": "AI Gateway: 2 attempts jitter + provider fallback",
+            "backlogBound": "20 in-flight/user + global quota; 429/503; cost quota"
+          }
+        },
+        {
+          "from": "ai-gateway",
+          "to": "llm-ext",
+          "kind": "sync",
+          "label": "HTTPS к провайдерам",
+          "importance": "primary",
+          "contract": {
+            "deadline": "45 с на шаг; общий бюджет операции ≤300 с",
+            "retryOwner": "AI Gateway — единственный владелец retry с jitter и fallback",
+            "backlogBound": "100 global in-flight; per-provider bulkhead; 429"
+          }
+        },
+        {
+          "from": "postgres",
+          "to": "outbox-relay",
+          "kind": "async",
+          "label": "outbox rows (committed)",
+          "importance": "primary",
+          "contract": {
+            "deadline": "≤1 с poll/CDC",
+            "retryOwner": "outbox-relay: at-least-once с idempotency_key",
+            "backlogBound": "retention 7 дней; alarm oldest age >5 мин"
+          }
+        },
+        {
+          "from": "outbox-relay",
+          "to": "valkey-state",
+          "kind": "async",
+          "label": "TaskIQ enqueue",
+          "importance": "primary",
+          "contract": {
+            "deadline": "≤1 с enqueue",
+            "retryOwner": "outbox-relay: повтор идемпотентный по event_id",
+            "backlogBound": "queue depth/anti-backpressure; при saturation slow relay"
+          }
+        },
+        {
+          "from": "valkey-state",
+          "to": "taskiq-workers",
+          "kind": "async",
+          "label": "TaskIQ lease/ack",
+          "importance": "primary",
+          "contract": {
+            "deadline": "visibility timeout > p99 задачи (300 с); heartbeat",
+            "retryOwner": "TaskIQ worker: 3 attempts exp backoff+jitter → DLQ",
+            "backlogBound": "max_jobs/pool + DLQ; alarm oldest-job age >5 мин"
+          }
+        },
+        {
+          "from": "taskiq-scheduler",
+          "to": "valkey-state",
+          "kind": "async",
+          "label": "cron enqueue",
+          "importance": "secondary",
+          "contract": {
+            "deadline": "±60 с jitter",
+            "retryOwner": "scheduler single leader; task идемпотентна по job id",
+            "backlogBound": "one scheduler; missed run recorded"
+          }
+        },
+        {
+          "from": "taskiq-workers",
+          "to": "postgres",
+          "kind": "sync",
+          "label": "SQL state/result",
+          "importance": "secondary",
+          "contract": {
+            "deadline": "500 мс",
+            "retryOwner": "worker retry с idempotency key (≤3)",
+            "backlogBound": "pool 10/pool; job timeout 300 с"
+          }
+        },
+        {
+          "from": "taskiq-workers",
+          "to": "qdrant",
+          "kind": "sync",
+          "label": "batch embed/upsert/delete",
+          "importance": "secondary",
+          "contract": {
+            "deadline": "10 с batch upsert",
+            "retryOwner": "worker: retry batch с idempotency key; checkpoint",
+            "backlogBound": "batch 256; backlog алерт; pause on Qdrant down"
+          }
+        },
+        {
+          "from": "taskiq-workers",
+          "to": "s3",
+          "kind": "sync",
+          "label": "objects / models / docs",
+          "importance": "secondary",
+          "contract": {
+            "deadline": "60 с object op",
+            "retryOwner": "worker: 2 attempts jitter",
+            "backlogBound": "queue concurrency cap"
+          }
+        },
+        {
+          "from": "taskiq-workers",
+          "to": "ai-gateway",
+          "kind": "sync",
+          "label": "LLM шаги workflows",
+          "importance": "secondary",
+          "contract": {
+            "deadline": "60 с на шаг",
+            "retryOwner": "AI Gateway только",
+            "backlogBound": "per-queue concurrency + global quota"
+          }
+        },
+        {
+          "from": "recsys",
+          "to": "qdrant",
+          "kind": "sync",
+          "label": "retrieval / ANN",
+          "importance": "primary",
+          "contract": {
+            "deadline": "100 мс",
+            "retryOwner": "recsys: 1 retry jitter + breaker",
+            "backlogBound": "per-replica concurrency cap; fallback content scorer"
+          }
+        },
+        {
+          "from": "recsys",
+          "to": "s3",
+          "kind": "sync",
+          "label": "model artifacts",
+          "importance": "secondary",
+          "contract": {
+            "deadline": "5 с load на версию",
+            "retryOwner": "reload job: retry на следующем цикле",
+            "backlogBound": "active model version pinned; 2 версии локально"
+          }
+        },
+        {
+          "from": "scraper",
+          "to": "valkey-state",
+          "kind": "stream",
+          "label": "Valkey Streams tasks",
+          "importance": "primary",
+          "contract": {
+            "deadline": "block 5 с; reclaim idle 10 мин",
+            "retryOwner": "consumer group auto-reclaim",
+            "backlogBound": "stream retention + backlog alarm"
+          }
+        },
+        {
+          "from": "scraper",
+          "to": "s3",
+          "kind": "async",
+          "label": "PDF/fulltext/meta",
+          "importance": "primary",
+          "contract": {
+            "deadline": "60 с upload",
+            "retryOwner": "scraper: 3 attempts backoff+jitter",
+            "backlogBound": "bounded spool; pause fetching при saturation"
+          }
+        },
+        {
+          "from": "scraper",
+          "to": "postgres",
+          "kind": "sync",
+          "label": "metadata/state upsert",
+          "importance": "secondary",
+          "contract": {
+            "deadline": "5 с",
+            "retryOwner": "scraper: idempotent upsert retry",
+            "backlogBound": "bounded batch"
+          }
+        },
+        {
+          "from": "livekit",
+          "to": "valkey-state",
+          "kind": "sync",
+          "label": "room routing (dedicated DB)",
+          "importance": "secondary",
+          "contract": {
+            "deadline": "TLS timeout 5 с",
+            "retryOwner": "LiveKit reconnect",
+            "backlogBound": "cluster node count; dedicated logical DB"
+          }
+        },
+        {
+          "from": "api",
+          "to": "livekit",
+          "kind": "sync",
+          "label": "token/room API",
+          "importance": "secondary",
+          "contract": {
+            "deadline": "1 с token issue",
+            "retryOwner": "клиент LiveKit SDK",
+            "backlogBound": "max 50 participants/room; node capacity"
+          }
+        },
+        {
+          "from": "api",
+          "to": "monitoring",
+          "kind": "async",
+          "label": "OTLP traces/metrics/logs",
+          "importance": "secondary",
+          "contract": {
+            "deadline": "≤1 с export batch",
+            "retryOwner": "OTel exporter bounded retry queue",
+            "backlogBound": "bounded buffer; drop + record при переполнении"
+          }
+        }
+      ],
+      "flows": [
+        {
+          "id": "student-cabinet-request",
+          "name": "Запрос кабинета студента",
+          "steps": [
+            {
+              "seq": 1,
+              "from": "cabinet-web",
+              "to": "nginx",
+              "label": "HTTPS API"
+            },
+            {
+              "seq": 2,
+              "from": "nginx",
+              "to": "api",
+              "label": "least_conn → API-реплика"
+            },
+            {
+              "seq": 3,
+              "from": "api",
+              "to": "valkey-cache",
+              "label": "cache-aside hit/miss"
+            },
+            {
+              "seq": 4,
+              "from": "api",
+              "to": "postgres",
+              "label": "SQL read (SoT)"
+            },
+            {
+              "seq": 5,
+              "from": "api",
+              "to": "recsys",
+              "label": "recommendations + Qdrant"
+            }
+          ]
+        },
+        {
+          "id": "public-seo-page",
+          "name": "Публичная SEO-страница вакансии",
+          "steps": [
+            {
+              "seq": 1,
+              "from": "site-web",
+              "to": "nginx",
+              "label": "HTTPS x-trajectory.ru"
+            },
+            {
+              "seq": 2,
+              "from": "nginx",
+              "to": "site-web",
+              "label": "Next.js SSR/ISR"
+            },
+            {
+              "seq": 3,
+              "from": "site-web",
+              "to": "api",
+              "label": "GET /api/public/*"
+            },
+            {
+              "seq": 4,
+              "from": "api",
+              "to": "valkey-cache",
+              "label": "public read cache"
+            },
+            {
+              "seq": 5,
+              "from": "api",
+              "to": "postgres",
+              "label": "read model"
+            }
+          ]
+        },
+        {
+          "id": "async-notification",
+          "name": "Отклик/заказ → надёжная фоновая обработка",
+          "steps": [
+            {
+              "seq": 1,
+              "from": "api",
+              "to": "postgres",
+              "label": "COMMIT domain + outbox"
+            },
+            {
+              "seq": 2,
+              "from": "postgres",
+              "to": "outbox-relay",
+              "label": "relay reads outbox"
+            },
+            {
+              "seq": 3,
+              "from": "outbox-relay",
+              "to": "valkey-state",
+              "label": "TaskIQ enqueue"
+            },
+            {
+              "seq": 4,
+              "from": "valkey-state",
+              "to": "taskiq-workers",
+              "label": "lease + idempotent execute"
+            },
+            {
+              "seq": 5,
+              "from": "taskiq-workers",
+              "to": "postgres",
+              "label": "update state/result"
+            }
+          ]
+        },
+        {
+          "id": "rag-question",
+          "name": "AI Knowledge Assistant (RAG с цитатами)",
+          "steps": [
+            {
+              "seq": 1,
+              "from": "cabinet-web",
+              "to": "nginx",
+              "label": "POST /api/ai/... → 202"
+            },
+            {
+              "seq": 2,
+              "from": "nginx",
+              "to": "api",
+              "label": "operation resource"
+            },
+            {
+              "seq": 3,
+              "from": "api",
+              "to": "qdrant",
+              "label": "retrieval knowledge_documents"
+            },
+            {
+              "seq": 4,
+              "from": "api",
+              "to": "ai-gateway",
+              "label": "LangGraph answer + citations"
+            },
+            {
+              "seq": 5,
+              "from": "ai-gateway",
+              "to": "llm-ext",
+              "label": "provider call"
+            }
+          ]
+        },
+        {
+          "id": "knowledge-ingest",
+          "name": "Ingestion статей и нормативки в Qdrant",
+          "steps": [
+            {
+              "seq": 1,
+              "from": "scraper",
+              "to": "valkey-state",
+              "label": "Valkey Streams"
+            },
+            {
+              "seq": 2,
+              "from": "scraper",
+              "to": "s3",
+              "label": "raw PDF/fulltext"
+            },
+            {
+              "seq": 3,
+              "from": "scraper",
+              "to": "postgres",
+              "label": "metadata"
+            },
+            {
+              "seq": 4,
+              "from": "valkey-state",
+              "to": "taskiq-workers",
+              "label": "knowledge-ingest job"
+            },
+            {
+              "seq": 5,
+              "from": "taskiq-workers",
+              "to": "qdrant",
+              "label": "chunks + embeddings upsert"
+            }
+          ]
+        },
+        {
+          "id": "realtime-ws",
+          "name": "Realtime WebSocket событие",
+          "steps": [
+            {
+              "seq": 1,
+              "from": "cabinet-web",
+              "to": "nginx",
+              "label": "WSS /api/ws"
+            },
+            {
+              "seq": 2,
+              "from": "nginx",
+              "to": "api",
+              "label": "WS upgrade"
+            },
+            {
+              "seq": 3,
+              "from": "api",
+              "to": "valkey-state",
+              "label": "PUBLISH ws:user/channel"
+            }
+          ]
+        },
+        {
+          "id": "video-call",
+          "name": "Видеозвонок/трансляция LiveKit",
+          "steps": [
+            {
+              "seq": 1,
+              "from": "cabinet-web",
+              "to": "nginx",
+              "label": "WSS signaling"
+            },
+            {
+              "seq": 2,
+              "from": "nginx",
+              "to": "livekit",
+              "label": "proxy /livekit"
+            },
+            {
+              "seq": 3,
+              "from": "livekit",
+              "to": "valkey-state",
+              "label": "room routing (dedicated DB)"
+            }
+          ]
+        }
+      ],
+      "tradeoffs": {
+        "pros": [
+          "Сохраняет FastAPI/PostgreSQL/React/Vite/S3/LiveKit — только обоснованные целевые компоненты AGENTS.md",
+          "Valkey split устраняет взаимное вытеснение cache/state и позволяет HA state",
+          "Qdrant как единственная векторная БД даёт единый retrieval и rebuildable derived index",
+          "TaskIQ + outbox устраняют dual-write и два планировщика",
+          "Два независимых фронтенда дают SEO/SSR для публичных страниц и независимый релиз кабинета",
+          "AI Gateway/LangGraph/MCP централизуют LLM-контроль без Leo"
+        ],
+        "cons": [
+          "Больше движения частей: 2 Valkey, Qdrant, TaskIQ/outbox relay, Next.js — требуется зрелая эксплуатация и наблюдаемость",
+          "Миграция растянута на несколько релизов: pgvector→Qdrant, ARQ→TaskIQ, frontend split",
+          "Qdrant/LLM/Valkey-state становятся внешними зависимостями с необходимостью fallback",
+          "Модульный монолит требует дисциплины import-linter и ревью границ"
+        ],
+        "migration": {
+          "cost": "L",
+          "notes": [
+            "Phase 1 Valkey-only; Phase 2 Qdrant-only backfill+shadow; Phase 3 TaskIQ/outbox/Vertical Slice; Phase 4 frontend split; Phase 5 OTel/HA",
+            "Обратимость: Valkey и TaskIQ обратимы до удаления старого state; удаление pgvector/LightRAG после shadow-сравнения необратимо для кода, но данные восстанавливаются из PostgreSQL/S3; frontend split сохраняет redirects/SEO",
+            "Двойное чтение pgvector+Qdrant на время миграции; read-only fallback при откате Qdrant"
+          ]
+        }
+      },
+      "ratings": {
+        "deployability": 4,
+        "elasticity": 4,
+        "evolvability": 4,
+        "faultTolerance": 4,
+        "modularity": 4,
+        "cost": 3,
+        "performance": 4,
+        "reliability": 4,
+        "scalability": 4,
+        "simplicity": 3,
+        "testability": 4
+      }
+    }
+  ],
+  "comparison": {
+    "axes": [
+      "reliability",
+      "evolvability",
+      "scalability",
+      "faultTolerance",
+      "performance",
+      "simplicity",
+      "cost"
+    ],
+    "recommendation": {
+      "architecture": "a",
+      "reasoning": [
+        "Reliability: peak ~116 RPS / 5k WS не требуют шардирования, но требуют убрать dual-write и single-host SPOF: PostgreSQL остаётся единственным source of truth, outbox+TaskIQ дают at-least-once с идемпотентностью, а Valkey split исключает вытеснение queue/OAuth state LRU-кешем (estimate row: DB connections max 120; invariant: acknowledged business write not lost).",
+        "Evolvability: AGENTS.md §8 запрещает layer-first; модульный монолит с features/+shared/ и import-linter даёт границы фич без сетевой цены микросервисов, а Next.js site/ и React+Vite frontend/ разделяют SEO-публикации и кабинет (принцип service-decomposition: modular monolith — дефолт до появления реального драйвера независимого деплоя).",
+        "Scalability: estimate row ~23 avg / ~116 peak RPS и 5k WS укладываются в 2–4 лёгкие API-реплики и пулы TaskIQ, если вынести torch/эмбеддинги из API (сейчас ~700 MB/воркер при 2 GB контейнере); Qdrant на 1 млн 1536d векторов ≈6 GB raw / ~10–12 GB RAM — одна нода до порога 5–10 млн векторов.",
+        "Qdrant-only и Valkey-only следуют требованиям AGENTS.md и устраняют три конкурирующих контура (pgvector 384d, LightRAG 1536d, RAGFlow) и Redis-имена; оба — derived/rebuildable от PostgreSQL/S3, поэтому не становятся новым source of truth.",
+        "Frontend split решает SEO/ISR и независимый релиз публичных страниц, сохраняя существующий SPA-кабинет без переписывания (принцип least-worst trade-off: два пайплайна вместо переписывания всего UI на Next.js)."
+      ]
+    }
+  },
+  "debt": {
+    "scheme": "pattern+components/v1",
+    "checked": [
+      "boundaries",
+      "data-ownership",
+      "coupling",
+      "dependency-contracts",
+      "failure-containment",
+      "over-engineering",
+      "obsolescence"
+    ],
+    "unverified": [
+      {
+        "check": "production load / SLO / RPO-RTO",
+        "reason": "В репозитории нет продовых метрик и результатов нагрузочных тестов; envelope принят как assumed"
+      },
+      {
+        "check": "restore drill PostgreSQL",
+        "reason": "Скрипт backup_pg.sh присутствует, фактический RTO учебного восстановления не зафиксирован"
+      }
+    ],
+    "findings": [
+      {
+        "id": "dbt-wrong-cuts--api",
+        "identity": {
+          "scheme": "pattern+components/v1",
+          "pattern": "wrong-cuts",
+          "components": [
+            "api"
+          ]
+        },
+        "aliases": [],
+        "subject": "repo",
+        "category": "boundaries",
+        "pattern": "wrong-cuts",
+        "affects": [
+          "evolvability"
+        ],
+        "title": "Монолит нарезан по техническим слоям, а не по вертикальным фичам",
+        "components": [
+          "api"
+        ],
+        "consequence": "breaking",
+        "exposure": "on-path",
+        "severity": "blocking",
+        "confidence": "high",
+        "evidence": [
+          {
+            "text": "backend/app делится на api/, services/, models/, schemas/ — общие папки для всех доменов",
+            "source": "backend/app/"
+          },
+          {
+            "text": "AGENTS.md §8 требует Feature-First + Vertical Slice + Clean Architecture",
+            "source": "AGENTS.md"
+          }
+        ],
+        "whyItMatters": "Любое изменение фичи пересекает несколько общих папок и слоёв, растёт риск циклических зависимостей и регрессий; границы фич нельзя проверить автоматически.",
+        "remedy": {
+          "action": "cut",
+          "text": "Пересобрать backend/app в features/<feature>/{api,domain,application,infrastructure,schemas,tests} + shared/ и включить import-linter"
+        },
+        "effort": "L",
+        "reversibility": "reversible",
+        "blastRadius": "весь backend/app",
+        "resolvedBy": [
+          "a"
+        ],
+        "disconfirming": "Нет ADR, закрепляющего layer-first; AGENTS.md §8 прямо требует Vertical Slice.",
+        "verification": {
+          "gates": {
+            "real": "pass",
+            "live": "pass"
+          },
+          "lenses": [
+            {
+              "lens": "uncovered",
+              "refuted": false,
+              "objection": "Действующего ADR или записанного trade-off нет"
+            },
+            {
+              "lens": "unstated",
+              "refuted": false,
+              "objection": "Стоимость layer-first связности нигде не зафиксирована"
+            }
+          ],
+          "tools": [
+            "repository",
+            "AGENTS.md"
+          ],
+          "survived": 2
+        },
+        "status": "open",
+        "justification": null,
+        "acceptedUntil": null,
+        "firstSeen": "2026-12-25",
+        "baselineState": "new"
+      },
+      {
+        "id": "dbt-wrong-cuts--web-spa",
+        "identity": {
+          "scheme": "pattern+components/v1",
+          "pattern": "wrong-cuts",
+          "components": [
+            "web-spa"
+          ]
+        },
+        "aliases": [],
+        "subject": "repo",
+        "category": "boundaries",
+        "pattern": "wrong-cuts",
+        "affects": [
+          "evolvability",
+          "performance"
+        ],
+        "title": "Публичные SEO-страницы, landing и кабинет в одном SPA-бандле",
+        "components": [
+          "web-spa"
+        ],
+        "consequence": "friction",
+        "exposure": "on-path",
+        "severity": "medium",
+        "confidence": "high",
+        "evidence": [
+          {
+            "text": "App.tsx содержит и публичные маршруты (/, /employers, /vacancy/:id, /legal/*), и кабинет/админку",
+            "source": "frontend/src/App.tsx"
+          },
+          {
+            "text": "landing/index.html лежит в frontend/public; Next.js site/ отсутствует",
+            "source": "frontend/public/landing/index.html"
+          }
+        ],
+        "whyItMatters": "SEO/лендинги не получают SSR/ISR и релизятся вместе с кабинетом; бандл и пайплайн связаны между собой.",
+        "remedy": {
+          "action": "cut",
+          "text": "Выделить Next.js site/ для публичных/SEO-страниц и landing, оставить React+Vite frontend/ только для кабинета"
+        },
+        "effort": "L",
+        "reversibility": "reversible",
+        "blastRadius": "frontend/ и nginx routing",
+        "resolvedBy": [
+          "a"
+        ],
+        "disconfirming": "Требование AGENTS.md §8 о двух независимых фронтендах появилось после создания SPA; записи о принятом trade-off нет.",
+        "verification": {
+          "gates": {
+            "real": "pass",
+            "live": "pass"
+          },
+          "lenses": [
+            {
+              "lens": "uncovered",
+              "refuted": false,
+              "objection": "Нет ADR о едином SPA"
+            },
+            {
+              "lens": "unstated",
+              "refuted": false,
+              "objection": "Стоимость единого бандла для SEO не записана"
+            }
+          ],
+          "tools": [
+            "repository",
+            "AGENTS.md"
+          ],
+          "survived": 2
+        },
+        "status": "open",
+        "justification": null,
+        "acceptedUntil": null,
+        "firstSeen": "2026-12-25",
+        "baselineState": "new"
+      },
+      {
+        "id": "dbt-dual-write--api-valkey-shared",
+        "identity": {
+          "scheme": "pattern+components/v1",
+          "pattern": "dual-write",
+          "components": [
+            "api",
+            "valkey-shared"
+          ]
+        },
+        "aliases": [],
+        "subject": "repo",
+        "category": "data-ownership",
+        "pattern": "dual-write",
+        "affects": [
+          "reliability"
+        ],
+        "title": "API пишет в PostgreSQL и отдельно в Valkey/очередь без transactional outbox",
+        "components": [
+          "api",
+          "valkey-shared"
+        ],
+        "consequence": "breaking",
+        "exposure": "on-path",
+        "severity": "blocking",
+        "confidence": "medium",
+        "evidence": [
+          {
+            "text": "cache_service пишет/удаляет ключи независимо от SQL-транзакции; при сбое Valkey — in-memory fallback",
+            "source": "backend/app/services/cache_service.py"
+          },
+          {
+            "text": "ARQ enqueue вызывается из API отдельно от коммита БД; outbox отсутствует",
+            "source": "backend/app/workers/queue.py; backend/app/api/integrations_webhooks.py"
+          }
+        ],
+        "whyItMatters": "При сбое между коммитом PostgreSQL и записью в Valkey задача/инвалидация кеша теряется или выполняется дважды; ретраи создают дубли.",
+        "remedy": {
+          "action": "replace",
+          "text": "Писать outbox_events в транзакции с доменной записью; outbox-relay доставляет в TaskIQ at-least-once; кеш инвалидируется по событию"
+        },
+        "effort": "L",
+        "reversibility": "reversible",
+        "blastRadius": "API-мутации, уведомления, кеш",
+        "resolvedBy": [
+          "a"
+        ],
+        "disconfirming": "Часть операций можно считать идемпотентными, но контракта outbox/идемпотентности в коде нет.",
+        "verification": {
+          "gates": {
+            "real": "pass",
+            "live": "pass"
+          },
+          "lenses": [
+            {
+              "lens": "uncovered",
+              "refuted": false,
+              "objection": "Trade-off dual-write не зафиксирован"
+            },
+            {
+              "lens": "unstated",
+              "refuted": false,
+              "objection": "Потеря задачи/инвалидации не описана"
+            }
+          ],
+          "tools": [
+            "repository"
+          ],
+          "survived": 2
+        },
+        "status": "open",
+        "justification": null,
+        "acceptedUntil": null,
+        "firstSeen": "2026-12-25",
+        "baselineState": "new"
+      },
+      {
+        "id": "dbt-two-writers--api-worker-sched",
+        "identity": {
+          "scheme": "pattern+components/v1",
+          "pattern": "two-writers",
+          "components": [
+            "api",
+            "worker-sched"
+          ]
+        },
+        "aliases": [],
+        "subject": "repo",
+        "category": "data-ownership",
+        "pattern": "two-writers",
+        "affects": [
+          "reliability",
+          "evolvability"
+        ],
+        "title": "API и worker одновременно выполняют db_startup DDL в обход Alembic",
+        "components": [
+          "api",
+          "worker-sched"
+        ],
+        "consequence": "breaking",
+        "exposure": "on-path",
+        "severity": "blocking",
+        "confidence": "medium",
+        "evidence": [
+          {
+            "text": "main.py lifespan и worker.py вызывают db_startup(); db_init создаёт таблицы/индексы DDL",
+            "source": "backend/app/main.py; backend/worker.py; backend/app/db_init.py"
+          },
+          {
+            "text": "CI отдельно запускает alembic upgrade head",
+            "source": ".gitlab-ci.yml"
+          }
+        ],
+        "whyItMatters": "Два процесса конкурируют за DDL/индексы при старте, схема может разойтись между окружениями и Alembic-историей.",
+        "remedy": {
+          "action": "consolidate",
+          "text": "Убрать db_startup DDL из рантайма; единственный механизм миграций — Alembic перед деплоем"
+        },
+        "effort": "M",
+        "reversibility": "reversible",
+        "blastRadius": "старт API/worker и схема БД",
+        "resolvedBy": [
+          "a"
+        ],
+        "disconfirming": "DDL идемпотентен (IF NOT EXISTS), но порядок/гонки и дрейф схемы не исключены.",
+        "verification": {
+          "gates": {
+            "real": "pass",
+            "live": "pass"
+          },
+          "lenses": [
+            {
+              "lens": "uncovered",
+              "refuted": false,
+              "objection": "Решение о db_init не зафиксировано как ADR"
+            },
+            {
+              "lens": "unstated",
+              "refuted": false,
+              "objection": "Риск гонок DDL не записан"
+            }
+          ],
+          "tools": [
+            "repository"
+          ],
+          "survived": 2
+        },
+        "status": "open",
+        "justification": null,
+        "acceptedUntil": null,
+        "firstSeen": "2026-12-25",
+        "baselineState": "new"
+      },
+      {
+        "id": "dbt-unbounded-backlog--arq-worker-valkey-shared",
+        "identity": {
+          "scheme": "pattern+components/v1",
+          "pattern": "unbounded-backlog",
+          "components": [
+            "arq-worker",
+            "valkey-shared"
+          ]
+        },
+        "aliases": [],
+        "subject": "repo",
+        "category": "dependency-contracts",
+        "pattern": "unbounded-backlog",
+        "affects": [
+          "reliability",
+          "scalability"
+        ],
+        "title": "ARQ-очередь и LMS-list без DLQ и явного ack/backlog-контракта",
+        "components": [
+          "arq-worker",
+          "valkey-shared"
+        ],
+        "consequence": "friction",
+        "exposure": "on-path",
+        "severity": "medium",
+        "confidence": "high",
+        "evidence": [
+          {
+            "text": "ARQ WorkerSettings: max_jobs=10, job_timeout=300, keep_result=3600; DLQ/backpressure не настроены",
+            "source": "backend/app/workers/arq_worker.py"
+          },
+          {
+            "text": "LMS grader использует LPUSH/RPOP и polling каждые 5 секунд без ack",
+            "source": "backend/app/services/lms_grader_service.py; backend/app/parser/scheduler.py"
+          }
+        ],
+        "whyItMatters": "При росте нагрузки или падении воркера задачи могут копиться/теряться без видимого сигнала; нет oldest-job age алерта.",
+        "remedy": {
+          "action": "replace",
+          "text": "TaskIQ с Lease/ack, retry+jitter, DLQ, bounded queue и алертом oldest-job age; LMS-grader как задача"
+        },
+        "effort": "M",
+        "reversibility": "reversible",
+        "blastRadius": "фоновые задачи/LMS",
+        "resolvedBy": [
+          "a"
+        ],
+        "disconfirming": "ARQ обеспечивает at-least-once ретраи при крэше, но DLQ и границы очереди отсутствуют.",
+        "verification": {
+          "gates": {
+            "real": "pass",
+            "live": "pass"
+          },
+          "lenses": [
+            {
+              "lens": "uncovered",
+              "refuted": false,
+              "objection": "Записанного trade-off нет"
+            },
+            {
+              "lens": "unstated",
+              "refuted": false,
+              "objection": "Риск backlog/потери в list не описан"
+            }
+          ],
+          "tools": [
+            "repository"
+          ],
+          "survived": 2
+        },
+        "status": "open",
+        "justification": null,
+        "acceptedUntil": null,
+        "firstSeen": "2026-12-25",
+        "baselineState": "new"
+      },
+      {
+        "id": "dbt-no-deadline--api-llm-ext",
+        "identity": {
+          "scheme": "pattern+components/v1",
+          "pattern": "no-deadline",
+          "components": [
+            "api",
+            "llm-ext"
+          ]
+        },
+        "aliases": [],
+        "subject": "repo",
+        "category": "dependency-contracts",
+        "pattern": "no-deadline",
+        "affects": [
+          "reliability",
+          "performance"
+        ],
+        "title": "Прямые вызовы LLM из API без единого таймаута, retry-бюджета и breaker",
+        "components": [
+          "api",
+          "llm-ext"
+        ],
+        "consequence": "breaking",
+        "exposure": "on-path",
+        "severity": "blocking",
+        "confidence": "medium",
+        "evidence": [
+          {
+            "text": "15 файлов напрямую создают AsyncOpenAI/DeepSeek-клиентов (чат, copilot, neuro-lawyer, траектория, интервью, перевод и др.)",
+            "source": "backend/app/api/ai_proxy.py; backend/app/services/chat_service.py; backend/app/services/trajectory_service.py"
+          },
+          {
+            "text": "Единого AI gateway/таймаута/circuit breaker/квоты в коде нет",
+            "source": "backend/app/services/"
+          }
+        ],
+        "whyItMatters": "Замедление/падение провайдера удерживает запросы и воркеры, расход токенов не ограничен, разные фичи имеют разное поведение при сбоях.",
+        "remedy": {
+          "action": "consolidate",
+          "text": "Ввести AI Gateway с таймаутами, retry-бюджетом, circuit breaker, квотами, cost ledger и адаптерами OpenRouter/DeepSeek/OpenAI"
+        },
+        "effort": "M",
+        "reversibility": "reversible",
+        "blastRadius": "все AI-фичи",
+        "resolvedBy": [
+          "a"
+        ],
+        "disconfirming": "OpenAI SDK имеет встроенные повторы/таймауты по умолчанию, но они не выражены как архитектурный контракт и не едины.",
+        "verification": {
+          "gates": {
+            "real": "pass",
+            "live": "pass"
+          },
+          "lenses": [
+            {
+              "lens": "uncovered",
+              "refuted": false,
+              "objection": "ADR о прямых LLM-вызовах отсутствует"
+            },
+            {
+              "lens": "unstated",
+              "refuted": false,
+              "objection": "Стоимость/риск каскада не записаны"
+            }
+          ],
+          "tools": [
+            "repository"
+          ],
+          "survived": 2
+        },
+        "status": "open",
+        "justification": null,
+        "acceptedUntil": null,
+        "firstSeen": "2026-12-25",
+        "baselineState": "new"
+      },
+      {
+        "id": "dbt-no-bulkhead--api",
+        "identity": {
+          "scheme": "pattern+components/v1",
+          "pattern": "no-bulkhead",
+          "components": [
+            "api"
+          ]
+        },
+        "aliases": [],
+        "subject": "repo",
+        "category": "failure-containment",
+        "pattern": "no-bulkhead",
+        "affects": [
+          "reliability",
+          "scalability"
+        ],
+        "title": "API-процесс совмещает HTTP, WS, эмбеддинги, rate limits и LLM в одном 2GB пуле",
+        "components": [
+          "api"
+        ],
+        "consequence": "breaking",
+        "exposure": "on-path",
+        "severity": "blocking",
+        "confidence": "high",
+        "evidence": [
+          {
+            "text": "docker-compose: backend mem_limit 2g, комментарий о ~700 MB на воркер из-за torch + embedding model",
+            "source": "docker-compose.yml"
+          },
+          {
+            "text": "backend/Dockerfile ставит torch и sentence-transformers в API-образ; ws_rate_limit и slowapi хранят состояние в памяти процесса",
+            "source": "backend/Dockerfile; backend/app/utils/ws_rate_limit.py; backend/app/utils/rate_limit.py"
+          }
+        ],
+        "whyItMatters": "Тяжёлые эмбеддинги/WS/LLM конкурируют с пользовательскими запросами; масштабирование API умножает память; падение/торможение одной функции влияет на все.",
+        "remedy": {
+          "action": "isolate",
+          "text": "Вынести эмбеддинги/torch в отдельные TaskIQ-пулы/recsys; API сделать stateless; лимиты в Valkey; пулы воркеров по типам нагрузки"
+        },
+        "effort": "L",
+        "reversibility": "reversible",
+        "blastRadius": "API-контейнер и все запросы",
+        "resolvedBy": [
+          "a"
+        ],
+        "disconfirming": "Память 2GB подобрана с запасом для текущей нагрузки, но потолок уже задокументирован в compose-комментарии.",
+        "verification": {
+          "gates": {
+            "real": "pass",
+            "live": "pass"
+          },
+          "lenses": [
+            {
+              "lens": "uncovered",
+              "refuted": false,
+              "objection": "Нет ADR о совместном размещении"
+            },
+            {
+              "lens": "unstated",
+              "refuted": false,
+              "objection": "Риск конкуренции ресурсов не записан как trade-off"
+            }
+          ],
+          "tools": [
+            "repository"
+          ],
+          "survived": 2
+        },
+        "status": "open",
+        "justification": null,
+        "acceptedUntil": null,
+        "firstSeen": "2026-12-25",
+        "baselineState": "new"
+      },
+      {
+        "id": "dbt-derived-without-source--lightrag-local",
+        "identity": {
+          "scheme": "pattern+components/v1",
+          "pattern": "derived-without-source",
+          "components": [
+            "lightrag-local"
+          ]
+        },
+        "aliases": [],
+        "subject": "repo",
+        "category": "data-ownership",
+        "pattern": "derived-without-source",
+        "affects": [
+          "reliability",
+          "scalability"
+        ],
+        "title": "LightRAG-индекс хранится в локальных файлах /data/rag без durable курсора и источника",
+        "components": [
+          "lightrag-local"
+        ],
+        "consequence": "friction",
+        "exposure": "on-path",
+        "severity": "medium",
+        "confidence": "high",
+        "evidence": [
+          {
+            "text": "rag_service использует _RAG_BASE_DIR=/data/rag и локальные файлы LightRAG",
+            "source": "backend/app/services/rag_service.py"
+          },
+          {
+            "text": "volume rag_data монтируется и в backend, и в worker — общий локальный volume",
+            "source": "docker-compose.yml"
+          }
+        ],
+        "whyItMatters": "Индекс нельзя горизонтально отмасштабировать и сложно восстановить/сверить; эмбеддинги 1536d несовместимы с pgvector 384d.",
+        "remedy": {
+          "action": "replace",
+          "text": "Индексировать channel_messages в Qdrant (единая векторная БД) с payload channel_slug и checkpoint; LightRAG-хранилище вывести"
+        },
+        "effort": "M",
+        "reversibility": "reversible",
+        "blastRadius": "RAG каналов",
+        "resolvedBy": [
+          "a"
+        ],
+        "disconfirming": "Файлы LightRAG можно скопировать на другой volume, но общего источника/курсора и горизонтального доступа нет.",
+        "verification": {
+          "gates": {
+            "real": "pass",
+            "live": "pass"
+          },
+          "lenses": [
+            {
+              "lens": "uncovered",
+              "refuted": false,
+              "objection": "Нет ADR о локальном LightRAG"
+            },
+            {
+              "lens": "unstated",
+              "refuted": false,
+              "objection": "Риск масштабирования/восстановления не записан"
+            }
+          ],
+          "tools": [
+            "repository"
+          ],
+          "survived": 2
+        },
+        "status": "open",
+        "justification": null,
+        "acceptedUntil": null,
+        "firstSeen": "2026-12-25",
+        "baselineState": "new"
+      },
+      {
+        "id": "dbt-untested-recovery--postgres",
+        "identity": {
+          "scheme": "pattern+components/v1",
+          "pattern": "untested-recovery",
+          "components": [
+            "postgres"
+          ]
+        },
+        "aliases": [],
+        "subject": "repo",
+        "category": "failure-containment",
+        "pattern": "untested-recovery",
+        "affects": [
+          "reliability"
+        ],
+        "title": "Бэкап PostgreSQL есть, но восстановление и PITR не проверены",
+        "components": [
+          "postgres"
+        ],
+        "consequence": "breaking",
+        "exposure": "off-path",
+        "severity": "high",
+        "confidence": "medium",
+        "evidence": [
+          {
+            "text": "backup_pg.sh делает pg_dump в S3 с retention; docs/BACKUPS.md описывает процесс",
+            "source": "backend/scripts/backup_pg.sh; docs/BACKUPS.md"
+          },
+          {
+            "text": "В репозитории/CI нет restore drill, PITR-настройки и зафиксированного RTO",
+            "source": ".github/workflows/; .gitlab-ci.yml"
+          }
+        ],
+        "whyItMatters": "Бэкап без проверенного восстановления не доказывает RPO/RTO; при потере данных время восстановления неизвестно.",
+        "remedy": {
+          "action": "document",
+          "text": "Провести учебное восстановление из бэкапа, зафиксировать RPO/RTO, добавить PITR и регулярный restore drill"
+        },
+        "effort": "S",
+        "reversibility": "reversible",
+        "blastRadius": "PostgreSQL",
+        "resolvedBy": [
+          "a"
+        ],
+        "disconfirming": "Скрипт бэкапа существует и запускается по cron, но результаты restore не сохраняются.",
+        "verification": {
+          "gates": {
+            "real": "pass",
+            "live": "pass"
+          },
+          "lenses": [
+            {
+              "lens": "uncovered",
+              "refuted": false,
+              "objection": "Нет записанного решения о допустимом RPO/RTO"
+            },
+            {
+              "lens": "unstated",
+              "refuted": false,
+              "objection": "Неуверенность в восстановлении не зафиксирована"
+            }
+          ],
+          "tools": [
+            "repository"
+          ],
+          "survived": 2
+        },
+        "status": "open",
+        "justification": null,
+        "acceptedUntil": null,
+        "firstSeen": "2026-12-25",
+        "baselineState": "new"
+      },
+      {
+        "id": "dbt-no-steady-state--postgres",
+        "identity": {
+          "scheme": "pattern+components/v1",
+          "pattern": "no-steady-state",
+          "components": [
+            "postgres"
+          ]
+        },
+        "aliases": [],
+        "subject": "repo",
+        "category": "failure-containment",
+        "pattern": "no-steady-state",
+        "affects": [
+          "scalability",
+          "performance"
+        ],
+        "title": "События, просмотры, сообщения и токен-логи растут без ретеншена и партиционирования",
+        "components": [
+          "postgres"
+        ],
+        "consequence": "friction",
+        "exposure": "on-path",
+        "severity": "medium",
+        "confidence": "medium",
+        "evidence": [
+          {
+            "text": "Модели page_view, user_event_log, token tracking, сообщения/уведомления без явного retention/партиционирования",
+            "source": "backend/app/models/page_view.py; backend/app/models/user_event_log.py; backend/app/models/"
+          },
+          {
+            "text": "Оценка ~87 GB/год только сообщений при 5k активных чатах (assumed)",
+            "source": "design estimate row"
+          }
+        ],
+        "whyItMatters": "Рост таблиц ухудшает p95 и бэкапы, увеличивает RTO восстановления; аналитика на transactional store конкурирует с запросами.",
+        "remedy": {
+          "action": "isolate",
+          "text": "Партиционировать сообщения/события по времени, настроить retention/архив, вынести аналитику на read-replica/materialized views"
+        },
+        "effort": "M",
+        "reversibility": "reversible",
+        "blastRadius": "PostgreSQL, бэкапы, аналитика",
+        "resolvedBy": [
+          "a"
+        ],
+        "disconfirming": "Часть таблиц может иметь неявный срок хранения на уровне приложения, но конфигурации/миграций ретеншена не найдено.",
+        "verification": {
+          "gates": {
+            "real": "pass",
+            "live": "pass"
+          },
+          "lenses": [
+            {
+              "lens": "uncovered",
+              "refuted": false,
+              "objection": "Политика хранения не записана"
+            },
+            {
+              "lens": "unstated",
+              "refuted": false,
+              "objection": "Стоимость роста не зафиксирована"
+            }
+          ],
+          "tools": [
+            "repository"
+          ],
+          "survived": 2
+        },
+        "status": "open",
+        "justification": null,
+        "acceptedUntil": null,
+        "firstSeen": "2026-12-25",
+        "baselineState": "new"
+      },
+      {
+        "id": "dbt-technological-gap--api-arq-worker-valkey-shared-worker-sched",
+        "identity": {
+          "scheme": "pattern+components/v1",
+          "pattern": "technological-gap",
+          "components": [
+            "api",
+            "arq-worker",
+            "valkey-shared",
+            "worker-sched"
+          ]
+        },
+        "aliases": [],
+        "subject": "repo",
+        "category": "obsolescence",
+        "pattern": "technological-gap",
+        "affects": [
+          "evolvability"
+        ],
+        "title": "Python 3.12, ARQ+APScheduler и Redis-терминология не соответствуют AGENTS.md (3.14/TaskIQ/Valkey)",
+        "components": [
+          "api",
+          "arq-worker",
+          "valkey-shared",
+          "worker-sched"
+        ],
+        "consequence": "friction",
+        "exposure": "on-path",
+        "severity": "medium",
+        "confidence": "high",
+        "evidence": [
+          {
+            "text": "backend/Dockerfile: python:3.12-slim; requirements: arq, redis[hiredis]; worker.py: APScheduler",
+            "source": "backend/Dockerfile; backend/requirements.txt; backend/worker.py"
+          },
+          {
+            "text": "AGENTS.md §9: Python 3.14, TaskIQ, Valkey",
+            "source": "AGENTS.md"
+          }
+        ],
+        "whyItMatters": "Два стека задач и Redis-зависимости увеличивают поверхность поддержки и мешают выполнению требования Valkey-only.",
+        "remedy": {
+          "action": "replace",
+          "text": "Выровнять по AGENTS.md: Valkey-only (valkey-py) → TaskIQ → Python 3.14 после выноса torch/эмбеддингов"
+        },
+        "effort": "L",
+        "reversibility": "reversible",
+        "blastRadius": "backend-зависимости и воркеры",
+        "resolvedBy": [
+          "a"
+        ],
+        "disconfirming": "Часть отставания — результат отложенной миграции; ADR с объяснением нет.",
+        "verification": {
+          "gates": {
+            "real": "pass",
+            "live": "pass"
+          },
+          "lenses": [
+            {
+              "lens": "uncovered",
+              "refuted": false,
+              "objection": "Нет ADR о временном сохранении Python 3.12/ARQ"
+            },
+            {
+              "lens": "unstated",
+              "refuted": false,
+              "objection": "Стоимость двойного стека не записана"
+            }
+          ],
+          "tools": [
+            "repository",
+            "AGENTS.md"
+          ],
+          "survived": 2
+        },
+        "status": "open",
+        "justification": null,
+        "acceptedUntil": null,
+        "firstSeen": "2026-12-25",
+        "baselineState": "new"
+      },
+      {
+        "id": "dbt-stale-reference-model--api",
+        "identity": {
+          "scheme": "pattern+components/v1",
+          "pattern": "stale-reference-model",
+          "components": [
+            "api"
+          ]
+        },
+        "aliases": [],
+        "subject": "repo",
+        "category": "obsolescence",
+        "pattern": "stale-reference-model",
+        "affects": [
+          "evolvability"
+        ],
+        "title": "README, название API и корневой openapi.json описывают Data Science/чужой контракт",
+        "components": [
+          "api"
+        ],
+        "consequence": "friction",
+        "exposure": "off-path",
+        "severity": "low",
+        "confidence": "high",
+        "evidence": [
+          {
+            "text": "README описывает Data Science-платформу, main.py title 'HH DS Analytics API', корневой openapi.json — Timeweb Cloud API",
+            "source": "README.md; backend/app/main.py; openapi.json"
+          },
+          {
+            "text": "AGENTS.md описывает строительную платформу «Траектория»",
+            "source": "AGENTS.md"
+          }
+        ],
+        "whyItMatters": "Вводит в заблуждение разработчиков и ломает контрактные проверки/генерацию клиентов.",
+        "remedy": {
+          "action": "document",
+          "text": "Сгенерировать актуальный OpenAPI проекта, обновить README/названия и удалить legacy-описания Data Science"
+        },
+        "effort": "XS",
+        "reversibility": "reversible",
+        "blastRadius": "документация и контракты",
+        "resolvedBy": [
+          "a"
+        ],
+        "disconfirming": "Код уже строительный; устаревшие документы не влияют на рантайм, но вводят в заблуждение.",
+        "verification": {
+          "gates": {
+            "real": "pass",
+            "live": "pass"
+          },
+          "lenses": [
+            {
+              "lens": "uncovered",
+              "refuted": false,
+              "objection": "Нет ADR, закрепляющего старые документы"
+            },
+            {
+              "lens": "unstated",
+              "refuted": false,
+              "objection": "Расхождение не записано"
+            }
+          ],
+          "tools": [
+            "repository"
+          ],
+          "survived": 2
+        },
+        "status": "open",
+        "justification": null,
+        "acceptedUntil": null,
+        "firstSeen": "2026-12-25",
+        "baselineState": "new"
+      }
+    ]
+  },
+  "risks": [
+    {
+      "text": "Миграция pgvector/LightRAG → Qdrant может снизить recall рекомендаций/поиска, если эмбеддинги/индексы не сверены shadow-сравнением",
+      "horizon": "Phase 2"
+    },
+    {
+      "text": "Qdrant становится новой зависимостью: при недоступности/росте p95 поиска нужны fallback и масштабирование",
+      "horizon": "при росте >5–10 млн векторов или RAM >70%"
+    },
+    {
+      "text": "Valkey-state без HA/персистентности может задерживать очереди/WS; требуется управляемый HA и алерты oldest-job age",
+      "horizon": "Phase 1/5"
+    },
+    {
+      "text": "Прямые вызовы LLM без gateway/квот создают риск расходов и каскадных таймаутов",
+      "horizon": "до Phase 3"
+    },
+    {
+      "text": "Разделение frontend на два приложения усложняет OAuth redirects/CORS/CSP и синхронизацию дизайна/контрактов",
+      "horizon": "Phase 4"
+    },
+    {
+      "text": "Single host остаётся SPOF до Phase 5; падение сервера = полная недоступность",
+      "horizon": "до Phase 5"
+    },
+    {
+      "text": "Секреты LiveKit/Valkey в livekit.yaml скомпрометированы; утечка/использование в git",
+      "horizon": "немедленно (Phase 0)"
+    },
+    {
+      "text": "PII студентов/работодателей и ответы AI требуют контроля доступа, маскирования в логах и соответствия 152-ФЗ",
+      "horizon": "постоянно"
+    }
+  ],
+  "nextSteps": [
+    "Phase 0: замерить продовый envelope, зафиксировать SLO/RPO/RTO, провести учебное восстановление PostgreSQL, ротировать секреты LiveKit/Valkey",
+    "Phase 1: развернуть valkey-cache (LRU) и valkey-state (noeviction/AOF/HA), перевести клиентов/лимиты/LiveKit, удалить Redis-имена",
+    "Phase 2: развернуть Qdrant, backfill из pgvector/LightRAG, shadow-сравнение, переключить рекомендации/RAG/каналы, удалить pgvector/LightRAG/RAGFlow",
+    "Phase 3: перейти на TaskIQ + outbox, Vertical Slice/import-linter, Alembic-only, вынести torch/эмбеддинги из API",
+    "Phase 4: выделить Next.js site/ и React+Vite frontend/ с независимыми деплоями, redirects/OAuth/SEO",
+    "Phase 5: OTel/Loki/Tempo/Prometheus/Grafana, ≥2 API-реплики/LB, HA PostgreSQL/Valkey/Qdrant, LiveKit multi-node, нагрузочные и chaos-тесты"
+  ],
+  "adr": null,
+  "investigation": {
+    "session": {
+      "id": "session-03decfce1d5b4189a5996c6836894613",
+      "revision": 3
+    },
+    "evidence": [
+      {
+        "id": "ev-doc-agents",
+        "claim": "AGENTS.md и .claude/CLAUDE.md фиксируют целевой стек: Valkey cache в отдельном контейнере, Qdrant — единственная векторная БД, TaskIQ, OpenRouter/LangGraph/MCP без Leo, два независимых фронтенда Next.js site/ и React+Vite frontend/.",
+        "type": "observed",
+        "scope": "AGENTS.md §8–§11, .claude/CLAUDE.md на момент снимка рабочего дерева",
+        "limitations": [
+          "Документ задаёт требования, но не доказывает их реализацию в коде"
+        ],
+        "sources": [
+          {
+            "path": "AGENTS.md",
+            "sha256": "65b0d9be55d3506828449b205b14a279345f6cecaa518ed67b94daace1f8480e"
+          },
+          {
+            "path": ".claude/CLAUDE.md",
+            "sha256": "65b0d9be55d3506828449b205b14a279345f6cecaa518ed67b94daace1f8480e"
+          }
+        ],
+        "references": [],
+        "freshness": "current"
+      },
+      {
+        "id": "ev-arch-compose",
+        "claim": "Compose описывает single-host стек: backend 2GB с torch/sentence-transformers в образе и 2 uvicorn-воркерами, worker.py на APScheduler, arq-worker, opt-in recsys 2GB, frontend Nginx, LiveKit/Coturn; отдельные Qdrant/Redis-сервисы отсутствуют.",
+        "type": "observed",
+        "scope": "docker-compose.yml, backend/Dockerfile, backend/worker.py, backend/app/workers/arq_worker.py",
+        "limitations": [
+          "Статический анализ конфигурации; фактическое потребление ресурсов не измерялось"
+        ],
+        "sources": [
+          {
+            "path": "docker-compose.yml",
+            "sha256": "cc1e210bdbc4a5c44813664abc56aefb070fe955a65a6ff97e3756d584bfc056"
+          },
+          {
+            "path": "backend/Dockerfile",
+            "sha256": "e253257ba62b0e2e26f8217269df6dc68d5a10a59898f9cb220db78df47acf7b"
+          },
+          {
+            "path": "backend/worker.py",
+            "sha256": "9aa96c273f877e9a9620fa849d84e7a38b3797fa87b1f08e19586b5bbcdca0d8"
+          },
+          {
+            "path": "backend/app/workers/arq_worker.py",
+            "sha256": "2c1aff1fc097c2c397c9c8e84e9ed366fe7a15472628b2638a5a543efce7cb3b"
+          }
+        ],
+        "references": [],
+        "freshness": "current"
+      },
+      {
+        "id": "ev-state-valkey",
+        "claim": "Valkey db0 разделяется кешем, ARQ-очередью, WS pub/sub, OAuth/reset, rate-limit календаря, LMS list и LiveKit; slowapi и WS-handshake лимиты in-memory; cache_service имеет локальный memory fallback; в коде используется redis-py/redis_url.",
+        "type": "observed",
+        "scope": "backend/app/services/cache_service.py, backend/app/api/ws.py, backend/app/workers/queue.py, backend/app/utils/rate_limit.py, backend/app/utils/ws_rate_limit.py, livekit/livekit.yaml, backend/app/config.py",
+        "limitations": [
+          "Не проверены реальные настройки managed Valkey (maxmemory-policy, persistence) в облаке"
+        ],
+        "sources": [
+          {
+            "path": "backend/app/services/cache_service.py",
+            "sha256": "25fd80ffb5c226d45f2e15ce665d22e1994098700320295caa7929f02375876a"
+          },
+          {
+            "path": "backend/app/api/ws.py",
+            "sha256": "8ff2e666a10a92eb7c9d33a097e6013aedcff1ffcbfc44442c57db12e84327a3"
+          },
+          {
+            "path": "backend/app/workers/queue.py",
+            "sha256": "60966cb8c562452b5ffb6dacae93b3f7f802f2dc293f3c6000f315833f3b6eeb"
+          },
+          {
+            "path": "backend/app/utils/rate_limit.py",
+            "sha256": "26d104e781e6ec9a187b108808abdafa2c37d0c93ae090bbcb88f783f904e951"
+          },
+          {
+            "path": "backend/app/utils/ws_rate_limit.py",
+            "sha256": "91ca029cea3f94e44bcb17f8693e75b1b8e6d9cd96484b6ab0fab59d387904fc"
+          },
+          {
+            "path": "livekit/livekit.yaml",
+            "sha256": "751b2979e3ab05ed69afca0832128a63336072be9db496a4e7ca7f9f304622f9"
+          },
+          {
+            "path": "backend/app/config.py",
+            "sha256": "bf39d8f9115df2bdc5cdeca7511373ecc932d56de3840c8128fff70b257fe58c"
+          }
+        ],
+        "references": [],
+        "freshness": "current"
+      }
+    ],
+    "unknowns": [],
+    "questions": [],
+    "checks": []
+  }
+}

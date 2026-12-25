@@ -157,6 +157,7 @@
 
 - **Feature-First + Vertical Slice + Clean Architecture** — единственная допустимая архитектура для бэкенда и фронтенда. Каждый функциональный модуль инкапсулирует всё необходимое: модели, схемы, бизнес-логику, сервисы, эндпоинты, UI-компоненты и тесты. Vertical Slice обеспечивает реализацию функциональности сквозным образом, Clean Architecture — разделение ответственности и контроль зависимостей.
 - **Строгое линейное ветвление** — работаем исключительно в `main`. Параллельные ветки и деревья коммитов запрещены: они порождают путаницу и конфликты. После команды «Принято» — немедленный `git commit` и `git push origin/main`.
+- **Два независимых фронтенд-приложения** — Next.js (`site/`) для маркетингового сайта, лендингов, SEO и публичных страниц; React + Vite (`frontend/`) для личного кабинета, dashboard и всей функциональности платформы. Независимые сборка, деплой и роутинг.
 
 ## 9. Технологический стек
 
@@ -173,15 +174,14 @@
 | Backend | import-linter | latest stable | Architecture boundary checks |
 | Frontend | React | 19.3 | UI |
 | Frontend | TypeScript | latest stable | Typing |
-| Frontend | Vite | latest stable | Build and dev tooling of the cabinet (`frontend/`) |
-| Frontend | Next.js | latest stable | Public site (`site/`): server rendering, static generation |
+| Frontend | Vite | latest stable | Independent app: personal cabinet, dashboard and all platform functionality (`frontend/`) |
+| Frontend | Next.js | latest stable | Independent app: marketing site, landings, SEO and public pages (`site/`); server rendering, static generation |
 | Frontend | npm | — | Package management and scripts |
 | Data | PostgreSQL | latest supported | Source of truth |
-| Data | Qdrant | latest stable | Vector database, RAG |
+| Data | Qdrant | latest stable | The only vector database: semantic search and RAG |
 | Data | Valkey | latest stable | Task streams, locks, rate limits, caching and ephemeral state; LRU cache in its own container |
 | Data | S3-compatible storage | — | Files, recordings, documents |
 | Async work | TaskIQ | latest stable | Background jobs and workers |
-| AI | Leo | — | AI assistant |
 | AI | OpenRouter | — | LLM Gateway, unified access to language models |
 | AI | LangGraph | latest stable | Agent orchestration, stateful workflows |
 | AI | MCP | latest spec | Tool and external-agent integration |
@@ -266,6 +266,8 @@ uv tool install repowise                   # проверить: repowise --vers
 | https://github.com/docker/skills (`skills/*`) | все Docker-скиллы (11 шт.) | `.claude/skills/` |
 | https://github.com/AgricIDaniel/claude-seo | 30 скиллов (`skills/*`, `extensions/*/skills/*`) и 21 агент (`agents/*.md`, `extensions/*/agents/*.md`) | `.claude/skills/`, `.claude/agents/` |
 | npm-пакет `react-doctor` (`$(npm root -g)/react-doctor/dist/skills/react-doctor`) | скилл `react-doctor` | `.claude/skills/react-doctor/` |
+| https://github.com/pinchen147/system-design-skill (`skills/system-design/`) | основной скилл `system-design` (+ HEURISTICS, ARCHETYPES, scripts, archetypes) | `.claude/skills/system-design/` |
+| https://github.com/proyecto26/system-design-skills | скилл `system-design-methodology` (переименован из-за конфликта имён) + 21 building-block скилл; агент `system-design-orchestrator`; команда `/design` | `.claude/skills/`, `.claude/agents/`, `.claude/commands/design.md` |
 
 Правила установки:
 
@@ -283,6 +285,88 @@ uv tool install repowise                   # проверить: repowise --vers
 
 ### 11.3. Проверка после установки
 
-- Все скиллы имеют `SKILL.md` с YAML-frontmatter (`name`, `description`), число скиллов — 57, агентов — 21.
+- Все скиллы имеют `SKILL.md` с YAML-frontmatter (`name`, `description`), число скиллов — 80, агентов — 22.
 - `python-doctor --version`, `react-doctor --version`, `repowise --version` выполняются без ошибок.
 - `.claude/skills/seo/scripts/claude-seo doctor` показывает `Runtime: ready` и `Chromium: ready`.
+
+## 12. Целевая архитектура (Target Architecture)
+
+Канонические артефакты: [DESIGN.md](docs/design/trajectory-target/DESIGN.md), [design.json](docs/design/trajectory-target/design.json), [интерактивный отчёт](docs/design/trajectory-target/target-architecture.html). Статус: draft (до выбора ADR).
+
+### 12.1. Стиль и границы
+
+- **Модульный монолит с Vertical Slice / Clean Architecture** для бэкенда: `backend/app/features/<feature>/{api,domain,application,infrastructure,schemas,tests}` + `backend/app/shared/`; границы фич проверяются `import-linter`, лимиты 300/200 строк — CI. API stateless, без torch и sentence-transformers.
+- **Отдельные runtime-сервисы** (обосновано профилем нагрузки): `recsys` (torch + FAISS + GNN, 2+ реплики), `scraper` (CyberLeninka → Valkey Streams → S3/PostgreSQL → TaskIQ → Qdrant), `LiveKit` + `Coturn` (медиа-плоскость, multi-node-ready).
+- **Два независимых frontend-приложения:** Next.js `site/` — маркетинговый сайт, лендинги, SEO и публичные страницы (SSR/ISR/SSG, `x-trajectory.ru`); React + Vite `frontend/` — личный кабинет, dashboard и вся функциональность платформы (SPA/PWA, `app.x-trajectory.ru`). Раздельные сборка, деплой, CI/CD и домены; контракт — OpenAPI.
+- Целевые фичи backend: `auth`, `vacancies`, `internships`, `trajectory` (AI Career Navigator), `matching`, `knowledge_assistant`, `competency`, `portfolio`, `analytics`, `messaging` (каналы/DM/WS), `lms`, `shop`, `side_jobs`, `payments`, `calendar`, `admin`.
+
+### 12.2. Компоненты и потоки данных
+
+| Компонент | Назначение |
+|---|---|
+| **Nginx / LB** | TLS, статические ассеты, маршрутизация `x-trajectory.ru` → Next.js `site/`, `app.x-trajectory.ru` → Vite `frontend/`, `/api` → API-реплики, `/api/ws`, `/livekit`, S3-кеш |
+| **API (FastAPI)** | Модульный монолит, `features/` + `shared/`, ≥2 реплики за LB; JWT/роли, REST + WebSocket, инициация AI-операций (202) |
+| **AI Gateway** | Единый шлюз LLM: OpenRouter + адаптеры DeepSeek/OpenAI, LangGraph workflows, MCP tools; таймауты, retry-бюджет, circuit breaker, квоты, cost ledger, учёт токенов |
+| **PostgreSQL** | Единственный source of truth для бизнес-сущностей; Alembic-only (без `db_init` DDL в рантайме); `outbox_events`; PITR; read-replica для аналитики при росте |
+| **Qdrant** | **Единственная векторная БД**: коллекции `vacancies`, `students`, `shop_products`, `knowledge_documents`, `channel_messages`; derived/rebuildable из PostgreSQL/S3; HNSW + payload-индексы; версии коллекций/checkpoint |
+| **Valkey-CACHE** | Отдельный контейнер/инстанс, `allkeys-lru`, без персистентности; только cache-aside кеш с TTL+jitter, single-flight; не source of truth |
+| **Valkey-STATE** | `noeviction`, AOF everysec, HA; TaskIQ broker/scheduler, locks, rate limits, OAuth/reset nonce, WS pub/sub, координация LiveKit (отдельный logical DB) |
+| **S3** | Файлы, медиа, записи, документы knowledge, модели recsys; immutable keys, presigned URL, lifecycle |
+| **Outbox relay + TaskIQ workers** | `outbox_events` из PostgreSQL → TaskIQ at-least-once с `idempotency_key`; пулы `notifications/integrations`, `ai-llm`, `embeddings/media`, `knowledge-ingest`, `parsers`, `lms-grader`, `ml/recsys`; retry 3× backoff+jitter → DLQ; TaskIQ scheduler — единственный планировщик |
+| **recsys** | Two-tower + FAISS + GNN; модели из S3; retrieval из Qdrant; таймаут ≤400 мс, circuit breaker, fallback на контентный скоринг |
+| **scraper** | Valkey Streams → S3/PostgreSQL → TaskIQ `knowledge-ingest` → Qdrant; RAGFlow исключён |
+| **Observability** | OpenTelemetry → Tempo/Loki/Prometheus/Grafana; RED/USE, SLO-алерты, oldest-job age, Valkey hit/evictions, LLM cost, Qdrant p95/RAM; Sentry остаётся error tracker |
+
+**Потоки:**
+- Публичная страница: `site/` → Nginx → `GET /api/public/*` → Valkey-CACHE → PostgreSQL; ISR-ревалидация по outbox/webhook.
+- Кабинет: `frontend/` → Nginx → API → Valkey-CACHE → PostgreSQL; рекомендации через `recsys` → Qdrant.
+- Запись с эффектом: COMMIT доменной записи + `outbox_events` в PostgreSQL → outbox relay → TaskIQ enqueue в Valkey-STATE → worker (idempotent) → PostgreSQL/S3/Qdrant/LLM.
+- Realtime: API → Valkey-STATE pub/sub по топикам `ws:user:*`/`ws:channel:*`; при реконнекте клиент добирает пропущенные события из PostgreSQL по `since_id`.
+- RAG: Qdrant retrieval (`knowledge_documents`) → LangGraph/LLM через AI Gateway → ответ с цитатами; ingestion — TaskIQ knowledge-ingest из S3/PG/scraper.
+- Видео: signaling через Nginx → LiveKit; медиа напрямую UDP/TCP; координация комнат в Valkey-STATE.
+
+### 12.3. Инварианты и правила
+
+- **Redis отсутствует полностью.** Только Valkey: клиент `valkey-py`, адрес в `VALKEY_URL` (на переходный период допустимо чтение старого `REDIS_URL`); `valkey-cache` (LRU, отдельный контейнер) и `valkey-state` (noeviction, AOF, HA) разделены; `slowapi` и WS-handshake лимиты — в Valkey; корректностные in-memory fallback запрещены.
+- **Только Qdrant** как векторная БД. pgvector, локальные файлы LightRAG `/data/rag` и RAGFlow не используются; Qdrant — derived индекс, всегда перестраивается из PostgreSQL/S3.
+- **Никаких dual-write:** связь PostgreSQL с async-работой только через transactional outbox; кеш инвалидируется outbox-событием; повторные доставки идемпотентны по `idempotency_key`.
+- **AI только через AI Gateway:** OpenRouter/DeepSeek/OpenAI адаптеры, LangGraph для stateful-сценариев (траектория, интервью, competency, RAG), MCP для инструментов; AI-результаты версионируются и не перезаписывают подтверждённые данные; RAG-ответы — только с цитатами или отказом; критические кадровые решения — с контролем человека.
+- **Деградация и защита:** таймауты по p99; один владелец retry (AI Gateway / TaskIQ worker / outbox relay); circuit breaker; fallback: Valkey-CACHE → PostgreSQL, Qdrant/recsys → контентный скоринг, LLM → фолбэк-провайдер или 202+async; readiness отделяет зависимость от liveness; rate limiter fail-open для обычных API и fail-closed для AI/платежей.
+- **Масштабирование:** stateless API ≥2 реплики за LB; TaskIQ-пулы по типам нагрузки; read-replica PostgreSQL при read QPS >~1k или CPU >70%; шардирование/реплики Qdrant при >5–10 млн векторов или p95 >200 мс; вторая нода LiveKit при 60–70% ёмкости; Valkey cache/state масштабируются независимо.
+
+### 12.4. Этапы миграции
+
+1. **Phase 0 (P0):** ротация секретов LiveKit/Valkey, замер envelope/SLO/RPO-RTO, учебное восстановление PostgreSQL, ADR, актуальный OpenAPI/документация.
+2. **Phase 1 (P0): Valkey-only** — `valkey-cache` (LRU) + `valkey-state` (noeviction/AOF/HA), `valkey-py`, лимиты и LiveKit-координация в Valkey, удаление Redis-имён.
+3. **Phase 2 (P0/P1): Qdrant-only** — backfill из pgvector/LightRAG + shadow-сравнение, переключение рекомендаций/RAG/каналов, scraper → Qdrant, удаление pgvector/LightRAG/RAGFlow, вынос torch/эмбеддингов из API.
+4. **Phase 3 (P1):** Vertical Slice/import-linter, TaskIQ + outbox + DLQ, Alembic-only, ретеншен/партиционирование, бюджет соединений.
+5. **Phase 4 (P1/P2):** split frontend — Next.js `site/` (SEO/публичные страницы) + React+Vite `frontend/` (кабинет), отдельные домены/CI/CD, redirects/OAuth/CORS/CSP.
+6. **Phase 5 (P1/P2):** OpenTelemetry/Tempo/Loki/Prometheus/Grafana, ≥2 API-реплики/LB, HA PostgreSQL/Valkey/Qdrant, LiveKit multi-node, нагрузочные и chaos-тесты, restore drill.
+
+## 13. Mandatory skills: обязательные скиллы зон и PreToolUse-хук
+
+Перед изменением кода или запуском команд в рабочей зоне агент **обязан подключить скиллы зоны** через Skill tool (или слэш-команду). Проверка автоматизирована хуком `.claude/hooks/require_skills.py`, зарегистрированным в `.claude/settings.json` (`PreToolUse` для `Edit|Write|MultiEdit|NotebookEdit|Bash`).
+
+### 13.1. Обязательные скиллы по зонам
+
+| Зона | Что попадает в зону | Обязательные скиллы |
+|---|---|---|
+| **backend** | файлы в `backend/**`; Bash-команды, изменяющие/запускающие что-либо в `backend` (включая `cd backend && …`) | `fastapi` |
+| **frontend** | файлы в `frontend/**`; Bash-команды в `frontend` | `vercel-react-best-practices`, `vercel-composition-patterns`, `vercel-react-view-transitions`, `web-design-guidelines` |
+| **docker** | `Dockerfile*`, `*.dockerfile`, `.dockerignore`, `compose*.yml` / `docker-compose*.yml`, любые изменяющие команды `docker` / `docker-compose` | `docker-project-foundations`, `docker-build-strategies`, `docker-compose-patterns`, `docker-destructive-guardrails` |
+| **quality gates** | запуск `python-doctor` или `mypy` в backend-зоне | дополнительно `python-doctor` |
+| **quality gates** | запуск `react-doctor` (или `npm run doctor*`) в frontend-зоне | дополнительно `react-doctor` |
+
+- Хук читает транскрипт сессии: скилл считается загруженным после вызова Skill tool (или слэш-команды вида `/fastapi`).
+- Пока нужные скиллы не загружены, хук завершает действие с кодом `2` и перечисляет недостающие скиллы в stderr — их нужно подключить и повторить действие.
+- Read-only команды (`ls`, `cat`, `grep`, `git status/diff/log`, `docker ps/logs`, `sed -n` и т.п.) и действия вне зон не блокируются.
+- При отсутствии транскрипта или `CLAUDE_PROJECT_DIR` проверка fail-open (действие пропускается), чтобы сломанный хук не останавливал работу.
+
+### 13.2. Проверка и тесты хука
+
+```bash
+pytest .claude/hooks/test_require_skills.py -q
+```
+
+- 38 тестов (`blocked without skills`, `allow read-only/outside zones`, `allow after skills loaded`, `partial frontend skills still block`, `fail-open without transcript`) — все проходят.
+- Ручная проверка: `Edit`/`Write` в `backend/` без скиллов → exit 2 с требованием `fastapi`; после загрузки `fastapi` → exit 0; `cd backend && uv run mypy .` требует `fastapi` + `python-doctor`; `Write` во `frontend/` требует все 4 Vercel-скилла; `docker compose up -d` требует все 4 Docker-скилла; `ls backend` разрешён без скиллов.

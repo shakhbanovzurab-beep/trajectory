@@ -1,0 +1,164 @@
+name: Deploy
+
+# GitHub Actions parity with .gitlab-ci.yml:
+#   validate-compose -> deploy-prod -> verify-smoke
+#
+# Triggers automatically after the "CI" workflow succeeds on main (push),
+# and can be run manually from the Actions tab (workflow_dispatch).
+#
+# Required repository configuration:
+#   Secrets:
+#     PROD_HOST          production host (x-trajectory.ru / 5.129.216.235; .gitlab-ci.yml still names 93.77.169.5)
+#     PROD_USER          SSH user (trajectory)
+#     PROD_SSH_KEY       private SSH key for PROD_USER (no passphrase)
+#     PROD_KNOWN_HOSTS   optional pinned `ssh-keyscan -H` output; recommended
+#   Variables (optional):
+#     PROD_PORT          SSH port (default: 22)
+#     PROD_APP_DIR       checkout directory on the server (default: /home/trajectory/app)
+#     PROD_URL           public base URL for smoke check (default: https://x-trajectory.ru)
+#
+# Server prerequisites (same as for the GitLab runner):
+#   - $PROD_APP_DIR is a clone of this repository (origin points to this repo
+#     or a mirror that receives the deployed main commit) and can `git fetch`;
+#   - .env, backend/.env, frontend/.env, scraper/.env are provisioned on the
+#     server once and are not stored in git;
+#   - PROD_USER can run docker compose and git in $PROD_APP_DIR.
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  PROD_PORT: ${{ vars.PROD_PORT || '22' }}
+  PROD_APP_DIR: ${{ vars.PROD_APP_DIR || '/home/trajectory/app' }}
+  PROD_URL: ${{ vars.PROD_URL || 'https://x-trajectory.ru' }}
+
+jobs:
+  # ---- VALIDATE ------------------------------------------------------------
+  validate-compose:
+    name: validate / docker compose config
+    runs-on: ubuntu-latest
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Validate docker compose config
+        run: |
+          set -euo pipefail
+          # Compose needs SERVER_IP for livekit/coturn and the env_file paths
+          # for backend/frontend; use examples only for syntax validation.
+          printf 'SERVER_IP=127.0.0.1\n' > ci.env
+          cp backend/.env.example backend/.env
+          cp frontend/.env.example frontend/.env
+          if [ -f scraper/.env.example ]; then cp scraper/.env.example scraper/.env; fi
+          docker compose --env-file ci.env config -q
+          echo "compose config is valid"
+
+  # ---- DEPLOY --------------------------------------------------------------
+  deploy-prod:
+    name: deploy / production
+    runs-on: ubuntu-latest
+    needs: validate-compose
+    environment:
+      name: production
+      url: https://x-trajectory.ru
+    steps:
+      - name: Configure SSH
+        env:
+          PROD_HOST: ${{ secrets.PROD_HOST }}
+          PROD_USER: ${{ secrets.PROD_USER }}
+          PROD_SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+          PROD_KNOWN_HOSTS: ${{ secrets.PROD_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$PROD_HOST"
+          test -n "$PROD_USER"
+          test -n "$PROD_SSH_KEY"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$PROD_SSH_KEY" > "$HOME/.ssh/id_ed25519"
+          chmod 600 "$HOME/.ssh/id_ed25519"
+          if [ -n "$PROD_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$PROD_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          else
+            ssh-keyscan -p "$PROD_PORT" -H "$PROD_HOST" > "$HOME/.ssh/known_hosts"
+          fi
+          chmod 644 "$HOME/.ssh/known_hosts"
+
+      - name: Deploy on production server
+        env:
+          PROD_HOST: ${{ secrets.PROD_HOST }}
+          PROD_USER: ${{ secrets.PROD_USER }}
+          DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          ssh -p "$PROD_PORT" -o StrictHostKeyChecking=yes \
+            "$PROD_USER@$PROD_HOST" bash -s -- "$PROD_APP_DIR" "$DEPLOY_SHA" <<'REMOTE'
+          set -euo pipefail
+          APP_DIR="$1"
+          DEPLOY_SHA="$2"
+          cd "$APP_DIR"
+
+          # 1. Sync code to the deployed commit (hard reset — workdir is ephemeral).
+          git fetch --prune origin main
+          git reset --hard "$DEPLOY_SHA"
+
+          # 2. Validate the real production env before building.
+          docker compose --env-file .env config -q
+
+          # 3. Build images with --pull so base images stay fresh.
+          docker compose --env-file .env build --pull
+
+          # 4. Apply DB migrations BEFORE swapping containers.
+          docker compose --env-file .env run --rm --no-deps backend alembic upgrade head
+
+          # 5. Roll the stack. --remove-orphans drops services deleted from compose.
+          docker compose --env-file .env up -d --remove-orphans
+
+          # 6. Reload nginx inside the frontend container (config-only changes).
+          docker compose --env-file .env exec -T frontend nginx -t \
+            && docker compose --env-file .env exec -T frontend nginx -s reload || true
+
+          # 7. Trim dangling images and build cache older than 3 days so disk
+          #    does not fill up while keeping recent layers cached.
+          docker image prune -f
+          docker builder prune -f --filter "until=72h"
+
+          docker compose --env-file .env ps
+          REMOTE
+
+  # ---- VERIFY --------------------------------------------------------------
+  verify-smoke:
+    name: verify / smoke
+    runs-on: ubuntu-latest
+    needs: deploy-prod
+    steps:
+      # Single retry loop on /api/health/live — checks nginx and the backend.
+      # 24 attempts × 5s = up to 2 minutes (backend starts ~30-60s).
+      - name: Smoke test production health endpoint
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 24); do
+            if curl -fsS --max-time 5 "$PROD_URL/api/health/live"; then
+              echo "deploy verified ($i attempt)"
+              exit 0
+            fi
+            echo "waiting for backend... ($i/24)"
+            sleep 5
+          done
+          echo "backend did not become healthy in 2 minutes"
+          exit 1

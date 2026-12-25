@@ -54,3 +54,6 @@ backend/certs/
 
 # Repowise index
 .repowise/
+
+# system-design runtime lock
+**/.design.json.lock
