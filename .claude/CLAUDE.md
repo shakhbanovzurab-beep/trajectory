@@ -241,3 +241,48 @@
 - `uv` по умолчанию разрешает latest. При добавлении зависимости: `uv add <package>` — без указания версии.
 - Lock-файл (`uv.lock`) фиксирует точные версии для воспроизводимости сборки, но при любом обновлении — `uv lock --upgrade` для подтягивания актуальных релизов.
 - Перед каждым коммитом проверять отсутствие устаревших зависимостей: `uv pip list --outdated` должен возвращать пустой список.
+
+## 11. Установка скиллов и инструментов при старте разработки
+
+Перед началом любой разработки агент обязан проверить наличие инструментов и скиллов и, если их нет, установить их.
+
+### 11.1. Инструменты (глобально)
+
+```bash
+uv tool install python-doctor              # проверить: python-doctor --version
+npm install -g react-doctor@latest         # проверить: react-doctor --version
+uv tool install repowise                   # проверить: repowise --version
+```
+
+### 11.2. Скиллы и агенты (в проект)
+
+Скиллы устанавливаются в `.claude/skills/<name>/` (папка целиком: `SKILL.md`, `references/`, `rules/`, `scripts/`), агенты — в `.claude/agents/<name>.md`.
+
+| Источник | Что устанавливается | Куда |
+|----------|---------------------|------|
+| https://github.com/fastapi/fastapi (`fastapi/.agents/skills/fastapi/`) | скилл `fastapi` (+ `references/`) | `.claude/skills/fastapi/` |
+| https://github.com/vercel-labs/agent-skills (`skills/`) | `react-best-practices`, `composition-patterns`, `react-view-transitions`, `web-design-guidelines` | `.claude/skills/` |
+| https://github.com/repowise-dev/repowise (`plugins/claude-code/skills/*`) | скиллы Repowise (7 шт.) | `.claude/skills/` |
+| https://github.com/docker/skills (`skills/*`) | все Docker-скиллы (11 шт.) | `.claude/skills/` |
+| https://github.com/AgricIDaniel/claude-seo | 30 скиллов (`skills/*`, `extensions/*/skills/*`) и 21 агент (`agents/*.md`, `extensions/*/agents/*.md`) | `.claude/skills/`, `.claude/agents/` |
+| npm-пакет `react-doctor` (`$(npm root -g)/react-doctor/dist/skills/react-doctor`) | скилл `react-doctor` | `.claude/skills/react-doctor/` |
+
+Правила установки:
+
+1. **Источники** клонировать во временную директорию (shallow clone) и копировать нужные папки целиком; `react-doctor install` не запускать (он меняет `package.json`, pre-commit и workflow GitHub Actions).
+2. **claude-seo**:
+   - скопировать `skills/*` в `.claude/skills/`, `agents/*.md` в `.claude/agents/`, а расширения из `extensions/*` — их скиллы в `.claude/skills/`, агентов в `.claude/agents/`, `references/` и `scripts/` в `.claude/skills/seo/extensions/<ext>/`;
+   - в `.claude/skills/seo/` дополнительно положить `scripts/`, `hooks/`, `schema/`, `data/`, `requirements.txt` и `runtime-plugin.json` (из `.claude-plugin/plugin.json`);
+   - во всех `.md` в `.claude/skills/seo*` и `.claude/agents/` заменить `${CLAUDE_PLUGIN_ROOT}/scripts/claude-seo` на `<абсолютный путь к проекту>/.claude/skills/seo/scripts/claude-seo`, а `${CLAUDE_PLUGIN_ROOT}/skills/` — на `<абсолютный путь к проекту>/.claude/skills/`;
+   - выполнить `.claude/skills/seo/scripts/claude-seo setup` и проверить `.claude/skills/seo/scripts/claude-seo doctor` (Runtime: ready, Chromium: ready);
+   - runtime хранить вне репозитория (`CLAUDE_SEO_DATA_DIR=~/.local/share/claude-seo`); на macOS с Homebrew Python 3.14 использовать `CLAUDE_SEO_PYTHON=/opt/homebrew/bin/python3.13` (иначе `ensurepip` падает из-за пустого `platform.mac_ver()`).
+3. **Repowise**:
+   - создать в корне `.mcp.json` с MCP-сервером `repowise`: `{"command": "repowise", "args": ["mcp", "<абсолютный путь к проекту>", "--transport", "stdio"]}`
+   - проиндексировать репозиторий: `repowise init --yes --no-prose --no-claude-md --no-agents --no-editor-setup --no-hook`;
+   - добавить `.repowise/` в `.gitignore`.
+
+### 11.3. Проверка после установки
+
+- Все скиллы имеют `SKILL.md` с YAML-frontmatter (`name`, `description`), число скиллов — 57, агентов — 21.
+- `python-doctor --version`, `react-doctor --version`, `repowise --version` выполняются без ошибок.
+- `.claude/skills/seo/scripts/claude-seo doctor` показывает `Runtime: ready` и `Chromium: ready`.

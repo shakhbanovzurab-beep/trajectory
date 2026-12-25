@@ -51,3 +51,6 @@ uv.lock
 
 # Yandex Cloud service-account key (private) — kept out of git
 backend/certs/
+
+# Repowise index
+.repowise/

@@ -1,0 +1,67 @@
+---
+name: codebase-exploration
+description: How code works or where something lives.
+user-invocable: false
+---
+
+# Codebase Exploration with Repowise
+
+This project has a Repowise intelligence layer. For an exact identifier, string
+or file name, Grep, Glob and Read are faster. For how code works, who calls it,
+what a change breaks and why it is shaped this way, reach for the Repowise MCP
+tools: they return documentation, ownership, history, decisions, and graph
+structure that plain file reads don't, usually in one round-trip instead of many.
+
+## Which tool for which question
+
+| You want… | Call |
+|---|---|
+| An exact identifier, string or file name | Grep, Glob and Read. |
+| First orientation in an unfamiliar repo | `get_overview()`: architecture summary, key modules, entry points, git health, knowledge map. Skip it once you have the map. |
+| How X works or flows end to end | `get_answer(question="how does …")`, one question per call: synthesised answer with citations + one `confidence` trust signal. Collapses the search → read → reason loop. |
+| Callers before a rename or signature change | `get_context(targets=["<symbol>"], include=["references"])`: definition, imports and calls; a `complete` list is the whole edit set. |
+| What breaks if X changes | `get_risk(targets=["<file>"])`. |
+| Why X is shaped this way, before changing a pattern | `get_why(query="why …", targets=["<file>"])`. |
+| Before finishing a multi-file change | `get_change_risk(revspec="<base>..HEAD")`, then `get_health(targets=["<files you touched>"])`. |
+| A fuzzy concept, or a symbol's file and line bounds | `search_codebase(query="…")`: hybrid search. `mode="auto"` routes an identifier to indexed symbol hits (file and line bounds → Read that range), a path to file pages (→ `get_context`), and prose to semantic wiki search (each hit's `sources` lists what matched it: `fts`, `symbol` or `vector`). Force a branch with `mode=symbol\|path\|concept\|hybrid`; narrow symbols with `symbol_kind`. |
+| A triage card for specific files/symbols | `get_context(targets=[…])`: title, summary, signatures, hotspot bit, top callers, decision titles, symbol_ids (a row without one is `path::name`). Batch many targets in one call. |
+| The actual source of one symbol | Read the `path:start-end` a reply names (`get_answer` `next_actions`, a skeleton fold, a search hit's line bounds): the exact lines, no lookup call. |
+
+## Recommended flow
+
+1. New area you don't know → `get_overview()` once.
+2. A specific question → `get_answer(question=…)` first.
+   - High confidence → answer it, cite the paths.
+   - `medium`/`low` confidence → follow `best_guesses[0].file` or
+     `fallback_targets[0]` into `get_context`, then Read the ranges it names.
+3. A named symbol or a path you only need to find → Grep, Glob or Read. When
+   you need its callers, risk or history, pass it to `get_context`, `get_risk`
+   or `get_why` instead.
+4. More files around a concept → `search_codebase`, then `get_context` on the
+   hits (batched), then Read only the ranges you actually need.
+
+Read source directly for details the indexed context doesn't cover.
+
+## Trust signals — verify when
+
+- `_meta.stale_warning` is present (the index has diverged from HEAD), or
+- `confidence` is `medium`/`low`, or
+- a concept result's `sources` is only `fts` (a keyword match, no semantic hit).
+
+Otherwise the response is current — act on it.
+
+## Error handling
+
+- "No repositories found. Run 'repowise init' first." → suggest `/repowise:init`.
+  Add `--no-editor-setup` if this repo is a scratch clone, a fixture, or a
+  worktree, so `init` writes nothing outside `.repowise/` (no editor config,
+  agent hooks or git hook).
+- MCP tools unavailable → prefer the matching CLI slash commands when the
+  plugin is installed (`/repowise:ask`, `/repowise:context`, `/repowise:symbol`,
+  `/repowise:search`) rather than grepping blind.
+- `get_answer`/`search_codebase` come back empty → the repo may have a
+  template-rendered wiki. Fall back to `get_context` with explicit paths, and note
+  that model-written pages (`repowise generate`, or `/repowise:init` with an LLM
+  provider) unlock richer docs + semantic search.
+- Tools fail to connect at all → the `repowise` binary may not be installed;
+  suggest `/repowise:init`.
